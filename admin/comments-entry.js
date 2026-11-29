@@ -22,5 +22,27 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  document.getElementById('commentLogout').addEventListener('click',async()=>{
   const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated)goLogin();
  });
+ const canaryButton=document.getElementById('commentCheckConnection'),canaryStatus=document.getElementById('commentCheckResult');
+ if(canaryButton&&canaryStatus){
+  let busy=false;
+  canaryButton.addEventListener('click',async()=>{
+   if(busy||invalidated)return;
+   busy=true;canaryButton.disabled=true;
+   canaryStatus.textContent='受付を開かず、本番の接続を確認しています。';
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+   const endpoint='https://comments.denkicontrol.com/api/article-comments/operator-connection';
+   try{
+    const [{data:currentSession,error:sessionError},{data:currentUser,error:userError}]=await Promise.all([sb.auth.getSession(),sb.auth.getUser()]);
+    const session=currentSession?.session,user=currentUser?.user;
+    if(invalidated||sessionError||userError||!user||user.is_anonymous!==false||user.id!==verified.data.user.id||session?.user?.id!==user.id||typeof session.access_token!=='string')throw Error('unverified');
+    const response=await fetch(endpoint,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+session.access_token},signal:ctrl.signal});
+    if(invalidated||!response.ok||response.url!==endpoint||response.redirected||(response.headers.get('content-type')??'').split(';')[0].trim().toLowerCase()!=='application/json')throw Error('unavailable');
+    const r=await response.json();
+    if(invalidated||r?.ready!==true||r?.intake!=='closed')throw Error('unavailable');
+    canaryStatus.textContent='本番の保存先に接続できました。投稿受付は停止中です。';
+   }catch{if(!invalidated)canaryStatus.textContent='接続を確認できませんでした。投稿受付は停止中です。';}
+   finally{clearTimeout(timer);busy=false;if(!invalidated)canaryButton.disabled=false;}
+  });
+ }
  statusLine.hidden=true;shell.hidden=false;
 })().catch(showUnavailable);

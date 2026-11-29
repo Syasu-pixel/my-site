@@ -242,6 +242,13 @@
 | `ladder-reading` | 刷新main反映・本番確認済み | 2026-11-25（JST） | 2026-11-24（採用原稿・最終差分） | 2026-11-24（一次資料） | [PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)・[Pages run 45514045385](https://github.com/Syasu-pixel/my-site/actions/runs/45514045385)・本書の個別履歴 | 完成・凍結。最短再評価 2027-02-22。 |
 | `ratchet-wrench` | 刷新main反映・本番確認済み | 2026-11-25（JST） | 2026-11-25（採用原稿・最終差分） | 2026-11-24（一次資料） | [PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)・[Pages run 45514045385](https://github.com/Syasu-pixel/my-site/actions/runs/45514045385)・本書の個別履歴 | 完成・凍結。最短再評価 2027-02-23。 |
 | `safety-door-switch-interlock-basic` | 刷新main反映・本番確認済み | 2026-11-25（JST） | 2026-11-25（採用原稿・最終差分） | 2026-11-24（一次資料） | [PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)・[Pages run 45514045385](https://github.com/Syasu-pixel/my-site/actions/runs/45514045385)・本書の個別履歴 | 完成・凍結。最短再評価 2027-02-23。 |
+| `gxw3-mov-instruction-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2073](https://github.com/Syasu-pixel/my-site/pull/2073)・[Pages run 46236742597](https://github.com/Syasu-pixel/my-site/actions/runs/46236742597) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:47:27 JST受付、更新後の検索反映は未確認。 |
+| `steel-wire` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2073](https://github.com/Syasu-pixel/my-site/pull/2073)・[Pages run 46236742597](https://github.com/Syasu-pixel/my-site/actions/runs/46236742597) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:48:02 JST受付、更新後の検索反映は未確認。 |
+| `charging-tools-accessories` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2073](https://github.com/Syasu-pixel/my-site/pull/2073)・[Pages run 46236742597](https://github.com/Syasu-pixel/my-site/actions/runs/46236742597) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:48:24 JST受付、更新後の検索反映は未確認。 |
+| `ladder-work-platform` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2073](https://github.com/Syasu-pixel/my-site/pull/2073)・[Pages run 46236742597](https://github.com/Syasu-pixel/my-site/actions/runs/46236742597) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:48:52 JST受付、更新後の検索反映は未確認。 |
+| `air-breaker-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-23（本文） | 2026-11-23（本文・出典） | [PR #2071](https://github.com/Syasu-pixel/my-site/pull/2071)・[Pages run 46266374548](https://github.com/Syasu-pixel/my-site/actions/runs/46266374548) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:14 JST受付、更新後の検索反映は未確認。 |
+| `plc-error-lamp-troubleshooting-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-21（本文） | 2026-11-21（本文・出典） | [PR #2072](https://github.com/Syasu-pixel/my-site/pull/2072)・[Pages run 46269755181](https://github.com/Syasu-pixel/my-site/actions/runs/46269755181) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:39 JST受付、更新後の検索反映は未確認。 |
+| `plc-tc-device-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2076](https://github.com/Syasu-pixel/my-site/pull/2076)・[Pages run 46273084518](https://github.com/Syasu-pixel/my-site/actions/runs/46273084518) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:50:02 JST受付、更新後の検索反映は未確認。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1152,3 +1159,8 @@
 - [GX Works3 乗算・除算](../articles/gxw3-mul-div-instruction-basic.html)
 - [安全リレー](../articles/safety-relay-control-basic.html)
 - [電磁弁の手動操作](../articles/solenoid-valve-manual-override-basic.html)
+
+## 2026-11-29 — 採用済み7記事の公開と検索通知
+
+- #2073 の4記事、#2071 の気中遮断器、#2072 のPLCエラーランプ、#2076 のPLCのT・Cの更新版を本番の正規URLで確認。7件はいずれも2026-11-14時点の既存日本語174記事に含まれ、新規公開分には含めない。過去に報告した122本との重複が未照合のため、累計は加算しない。
+- IndexNowは7件ともHTTP 200。Google Search Consoleでは上記7件を各1回リクエストし、すべて優先クロールのキューへ追加された表示を確認。申請時点で脚立・はしごのURLだけは「クロール済み・インデックス未登録」、残り6件の既存URLは登録済み。今回の更新内容の再クロール完了・検索反映とは区別する。

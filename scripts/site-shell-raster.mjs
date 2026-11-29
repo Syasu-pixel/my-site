@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import os from 'node:os';
 const rasterFlag='--disable-lcd-text';
-const captureVersion=6;
+const captureVersion=7;
 const textRasterization='grayscale-lcd-disabled';
 
 export function assertRasterArguments(actual) {

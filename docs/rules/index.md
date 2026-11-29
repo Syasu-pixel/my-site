@@ -124,6 +124,7 @@
 | [docs/reference-notes/plc-basic.md](../reference-notes/plc-basic.md) — plc-basic 公式参照メモ | articles/plc-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/plc-error-lamp-troubleshooting-basic.md](../reference-notes/plc-error-lamp-troubleshooting-basic.md) — PLCエラーランプの確認｜メーカー公式資料 | 当該記事の制作・更新・一次資料監査時。 |
 | [docs/reference-notes/plc-io-allocation-basic.md](../reference-notes/plc-io-allocation-basic.md) — PLCのI/O割付 公式参照メモ | articles/plc-io-allocation-basic.html の技術内容・割付例・図・公式資料を更新または監査する。 |
+| [docs/reference-notes/plc-tc-device-basic.md](../reference-notes/plc-tc-device-basic.md) — PLCのT・Cの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
 | [docs/reference-notes/reed-switch-basic.md](../reference-notes/reed-switch-basic.md) — reed-switch-basic 公式参照メモ | articles/reed-switch-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/safety-control-basic.md](../reference-notes/safety-control-basic.md) — safety-control-basic 公式参照メモ | articles/safety-control-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/safety-relay-control-basic.md](../reference-notes/safety-relay-control-basic.md) — 安全リレー：一次資料確認記録 | 既存記事「safety-relay-control-basic」のメーカー資料と技術判断を確認するとき。 |

@@ -7,6 +7,7 @@ import { resolve, dirname, extname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { capturePhaseStableFooter, shellContract } from './site-shell-phase.mjs';
 import { collectShellGeometry } from './site-shell-geometry.mjs';
+import { approvedFullPageGitInputs, inspectApprovedFullPage } from './site-shell-approved-full-page.mjs';
 import { launchShellCaptureBrowser, shellCaptureEnvironment, assertCaptureBaselineMode, assertCompatibleCaptureEnvironment } from './site-shell-raster.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(s => { const i=s.indexOf('='); return [s.slice(0,i),s.slice(i+1)]; }));
@@ -235,11 +236,13 @@ if(phase==='baseline') {
       return true;
     })();
   }
-  const report={...common,results,rawResults,contractDifferences,differences:differences.length,interactionChanged,newErrors,
-    approvedChange:approvedProfileFooterChange?'sitewide-profile-footer-link':null};
+  const approvedFullPage=inspectApprovedFullPage({cohort,scope,common,baseline,results,contractDifferences,interactionChanged,newErrors,
+    readInputs:()=>approvedFullPageGitInputs({cwd:process.cwd(),baseSha,headSha:common.headSha})});
+  const report={...common,results,rawResults,contractDifferences,differences:differences.length,interactionChanged,newErrors,approvedFullPage,
+    approvedChange:approvedProfileFooterChange?'sitewide-profile-footer-link':approvedFullPage.accepted?'reviewed-acb-full-page':null};
   await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   await writeFile(resolve(out,'index.html'),`<!doctype html><meta charset="utf-8"><title>Header/footer comparison</title><style>body{font:16px sans-serif;margin:24px}section{border-top:1px solid #999;padding:20px 0}figure{display:inline-block;width:30%;vertical-align:top;margin:1%}img{width:100%}summary{cursor:pointer}</style><h1>Header/footer comparison</h1><p>Base ${esc(baseSha)} / Head ${esc(common.headSha)}</p><p>${targets.length} pages; ${images.length} captures; ${differences.length} image differences. Before/after: same Chromium ${esc(environment.browser)}.</p><p>External requests are blocked identically; inspect report.json for existing console errors and excluded external resources. Do not treat this as a complete content/form/backend audit.</p>${[...results,...rawResults.map(r=>({...r,region:r.region+' (raw diagnostic)'}))].map(r=>`<section><details ${r.pixels?'open':''}><summary>${esc(r.target)} — ${r.device} / ${r.region} — ${r.pixels} changed pixels</summary>${['before','after','diff'].map(k=>`<figure><figcaption>${k}</figcaption><a href="${r[k]}"><img loading="lazy" src="${r[k]}"></a></figure>`).join('')}</details></section>`).join('')}`);
   console.log(JSON.stringify({pages:targets.length,images:images.length,differences:differences.length,interactionChanged,newErrors:newErrors.length,differenceDetails:differences.map(({target,device,region,pixels,exactPixels,width,height})=>({target,device,region,pixels,exactPixels,width,height}))}));
-  if((differences.length||contractDifferences.length||interactionChanged||newErrors.length)&&!approvedProfileFooterChange)process.exitCode=1;
+  if((differences.length||contractDifferences.length||interactionChanged||newErrors.length)&&!approvedProfileFooterChange&&!approvedFullPage.accepted)process.exitCode=1;
 }

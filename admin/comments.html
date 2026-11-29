@@ -94,15 +94,16 @@ html[data-dc-theme=dark] .comment-dashboard{--line:#506681;--base:#101b28;--ink:
 <button id="commentCheckConnection" type="button">本番の接続を確認</button>
 <p id="commentCheckResult" class="comment-status" role="status">投稿受付は停止したままです。</p>
 </section>
-<section class="comment-queue" aria-labelledby="comments-queue-title">
+<section id="commentModeration" class="comment-queue" aria-labelledby="comments-queue-title">
 <div class="comment-list-header"><h3 id="comments-queue-title">コメント一覧</h3></div>
-<p id="comments-queue-status" class="comment-status">保存先に接続するまで、投稿件数・コメント内容は表示しません。</p>
+<p id="comments-queue-status" class="comment-status" role="status" data-comments-status>保存先に接続するまで、投稿件数・コメント内容は表示しません。</p>
 <div class="comment-panel" aria-describedby="comments-queue-status">
 <div class="comment-controls">
-<label for="comments-state">状態<select id="comments-state" disabled><option>承認待ち</option><option>公開中</option></select></label>
-<label for="comments-filter">読み込み済みの投稿を絞る<input id="comments-filter" type="search" placeholder="記事名・ニックネーム・本文" disabled></label>
-<button type="button" disabled>一覧を更新</button>
+<label for="comments-state">状態<select id="comments-state" disabled><option value="pending">承認待ち</option><option value="published">公開中</option></select></label>
+<label for="comments-filter">読み込み済みの投稿を絞る<input id="comments-filter" type="search" placeholder="記事名・ニックネーム・本文" data-comments-filter disabled></label>
+<button type="button" data-comments-refresh disabled>一覧を更新</button>
 </div>
+<h4 data-comments-heading>承認待ち</h4><div data-comments-list></div>
 </div>
 </section>
 <details class="comment-review-guide"><summary>公開前に確認すること</summary><ul><li>個人情報、会社名、設備の機密が含まれていないか。</li><li>危険な作業や、誤解を招く案内が含まれていないか。</li><li>記事本文への紹介は、コメントの公開とは別に判断する。</li></ul></details>

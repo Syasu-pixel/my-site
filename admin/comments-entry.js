@@ -28,6 +28,8 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  document.getElementById('commentLogout').addEventListener('click',async()=>{
   const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){invalidated=true;moderation?.clear();goLogin();}
  });
+ const intakeState=document.getElementById('commentIntakeState'),queueState=document.getElementById('commentQueueState');
+ statusLine.hidden=true;shell.hidden=false;
  const canaryButton=document.getElementById('commentCheckConnection'),canaryStatus=document.getElementById('commentCheckResult');
  if(canaryButton&&canaryStatus){
   let busy=false;
@@ -46,7 +48,8 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
     const r=await response.json();
     if(invalidated||r?.ready!==true||r?.intake!=='closed')throw Error('unavailable');
     canaryStatus.textContent='本番の保存先に接続できました。投稿受付は停止中です。';
-   }catch{if(!invalidated)canaryStatus.textContent='接続を確認できませんでした。投稿受付は停止中です。';}
+    if(intakeState)intakeState.textContent='停止中';
+   }catch{if(!invalidated)canaryStatus.textContent='このボタンでは受付状況を確認できませんでした。';}
    finally{clearTimeout(timer);busy=false;if(!invalidated)canaryButton.disabled=false;}
   });
  }
@@ -79,6 +82,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
     apply:client.apply
    }});
    await moderation.refresh();
+   if(!invalidated&&queueState)queueState.textContent='接続済み';
   }catch{if(!invalidated)status.textContent='コメント一覧はまだ利用できません。';}
  }
  if(!invalidated){statusLine.hidden=true;shell.hidden=false;}

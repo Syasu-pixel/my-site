@@ -219,6 +219,7 @@
 | [docs/reference-notes/ladder-reading.md](../reference-notes/ladder-reading.md) — ラダー図の読み方 公式参照メモ | 既存記事「ラダー図の読み方 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/ratchet-wrench.md](../reference-notes/ratchet-wrench.md) — ラチェットレンチの選び方：公式資料確認メモ | 既存記事「ラチェットレンチの選び方：公式資料確認メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/safety-door-switch-interlock-basic.md](../reference-notes/safety-door-switch-interlock-basic.md) — 安全ドアスイッチ：確認した一次資料 | 既存記事「安全ドアスイッチ：確認した一次資料」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/air-breaker-basic.md](../reference-notes/air-breaker-basic.md) — エアブレーカー（低圧気中遮断器・ACB）の参照メモ | 既存記事「エアブレーカー（低圧気中遮断器・ACB）の参照メモ」のメーカー資料と技術判断を確認するとき。 |
 
 ## 履歴・参考
 

@@ -46,11 +46,17 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
     // Check the union of the original and exact subpixel-shifted paint region.
     const documentY=original.y+scrollY, dy=Math.ceil(documentY)-documentY;
     const area={left:original.left, right:original.right, top:original.top+Math.min(0,dy), bottom:original.bottom+Math.max(0,dy)};
-    const intersects=r=>r.left<area.right && r.right>area.left && r.top<area.bottom && r.bottom>area.top;
+    // Playwright's DPR-1 screenshot rounds its clip to integral edges.
+    // Require an additional one-pixel clearance for stationary sticky paint.
+    const intersects=(r,fringe=0)=>r.left<area.right+fringe && r.right>area.left-fringe && r.top<area.bottom+fringe && r.bottom>area.top-fringe;
     const hasTransform=s=>s.transform!=='none' || (s.translate && s.translate!=='none') || (s.rotate && s.rotate!=='none') || (s.scale && s.scale!=='none');
     const normalFlow=e=>{
       for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);if(!['static','relative','sticky'].includes(s.position)||hasTransform(s)||s.perspective!=='none')return false;}
       return true;
+    };
+    const insideSticky=e=>{
+      for(let p=e;p;p=p.parentElement)if(getComputedStyle(p).position==='sticky')return true;
+      return false;
     };
     const visible=(e,s=getComputedStyle(e))=>{
       if(s.display==='none'||s.visibility!=='visible'||Number(s.opacity)===0)return false;
@@ -82,7 +88,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       for(let p=e;p;p=p.parentElement){
         const s=getComputedStyle(p);
         if(s.position!=='static'||hasTransform(s))containingBlock=true;
-        if(containingBlock && ['hidden','clip','scroll','auto'].includes(s.overflowX) && ['hidden','clip','scroll','auto'].includes(s.overflowY) && !(parseFloat(s.overflowClipMargin)||0) && !intersects(p.getBoundingClientRect()))return true;
+        if(containingBlock && ['hidden','clip','scroll','auto'].includes(s.overflowX) && ['hidden','clip','scroll','auto'].includes(s.overflowY) && !(parseFloat(s.overflowClipMargin)||0) && !intersects(p.getBoundingClientRect(),insideSticky(e)?1:0))return true;
       }
       return false;
     };
@@ -145,7 +151,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       // Raster AA may extend beyond the geometric edge. Keep a full CSS pixel
       // safety margin (DPR=1 in this verifier), not a permissive edge tolerance.
       const bound={left:Math.min(...corners.map(p=>p.x))-1,right:Math.max(...corners.map(p=>p.x))+1,top:Math.min(...corners.map(p=>p.y))-1,bottom:Math.max(...corners.map(p=>p.y))+1};
-      if(intersects(bound))return false;
+      if(intersects(bound,insideSticky(e)?1:0))return false;
       boundedPseudos.push({element:label(e),pseudo,bound});
       return true;
     };
@@ -172,7 +178,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       const s=getComputedStyle(e);
       // A hidden host may have a visibility:visible pseudo or descendant.
       if(s.display==='none'||Number(s.opacity)===0)continue;
-      const ancestor=e.contains(root);
+      const ancestor=e.contains(root), stickyOwner=insideSticky(e), fringe=stickyOwner?1:0;
       for(const pseudo of ['::before','::after']){
         const ps=getComputedStyle(e,pseudo);
         if(!['none','normal'].includes(ps.content)&&ps.display!=='none'&&ps.visibility==='visible'&&Number(ps.opacity)!==0&&!clippedAway(e,ps)&&!boundedPseudoAway(e,ps,pseudo)) {
@@ -187,24 +193,24 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
         if(node.nodeType!==Node.TEXT_NODE||!node.textContent.trim())continue;
         const range=document.createRange();range.selectNodeContents(node);
         const inkMargin=2*(parseFloat(s.fontSize)||16);
-        for(const r of range.getClientRects())if(intersects({left:r.left-inkMargin,right:r.right+inkMargin,top:r.top-inkMargin,bottom:r.bottom+inkMargin}))issues.push({kind:'external-text-paint-near-footer',element:label(e)});
+        for(const r of range.getClientRects())if(intersects({left:r.left-inkMargin,right:r.right+inkMargin,top:r.top-inkMargin,bottom:r.bottom+inkMargin},fringe))issues.push({kind:'external-text-paint-near-footer',element:label(e)});
       }
       if(ancestor)continue;
       externalElements++;
       const box=shadowOutset(s.boxShadow),text=shadowOutset(s.textShadow);
-      if(box===null||text===null||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0)) {
+      if(box===null||text===null||(stickyOwner&&s.borderImageSource!=='none')||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0)) {
         issues.push({kind:'unbounded-external-paint',element:label(e)});continue;
       }
       const outline=s.outlineStyle==='none'?0:Math.max(0,parseFloat(s.outlineWidth)||0)+Math.max(0,parseFloat(s.outlineOffset)||0);
       const outset=Math.max(box,text,outline,parseFloat(s.webkitTextStrokeWidth)||0);
       for(const r of e.getClientRects()) {
-        if(intersects({left:r.left-outset,right:r.right+outset,top:r.top-outset,bottom:r.bottom+outset})) {
+        if(intersects({left:r.left-outset,right:r.right+outset,top:r.top-outset,bottom:r.bottom+outset},fringe)) {
           // A flow/sticky card's static box shadow is NOT masked or ignored.
           // Its owner and every flow/sticky ancestor must translate by the exact
           // permitted dy, with unchanged styles/sizes, in verifyScene below.
           // Only shadow overlap is eligible; its real border box must be outside.
-          const shadowOnly=!intersects(r)&&box>0&&text===0&&outline===0&&!(parseFloat(s.webkitTextStrokeWidth)||0)&&e instanceof HTMLElement&&normalFlow(e);
-          if(shadowOnly)flowShadows.push({element:label(e),boxShadow:s.boxShadow,borderRadius:s.borderRadius,width:r.width,relativeLeft:r.left-original.left,bottomGap:original.top-r.bottom,rect:{x:r.x,y:r.y,width:r.width,height:r.height}});
+          const shadowOnly=!intersects(r,fringe)&&box>0&&text===0&&outline===0&&!(parseFloat(s.webkitTextStrokeWidth)||0)&&e instanceof HTMLElement&&normalFlow(e);
+          if(shadowOnly)flowShadows.push({element:label(e),boxShadow:s.boxShadow,borderRadius:s.borderRadius,width:r.width,relativeLeft:r.left-original.left,bottomGap:original.top-r.bottom,stickyOwner,rect:{x:r.x,y:r.y,width:r.width,height:r.height}});
           else issues.push({kind:'external-paint-overlap',element:label(e)});
           break;
         }
@@ -219,14 +225,29 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
 async function snapshotScene(page) {
   return page.evaluateHandle(()=>[...document.querySelectorAll('*')].map(element=>{
     const s=getComputedStyle(element),r=element.getBoundingClientRect();
-    let normalFlow=true;for(let p=element;p;p=p.parentElement){const st=getComputedStyle(p);if(!['static','relative','sticky'].includes(st.position)||st.transform!=='none'||st.perspective!=='none'||(st.translate&&st.translate!=='none')||(st.rotate&&st.rotate!=='none')||(st.scale&&st.scale!=='none'))normalFlow=false;}
-    return {element,normalFlow,text:element.textContent,style:Object.fromEntries([...s].map(k=>[k,s.getPropertyValue(k)])),rect:{x:r.x+scrollX,y:r.y+scrollY,vx:r.x,vy:r.y,width:r.width,height:r.height},hasBox:element.getClientRects().length>0};
+    let normalFlow=true,stickyRoot=null;
+    for(let p=element;p;p=p.parentElement){const st=getComputedStyle(p);if(st.position==='sticky')stickyRoot=p;if(!['static','relative','sticky'].includes(st.position)||st.transform!=='none'||st.perspective!=='none'||(st.translate&&st.translate!=='none')||(st.rotate&&st.rotate!=='none')||(st.scale&&st.scale!=='none'))normalFlow=false;}
+    return {element,normalFlow,stickyRoot,text:element.textContent,style:Object.fromEntries([...s].map(k=>[k,s.getPropertyValue(k)])),rect:{x:r.x+scrollX,y:r.y+scrollY,vx:r.x,vy:r.y,width:r.width,height:r.height},hasBox:element.getClientRects().length>0};
   }));
 }
-async function verifyScene(page,scene,dy) {
-  return page.evaluate(({scene,dy})=>{
+async function verifyScene(page,scene,dy,allowStationarySticky=false) {
+  return page.evaluate(({scene,dy,allowStationarySticky})=>{
     const near=(a,b)=>Math.abs(a-b)<1e-6,issues=[];
     if(document.querySelectorAll('*').length!==scene.length)return ['DOM inventory changed'];
+    // A sticky subtree may stay in the viewport while the document moves.
+    // Every member must be rigid in that same coordinate system. Independent
+    // paint proof before and after the shift is required by the caller.
+    const stationaryGroups=new Map();
+    if(allowStationarySticky&&dy!==0)for(const old of scene){
+      if(!old.stickyRoot)continue;
+      const e=old.element,r=e.getBoundingClientRect(),a=old.rect;
+      const supported=e.isConnected&&old.normalFlow
+        && !e.shadowRoot && !String(e.tagName).includes('-')
+        && !['IMG','VIDEO','AUDIO','CANVAS','IFRAME','OBJECT','EMBED','SVG'].includes(String(e.tagName).toUpperCase());
+      const exact=!old.hasBox?e.getClientRects().length===0:
+        near(r.x,a.vx)&&near(r.y,a.vy)&&near(r.width,a.width)&&near(r.height,a.height);
+      stationaryGroups.set(old.stickyRoot,(stationaryGroups.get(old.stickyRoot)??true)&&supported&&exact);
+    }
     for(const old of scene){
       const e=old.element;if(!e.isConnected){issues.push('Element removed');continue;}
       if(e.textContent!==old.text)issues.push(e.tagName+' text changed');
@@ -240,11 +261,12 @@ async function verifyScene(page,scene,dy) {
       if(!near(r.width,a.width)||!(near(r.height,a.height)||(ancestor&&near(r.height,a.height+dy))))issues.push(e.tagName+' size changed');
       if(!near(r.x+scrollX,a.x))issues.push(e.tagName+' horizontal position changed');
       const moved=near(r.y+scrollY,a.y+dy),stationary=near(r.y+scrollY,a.y)||near(r.y,a.vy);
-      if(old.normalFlow&&!ancestor&&!moved)issues.push(e.tagName+' normal flow did not move by exact dy');
-      if(!moved&&!stationary)issues.push(e.tagName+' did not translate rigidly');
+      const provenSticky=stationaryGroups.get(old.stickyRoot)===true;
+      if(old.normalFlow&&!ancestor&&!moved&&!provenSticky)issues.push(e.tagName+' normal flow did not move by exact dy');
+      if(!moved&&!stationary&&!provenSticky)issues.push(e.tagName+' did not translate rigidly');
     }
     return issues.slice(0,20);
-  },{scene,dy});
+  },{scene,dy,allowStationarySticky});
 }
 
 export async function capturePhaseStableFooter(page, options={}) {
@@ -270,10 +292,15 @@ export async function capturePhaseStableFooter(page, options={}) {
   });
   let bytes,failure,canonicalOverlay;
   try {
-    const sceneIssues=await verifyScene(page,scene,saved.dy);
-    if(sceneIssues.length)throw Error('Page paint changed: '+sceneIssues.join('; '));
     eligibility.after=await assertIndependentFooter(page,selector,Boolean(overlay));
-    eligibility.flowShadowProof='all-normal-flow-elements-exact-dy-and-styles-sizes-unchanged';
+    // Ordinary moving shadows still participate in both pixels and the
+    // structural contract. A sticky shadow touching either crop is never
+    // removed/masked or admitted via the stationary alternative.
+    const allowStationarySticky=!eligibility.flowShadows.some(s=>s.stickyOwner)
+      &&!eligibility.after.flowShadows.some(s=>s.stickyOwner);
+    const sceneIssues=await verifyScene(page,scene,saved.dy,allowStationarySticky);
+    if(sceneIssues.length)throw Error('Page paint changed: '+sceneIssues.join('; '));
+    eligibility.flowShadowProof='paint-participants-move-exact-dy-styles-sizes-unchanged';
     const shifted=await shellContract(page,selector);
     if(shifted.html!==original.html)throw Error('Footer DOM changed during capture');
     if(shifted.width!==original.width||shifted.height!==original.height||JSON.stringify(shifted.nodes.map(n=>n.rect))!==JSON.stringify(original.nodes.map(n=>n.rect)))throw Error('Phase stabilization changed footer layout');

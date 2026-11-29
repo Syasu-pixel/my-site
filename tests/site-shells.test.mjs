@@ -101,23 +101,24 @@ test('raster provenance requires a single unopposed flag and exact environment',
   }
   const viewports={mobile:{width:390,height:844}};
   const actual=shellCaptureEnvironment({version:()=> '140.0.7339.16'},viewports);
-  assert.equal(actual.captureVersion,6);
+  assert.equal(actual.captureVersion,7);
   assert.equal(actual.textRasterization,'grayscale-lcd-disabled');
   assert.equal(actual.pixelThreshold,0.1);
   assert.equal(actual.includeAntialiasing,false);
   assert.doesNotThrow(()=>assertCompatibleCaptureEnvironment(actual,structuredClone(actual)));
-  for(const mismatch of [{captureVersion:5},{textRasterization:'default'},{browser:'different'},{arch:'different'},{pixelThreshold:.2}]){
+  for(const mismatch of [{captureVersion:5},{captureVersion:6},{textRasterization:'default'},{browser:'different'},{arch:'different'},{pixelThreshold:.2}]){
     assert.throws(()=>assertCompatibleCaptureEnvironment(actual,{...actual,...mismatch}),/Baseline\/candidate environments differ/);
   }
 });
 
-test('proposal image capture rejects pre-v6 or different-mode baseline before launching',async()=>{
+test('proposal image capture rejects pre-v7 or different-mode baseline before launching',async()=>{
   const dir=await mkdtemp(resolve(root,'shell-raster-test-'));
   try {
     await writeFile(resolve(dir,'proposal.json'),JSON.stringify({pages:[]}));
     for(const environment of [
       {captureVersion:5},
-      {captureVersion:6,textRasterization:'default'}
+      {captureVersion:6,textRasterization:'grayscale-lcd-disabled'},
+      {captureVersion:7,textRasterization:'default'}
     ]){
       await writeFile(resolve(dir,'baseline.json'),JSON.stringify({environment}));
       const result=spawnSync(process.execPath,[resolve(root,'scripts/capture-site-shell-ui.mjs'),dir,resolve(dir,'out'),dir],{encoding:'utf8',timeout:5000});

@@ -101,7 +101,7 @@ test('complete visual audit rejects defects and preserves the positive control',
  };
  const initial=run('baseline',base);assert.equal(initial.status,0,initial.stderr+initial.stdout);
  const manifest=JSON.parse(readFileSync(join(out,'baseline.json'),'utf8'));
- assert.equal(manifest.environment.captureVersion,6);
+ assert.equal(manifest.environment.captureVersion,7);
  assert.equal(manifest.environment.textRasterization,'grayscale-lcd-disabled');
  assert.equal(manifest.environment.pixelThreshold,0.1);
  assert.equal(manifest.environment.includeAntialiasing,false);

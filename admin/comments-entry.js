@@ -10,18 +10,26 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
 (async()=>{
  if(!window.supabase?.createClient){showUnavailable();return;}
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- let invalidated=false;
- sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){invalidated=true;goLogin();}});
+ let invalidated=false, moderation=null, loadedUserId=null;
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){invalidated=true;moderation?.clear();goLogin();return;}
+  if(loadedUserId&&session?.user?.id&&session.user.id!==loadedUserId){
+   invalidated=true;moderation?.clear();showUnavailable();
+  }
+ });
  const {data,error}=await sb.auth.getSession();
  if(invalidated)return;
  if(error){showUnavailable();return;}
  if(!data?.session){goLogin();return;}
  const verified=await sb.auth.getUser();
  if(invalidated)return;
- if(verified.error||!verified.data?.user||verified.data.user.is_anonymous){showUnavailable();return;}
+ if(verified.error||!verified.data?.user||verified.data.user.is_anonymous!==false||verified.data.user.id!==data.session.user?.id){showUnavailable();return;}
+ loadedUserId=verified.data.user.id;
  document.getElementById('commentLogout').addEventListener('click',async()=>{
-  const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated)goLogin();
+  const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){invalidated=true;moderation?.clear();goLogin();}
  });
+ const intakeState=document.getElementById('commentIntakeState'),queueState=document.getElementById('commentQueueState');
+ statusLine.hidden=true;shell.hidden=false;
  const canaryButton=document.getElementById('commentCheckConnection'),canaryStatus=document.getElementById('commentCheckResult');
  if(canaryButton&&canaryStatus){
   let busy=false;
@@ -40,9 +48,42 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
     const r=await response.json();
     if(invalidated||r?.ready!==true||r?.intake!=='closed')throw Error('unavailable');
     canaryStatus.textContent='本番の保存先に接続できました。投稿受付は停止中です。';
-   }catch{if(!invalidated)canaryStatus.textContent='接続を確認できませんでした。投稿受付は停止中です。';}
+    if(intakeState)intakeState.textContent='停止中';
+   }catch{if(!invalidated)canaryStatus.textContent='このボタンでは受付状況を確認できませんでした。';}
    finally{clearTimeout(timer);busy=false;if(!invalidated)canaryButton.disabled=false;}
   });
  }
- statusLine.hidden=true;shell.hidden=false;
+ // Local integration candidate. No mount unless the current account and a real D1
+ // operator-only list read succeed. Keep the old closed connection button independent.
+ const queue=document.getElementById('commentModeration');
+ if(queue&&!invalidated){
+  const status=queue.querySelector('[data-comments-status]');
+  try{
+   const {makeClient,mountDashboard}=await import('./dashboard-client.mjs');
+   const getToken=async()=>{
+    const [{data:s,error:e1},{data:u,error:e2}]=await Promise.all([sb.auth.getSession(),sb.auth.getUser()]);
+    if(invalidated||e1||e2||u?.user?.is_anonymous!==false||u.user.id!==verified.data.user.id||s?.session?.user?.id!==u.user.id)return null;
+    return typeof s.session.access_token==='string'?s.session.access_token:null;
+   };
+   const client=makeClient({getToken,apiOrigin:'https://comments.denkicontrol.com',fetcher:async (url,options)=>{
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+    try{
+     const r=await fetch(url,{...options,signal:ctrl.signal,mode:'cors',referrerPolicy:'no-referrer'});
+     if(invalidated||r.url!==url||r.redirected||!(r.headers.get('content-type')??'').toLowerCase().startsWith('application/json'))throw new Error('コメント管理に接続できません。');
+     return r;
+    }finally{clearTimeout(timer);}
+   }});
+   const first=await client.listPage('pending');
+   if(invalidated)return;
+   if(!Array.isArray(first?.rows)||first.next&&first.next!==first.rows.at(-1)?.id)throw new Error('コメント管理に接続できません。');
+   let firstPage=first;
+   moderation=mountDashboard({root:queue,client:{
+    listPage:(state,after)=>{if(firstPage&&state==='pending'&&!after){const page=firstPage;firstPage=null;return Promise.resolve(page);}return client.listPage(state,after);},
+    apply:client.apply
+   }});
+   await moderation.refresh();
+   if(!invalidated&&queueState)queueState.textContent='接続済み';
+  }catch{if(!invalidated)status.textContent='コメント一覧はまだ利用できません。';}
+ }
+ if(!invalidated){statusLine.hidden=true;shell.hidden=false;}
 })().catch(showUnavailable);

@@ -70,7 +70,7 @@ if (not comment_markup.startswith('<aside hidden data-article-comments-slot><tem
     or sum(n.tag=='form' and n.attrs.get('method')=='post' and bool(n.ancestor(lambda a:a.tag=='template')) for n in comment_nodes)!=1
     or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs for n in comment_nodes)
     or any(n.tag in {'form','input','textarea','button'} and not n.ancestor(lambda a:a.tag=='template') for n in comment_nodes)
-    or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=['/privacy-policy/#article-comments']):
+    or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=['/privacy-policy/']):
  raise ValueError('Comment controls must remain in a hidden template with only the reviewed policy link')
 def strip_checked_comments(page, old, new):
  if comment_marker.search(old):raise ValueError('Unexpected comment component in source: '+page)

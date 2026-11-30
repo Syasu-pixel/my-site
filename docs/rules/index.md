@@ -222,6 +222,16 @@
 | [docs/reference-notes/ratchet-wrench.md](../reference-notes/ratchet-wrench.md) — ラチェットレンチの選び方：公式資料確認メモ | 既存記事「ラチェットレンチの選び方：公式資料確認メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/safety-door-switch-interlock-basic.md](../reference-notes/safety-door-switch-interlock-basic.md) — 安全ドアスイッチ：確認した一次資料 | 既存記事「安全ドアスイッチ：確認した一次資料」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/air-breaker-basic.md](../reference-notes/air-breaker-basic.md) — エアブレーカー（低圧気中遮断器・ACB）の参照メモ | 既存記事「エアブレーカー（低圧気中遮断器・ACB）の参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/electrical-drawing-basic.md](../reference-notes/electrical-drawing-basic.md) — electrical-drawing-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gx-works3-device-monitor-basic.md](../reference-notes/gx-works3-device-monitor-basic.md) — gx-works3-device-monitor-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ladder-and-or-basic.md](../reference-notes/ladder-and-or-basic.md) — ladder-and-or-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/single-phase-three-phase-basic.md](../reference-notes/single-phase-three-phase-basic.md) — 記事別確認メモ：単相と三相の違い | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/voltage-current-resistance-basic.md](../reference-notes/voltage-current-resistance-basic.md) — 記事別確認メモ：電圧・電流・抵抗 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ac-dc-basic.md](../reference-notes/ac-dc-basic.md) — ac-dc-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gxw3-add-sub-instruction-basic.md](../reference-notes/gxw3-add-sub-instruction-basic.md) — GX Works3 ADD・SUBの根拠メモ（日本語既存記事の非公開プレビュー候補） | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/hydraulic-punch.md](../reference-notes/hydraulic-punch.md) — hydraulic-punch 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/lamp-indicator-circuit-basic.md](../reference-notes/lamp-indicator-circuit-basic.md) — ランプ表示回路 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/pliers.md](../reference-notes/pliers.md) — 電気工事のペンチ・プライヤー | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
 
 ## 履歴・参考
 

@@ -14,14 +14,14 @@
   <meta property="og:title" content="ラダーのAND・OR回路とは？直列・並列の考え方を初心者向けに整理">
   <meta property="og:description" content="ラダーの直列と並列を、AND条件・OR条件として初心者向けに整理します。">
   <meta property="og:url" content="https://denkicontrol.com/articles/ladder-and-or-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/ladder-and-or-basic/ladder-and-or-basic-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/ladder-and-or-basic/ladder-and-or-basic-ogp-editorial-r2.webp">
   <meta property="og:site_name" content="電気と制御の実務メモ">
   <meta property="og:locale" content="ja_JP">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ラダーのAND・OR回路とは？直列・並列の考え方">
   <meta name="twitter:description" content="ラダーの直列はAND、並列はORとして考える入口を整理します。">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/ladder-and-or-basic/ladder-and-or-basic-ogp.png">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/ladder-and-or-basic/ladder-and-or-basic-ogp-editorial-r2.webp">
 
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/common/site-logo-dcl-16.png">
@@ -37,7 +37,7 @@
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth;scroll-padding-top:100px}
-    body{margin:0;min-width:320px;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Arial,sans-serif;color:var(--text);background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%);line-height:1.8;padding-top:var(--header-h);overflow-wrap:break-word;word-break:break-word}
+    body{margin:0;min-width:0;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Arial,sans-serif;color:var(--text);background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%);line-height:1.8;padding-top:var(--header-h);overflow-wrap:break-word;word-break:break-word}
     img{display:block;max-width:100%;height:auto}a{color:var(--blue-deep);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}.container{width:min(1180px,calc(100% - 28px));margin:0 auto}
     .site-header{position:fixed;top:0;left:0;width:100%;z-index:999;padding:10px 12px;background:#fff!important;border-bottom:1px solid rgba(203,219,235,.9);box-shadow:0 10px 24px rgba(15,23,42,.06)}
     .site-header-inner{width:min(100%,var(--container));margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -46,7 +46,7 @@
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.header-search{position:relative;flex:0 0 220px;min-height:42px;border-radius:999px;border:1px solid var(--line-header);background:#fff;color:var(--muted-2);box-shadow:var(--shadow-soft)}.search-box{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px}.search-box-input{width:100%;min-width:0;border:none;outline:none;background:transparent;font-size:12px;color:#334155;font-weight:700}.search-box-button{border:none;background:transparent;color:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.header-search-icon{width:16px;height:16px;border:2px solid #1f2937;border-radius:50%;position:relative;flex:0 0 auto}.header-search-icon::after{content:"";position:absolute;width:7px;height:2px;background:#1f2937;border-radius:999px;right:-5px;bottom:-2px;transform:rotate(45deg)}.search-box-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,92vw);max-height:min(72vh,640px);overflow-y:auto;background:#fff;border:1px solid #dbe7f3;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.12);padding:8px 8px 10px;z-index:1200}.search-box-results{list-style:none;margin:0;padding:0;display:grid;gap:6px}.search-box-empty{margin:0;padding:14px 10px;text-align:center;color:#64748b;font-size:12px;font-weight:700}
     .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 14px;color:var(--muted);font-size:12px;font-weight:800}
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:400px;isolation:isolate}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero.png") right center/auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}.article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.76) 0%,rgba(255,255,255,.54) 38%,rgba(255,255,255,.22) 64%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero-editorial-r2.webp") right center/auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}.article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.76) 0%,rgba(255,255,255,.54) 38%,rgba(255,255,255,.22) 64%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
     .article-hero-copy{width:min(100%,620px);min-height:400px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}.hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}h1{margin:0 0 14px;font-size:40px;line-height:1.22;letter-spacing:.01em}.hero-lead{margin:0;max-width:38ch;font-size:15px;color:#334155}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:900;line-height:1.4;text-decoration:none;border:1px solid transparent}.btn:hover{text-decoration:none}.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 12px 24px rgba(37,99,235,.18)}.btn-secondary{background:#fff;color:var(--text);border-color:#d3dfec}
     .top-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 22px}.summary-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:var(--shadow)}.summary-card h2{margin:0 0 12px;font-size:18px;line-height:1.4}.summary-card ul{margin:0;padding-left:18px}.summary-card li{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.7}.summary-card--fit h2{color:#0f766e}.summary-card--notyet h2{color:#b45309}.summary-card--conclusion h2{color:var(--blue-deep)}
     .mini-toc-card{margin:0 0 22px;padding:22px 20px 16px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:var(--shadow)}.mini-toc-card h2{margin:0 0 14px;font-size:17px;line-height:1.5}.mini-toc{display:flex;flex-wrap:wrap;gap:10px}.mini-toc a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:#f8fbff;border:1px solid #cfdded;color:var(--blue-deep);font-size:13px;font-weight:900;text-decoration:none}.mini-toc a:hover{background:#eef4ff;border-color:#b8cde7}
@@ -58,12 +58,13 @@
     .check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.check-item{background:#f8fbff;border:1px solid #d7e4f3;border-radius:20px;padding:16px}.check-item h3{margin:0 0 8px;font-size:16px}.check-item p{margin:0;font-size:14px;color:var(--muted)}.check-item--important{background:#eff6ff;border-color:#bfdbfe}.check-item--field{background:#ecfdf3;border-color:#bbf7d0}.check-item--warning{background:#fff7e8;border-color:#f7dba2}.check-item--purple{background:#f5f0ff;border-color:#ddc9ff}
     .table-wrap{overflow:auto;margin:18px 0 6px;border:1px solid var(--line);border-radius:18px}table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}th,td{padding:13px 14px;border-bottom:1px solid #dfe8f2;text-align:left;vertical-align:top;font-size:14px;line-height:1.7}th{background:#f8fbff;color:#0f172a;font-weight:900;white-space:nowrap}tr:last-child td{border-bottom:none}td.cell-blue{background:#eff6ff;font-weight:900;color:#1e3a8a}td.cell-green{background:#ecfdf3;font-weight:900;color:#166534}td.cell-purple{background:#f5f0ff;font-weight:900;color:#5b21b6}td.cell-orange{background:#fff7e8;font-weight:900;color:#92400e}
     .side-card h3{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #dbe6f1;font-size:16px}.side-card ul{margin:0;padding-left:18px}.side-card li{margin:9px 0 0;font-size:14px}.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}.related-card{display:block;background:#f8fbff;border:1px solid #d7e4f3;border-radius:20px;padding:16px;color:var(--text);text-decoration:none}.related-card:hover{text-decoration:none;border-color:#bfd4ec;background:#fbfdff}.related-card h3{margin:0 0 8px;font-size:16px;color:var(--blue-deep)}.related-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.75}.article-footer-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.site-footer{padding:26px 0 36px;border-top:1px solid #dbe7f3;color:var(--muted);text-align:center;font-size:12px;font-weight:700}
+    .andor-truth table{min-width:0;table-layout:fixed;background:var(--card)}.andor-truth th,.andor-truth td{padding:9px 3px;text-align:center;white-space:normal;word-break:normal;border-color:var(--line);color:var(--text)}.andor-truth th{background:var(--bg)}.andor-truth td:last-child,.andor-truth td:nth-child(3){font-weight:700}.andor-truth tr:last-child td{border-bottom:0}
     .support-card{border-color:#dbeafe}.support-card-title{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #dbeafe;font-size:15px;font-weight:900;color:#1e3a8a}.support-card-text{margin:0;font-size:13px;color:#334155}.support-card-actions{margin-top:12px;display:grid;gap:8px}.support-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:8px 10px;border-radius:12px;border:1px solid #cbdcf2;font-size:12px;font-weight:900;text-align:center;text-decoration:none}.support-link--coffee{border-color:#facc15;color:#854d0e;background:#fff3bf}.support-link--paypal{border-color:#93c5fd;color:#0b5cad;background:#eaf3ff}
     @media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)}.side-rail{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.language-menu-current{display:none}.language-menu-button{width:38px;min-width:38px;padding:0}.language-menu-panel{right:0;width:210px}}
     @media(max-width:980px){.brand-sub{display:none!important}.brand-title{white-space:nowrap}.header-search{flex:0 0 180px}}
-    @media(max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero.png") right -34px bottom -14px/162% auto no-repeat;opacity:.2}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:32ch}.top-summary{grid-template-columns:1fr}.side-rail{grid-template-columns:1fr}.related-grid{grid-template-columns:1fr}.check-grid{grid-template-columns:1fr}.section-card{padding:22px}.talk-avatar{flex-basis:72px;width:72px}.talk-avatar img{width:66px}}
-    @media(min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero.png") right center/auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.summary-card{padding:20px 18px}.summary-card h2{font-size:17px}.summary-card li{font-size:13px}.side-rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:640px){:root{--header-h:66px}html{scroll-padding-top:82px}.site-header{padding:7px 8px}.site-header-inner{gap:6px}.brand{gap:7px}.brand-logo{height:36px}.brand-title{font-size:13px}.brand-sub{display:none}.language-menu-button{width:34px;min-width:34px;min-height:34px}.header-search{flex:0 1 138px;min-height:36px}.search-box{padding:0 9px;gap:6px}.search-box-input{font-size:11px}.header-search-icon{width:14px;height:14px}.search-box-panel{right:-48px;width:min(340px,94vw)}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero.png") right -46px bottom -20px/178% auto no-repeat;opacity:.14}.container{width:min(100%,calc(100% - 20px))}.section-card h2{font-size:20px}.section-card p,.talk-bubble p,.simple-list li,.number-list li{font-size:14px}.talk-row,.talk-row--right{flex-direction:column;gap:8px}.talk-avatar{width:64px;flex-basis:auto}.talk-row--right .talk-avatar{align-self:flex-end}.talk-avatar img{width:60px}}
+    @media(max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero-editorial-r2.webp") right -34px bottom -14px/162% auto no-repeat;opacity:.2}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:32ch}.top-summary{grid-template-columns:1fr}.side-rail{grid-template-columns:1fr}.related-grid{grid-template-columns:1fr}.check-grid{grid-template-columns:1fr}.section-card{padding:22px}.talk-avatar{flex-basis:72px;width:72px}.talk-avatar img{width:66px}}
+    @media(min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero-editorial-r2.webp") right center/auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.summary-card{padding:20px 18px}.summary-card h2{font-size:17px}.summary-card li{font-size:13px}.side-rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:640px){:root{--header-h:66px}html{scroll-padding-top:82px}.site-header{padding:7px 8px}.site-header-inner{gap:6px}.brand{gap:7px}.brand-logo{height:36px}.brand-title{font-size:13px}.brand-sub{display:none}.language-menu-button{width:34px;min-width:34px;min-height:34px}.header-search{flex:0 1 138px;min-height:36px}.search-box{padding:0 9px;gap:6px}.search-box-input{font-size:11px}.header-search-icon{width:14px;height:14px}.search-box-panel{right:-48px;width:min(340px,94vw)}.article-hero::before{background:url("../assets/images/ladder-and-or-basic/ladder-and-or-basic-hero-editorial-r2.webp") right -46px bottom -20px/178% auto no-repeat;opacity:.14}.container{width:min(100%,calc(100% - 20px))}.section-card h2{font-size:20px}.section-card p,.talk-bubble p,.simple-list li,.number-list li{font-size:14px}.talk-row,.talk-row--right{flex-direction:column;gap:8px}.talk-avatar{width:64px;flex-basis:auto}.talk-row--right .talk-avatar{align-self:flex-end}.talk-avatar img{width:60px}}
   </style>
 </head>
 
@@ -153,7 +154,7 @@
         <ul>
           <li>直列は、条件を全部満たすANDとして考えると分かりやすいです。</li>
           <li>並列は、どれか1つ満たせばよいORとして考えると分かりやすいです。</li>
-          <li>現場では、起動許可・停止条件・安全条件を読む時によく使います。</li>
+          <li>ORは両方が成立しても成立します。まず接点の成立を確認し、機器が実際に動くかとは分けて読みます。</li>
         </ul>
       </section>
     </section>
@@ -176,8 +177,7 @@
         <section class="section-card" id="conclusion">
           <h2>1. 先に結論</h2>
           <p>
-            ラダーのAND・OR回路は、条件の組み合わせを読むための基本です。
-            直列に並んだ条件は「すべて成立したら次へ進む」、並列に分かれた条件は「どれか1つ成立したら次へ進む」と考えると理解しやすくなります。
+            ラダーでは、<strong>直列の接点はすべて成立するとAND</strong>、<strong>並列の枝は少なくとも1本が成立するとOR</strong>です。ORは「どちらか片方だけ」ではなく、両方成立しても成り立ちます。
           </p>
           <p>
             ただし、実際のPLCプログラムでは、接点の種類、否定条件、内部リレー、インターロック、自己保持などが組み合わさります。
@@ -187,15 +187,14 @@
           <div class="key-highlight">
             <h3>直列はAND、並列はORとして入口をつかむ</h3>
             <p>
-              「全部そろったら動く」がAND、「どれか1つで動く」がORです。
-              この考え方を持っておくと、起動条件や許可条件を追う時に迷いにくくなります。
+              「どの条件を通ればこの段が成立するか」を左から右へ追います。スイッチやセンサの信号、ラダー上の接点の成立、機器の実際の動作は別々に考えます。
             </p>
           </div>
 
           <div class="talk-thread">
             <div class="talk-row">
               <div class="talk-avatar">
-                <img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩">
+                <img src="../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt="先輩">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name talk-name--senpai">先輩</span>ラダーの直列と並列は、最初は電気図面よりも「条件の組み合わせ」として見ると分かりやすいよ。</p>
@@ -203,7 +202,7 @@
             </div>
             <div class="talk-row talk-row--right">
               <div class="talk-avatar">
-                <img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="新人">
+                <img src="../assets/images/guide-characters/dc-chibi-junior-20261130.webp" alt="新人">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name talk-name--kouhai">新人</span>直列は全部必要、並列はどれか1つでOK、という入口から見ればいいんですね。</p>
@@ -219,7 +218,7 @@
             ラダーでは、複数の接点が直列に並んでいる形として見ることが多いです。
           </p>
           <p>
-            たとえば、「運転ボタンがON」「非常停止が解除」「扉が閉じている」の3つがそろった時だけモーターを動かしたい場合、考え方としてはAND条件になります。
+            たとえば、学習用の表示で「判定データあり（M0）」と「判定OK（M1）」が両方そろったときにだけ「OK表示条件（M10）」を成立させるなら、M0とM1のa接点を直列に読みます。M0だけがONでも、M1の接点が不成立ならこの段は成立しません。
           </p>
 
           <figure class="article-figure">
@@ -230,11 +229,11 @@
           <div class="check-grid">
             <div class="check-item check-item--important">
               <h3>全部必要</h3>
-              <p>1つでも条件が欠けると、後ろの出力条件には進みにくいと考えます。</p>
+              <p>直列だけで構成した段は、1つでも接点が不成立なら成立しません。</p>
             </div>
             <div class="check-item check-item--field">
-              <h3>許可条件に多い</h3>
-              <p>自動運転許可、安全条件、原点確認、扉閉確認などでよく出ます。</p>
+              <h3>片方のONだけでは足りない</h3>
+              <p>M0がONでも、直列のM1がOFFなら、M10のコイルの条件は不成立です。</p>
             </div>
           </div>
         </section>
@@ -246,7 +245,7 @@
             ラダーでは、接点が並列に分かれている形として見ることが多いです。
           </p>
           <p>
-            たとえば、「手動ボタンでも動かす」「自動条件でも動かす」のように、複数の入口がある時はOR条件として整理できます。
+            たとえば、「記録Aに未確認あり（M2）」または「記録Bに未確認あり（M3）」で「確認マーク表示条件（M11）」を成立させる場合は、M2とM3のa接点の枝を並列に考えます。M2とM3が同時にONでも、通常のORならM11の条件は成立します。
           </p>
 
           <figure class="article-figure">
@@ -257,7 +256,7 @@
           <div class="field-highlight">
             <h3>複数の入口をまとめる時に使う</h3>
             <p>
-              手動運転、自動運転、別位置からの起動信号など、どれか1つの条件で同じ結果へ進めたい時にORの考え方が出てきます。
+              上の枝が不成立でも、下の枝が成立していれば合流後の条件は成立します。合流後にも接点が続く場合は、その直列条件も満たす必要があります。
             </p>
           </div>
         </section>
@@ -274,29 +273,18 @@
             <figcaption>直列は全部必要、並列はどれか1つで成立という違いを、見た目と条件の意味で整理します。</figcaption>
           </figure>
 
-          <div class="table-wrap">
-            <table>
+          <h3 id="andor-truth-title">a接点2つの状態を4パターンで比較</h3>
+          <p>同じ信号A・Bを使い、a接点だけでANDの段とORの段をそれぞれ作った例です。表の「成立」は、その段だけの条件が成り立つことを表します。</p>
+          <div class="table-wrap andor-truth">
+            <table aria-labelledby="andor-truth-title">
               <thead>
-                <tr>
-                  <th>見た目</th>
-                  <th>考え方</th>
-                  <th>成立する条件</th>
-                  <th>現場での例</th>
-                </tr>
+                <tr><th scope="col">信号A</th><th scope="col">信号B</th><th scope="col">AND<br>（直列）</th><th scope="col">OR<br>（並列）</th></tr>
               </thead>
               <tbody>
-                <tr>
-                  <td class="cell-blue">直列</td>
-                  <td>AND条件</td>
-                  <td>すべての条件が成立する</td>
-                  <td>起動ボタンON、停止条件なし、安全扉閉などが全部そろう</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">並列</td>
-                  <td>OR条件</td>
-                  <td>どれか1つの条件が成立する</td>
-                  <td>手動ボタンまたは自動条件、どちらかで動作許可する</td>
-                </tr>
+                <tr><td>OFF</td><td>OFF</td><td>不成立</td><td>不成立</td></tr>
+                <tr><td>OFF</td><td>ON</td><td>不成立</td><td>成立</td></tr>
+                <tr><td>ON</td><td>OFF</td><td>不成立</td><td>成立</td></tr>
+                <tr><td>ON</td><td>ON</td><td>成立</td><td>成立</td></tr>
               </tbody>
             </table>
           </div>
@@ -306,22 +294,21 @@
           <h2>5. 現場では「どの条件で止まっているか」を追う</h2>
           <p>
             ラダーを現場で見る時は、AND条件なら「どの条件が欠けているか」、OR条件なら「どの入口から成立しているか」を確認します。
-            入力が入っているのに動かない時は、途中のAND条件のどこかで止まっていることがあります。
+            入力がONでも、直列につながる別の接点が不成立なら、その枝は成立しません。段全体が成立するかは、並列の別の枝や合流後の条件まで含めて確認します。
           </p>
           <p>
-            反対に、思わぬタイミングで動く時は、並列の別ルートから条件が成立している可能性もあります。
-            そのため、1本の線だけでなく、分岐している条件も含めて見ることが大切です。
+            反対に、ある接点が不成立なのに段全体が成立しているように見えたら、並列の別の枝を確認します。図の例では、上の枝は「AかつB」、下の枝は「C」です。合流までの条件は「（AかつB）またはC」なので、Aが不成立でもCが成立すれば、合流までは成立します。
           </p>
 
           <figure class="article-figure">
-            <img src="../assets/images/ladder-and-or-basic/ladder-and-or-basic-field-reading.png" alt="現場でAND条件とOR条件を確認するラダー読み取りの図" loading="lazy" decoding="async">
-            <figcaption>動かない時はAND条件の欠けを探し、意図せず動く時はOR条件の別ルートを確認します。</figcaption>
+            <img src="../assets/images/ladder-and-or-basic/and-or-branch-logic.svg" alt="上の枝にAとBのa接点を直列、下の枝にCのa接点を並列に置き、合流後に出力Yがあるラダーの模式図" loading="lazy" decoding="async">
+            <figcaption>図はa接点だけを使った例です。上の枝はAとBのAND、下の枝はC単独。下の枝が成立すると、上の枝が不成立でも合流までの条件は成立します。図の「出力Y」は論理の説明用で、実機の運転例ではありません。</figcaption>
           </figure>
 
           <ol class="number-list">
             <li><strong>まず出力条件を見る：</strong>どのYやMを動かしたいのかを確認します。</li>
-            <li><strong>AND条件を確認する：</strong>直列に並ぶ条件のうち、OFFになっているものがないか見ます。</li>
-            <li><strong>OR条件を確認する：</strong>並列ルートのどこから成立しているか見ます。</li>
+            <li><strong>AND条件を確認する：</strong>直列に並ぶ接点のうち、不成立の接点がないか見ます。b接点は対象ビットがOFFのときに成立するため、ビットのOFFをそのまま不成立とは読みません。</li>
+            <li><strong>OR条件を確認する：</strong>並列ルートのどこから合流点まで成立しているかを確認し、合流後にも直列条件があれば続けて確認します。</li>
             <li><strong>コメントと図面を合わせる：</strong>デバイス番号だけでなく、何の信号かを確認します。</li>
           </ol>
         </section>
@@ -336,11 +323,11 @@
           <div class="check-grid">
             <div class="check-item check-item--warning">
               <h3>並列なら全部ONではない</h3>
-              <p>並列は、どれか1つのルートが成立すればよい場合があります。全部ONが必要とは限りません。</p>
+              <p>並列の合流点は、少なくとも1本の枝が成立すれば成立します。複数の枝が同時に成立してもORは成立します。</p>
             </div>
             <div class="check-item check-item--purple">
               <h3>b接点で逆になることがある</h3>
-              <p>停止ボタンや異常条件では、接点の考え方が逆に見えることがあります。接点の種類も確認します。</p>
+              <p>ラダーのa接点は対象ビットがONのとき、b接点はOFFのときに成立します。ビットのON/OFFと、実物のスイッチが押されているかは同じ意味とは限りません。</p>
             </div>
             <div class="check-item check-item--important">
               <h3>安全条件は自己判断しない</h3>
@@ -355,8 +342,7 @@
           <div class="danger-box">
             <h3>安全回路の設計判断には使わない</h3>
             <p>
-              この記事はラダーを読むための基礎整理です。
-              安全回路、非常停止、インターロック設計は、規格、仕様書、メーカー資料、社内基準に従って判断してください。
+              記事の例は内部リレーを使った論理の学習用です。読取りと実機の動作・改変は別です。安全回路、非常停止、インターロック設計は、規格、仕様書、メーカー資料、社内基準に従って判断してください。
             </p>
           </div>
         </section>
@@ -375,6 +361,11 @@
             <li>OR条件では、どのルートから成立しているかを見る</li>
             <li>安全条件や実機動作は、図面・仕様書・社内ルールと合わせて確認する</li>
           </ul>
+
+          <h3>メーカー公式資料</h3>
+          <p class="article-updated">最終内容更新：<time datetime="2026-11-30">2026年11月30日</time></p>
+          <p class="source-checked-date">公式資料確認日：<time datetime="2026-11-30">2026年11月30日</time></p>
+          <p><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801aa.pdf">三菱電機 MELSEC iQ-F FX5 プログラミングマニュアル（命令／汎用FUN／汎用FB編・英語版、PDF）</a> 第6章 6.1「接点命令」で、a接点／b接点の評価と直列・並列接続の扱いを確認しました。命令表記や対応範囲は、使用するCPUの資料を確認してください。</p>
 
           <div class="article-footer-nav">
             <a class="btn btn-secondary" href="../categories/control-basics.html">制御の基礎一覧へ戻る</a>

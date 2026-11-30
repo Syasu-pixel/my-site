@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GX Works3のADD・SUB命令とは？数値を足す・引く基本</title>
-  <meta name="description" content="GX Works3で使うADD・SUB命令の基本を初心者向けに整理。Dレジスタや定数を足す・引く考え方、計算元と結果の格納先、ADDP/SUBPとの違い、うまく動かない時の確認ポイントまで現場目線で解説します。">
+  <meta name="description" content="GX Works3・MELSEC iQ-F（FX5）のADD/SUBを、オペランド3つの読み方、毎スキャンと立上りの違い、シミュレーション用の数値例で解説。">
   <link rel="canonical" href="https://denkicontrol.com/articles/gxw3-add-sub-instruction-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/gxw3-add-sub-instruction-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/gxw3-add-sub-instruction-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/gxw3-add-sub-instruction-basic.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="GX Works3のADD・SUB命令とは？数値を足す・引く基本">
-  <meta property="og:description" content="ADD/SUBの「計算して結果を入れる」考え方、計算元と格納先の読み方を初心者向けに整理します。">
+  <meta property="og:description" content="GX Works3・MELSEC iQ-F（FX5）のADD/SUBを、オペランド3つの読み方、毎スキャンと立上りの違い、シミュレーション用の数値例で解説。">
   <meta property="og:url" content="https://denkicontrol.com/articles/gxw3-add-sub-instruction-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-ogp-editorial-r2.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GX Works3のADD・SUB命令とは？数値を足す・引く基本">
-  <meta name="twitter:description" content="ADD/SUBの「計算して結果を入れる」考え方、計算元と格納先の読み方を初心者向けに整理します。">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-ogp.png">
+  <meta name="twitter:description" content="GX Works3・MELSEC iQ-F（FX5）のADD/SUBを、オペランド3つの読み方、毎スキャンと立上りの違い、シミュレーション用の数値例で解説。">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-ogp-editorial-r2.webp">
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/common/site-logo-dcl-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/common/site-logo-dcl-32.png">
@@ -95,7 +95,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero.png") right center / auto 100% no-repeat;
+      background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero-editorial-r2.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -641,7 +641,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero-editorial-r2.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
       .article-hero::after{
@@ -686,7 +686,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero.png") right center / auto 92% no-repeat;
+        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero-editorial-r2.webp") right center / auto 92% no-repeat;
         opacity:.24;
       }
       .article-hero::after{
@@ -732,7 +732,7 @@
     }
     @media (max-width:640px){
       .article-hero::before{
-        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero.png") right -46px bottom -20px / 178% auto no-repeat;
+        background:url("../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-hero-editorial-r2.webp") right -46px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       .article-hero::after{
@@ -1465,23 +1465,61 @@ body{
     <nav class="breadcrumb" aria-label="パンくず">
       <a href="../index.html">ホーム</a><span>›</span><a href="../categories/circuit-basics.html">回路の基礎</a><span>›</span><span>GX Works3のADD・SUB命令とは？数値を足す・引く基本</span>
     </nav>
-    <section class="article-hero" aria-labelledby="page-title"><div class="article-hero-copy"><span class="hero-label">回路の基礎</span><h1 id="page-title">GX Works3のADD・SUB命令とは？<br>数値を足す・引く基本</h1><p class="hero-lead">ADD/SUBを「計算して結果を入れる」と読むコツを中心に、計算元・結果格納先・実行条件の見方を現場目線で整理します。</p><div class="hero-actions"><a class="btn btn-primary" href="#conclusion">先に結論</a><a class="btn btn-secondary" href="#checkpoints">確認手順を見る</a></div></div></section>
-    <section class="top-summary" aria-label="記事の導入まとめ"><section class="summary-card summary-card--fit"><h2>向いている人</h2><ul><li>GX Works3でADD/SUB命令の読み方を覚えたい人</li><li>Dレジスタの値を増減させる場面で迷いやすい人</li><li>毎スキャン計算の注意点を現場目線で知りたい人</li></ul></section><section class="summary-card summary-card--notyet"><h2>今回は深掘りしない範囲</h2><ul><li>ADDP / SUBPの厳密仕様の深掘り</li><li>32ビット演算・_U付き命令の詳細設計</li><li>桁あふれフラグやCPU差分の完全網羅</li></ul></section><section class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>ADD/SUBは<span class="mark">数値を計算して結果を格納する命令</span></li><li>初心者は<span class="mark">どの値同士を計算し、結果がどこへ入るか</span>を読む</li><li>まずは<span class="mark">実行条件・計算元・結果格納先・上書き</span>を追う</li></ul></section></section>
+    <section class="article-hero" aria-labelledby="page-title"><div class="article-hero-copy"><span class="hero-label">回路の基礎</span><h1 id="page-title">GX Works3のADD・SUB命令とは？<br>数値を足す・引く基本</h1><p class="hero-lead">GX Works3でMELSEC iQ-F（FX5）のラダーを読むときは、ADDは足す、SUBは「左の値から右の値を引く」。どちらも、最後に書かれたデバイスへ結果を入れます。Pの有無で実行タイミングが変わります。</p><div class="hero-actions"><a class="btn btn-primary" href="#conclusion">先に結論</a><a class="btn btn-secondary" href="#checkpoints">確認手順を見る</a></div></div></section>
+    <section class="top-summary" aria-label="記事の導入まとめ"><section class="summary-card summary-card--fit"><h2>向いている人</h2><ul><li>GX Works3でADD/SUB命令の読み方を覚えたい人</li><li>Dレジスタの値を増減させる場面で迷いやすい人</li><li>毎スキャン計算の注意点を現場目線で知りたい人</li></ul></section><section class="summary-card summary-card--notyet"><h2>今回は深掘りしない範囲</h2><ul><li>実設備のプログラム変更手順</li><li>32ビット演算・_U付き命令の詳細設計</li><li>桁あふれフラグやCPU差分の完全網羅</li></ul></section><section class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>ADD/SUBは<span class="mark">数値を計算して結果を格納する命令</span></li><li>初心者は<span class="mark">どの値同士を計算し、結果がどこへ入るか</span>を読む</li><li>Pなしは条件がONの各スキャン、P付きは原則として条件のOFF→ONで1回</li></ul></section></section>
     <section class="mini-toc-card"><h2 id="mini-toc-title">この記事のポイント</h2><div class="mini-toc"><a href="#intro">ADD/SUB命令とは</a><a href="#conclusion">先に結論</a><a href="#add">ADD D10 K1 D10</a><a href="#sub">SUB D20 K1 D20</a><a href="#source-dest">計算元と格納先</a><a href="#usecase">使う場面</a><a href="#scan">毎スキャン注意</a><a href="#adpp">ADDP/SUBPとの違い</a><a href="#checkpoints">確認手順</a><a href="#summary">まとめ</a></div></section>
     <div class="page-layout">
       <article class="main-column">
-    <section class="section-card" id="intro"><h2>1. GX Works3のADD・SUB命令とは？</h2><p>ADD系は指定したデータ同士を加算して結果を指定デバイスへ格納する命令、SUB系は指定したデータ同士を減算して結果を指定デバイスへ格納する命令として整理されます。MELSEC iQ-F系の算術演算命令でも、加算・減算の基本として扱われます。</p><figure class="article-figure"><img src="../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-overview.png" alt="GX Works3のADD・SUB命令の全体像" loading="lazy" decoding="async"></figure></section>
-    <section class="section-card" id="conclusion"><h2>2. 先に結論：ADD/SUBは「数値を計算して結果を入れる」命令</h2><p>初心者向けには、ADD/SUBを「計算する命令」と読むと実務で追いやすくなります。ラダーでは条件がONのときに演算が実行され、結果格納先が更新される流れで理解します。</p><div class="key-highlight"><h3>基本の考え方</h3><p>まず「どの値とどの値を計算して、結果がどこに入るか」を分けて読む。CPUシリーズや表示形式で命令名の見え方が異なる可能性があるため、プロジェクトのヘルプ確認も前提にします。</p></div></section>
-    <section class="section-card" id="add"><h2>3. ADD D10 K1 D10 の読み方</h2><p><span class="mark">ADD D10 K1 D10</span> は「D10の値に1を足し、結果をD10へ戻す」イメージです。計数や段階管理で値を1ずつ増やすときの基本形としてよく見ます。</p><div class="field-highlight"><h3>現場での読み方</h3><p>計算元1=D10、計算元2=K1、結果格納先=D10。毎回同じ場所に戻す回路なので、条件が続くと連続で加算される点を先に意識します。</p></div></section>
-    <section class="section-card" id="sub"><h2>4. SUB D20 K1 D20 の読み方</h2><p><span class="mark">SUB D20 K1 D20</span> は「D20から1を引き、結果をD20へ戻す」イメージです。在庫数や残量の減算処理など、現場の減算ロジックで基本的に使われます。</p><div class="talk-thread"><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="後輩"></div><div class="talk-bubble">ADDとSUBって、結局どこを見れば読み間違えませんか？</div></div><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩"></div><div class="talk-bubble">最初に「計算元2つ」と「結果格納先」を分離して見ること。特に格納先が同じDか別Dかで挙動の印象が変わるよ。</div></div></div></section>
-    <section class="section-card" id="source-dest"><h2>5. 計算元と結果格納先の見方</h2><div class="check-grid"><div class="check-item"><h3>計算元を見る</h3><ul><li>定数(K)かデバイス(Dなど)かを確認</li><li>値が実際に更新されているかモニタする</li><li>比較命令やMOVの結果を参照していないか確認</li></ul></div><div class="check-item"><h3>結果格納先を見る</h3><ul><li>同じデバイスへ戻すか、別デバイスへ出すか</li><li>他ネットワークで上書きされないか</li><li>後段ロジックがその値をどう使うか追う</li></ul></div></div><p>ADD/SUBは「計算した結果を入れる命令」です。ラダーを読むときは、式の正しさより先にデータの流れを追うとミスが減ります。</p></section>
-    <section class="section-card" id="usecase"><h2>6. どこで使う？現場でよくある使い方</h2><ul class="simple-list"><li>トリガ入力ごとに数量を+1 / -1する</li><li>比較命令のしきい値判定前に内部値を更新する</li><li>カウンター・タイマー周辺で補正値を加減算する</li></ul><div class="note-box"><h3>既存記事とのつながり</h3><p>MOV記事の「値を入れる」、比較命令記事の「値を判定する」、カウンター記事の「現在値を見る」の間を埋めるのがADD/SUBです。今回を押さえると「値を計算してから判定する」流れが一気に読みやすくなります。</p></div></section>
-    <section class="section-card" id="scan"><h2>7. 毎スキャン実行に注意する</h2><p>条件がONし続ける回路でADD/SUBを置くと、PLCスキャンごとに連続実行される可能性があります。期待は1回の加算でも、実際は短時間で大きく増減してしまう失敗が起こります。</p><div class="danger-box"><h3>よくある失敗例</h3><p>「ボタン1回のつもりで+1したかったのに、押している間ずっと加算」「減算後に別回路が同じDを上書きして戻る」が典型です。</p></div><div class="talk-thread"><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="後輩"></div><div class="talk-bubble">1回だけ計算したいならどうしますか？</div></div><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩"></div><div class="talk-bubble">立上り条件を作るか、パルス実行形のADDP/SUBPを検討する。今回は基本優先だから、まずは毎スキャン実行を疑えるようになるのが大事だよ。</div></div></div></section>
-    <section class="section-card" id="adpp"><h2>8. ADD/SUBとADDP/SUBPの違い</h2><p>ADDP/SUBPはパルス実行形として扱われることが多く、常時ON条件でも毎スキャン連続計算を避けたい場面で検討されます。CPUシリーズ・命令体系・GX Works3の表示形式で見え方が異なる可能性があるため、実機対象のマニュアルとヘルプを併読してください。</p><figure class="article-figure"><img src="../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-comparison.png" alt="ADD/SUBとADDP/SUBPの使い分けイメージ" loading="lazy" decoding="async"></figure><div class="key-highlight"><h3>発展項目の位置づけ</h3><p>_U付き命令、32ビット演算、符号あり/なし、桁あふれフラグは応用範囲です。初心者はまず16ビットのADD/SUBでデータの流れを安定して読めるようになるのが近道です。</p></div></section>
-    <section class="section-card" id="checkpoints"><h2>9. ADD/SUB命令が効かない時の確認手順</h2><ol class="number-list"><li>実行条件が本当にONしているか（前段条件）</li><li>計算元の値が期待どおりか（定数/デバイス）</li><li>結果格納先が別ネットワークで上書きされていないか</li><li>毎スキャン実行になっていないか</li><li>1回実行が必要なのに連続実行命令を使っていないか</li></ol><figure class="article-figure"><img src="../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-check-flow.png" alt="ADD/SUB命令の確認フロー" loading="lazy" decoding="async"></figure></section>
-    <section class="section-card" id="gxworks3"><h2>10. GX Works3でモニタするときのポイント</h2><p>ADD/SUBの前後で「実行条件」「計算元」「結果格納先」を同時監視します。1点だけ見ると誤判定しやすいため、最低3点セットで時系列確認するのが現場向きです。</p><div class="field-highlight"><h3>現場で見るポイント</h3><p>どのスキャンで値が変化したか、変化後に別回路で上書きされていないか、比較命令の判定にどう影響したかまで追うと、原因切り分けが速くなります。</p></div></section>
-    <section class="section-card" id="mistakes"><h2>11. 初心者が間違えやすいポイント</h2><ul class="simple-list"><li>ADD/SUBを1回実行と思い込み、毎スキャン加減算を見落とす</li><li>計算元と結果格納先を混同し、値の流れを逆に読む</li><li>表示名の違いだけで別命令と誤解する</li><li>応用機能（32ビットやフラグ）を先に追って基礎が崩れる</li></ul></section>
-    <section class="section-card" id="summary"><h2>12. まとめ</h2><p>ADD/SUBは、数値を計算して結果をデバイスへ格納する基本命令です。まずは「どの値を使い、どこへ結果を入れ、いつ実行されるか」を読むことに集中すると、GX Works3のラダー理解が安定します。次はMOV・比較命令・カウンター記事とつなげて読むと、実務での判断がさらに速くなります。</p><figure class="article-figure"><img src="../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-instruction-basic-ogp.png" alt="GX Works3のADD・SUB命令記事まとめ" loading="lazy" decoding="async"></figure></section>
+    <section class="section-card" id="intro"><h2>1. GX Works3のADD・SUB命令とは？</h2>
+<p><strong>ADDは2つの値を足し、SUBは1番目の値から2番目の値を引き、どちらも結果を最後のデバイスへ格納します。</strong> この記事は三菱電機MELSEC iQ-F（FX5S・FX5UJ・FX5U・FX5UC）のラダーで、符号付き16ビットの命令を読む例です。GX Works3はエンジニアリングツールの名前で、対応命令はCPU・言語・プログラム構成で確認します。</p>
+<p>命令の対応は<a href="https://www.mitsubishielectric.co.jp/fa/document/technews/mxc/fam-d-0102/famd0102a.pdf#page=12">三菱電機の日本語技術資料 FAM-D-0102-A、p.12「算術演算命令」のFX5U欄</a>で確認できます。演算式とデータ範囲の詳細は、<a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf#page=217">公開のFX5命令マニュアル英語版 JY997D55801-AC、印刷ページ216・222</a>を参照してください。</p>
+</section>
+    <section class="section-card" id="conclusion"><h2>2. 最初に何を見る？ 実行条件 → 計算元 → 格納先</h2>
+<p><strong>最初に、いつ実行されるか、何を計算するか、どこへ書くかを切り分けます。</strong> 格納先を最後に書く形です。計算前と計算後で同じデバイスを使うと、変わった値が次の演算の元になります。</p>
+<div class="key-highlight"><h3>記号の読み方</h3><p><code>K1</code> は十進の定数1、<code>D10</code> はDレジスタ10です。左から計算元1、計算元2、格納先の順で読みます。D番号はデータの値ではありません。</p></div>
+</section>
+    <section class="section-card" id="add"><h2>3. ADD D10 K1 D10 は何をする？</h2>
+<p><strong>D10に入っている値に1を足し、その結果でD10を更新します。</strong> たとえば現在値が10なら、実行1回で11です。<code>ADD D10 K1 D11</code> にすると、同じ条件で11がD11に入り、D10はこの命令では変わりません。</p>
+<div class="check-grid"><div class="check-item"><h3>同じDへ戻す</h3><p>D10が10 → 11。次の実行は11から始まります。</p></div><div class="check-item"><h3>別のDへ出す</h3><p>D10は10のまま、D11が11。計算元が同じなら、実行のたびD11に11を書きます。</p></div></div>
+</section>
+    <section class="section-card" id="sub"><h2>4. SUB D20 K1 D20 はどちらから引く？</h2>
+<p><strong>1番目のD20から2番目のK1を引き、結果をD20へ戻します。</strong> D20に7が入っていれば、1回の実行後は6です。<code>SUB K1 D20 D21</code> は順序が逆で、D20が7ならD21は−6です。</p>
+<div class="note-box"><h3>0で止まる命令ではない</h3><p>符号付きのSUBは、0から1を引くと−1です。残数を0未満にしたくない場合、減算命令だけでは下限を守れません。</p></div>
+</section>
+    <section class="section-card" id="source-dest"><h2>5. 計算結果が戻る、増え続けるのはなぜ？</h2>
+<p><strong>計算元と格納先が同じなら前回の結果を次に使います。値が戻るなら、同じ格納先への別の書込みも調べます。</strong> たとえばADDの直後に別条件のMOVが同じDへ書くと、モニタで最後に見えた値はMOVのものかもしれません。</p>
+<div class="check-grid"><div class="check-item"><h3>計算元</h3><p>定数かデバイスか、演算時点で期待した値か。別の処理が値を書き替えていないか確認します。</p></div><div class="check-item"><h3>格納先</h3><p>同じDに書く箇所をクロスリファレンスで調べ、その行の実行条件と順序を照合します。</p></div></div>
+</section>
+    <section class="section-card" id="usecase"><h2>6. 何に使う？ 元の値を残す補正・結果の更新</h2>
+<p><strong>元の読み値を残して補正結果を別のDに書くと、元値と補正値を切り分けやすくなります。</strong> たとえば、呼び出し元の値を固定した演習で <code>ADD D10 K2 D11</code> を1回実行し、D10=10のままD11=12になるかを照合します。</p>
+<p>回数を数える目的なら、カウント入力や復帰条件を含めた設計が必要です。単純な加算をカウンタと同じ動作だと考えないでください。</p>
+</section>
+    <section class="section-card" id="scan"><h2>7. ボタン1回のつもりで何度も加算されるのはなぜ？</h2>
+<p><strong>PなしのADD/SUBは、通常の周期実行ラダーで前段条件がONの各スキャンに、その行へ到達するたび実行されるからです。</strong> 条件が3スキャン続いて同じDに1を足せば、初期値10は11、12、13と増えます。</p>
+<div class="danger-box"><h3>よくある読み違い</h3><p>「接点がONになった瞬間に命令が一度だけ動く」と考えると、ONの長さで加算回数が変わることを見落とします。まず、命令行が実行された回数と入力の操作回数を分けてください。</p></div>
+<div class="talk-thread"><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/dc-chibi-junior-20261130.webp" alt=""></div><div class="talk-bubble"><strong>後輩：</strong>入力は一度だけなのに、どうして3も増えたんですか？</div></div><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt=""></div><div class="talk-bubble"><strong>先輩：</strong>ADDは入力の回数じゃなくて、条件ONで命令を実行した回数だけ足すんだ。次の図でP付きと比べてみよう。</div></div></div>
+</section>
+    <section class="section-card" id="adpp"><h2>8. ADDとADDP、SUBとSUBPは何が違う？</h2>
+<p><strong>Pなしは条件がONの各スキャン、P付きは条件がOFFからONに変わったときに1回。</strong> Pを付けても計算の式と格納先の意味は同じです。再びOFF→ONになれば、もう一度実行します。</p>
+<h3>シミュレーション用の数値例</h3><p>M10だけで条件を作り、初期値はD10=10、D20=10。<code>ADD D10 K1 D10</code> と <code>ADDP D20 K1 D20</code> を別々の行に置き、各スキャンの処理後の値を比較します。条件は初めにOFF、他の書込みやジャンプなし、実出力なしの説明用モデルです。</p>
+<figure class="article-figure"><img src="../assets/images/gxw3-add-sub-instruction-basic/gxw3-add-sub-scan-comparison-20261130.svg" alt="条件が OFF・ON・ON・ON・OFF・ON の順に変わると、ADDの値は10・11・12・13・13・14、ADDPの値は10・11・11・11・11・12になります。" width="400" height="490" loading="lazy" decoding="async"><figcaption>図：加算で比較したシミュレーション用の想定値。GX Works3の画面ではありません。SUB/SUBPも実行タイミングの違いは同じです。</figcaption></figure>
+<p>ここで扱うのは、前段条件が最初にOFFと確認できる通常の例です。運転開始時から入力がONの場合などは対象CPUの命令仕様・ヘルプを確認してください。<a href="https://www.mitsubishielectric.co.jp/fa/ssl/learn/el/eln/course/term/contents/term_0002/0135.html">三菱電機の用語解説「パルス」</a>も参照できます。</p>
+</section>
+    <section class="section-card" id="checkpoints"><h2>9. ADD/SUBで値が変わらないとき、何を確認する？</h2>
+<p><strong>まず実行条件、次に計算元、最後に格納先への別の書込みを確認します。</strong> P付きで条件がONのままなら、新しい立上りがないので再実行しません。</p>
+<ol class="number-list"><li>対象行が実行される位置か、条件はONか。P付きは立上りがあるか。</li><li>計算の順序、定数とDレジスタの区別、実行時点の値が正しいか。</li><li>増え過ぎるときは同じDへの戻し書きと、ON継続による連続実行を確認する。</li><li>直後に値が戻るなら、他のページ・ネットワークを含めて同じデバイスへの別の書込みを調べる。</li><li>大きな値や符号がおかしい場合は、表示形式と命令・デバイスのビット幅を確認する。</li></ol>
+</section>
+    <section class="section-card" id="gxworks3"><h2>10. GX Works3で何をモニタする？</h2>
+<p><strong>前段条件、計算元、格納先の3点を並べて読み取ります。</strong> オンラインモニタの画面更新だけでは、1スキャンで起きた加算や直後の上書きを見落とすことがあります。素早い動作が疑わしい場合は、対象CPUで使えるデータトレース等の条件を確認します。</p>
+<div class="note-box"><h3>実設備では読むだけ</h3><p>実機の現在値の変更、強制ON/OFF、ラダー書込みはこの解説の対象外です。上の数値比較は実設備に接続せず、シミュレーション用の独立した環境で扱います。</p></div>
+</section>
+    <section class="section-card" id="mistakes"><h2>11. 符号付き16ビットでどこまで計算できる？</h2>
+<p><strong>FX5の符号付き16ビットADD/SUBでは、扱う範囲は−32,768から32,767です。</strong> 範囲を超えた結果が最大値で止まると想定しないでください。必要な範囲、32ビット命令の割付、符号・フラグの扱いはCPUのマニュアルで確認します。参照：<a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf#page=217">FX5命令マニュアル（公開英語版）</a>、印刷ページ216・222。</p>
+</section>
+    <section class="section-card" id="summary"><h2>12. まとめ：式より先に実行条件と書込み先を追う</h2>
+<p><strong>ADDは加算、SUBは1番目から2番目を引く命令です。</strong> 同じDへ戻す場合は次回の元も変わります。Pなし・P付きの違いを確認し、計算結果が変わらない・すぐ戻るときは同じDへの別の書込みも見ます。</p>
+<h3>参照したメーカー資料</h3><ul class="simple-list"><li><a href="https://www.mitsubishielectric.co.jp/fa/document/technews/mxc/fam-d-0102/famd0102a.pdf#page=12">三菱電機の日本語技術資料 FAM-D-0102-A</a>、p.12「算術演算命令」のFX5U欄で、BIN16ビット加算・減算の対応命令を確認。</li><li><a href="https://www.mitsubishielectric.co.jp/fa/download/search.page?kisyu=%2Fplcf&amp;mode=manual">三菱電機のFX5日本語マニュアル一覧</a>、命令／汎用FUN／汎用FB編 JY997D54701-AC。日本語PDFの閲覧にはFAメンバーズのログインが必要です。</li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf">三菱電機 MELSEC iQ-F FX5 プログラミングマニュアル（命令／標準関数・ファンクションブロック、英語）</a>、JY997D55801-AC、pp.216–217（ADD/ADDP）、pp.222–223（SUB/SUBP）。</li><li><a href="https://www.mitsubishielectric.co.jp/fa/ssl/learn/el/eln/course/term/contents/term_0002/0135.html">三菱電機 FA eラーニング 用語解説「パルス」</a>、P付き命令と1スキャンの考え方。</li></ul>
+</section>
     <section class="section-card" aria-labelledby="related-title"><h2 id="related-title">あわせて読みたい記事</h2><p>今回の内容とつながる基礎・周辺テーマです。</p><div class="related-grid"><a class="related-card" href="gxw3-mov-instruction-basic.html"><h3>GX Works3のMOV命令</h3><p>値をどこへ入れるかを先に押さえるとADD/SUBが読みやすくなります。</p></a><a class="related-card" href="gxw3-comparison-instruction-basic.html"><h3>GX Works3の比較命令</h3><p>計算した値をどう判定するかを学べます。</p></a><a class="related-card" href="gxw3-counter-up-down-reset.html"><h3>GX Works3のカウンター命令</h3><p>現在値管理と加減算の関係を整理しやすいです。</p></a><a class="related-card" href="gxw3-one-shot-rise-fall-detection.html"><h3>立上り・立下り検出</h3><p>1回だけ実行したい場面の考え方につながります。</p></a><a class="related-card" href="ladder-reading.html"><h3>ラダー図の読み方</h3><p>実行条件から結果格納先まで追う基礎を固められます。</p></a></div></section>
       </article>
       <aside class="side-rail" aria-label="記事サイドメニュー">

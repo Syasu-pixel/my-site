@@ -142,6 +142,16 @@
 
 | slug | 確認できた状態 | 公開・確認記録日 | 最終内容更新日 | 公式資料確認日 | 根拠 | 注意 |
 |---|---|---|---|---|---|---|
+| `voltage-current-resistance-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30受付確認、更新後の反映未確認。 |
+| `single-phase-three-phase-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30受付確認、更新後の反映未確認。 |
+| `electrical-drawing-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30受付確認、更新後の反映未確認。 |
+| `gx-works3-device-monitor-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30受付確認、更新後の反映未確認。 |
+| `ladder-and-or-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30操作、受付不明。 |
+| `ac-dc-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30操作、受付不明。 |
+| `hydraulic-punch` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30操作、受付不明。 |
+| `lamp-indicator-circuit-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30 22:12 JST時点で未送信。 |
+| `pliers` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30 22:12 JST時点で未送信。 |
+| `gxw3-add-sub-instruction-basic` | 刷新main反映・本番確認済み | 2026-11-30（JST） | 2026-11-30（本文） | 2026-11-30（本文・出典） | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105) | 完成・凍結。最短再評価2027-02-28。IndexNow HTTP 200。Google再リクエスト：11/30 22:12 JST時点で未送信。 |
 | `a-contact-b-contact-basic` | 改善完了・凍結記録あり | 未確認 | 未確認 | 未確認 | [統合前の完了台帳](https://github.com/Syasu-pixel/my-site/blob/d474f1241545a779488adb92aa42605b1299b117/docs/existing-article-improvement-backlog.md) | 本文表示から採録。未確認は推測補完しない。 |
 | `air-cylinder-basic` | 改善完了・凍結記録あり | 未確認 | 未確認 | 未確認 | [統合前の完了台帳](https://github.com/Syasu-pixel/my-site/blob/d474f1241545a779488adb92aa42605b1299b117/docs/existing-article-improvement-backlog.md) | 本文表示から採録。未確認は推測補完しない。 |
 | `air-cylinder-troubleshooting-basic` | 刷新main反映済み | 2026-09-22（公開記録日） | 未確認 | 2026-09-16 | [PR #1488](https://github.com/Syasu-pixel/my-site/pull/1488)・本書の個別履歴 | 本文表示から採録。未確認は推測補完しない。 |
@@ -1164,3 +1174,8 @@
 
 - #2073 の4記事、#2071 の気中遮断器、#2072 のPLCエラーランプ、#2076 のPLCのT・Cの更新版を本番の正規URLで確認。7件はいずれも2026-11-14時点の既存日本語174記事に含まれ、新規公開分には含めない。過去に報告した122本との重複が未照合のため、累計は加算しない。
 - IndexNowは7件ともHTTP 200。Google Search Consoleでは上記7件を各1回リクエストし、すべて優先クロールのキューへ追加された表示を確認。申請時点で脚立・はしごのURLだけは「クロール済み・インデックス未登録」、残り6件の既存URLは登録済み。今回の更新内容の再クロール完了・検索反映とは区別する。
+
+### 2026-11-30 日本語10記事の公開確認（#2080）
+
+- 本番の本文と正規URLの一致10/10、採用Hero/OGP 20枚と電気図面のPL1図をバイト照合。公開サイトマップの対象10行の `lastmod` は 2026-11-30。
+- [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、[Pages run 46422553105](https://github.com/Syasu-pixel/my-site/actions/runs/46422553105)、[IndexNow run 46422553215](https://github.com/Syasu-pixel/my-site/actions/runs/46422553215) 対象10 URL・HTTP 200。Google の URL 検査は受付と新版へのインデックス反映を区別。受付済み4件、受付不明3件、未送信3件は22:12 JST時点。以前の122本報告とは別の、slug識別済みの記録。

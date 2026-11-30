@@ -402,6 +402,8 @@
 | [.github/workflows/search-privacy.yml](../../.github/workflows/search-privacy.yml) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/check-search-privacy.py](../../scripts/check-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/test-search-privacy.py](../../scripts/test-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
+| [.github/tests/comments-private-ui.test.mjs](../../.github/tests/comments-private-ui.test.mjs) | コメント管理の非公開合成試験UIと認証境界を変更・検査する場合。 管理画面限定の合成試験。配備・実認証・本番データ操作は行わない。 |
+| [.github/workflows/comments-private-ui.yml](../../.github/workflows/comments-private-ui.yml) | コメント管理の非公開合成試験UIと認証境界を変更・検査する場合。 管理画面限定の合成試験。配備・実認証・本番データ操作は行わない。 |
 
 ## 省略表記の参照先
 
@@ -564,3 +566,4 @@ catalog.json の reference_exceptions に参照元・元表記・理由を個別
 - `docs/worklogs/air-cylinder-troubleshooting-basic-20260917.md` → `references/style-reference-only.png`：Library上のレビュー用ZIP内部パス。GitHubリポジトリの実在パスではなく、必要時は該当ZIPを取得して確認する。
 - `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `a_colorful_japanese_manga_style_infographic_comic.png`：画像生成セッション上の採用ファイル名。GitHub常設ファイルではなく、採用画像の転送が完了するまで未取得として扱う。
 - `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `assets/images/comics/npn-pnp-basic/npn-pnp-basic-yonkoma-01.png`：正式採用画像の想定配置先だが、2026-10-05時点ではGitHubへのバイナリ転送未完了。転送完了後にこの例外を削除する。
+

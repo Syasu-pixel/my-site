@@ -25,6 +25,26 @@
 
 ## 改善進捗
 
+- [x] `articles/voltage-current-resistance-basic.html` — 電圧・電流・抵抗。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/single-phase-three-phase-basic.html` — 単相と三相。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/electrical-drawing-basic.html` — 電気図面。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/gx-works3-device-monitor-basic.html` — GX Works3 デバイスモニタ。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/ladder-and-or-basic.html` — ラダーのAND・OR。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/ac-dc-basic.html` — 交流と直流。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/hydraulic-punch.html` — 油圧パンチャー。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/lamp-indicator-circuit-basic.html` — 表示灯回路。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/pliers.html` — ペンチ。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
+- [x] `articles/gxw3-add-sub-instruction-basic.html` — GX Works3 ADD/SUB命令。[PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)、2026-11-30本番確認済み。完成・凍結。最終内容更新・公式資料確認2026-11-30、最短再評価2027-02-28。詳細は[統合更新台帳](article-refresh-log.md)。
+
 - [x] `articles/ladder-reading.html` — ラダー図の読み方。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-24、公式資料確認2026-11-24、90日基準の最短再評価2027-02-22。詳細は[統合更新台帳](article-refresh-log.md)。
 
 - [x] `articles/ratchet-wrench.html` — ラチェットレンチ。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-25、公式資料確認2026-11-24、90日基準の最短再評価2027-02-23。詳細は[統合更新台帳](article-refresh-log.md)。

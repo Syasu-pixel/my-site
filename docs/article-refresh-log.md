@@ -254,6 +254,11 @@
 | `gxw3-out-set-rst-coil-usage` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
 | `electrical-symbol-basic` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
 | `tepra-vs-lettertwin` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `gxw3-counter-up-down-reset` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `anchor-fixing` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `charging-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `cutting-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `tajima-sef-boxes` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1180,4 +1185,10 @@
 
 - 対象: [シーケンス図の読み方](https://denkicontrol.com/articles/sequence-diagram-reading-basic.html)、[GX Works3 OUT・SET・RST](https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html)、[電気図面の図記号と文字記号](https://denkicontrol.com/articles/electrical-symbol-basic.html)、[テプラとレタツイン](https://denkicontrol.com/articles/tepra-vs-lettertwin.html)。DINレールカッターは対象外。
 - [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085) は必須8検査に合格。main `ad25ab3dd48e4fde2f2d12eba42f777ac05acdf1` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) の成功で確認し、4記事HTMLと新図23点を実際に取得して採用版と同じSHA-256であることを確認。
+- IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 最短再評価: 2027-03-01。
+
+## 2026-12-01 — 日本語5記事の刷新・本番確認
+
+- 対象: [GX Works3 カウンタ](https://denkicontrol.com/articles/gxw3-counter-up-down-reset.html)、[アンカー固定](https://denkicontrol.com/articles/anchor-fixing.html)、[充電工具](https://denkicontrol.com/articles/charging-tools.html)、[切断工具](https://denkicontrol.com/articles/cutting-tools.html)、[タジマのセフボックス](https://denkicontrol.com/articles/tajima-sef-boxes.html)。前の公開分は対象外。
+- [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087) は必須8検査に合格。main `4c8f71e57da4b120939693bb472cc79a8e687a4c` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) の成功で確認し、5記事HTMLと新図18点を実際に取得して採用版と同じSHA-256であることを確認。
 - IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 最短再評価: 2027-03-01。

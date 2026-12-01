@@ -237,6 +237,11 @@
 | [docs/reference-notes/gxw3-out-set-rst-coil-usage.md](../reference-notes/gxw3-out-set-rst-coil-usage.md) — GX Works3：OUT・SET・RSTの違い | 既存記事「gxw3-out-set-rst-coil-usage」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/sequence-diagram-reading-basic.md](../reference-notes/sequence-diagram-reading-basic.md) — sequence-diagram-reading-basic 公式参照メモ | 既存記事「sequence-diagram-reading-basic」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/tepra-vs-lettertwin.md](../reference-notes/tepra-vs-lettertwin.md) — テプラとレタツインの違い｜メーカー一次資料 | 既存記事「tepra-vs-lettertwin」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/anchor-fixing.md](../reference-notes/anchor-fixing.md) — anchor-fixing 公式参照メモ | 既存記事「anchor-fixing」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/charging-tools.md](../reference-notes/charging-tools.md) — charging-tools 公式参照メモ | 既存記事「charging-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/cutting-tools.md](../reference-notes/cutting-tools.md) — cutting-tools 公式参照メモ | 既存記事「cutting-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-counter-up-down-reset.md](../reference-notes/gxw3-counter-up-down-reset.md) — gxw3-counter-up-down-reset 公式参照メモ | 既存記事「gxw3-counter-up-down-reset」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tajima-sef-boxes.md](../reference-notes/tajima-sef-boxes.md) — tajima-sef-boxes 公式参照メモ | 既存記事「tajima-sef-boxes」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 

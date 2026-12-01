@@ -25,6 +25,8 @@
 
 ## 改善進捗
 
+- [x] `articles/din-rail-cutter.html` — DINレールカッター。[PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認日とも2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200、Google登録リクエスト・検索反映は未確認。[統合更新台帳](article-refresh-log.md#統合更新台帳状態集計の正本)を正とする。
+
 - [x] `articles/ladder-reading.html` — ラダー図の読み方。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-24、公式資料確認2026-11-24、90日基準の最短再評価2027-02-22。詳細は[統合更新台帳](article-refresh-log.md)。
 
 - [x] `articles/ratchet-wrench.html` — ラチェットレンチ。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-25、公式資料確認2026-11-24、90日基準の最短再評価2027-02-23。詳細は[統合更新台帳](article-refresh-log.md)。

@@ -232,6 +232,7 @@
 | [docs/reference-notes/hydraulic-punch.md](../reference-notes/hydraulic-punch.md) — hydraulic-punch 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
 | [docs/reference-notes/lamp-indicator-circuit-basic.md](../reference-notes/lamp-indicator-circuit-basic.md) — ランプ表示回路 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
 | [docs/reference-notes/pliers.md](../reference-notes/pliers.md) — 電気工事のペンチ・プライヤー | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/din-rail-cutter.md](../reference-notes/din-rail-cutter.md) — DINレールカッター：メーカー資料確認 | 既存記事「din-rail-cutter」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 

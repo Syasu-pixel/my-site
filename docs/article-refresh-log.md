@@ -249,6 +249,7 @@
 | `air-breaker-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-23（本文） | 2026-11-23（本文・出典） | [PR #2071](https://github.com/Syasu-pixel/my-site/pull/2071)・[Pages run 46266374548](https://github.com/Syasu-pixel/my-site/actions/runs/46266374548) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:14 JST受付、更新後の検索反映は未確認。 |
 | `plc-error-lamp-troubleshooting-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-21（本文） | 2026-11-21（本文・出典） | [PR #2072](https://github.com/Syasu-pixel/my-site/pull/2072)・[Pages run 46269755181](https://github.com/Syasu-pixel/my-site/actions/runs/46269755181) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:39 JST受付、更新後の検索反映は未確認。 |
 | `plc-tc-device-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2076](https://github.com/Syasu-pixel/my-site/pull/2076)・[Pages run 46273084518](https://github.com/Syasu-pixel/my-site/actions/runs/46273084518) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:50:02 JST受付、更新後の検索反映は未確認。 |
+| `din-rail-cutter` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083)・[Pages run 46566752451](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Googleへの更新リクエスト・検索反映は未確認。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1164,3 +1165,9 @@
 
 - #2073 の4記事、#2071 の気中遮断器、#2072 のPLCエラーランプ、#2076 のPLCのT・Cの更新版を本番の正規URLで確認。7件はいずれも2026-11-14時点の既存日本語174記事に含まれ、新規公開分には含めない。過去に報告した122本との重複が未照合のため、累計は加算しない。
 - IndexNowは7件ともHTTP 200。Google Search Consoleでは上記7件を各1回リクエストし、すべて優先クロールのキューへ追加された表示を確認。申請時点で脚立・はしごのURLだけは「クロール済み・インデックス未登録」、残り6件の既存URLは登録済み。今回の更新内容の再クロール完了・検索反映とは区別する。
+
+## 2026-12-01 — DINレールカッターの刷新・本番公開
+
+- 対象は [DINレールカッター](https://denkicontrol.com/articles/din-rail-cutter.html) の1記事のみ。対応レールの断面・板厚・材質、工具の用途差、切断面確認を刷新。既存アフィリエイト13導線を維持。内容更新日と公式資料確認日は 2026-12-01（本文、別掲）。
+- [PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083) は公開前必須8検査すべて成功。main `36dba0bf8c750eaed7c73c95472486434f6f5908` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451) が12:18:26 JSTに配信成功。対象HTMLおよびHero、OGP、本文図2点の4 WebPはHTTP 200で、採用版とSHA-256一致。
+- [自動IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/46566752333) は12:13:02 JSTにHTTP 200。Google登録リクエストと検索への反映は確認していない。完成・凍結。公開日起点の最短再評価日: 2027-03-01。

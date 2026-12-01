@@ -233,6 +233,10 @@
 | [docs/reference-notes/lamp-indicator-circuit-basic.md](../reference-notes/lamp-indicator-circuit-basic.md) — ランプ表示回路 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
 | [docs/reference-notes/pliers.md](../reference-notes/pliers.md) — 電気工事のペンチ・プライヤー | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
 | [docs/reference-notes/din-rail-cutter.md](../reference-notes/din-rail-cutter.md) — DINレールカッター：メーカー資料確認 | 既存記事「din-rail-cutter」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/electrical-symbol-basic.md](../reference-notes/electrical-symbol-basic.md) — electrical-symbol-basic 公式参照メモ | 既存記事「electrical-symbol-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-out-set-rst-coil-usage.md](../reference-notes/gxw3-out-set-rst-coil-usage.md) — GX Works3：OUT・SET・RSTの違い | 既存記事「gxw3-out-set-rst-coil-usage」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/sequence-diagram-reading-basic.md](../reference-notes/sequence-diagram-reading-basic.md) — sequence-diagram-reading-basic 公式参照メモ | 既存記事「sequence-diagram-reading-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tepra-vs-lettertwin.md](../reference-notes/tepra-vs-lettertwin.md) — テプラとレタツインの違い｜メーカー一次資料 | 既存記事「tepra-vs-lettertwin」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 

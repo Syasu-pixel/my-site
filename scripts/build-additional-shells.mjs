@@ -15,7 +15,7 @@ const headerTemplate=await readFile(resolve(shared,'header.njk'),'utf8'),headerC
 const footerTemplate=await readFile(resolve(pkg,'footer.njk'),'utf8');
 const disclosureTemplate=await readFile(resolve(root,'.github/site-shells/components/affiliate-disclosure.njk'),'utf8');
 const frameCss=await readFile(resolve(pkg,'frame.css'),'utf8'),contactCss=await readFile(resolve(pkg,'contact.css'),'utf8'),privacyCss=await readFile(resolve(pkg,'privacy.css'),'utf8'),categoryCss=await readFile(resolve(pkg,'category.css'),'utf8');
-const approvedEnglish=new Set(["en/index.html", "en/services/gxworks2-online-support.html", "en/contact/index.html", "en/privacy-policy/index.html"]);
+const approvedEnglish=new Set(["en/index.html", "en/services/gxworks2-online-support.html", "en/contact/index.html", "en/privacy-policy/index.html", "en/categories/control-basics.html", "en/categories/circuit-basics.html"]);
 const englishCss=`/* Color-only additions: no layout or behavior changes. */
 html[data-dc-theme=dark] .dc-search-form .search-box-input::placeholder{color:#9caec1;opacity:1}
 html[data-dc-theme=dark] :is(.dc-home-guide-detail a,.dc-home-guide-action){color:#a8cfff!important}

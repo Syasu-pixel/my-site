@@ -120,7 +120,7 @@
 - [x] `articles/power-signal-wiring-separation-basic.html` — 動力線・信号線の分離。最終内容更新・公式資料確認日2026-11-14。[PR #1871](https://github.com/Syasu-pixel/my-site/pull/1871)で刷新し、本番反映を確認。完成・凍結、90日未満は原則再改善候補から除外。最短再評価2027-02-12、期間経過だけで再編集しない。
 - [x] `articles/solenoid-valve-troubleshooting-basic.html` — 電磁弁トラブルシューティング — 2026-09-29 本番公開完了（PR #1621 / Hero・OGP・本文画像3枚刷新 / 公式資料監査済み / 本番同等Preview承認済み / GitHub Pages・IndexNow確認済み）
 - [x] `articles/din-rail-basic.html` — DINレール。最終内容更新・公式資料確認日 2026-11-12。[PR #1841](https://github.com/Syasu-pixel/my-site/pull/1841) で公開し、Pages成功・本番表示を確認。完成・凍結、90日未満は原則再改善候補から除外。2027-02-10以降も期間経過だけで再編集せず、日付ガードの条件で再評価する。
-- [ ] `articles/alternate-operation-circuit-basic.html` — 交互運転回路
+- [x] `articles/alternate-operation-circuit-basic.html` — 交互運転回路。[PR #1469](https://github.com/Syasu-pixel/my-site/pull/1469)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
 - [x] `articles/control-transformer-basic.html` — 制御トランス。最終内容更新・公式資料確認2026-11-13。本文・ちびキャラ6画像の最終Previewを管理者が採用・公開承認。[PR #1858](https://github.com/Syasu-pixel/my-site/pull/1858)をmain `4e698688dd161c4bd3ae104290fff7284f311ab5`へ反映、Pages成功と2026-11-13 11:06 UTCの本番表示を確認。完成・凍結、90日未満は原則再改善候補から除外。最短再評価2027-02-11、期間経過だけでは再編集しない。IndexNow HTTP200受理。Google手動リクエストは未依頼・未実施。
 - [x] `articles/emergency-stop-switch-basic.html` — 非常停止スイッチ。最終内容更新・公式資料確認日2026-11-13。[PR #1848](https://github.com/Syasu-pixel/my-site/pull/1848)で本文・採用画像5枚を公開し、Pages成功と本番28資源の配信一致を確認。完成・凍結、90日未満は原則再改善候補から除外。2027-02-11以降も期間経過だけで再編集せず日付ガードに従う。
 - [x] `articles/signal-tower-light-basic.html` — タワーライト。2026-11-13 PR #1861で刷新・本番確認完了、完成/凍結。最終内容更新・公式資料確認2026-11-13、90日未満は重複改善候補から除外（最短再評価2027-02-11）。IndexNow HTTP200受理、Google手動リクエスト未実施・インデックス未確認。詳細は記事リフレッシュ記録。
@@ -234,3 +234,49 @@
 - [x] `articles/gxw3-mul-div-instruction-basic.html` — GX Works3 乗算・除算。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
 - [x] `articles/safety-relay-control-basic.html` — 安全リレー。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
 - [x] `articles/solenoid-valve-manual-override-basic.html` — 電磁弁の手動操作。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+
+## 2026-12-02 公開済み刷新記録を同期（42本）
+
+交互運転回路1本は上の既存チェック欄を更新。以下の41本と合わせて、今の候補に未更新として再投入しないための派生記録です。今回の新規編集・公式資料の再確認・検索申請ではありません。最終内容更新日とは別に、公開記録日は統合更新台帳を正本とします。
+
+- [x] `articles/ac-dc-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/air-tube-fitting-basic.html` — [PR #2011](https://github.com/Syasu-pixel/my-site/pull/2011)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/analog-input-basic.html` — [PR #2018](https://github.com/Syasu-pixel/my-site/pull/2018)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/circuit-protector-basic.html` — [PR #2030](https://github.com/Syasu-pixel/my-site/pull/2030)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/crimping-tools.html` — [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/dc-motor-control-basic.html` — [PR #2009](https://github.com/Syasu-pixel/my-site/pull/2009)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/dc24v-power-troubleshooting-basic.html` — [PR #2005](https://github.com/Syasu-pixel/my-site/pull/2005)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/electrical-drawing-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/float-switch-basic.html` — [PR #2027](https://github.com/Syasu-pixel/my-site/pull/2027)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/flow-switch-basic.html` — [PR #2010](https://github.com/Syasu-pixel/my-site/pull/2010)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/fuse-holder-basic.html` — [PR #2027](https://github.com/Syasu-pixel/my-site/pull/2027)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/gx-works3-device-monitor-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/gxw3-add-sub-instruction-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/hydraulic-punch.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/inverter-basic.html` — [PR #2012](https://github.com/Syasu-pixel/my-site/pull/2012)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/ladder-and-or-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/lamp-indicator-circuit-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/limit-switch-basic.html` — [PR #2022](https://github.com/Syasu-pixel/my-site/pull/2022)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/manual-auto-selector-circuit-basic.html` — [PR #2021](https://github.com/Syasu-pixel/my-site/pull/2021)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/nipper.html` — [PR #2007](https://github.com/Syasu-pixel/my-site/pull/2007)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/panel-heater-basic.html` — [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/photoelectric-sensor-basic.html` — [PR #2015](https://github.com/Syasu-pixel/my-site/pull/2015)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/pipe-wiring-tips.html` — [PR #2026](https://github.com/Syasu-pixel/my-site/pull/2026)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/plc-input-troubleshooting-basic.html` — [PR #2025](https://github.com/Syasu-pixel/my-site/pull/2025)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/plc-io-allocation-basic.html` — [PR #2006](https://github.com/Syasu-pixel/my-site/pull/2006)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/plc-output-troubleshooting-basic.html` — [PR #2023](https://github.com/Syasu-pixel/my-site/pull/2023)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/plc-scan-basic.html` — [PR #2025](https://github.com/Syasu-pixel/my-site/pull/2025)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/pliers.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/pneumatic-silencer-basic.html` — [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/proximity-sensor-basic.html` — [PR #2017](https://github.com/Syasu-pixel/my-site/pull/2017)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/relay-socket-basic.html` — [PR #2001](https://github.com/Syasu-pixel/my-site/pull/2001)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/sensor-2wire-3wire-basic.html` — [PR #2014](https://github.com/Syasu-pixel/my-site/pull/2014)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/single-phase-three-phase-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/ssr-basic.html` — [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/stripper.html` — [PR #2008](https://github.com/Syasu-pixel/my-site/pull/2008)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/surge-protection-basic.html` — [PR #2020](https://github.com/Syasu-pixel/my-site/pull/2020)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/timer-relay-basic.html` — [PR #2016](https://github.com/Syasu-pixel/my-site/pull/2016)／2026-11-21（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/vacuum-ejector-basic.html` — [PR #2030](https://github.com/Syasu-pixel/my-site/pull/2030)／2026-11-22（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/vacuum-switch-basic.html` — [PR #2005](https://github.com/Syasu-pixel/my-site/pull/2005)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/voltage-current-resistance-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/wiring-duct-basic.html` — [PR #2013](https://github.com/Syasu-pixel/my-site/pull/2013)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。

@@ -300,3 +300,5 @@
 - 四コマ追従 — articles/thermal-relay-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月15日 10:00 JST予約済み（450620452）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/thermal-relay-basic-yonkoma-01.md。
 
 - 四コマ追従 — articles/tool-belt.html。2026-12-02 正式採用・原本照合済み。Instagram 12月16日 10:00 JST予約済み（450669370）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/tool-belt-yonkoma-01.md。
+
+- 四コマ追従 — articles/crimping-tips.html。2026-12-02 正式採用・原本照合済み。Instagram 12月18日 10:00 JST予約済み（451072285）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-tips-yonkoma-01.md。

@@ -113,6 +113,8 @@
 
 ## 5. 生成・検査・公開
 
+コメント機能の導入後は、日本語の既存記事更新・新規記事の両方で[コメント欄の公開前チェック](post-approval-publish-pipeline.md#コメント欄の公開前チェック)を確認する。本文・画像の更新では既存コメントの帰属や投稿受付を変えない。
+
 正規入口は `scripts/build-integrated-review.mjs`。具体的な実行コマンドは [統合手順](article-components-integration.md) と [ヒーロー手順](article-hero-templates.md) に従う。
 
 - 共通shell整合 → 最新ソースから統合生成 → 本文/SEO/リンク/画像/目次/関連記事・評価の保全検査 → 公開候補検査の順で実行する。

@@ -334,6 +334,7 @@
 | [docs/comic-scripts/motor-breaker-basic-yonkoma-01.md](../comic-scripts/motor-breaker-basic-yonkoma-01.md) — 止める理由が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/thermal-relay-basic-yonkoma-01.md](../comic-scripts/thermal-relay-basic-yonkoma-01.md) — サーマル、すぐ戻らない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/tool-belt-yonkoma-01.md](../comic-scripts/tool-belt-yonkoma-01.md) — 腰袋、全部入れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/crimping-tips-yonkoma-01.md](../comic-scripts/crimping-tips-yonkoma-01.md) — 圧着、入れば合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

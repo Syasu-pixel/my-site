@@ -269,6 +269,11 @@
 | `power-watt-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
 | `short-ground-leakage-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
 | `three-phase-induction-motor-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `fa-engineer-beginner-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 本文の独立表示は未確認 | 2026-12-01（参照記録） | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
+| `fa-engineer-career-service-comparison` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 本文の独立表示は未確認 | 日付は未確認 | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
+| `fa-engineer-skill-map-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 2026-12-01 | 2026-12-01（参照記録） | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
+| `plc-control-engineer-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 本文の独立表示は未確認 | 日付は未確認 | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
+| `production-engineering-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 2026-12-01 | 2026-12-01（参照記録） | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1218,3 +1223,14 @@
 - [power-watt-basic](../articles/power-watt-basic.html)
 - [short-ground-leakage-basic](../articles/short-ground-leakage-basic.html)
 - [three-phase-induction-motor-basic](../articles/three-phase-induction-motor-basic.html)
+
+## 2026-12-02 — 承認済みキャリア記事5本の刷新・本番確認
+
+- [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099) は必須8検査に合格。main `fe7a476f9cadeeac5b87da27d4d1dd9a8f6101cd` の [Pages run 46857561157](https://github.com/Syasu-pixel/my-site/actions/runs/46857561157) は build・deploy ともに成功。本番の5正規URLを取得し、採用版の主な見出しと本文図の参照、ヒーロー・OGP 各5点の配信を確認。上記の先行10本と重複なし。
+- [IndexNow 46857561055](https://github.com/Syasu-pixel/my-site/actions/runs/46857561055) が同じ5 URLをHTTP 200で受付。Googleの再クロールは今回未申請で、検索結果への反映は未確認。サイトマップの更新日は実際の公開日2026-12-02 JST。最短再評価日は2027-03-02。
+
+- [fa-engineer-beginner-career](../articles/fa-engineer-beginner-career.html)
+- [fa-engineer-career-service-comparison](../articles/fa-engineer-career-service-comparison.html)
+- [fa-engineer-skill-map-career](../articles/fa-engineer-skill-map-career.html)
+- [plc-control-engineer-career](../articles/plc-control-engineer-career.html)
+- [production-engineering-career](../articles/production-engineering-career.html)

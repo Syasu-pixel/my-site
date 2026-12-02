@@ -10,11 +10,11 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
 (async()=>{
  if(!window.supabase?.createClient){showUnavailable();return;}
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- let invalidated=false, moderation=null, loadedUserId=null;
+ let invalidated=false, moderation=null, privateView=null, loadedUserId=null;
  sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'){invalidated=true;moderation?.clear();goLogin();return;}
+  if(event==='SIGNED_OUT'){invalidated=true;moderation?.clear();privateView?.clear();goLogin();return;}
   if(loadedUserId&&session?.user?.id&&session.user.id!==loadedUserId){
-   invalidated=true;moderation?.clear();showUnavailable();
+   invalidated=true;moderation?.clear();privateView?.clear();showUnavailable();
   }
  });
  const {data,error}=await sb.auth.getSession();
@@ -26,7 +26,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  if(verified.error||!verified.data?.user||verified.data.user.is_anonymous!==false||verified.data.user.id!==data.session.user?.id){showUnavailable();return;}
  loadedUserId=verified.data.user.id;
  document.getElementById('commentLogout').addEventListener('click',async()=>{
-  const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){invalidated=true;moderation?.clear();goLogin();}
+  const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){invalidated=true;moderation?.clear();privateView?.clear();goLogin();}
  });
  const intakeState=document.getElementById('commentIntakeState'),queueState=document.getElementById('commentQueueState');
  statusLine.hidden=true;shell.hidden=false;
@@ -73,6 +73,19 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
      return r;
     }finally{clearTimeout(timer);}
    }});
+   // Optional private fixture UI must never block the ordinary moderation list.
+   void (async()=>{
+    let privateRoot;
+    try{
+     const {mountPrivateTest}=await import('./private-ui.mjs?v=private-test-1');
+     if(invalidated)return;
+     privateRoot=document.createElement('section');
+     privateRoot.className='comment-panel';
+     queue.after(privateRoot);
+     const view=await mountPrivateTest({root:privateRoot,getToken});
+     if(invalidated)view.clear();else privateView=view;
+    }catch{privateRoot?.remove();}
+   })();
    const first=await client.listPage('pending');
    if(invalidated)return;
    if(!Array.isArray(first?.rows)||first.next&&first.next!==first.rows.at(-1)?.id)throw new Error('コメント管理に接続できません。');
@@ -87,3 +100,4 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  }
  if(!invalidated){statusLine.hidden=true;shell.hidden=false;}
 })().catch(showUnavailable);
+

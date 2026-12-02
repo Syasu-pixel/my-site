@@ -1,0 +1,25 @@
+name: Comments private UI
+on:
+  pull_request:
+    paths:
+      - 'admin/comments-entry.js'
+      - 'admin/comments.html'
+      - 'admin/private-ui.mjs'
+      - '.github/tests/comments-private-ui.test.mjs'
+      - '.github/workflows/comments-private-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: node --check admin/comments-entry.js
+      - run: node --test .github/tests/comments-private-ui.test.mjs

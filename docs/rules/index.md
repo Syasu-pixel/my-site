@@ -429,6 +429,8 @@
 | [.github/workflows/search-privacy.yml](../../.github/workflows/search-privacy.yml) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/check-search-privacy.py](../../scripts/check-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/test-search-privacy.py](../../scripts/test-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
+| [.github/tests/comments-private-ui.test.mjs](../../.github/tests/comments-private-ui.test.mjs) | コメント管理の非公開合成試験UIと認証境界を変更・検査する場合。 管理画面限定の合成試験。配備・実認証・本番データ操作は行わない。 |
+| [.github/workflows/comments-private-ui.yml](../../.github/workflows/comments-private-ui.yml) | コメント管理の非公開合成試験UIと認証境界を変更・検査する場合。 管理画面限定の合成試験。配備・実認証・本番データ操作は行わない。 |
 
 ## 省略表記の参照先
 

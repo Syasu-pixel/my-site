@@ -138,6 +138,12 @@
 3. 同じPRでバックログの派生チェック欄を同期し、slug重複・公開URL・差分範囲を検査する。集計基点と件数は公開URL集合を再確認して更新する。
 4. 安全・技術誤り等の既存例外を除き、90日経過だけでは再編集しない。本台帳は記事公開・費用発生の新たな許可を与えない。
 
+### 2026-12-02 集計追補（公開済み42本の記録補完）
+
+- [2026-11-14時点の日本語記事174本](https://github.com/Syasu-pixel/my-site/blob/95756c1ffaa0258c9e07dd0efd23b4d3096d300e/sitemap.xml) を対象に、統合更新台帳の既存132 slug と突き合わせ、未記載だった42 slug を追記。既存174本の統合表記録は174本、重複なし。現在の日本語記事178本との差4本は新規公開で、既存記事刷新の分母・分子に追加しない。
+- 42本は11月20～22日に反映した32本と [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080) の11月30日反映の10本。各行の公開記録日は、対象HTMLの本文差分があるマージ済みPRと従来のサイトマップ日付が一致した日（JST）を採録。いずれも新規刷新ではなく過去記録の補完。独立した本文日付・公式資料個別確認日を証拠から確認できなければ「未確認」とする。再編集・既存42 URLのサイトマップの日付変更・Google再リクエストは実施しない。
+- 新規公開記事「[シールド線の片端接地と両端接地](../articles/shield-grounding-one-end-both-ends.html)」は [PR #1943](https://github.com/Syasu-pixel/my-site/pull/1943) の本体と [PR #1945](https://github.com/Syasu-pixel/my-site/pull/1945) の公開確認に基づき、初回公開 **2026-11-17（JST）** をサイトマップに補記。記事HTML・URLは変更しない。この1本は上記42本および既存記事刷新件数の対象外。
+
 ### 更新済み記事一覧
 
 | slug | 確認できた状態 | 公開・確認記録日 | 最終内容更新日 | 公式資料確認日 | 根拠 | 注意 |
@@ -274,6 +280,48 @@
 | `fa-engineer-skill-map-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 2026-12-01 | 2026-12-01（参照記録） | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
 | `plc-control-engineer-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 本文の独立表示は未確認 | 日付は未確認 | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
 | `production-engineering-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | 2026-12-01 | 2026-12-01（参照記録） | [PR #2099](https://github.com/Syasu-pixel/my-site/pull/2099)・本書の個別履歴 | IndexNow HTTP 200。Google再クロール未申請。最短再評価2027-03-02。 |
+| `ac-dc-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/ac-dc-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `air-tube-fitting-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2011](https://github.com/Syasu-pixel/my-site/pull/2011)・[公開記事](../articles/air-tube-fitting-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `alternate-operation-circuit-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 2026-11-19（本文表示） | 未確認 | [PR #1469](https://github.com/Syasu-pixel/my-site/pull/1469)・[公開記事](../articles/alternate-operation-circuit-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `analog-input-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2018](https://github.com/Syasu-pixel/my-site/pull/2018)・[公開記事](../articles/analog-input-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `circuit-protector-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2030](https://github.com/Syasu-pixel/my-site/pull/2030)・[公開記事](../articles/circuit-protector-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `crimping-tools` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)・[公開記事](../articles/crimping-tools.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `dc-motor-control-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2009](https://github.com/Syasu-pixel/my-site/pull/2009)・[公開記事](../articles/dc-motor-control-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `dc24v-power-troubleshooting-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2005](https://github.com/Syasu-pixel/my-site/pull/2005)・[公開記事](../articles/dc24v-power-troubleshooting-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `electrical-drawing-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/electrical-drawing-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `float-switch-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2027](https://github.com/Syasu-pixel/my-site/pull/2027)・[公開記事](../articles/float-switch-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `flow-switch-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2010](https://github.com/Syasu-pixel/my-site/pull/2010)・[公開記事](../articles/flow-switch-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `fuse-holder-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2027](https://github.com/Syasu-pixel/my-site/pull/2027)・[公開記事](../articles/fuse-holder-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `gx-works3-device-monitor-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/gx-works3-device-monitor-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `gxw3-add-sub-instruction-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/gxw3-add-sub-instruction-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `hydraulic-punch` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/hydraulic-punch.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `inverter-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2012](https://github.com/Syasu-pixel/my-site/pull/2012)・[公開記事](../articles/inverter-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `ladder-and-or-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/ladder-and-or-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `lamp-indicator-circuit-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/lamp-indicator-circuit-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `limit-switch-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2022](https://github.com/Syasu-pixel/my-site/pull/2022)・[公開記事](../articles/limit-switch-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `manual-auto-selector-circuit-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2021](https://github.com/Syasu-pixel/my-site/pull/2021)・[公開記事](../articles/manual-auto-selector-circuit-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `nipper` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 2026-11-20（本文表示） | 未確認 | [PR #2007](https://github.com/Syasu-pixel/my-site/pull/2007)・[公開記事](../articles/nipper.html) | 型式別切断能力の限定追記。既存の公開記録の補完。今回の検索再申請なし。 |
+| `panel-heater-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)・[公開記事](../articles/panel-heater-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `photoelectric-sensor-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2015](https://github.com/Syasu-pixel/my-site/pull/2015)・[公開記事](../articles/photoelectric-sensor-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `pipe-wiring-tips` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2026](https://github.com/Syasu-pixel/my-site/pull/2026)・[公開記事](../articles/pipe-wiring-tips.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `plc-input-troubleshooting-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2025](https://github.com/Syasu-pixel/my-site/pull/2025)・[公開記事](../articles/plc-input-troubleshooting-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `plc-io-allocation-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2006](https://github.com/Syasu-pixel/my-site/pull/2006)・[公開記事](../articles/plc-io-allocation-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `plc-output-troubleshooting-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2023](https://github.com/Syasu-pixel/my-site/pull/2023)・[公開記事](../articles/plc-output-troubleshooting-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `plc-scan-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2025](https://github.com/Syasu-pixel/my-site/pull/2025)・[公開記事](../articles/plc-scan-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `pliers` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/pliers.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `pneumatic-silencer-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)・[公開記事](../articles/pneumatic-silencer-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `proximity-sensor-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2017](https://github.com/Syasu-pixel/my-site/pull/2017)・[公開記事](../articles/proximity-sensor-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `relay-socket-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2001](https://github.com/Syasu-pixel/my-site/pull/2001)・[公開記事](../articles/relay-socket-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `sensor-2wire-3wire-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2014](https://github.com/Syasu-pixel/my-site/pull/2014)・[公開記事](../articles/sensor-2wire-3wire-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `single-phase-three-phase-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/single-phase-three-phase-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `ssr-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2028](https://github.com/Syasu-pixel/my-site/pull/2028)・[公開記事](../articles/ssr-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `stripper` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2008](https://github.com/Syasu-pixel/my-site/pull/2008)・[公開記事](../articles/stripper.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `surge-protection-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2020](https://github.com/Syasu-pixel/my-site/pull/2020)・[公開記事](../articles/surge-protection-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `timer-relay-basic` | 刷新main反映済み | 2026-11-21（公開記録・JST） | 未確認 | 未確認 | [PR #2016](https://github.com/Syasu-pixel/my-site/pull/2016)・[公開記事](../articles/timer-relay-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `vacuum-ejector-basic` | 刷新main反映済み | 2026-11-22（公開記録・JST） | 未確認 | 未確認 | [PR #2030](https://github.com/Syasu-pixel/my-site/pull/2030)・[公開記事](../articles/vacuum-ejector-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `vacuum-switch-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2005](https://github.com/Syasu-pixel/my-site/pull/2005)・[公開記事](../articles/vacuum-switch-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `voltage-current-resistance-basic` | 刷新main反映済み | 2026-11-30（公開記録・JST） | 未確認 | 未確認 | [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)・[公開記事](../articles/voltage-current-resistance-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
+| `wiring-duct-basic` | 刷新main反映済み | 2026-11-20（公開記録・JST） | 未確認 | 未確認 | [PR #2013](https://github.com/Syasu-pixel/my-site/pull/2013)・[公開記事](../articles/wiring-duct-basic.html) | 実質本文差分を確認。既存の公開記録の補完。今回の検索再申請なし。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 

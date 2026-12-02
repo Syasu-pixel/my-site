@@ -249,6 +249,11 @@
 | [docs/reference-notes/three-phase-induction-motor-basic.md](../reference-notes/three-phase-induction-motor-basic.md) — 三相誘導電動機記事／メーカー資料と編集記録 | 既存記事「three-phase-induction-motor-basic」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/control-panel-noise-troubleshooting-guide.md](../reference-notes/control-panel-noise-troubleshooting-guide.md) — 制御盤のノイズ対策 公式参照メモ | 既存記事「control-panel-noise-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/equipment-maintenance-career.md](../reference-notes/equipment-maintenance-career.md) — equipment-maintenance-career 公式参照メモ | 既存記事「equipment-maintenance-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-beginner-career.md](../reference-notes/fa-engineer-beginner-career.md) — fa-engineer-beginner-career 公式参照メモ | 既存記事「fa-engineer-beginner-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-career-service-comparison.md](../reference-notes/fa-engineer-career-service-comparison.md) — FA転職サービス比較（2026-12-01候補） | 既存記事「fa-engineer-career-service-comparison」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-skill-map-career.md](../reference-notes/fa-engineer-skill-map-career.md) — 電気・FAエンジニアの資格・スキルマップ 公式参照メモ | 既存記事「fa-engineer-skill-map-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/plc-control-engineer-career.md](../reference-notes/plc-control-engineer-career.md) — PLC・制御設計の仕事内容（12月1日編集候補） | 既存記事「plc-control-engineer-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/production-engineering-career.md](../reference-notes/production-engineering-career.md) — 生産技術の仕事内容：公式資料確認メモ | 既存記事「production-engineering-career」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/ohms-law-basic.md](../reference-notes/ohms-law-basic.md) — オームの法則 公式参照メモ | 既存記事「ohms-law-basic」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/pe-fg-sg-difference-basic.md](../reference-notes/pe-fg-sg-difference-basic.md) — PE・FG・SGの違い（2026-12-01候補） | 既存記事「pe-fg-sg-difference-basic」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/plc-io-troubleshooting-guide.md](../reference-notes/plc-io-troubleshooting-guide.md) — PLC入出力トラブルシューティング総合：12/1編集記録 | 既存記事「plc-io-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |

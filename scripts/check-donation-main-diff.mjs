@@ -17,6 +17,13 @@ const englishService='en/services/gxworks2-online-support.html';
 const scopedEnglish=['en/index.html',englishService,'en/contact/index.html','en/privacy-policy/index.html'];
 const addingApprovedEnglishService=!basePaths.includes(englishService)&&headPaths.includes(englishService);
 const englishRelease=headManifest.englishRelease;
+const englishCategoryPaths=['en/categories/circuit-basics.html','en/categories/control-basics.html'];
+const englishCategoryRelease=headManifest.englishCategoryRelease;
+const reviewingEnglishCategories=JSON.stringify(baseManifest.englishCategoryRelease)!==JSON.stringify(englishCategoryRelease);
+if(reviewingEnglishCategories){
+  assert.ok(!addingApprovedEnglishService,'Category release must be separate from the four-page release');
+  assert.deepEqual(Object.keys(englishCategoryRelease?.reviewedTransition||{}),englishCategoryPaths,'Unexpected English category release scope');
+}
 if(addingApprovedEnglishService){
   assert.deepEqual(headPaths.filter(p=>p!==englishService),basePaths,'Unexpected inventory change beyond the English consultation page');
   assert.equal(headPaths.length,basePaths.length+1,'English consultation must be the only additional page');
@@ -86,6 +93,17 @@ for(const path of headPaths){
   assert.equal(after.includes(categoryCss),before.includes(categoryCss),'Category donation visibility changed: '+path);
   const profileLink='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'">\n    <a href="/profile/">'+(path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針')+'</a>\n  </nav>\n  ';
   assert.equal(after.split(profileLink).length,2,'Expected exactly one profile footer link: '+path);
+  if(reviewingEnglishCategories&&englishCategoryPaths.includes(path)){
+    const proof=englishCategoryRelease.reviewedTransition[path];
+    assert.deepEqual([proof.baseSource,proof.baseGenerated],[sha256(beforeSource),sha256(before)],'English category baseline differs: '+path);
+    assert.deepEqual([proof.headSource,proof.headGenerated],[sha256(afterSource),sha256(after)],'English category differs from approved bytes: '+path);
+    assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared category footer changed');
+    const consultation='<a class="dc-consult" href="/en/services/gxworks2-online-support.html"><span>GX Works2</span><strong>Online Consultation</strong></a>';
+    const header=firstElement(after,'header');
+    assert.equal(header.split(consultation).length,2,'Expected exactly one English consultation link: '+path);
+    assert.equal(header.replace(consultation,'').replace('class="dc-contact" href="/en/contact/"','class="dc-contact" href="/en/contact/index.html"'),firstElement(before,'header'),'Unexpected English category header change: '+path);
+    continue;
+  }
   assert.equal(firstElement(after,'header'),firstElement(before,'header'),'Shared header changed: '+path);
   assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared footer changed: '+path);
   if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){

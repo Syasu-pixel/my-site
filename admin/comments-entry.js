@@ -25,6 +25,9 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  if(invalidated)return;
  if(verified.error||!verified.data?.user||verified.data.user.is_anonymous!==false||verified.data.user.id!==data.session.user?.id){showUnavailable();return;}
  loadedUserId=verified.data.user.id;
+ const bindPendingBadge=()=>window.dcCommentPending?.bind(sb);
+ if(window.dcCommentPending)bindPendingBadge();
+ else document.addEventListener('DOMContentLoaded',bindPendingBadge,{once:true});
  document.getElementById('commentLogout').addEventListener('click',async()=>{
   const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){invalidated=true;moderation?.clear();goLogin();}
  });
@@ -115,7 +118,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
    if(invalidated)return;
    if(!Array.isArray(first?.rows)||first.next&&first.next!==first.rows.at(-1)?.id)throw new Error('コメント管理に接続できません。');
    let firstPage=first;
-   moderation=mountDashboard({root:queue,client:{
+   moderation=mountDashboard({root:queue,onQueueChange:()=>void window.dcCommentPending?.refresh(),client:{
     listPage:(state,after)=>{if(firstPage&&state==='pending'&&!after){const page=firstPage;firstPage=null;return Promise.resolve(page);}return client.listPage(state,after);},
     apply:client.apply
    }});

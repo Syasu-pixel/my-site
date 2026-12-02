@@ -242,6 +242,16 @@
 | [docs/reference-notes/cutting-tools.md](../reference-notes/cutting-tools.md) — cutting-tools 公式参照メモ | 既存記事「cutting-tools」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/gxw3-counter-up-down-reset.md](../reference-notes/gxw3-counter-up-down-reset.md) — gxw3-counter-up-down-reset 公式参照メモ | 既存記事「gxw3-counter-up-down-reset」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/tajima-sef-boxes.md](../reference-notes/tajima-sef-boxes.md) — tajima-sef-boxes 公式参照メモ | 既存記事「tajima-sef-boxes」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gx-works3-force-on-off-basic.md](../reference-notes/gx-works3-force-on-off-basic.md) — GX Works3 強制ON／OFF：公式資料と編集根拠 | 既存記事「gx-works3-force-on-off-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/motor-nameplate-basic.md](../reference-notes/motor-nameplate-basic.md) — motor-nameplate-basic 公式資料メモ（2026-12-01 JST） | 既存記事「motor-nameplate-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/power-watt-basic.md](../reference-notes/power-watt-basic.md) — 電力（W）・VA・Wh 公式参照メモ | 既存記事「power-watt-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/short-ground-leakage-basic.md](../reference-notes/short-ground-leakage-basic.md) — short-ground-leakage-basic 公式参照メモ | 既存記事「short-ground-leakage-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/three-phase-induction-motor-basic.md](../reference-notes/three-phase-induction-motor-basic.md) — 三相誘導電動機記事／メーカー資料と編集記録 | 既存記事「three-phase-induction-motor-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/control-panel-noise-troubleshooting-guide.md](../reference-notes/control-panel-noise-troubleshooting-guide.md) — 制御盤のノイズ対策 公式参照メモ | 既存記事「control-panel-noise-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/equipment-maintenance-career.md](../reference-notes/equipment-maintenance-career.md) — equipment-maintenance-career 公式参照メモ | 既存記事「equipment-maintenance-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/ohms-law-basic.md](../reference-notes/ohms-law-basic.md) — オームの法則 公式参照メモ | 既存記事「ohms-law-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/pe-fg-sg-difference-basic.md](../reference-notes/pe-fg-sg-difference-basic.md) — PE・FG・SGの違い（2026-12-01候補） | 既存記事「pe-fg-sg-difference-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/plc-io-troubleshooting-guide.md](../reference-notes/plc-io-troubleshooting-guide.md) — PLC入出力トラブルシューティング総合：12/1編集記録 | 既存記事「plc-io-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 

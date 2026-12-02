@@ -16,7 +16,11 @@ const additionalProof=JSON.parse(await readFile(resolve(additionalBuild,'preserv
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const pending=[];
-const allowedAdditional=['index.html','en/index.html',service,'en/services/gxworks2-online-support.html','contact/index.html','en/contact/index.html','privacy-policy/index.html','en/privacy-policy/index.html','categories/career.html','categories/air-pneumatic.html','categories/circuit-basics.html','categories/comparison-guide.html','categories/control-basics.html','categories/tools-guide.html','en/categories/circuit-basics.html','en/categories/control-basics.html','profile/index.html'];
+const legacyArticleProfile='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
+const englishArticleProfile=legacyArticleProfile.replace('href="/profile/"','href="/en/profile/"');
+const englishArticleRoutes=new Set();
+
+const allowedAdditional=['index.html','en/index.html',service,'en/services/gxworks2-online-support.html','contact/index.html','en/contact/index.html','privacy-policy/index.html','en/privacy-policy/index.html','categories/career.html','categories/air-pneumatic.html','categories/circuit-basics.html','categories/comparison-guide.html','categories/control-basics.html','categories/tools-guide.html','en/categories/circuit-basics.html','en/categories/control-basics.html','profile/index.html','en/profile/index.html'];
 assert(additionalPaths.length===allowedAdditional.length&&new Set(additionalPaths).size===allowedAdditional.length&&additionalPaths.every(p=>allowedAdditional.includes(p)),'Unexpected additional shell scope');
 for(const path of [...targets,...additionalPaths,...assets]){
   assert(additionalPaths.includes(path)||/^(?:(?:en\/)?articles\/[a-z0-9-]+\.html|assets\/(?:css|js)\/[a-z0-9.-]+)$/.test(path),'Unexpected publication path');
@@ -38,15 +42,28 @@ for(const path of [...targets,...additionalPaths,...assets]){
       assert((html.match(/id="articleFeedbackCard"/g)||[]).length===(path.startsWith('en/')?0:1),'Feedback language mismatch: '+path);
     }
   }
-  pending.push({path,bytes});
+  let published=bytes;
+  if(/^en\/articles\/[a-z0-9-]+\.html$/.test(path)){
+    const footer=html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi)||[];
+    assert(footer.length===1&&footer[0].split(legacyArticleProfile).length===2&&html.split(legacyArticleProfile).length===2&&(html.match(/class="dc-footer-profile-link"/g)||[]).length===1&&!html.includes(englishArticleProfile),'Invalid English shared profile navigation: '+path);
+    const localized=html.replace(legacyArticleProfile,englishArticleProfile);
+    assert(localized.replace(englishArticleProfile,legacyArticleProfile)===html,'Unexpected change outside the profile link: '+path);
+    published=Buffer.from(localized);
+    englishArticleRoutes.add(path);
+  }
+  pending.push({path,bytes:published});
 }
+const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
+const publicEnglishArticles=new Set([...sitemap.matchAll(/<loc>https:\/\/denkicontrol\.com\/(en\/articles\/[a-z0-9-]+\.html)<\/loc>/g)].map(m=>m[1]));
+assert(publicEnglishArticles.size>0&&[...publicEnglishArticles].every(path=>englishArticleRoutes.has(path)),'Sitemap English article missing localized footer');
+assert((sitemap.match(/<loc>https:\/\/denkicontrol\.com\/en\/profile\/<\/loc>/g)||[]).length===1,'English profile must appear once in the sitemap');
 // Preflight all target data before altering the publish copy. Root sources remain untouched.
 const inventory=JSON.parse(await readFile(resolve(build,'coverage-ledger.json'),'utf8')).pages;
 assert(inventory.length===315&&targets.length===292&&new Set(targets).size===292,'Incomplete approved inventory');
 for(const p of inventory.filter(p=>!targets.includes(p.path)))assert((await readFile(resolve(site,p.path))).equals(await readFile(resolve(root,p.path))),'Non-article page changed before overlay: '+p.path);
 for(const {path,bytes} of pending){await mkdir(dirname(resolve(site,path)),{recursive:true});await writeFile(resolve(site,path),bytes);assert((await readFile(resolve(site,path))).equals(bytes),'Publication copy differs from candidate');}
 assert((await readFile(resolve(site,'assets/js/article-feedback.js'))).equals(await readFile(resolve(root,'assets/js/article-feedback.js'))),'Original vote script changed');
-const report={sourceCommit:process.env.GITHUB_SHA||null,articles:targets.length,additionalShellPages:additionalPaths,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:inventory.length-targets.length-additionalPaths.length,reviewIsolationPublished:false,stage:'before-existing-image-optimization',pages:pending.filter(p=>p.path.endsWith('.html')).map(p=>({path:p.path,sha256:sha(p.bytes),sourceComponent:additionalPaths.includes(p.path)?'additional-shells':'article-components'})),assets:assets.map(path=>({path,sha256:sha(pending.find(p=>p.path===path).bytes)}))};
+const report={sourceCommit:process.env.GITHUB_SHA||null,articles:targets.length,additionalShellPages:additionalPaths,englishArticleProfileLinks:englishArticleRoutes.size,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:inventory.filter(p=>!targets.includes(p.path)&&!additionalPaths.includes(p.path)).length,reviewIsolationPublished:false,stage:'before-existing-image-optimization',pages:pending.filter(p=>p.path.endsWith('.html')).map(p=>({path:p.path,sha256:sha(p.bytes),sourceComponent:additionalPaths.includes(p.path)?'additional-shells':'article-components'})),assets:assets.map(path=>({path,sha256:sha(pending.find(p=>p.path===path).bytes)}))};
 await writeFile(resolve(build,'publication-checks.json'),JSON.stringify(report,null,2));
 await copyFile(resolve(build,'publication-checks.json'),resolve(site,'site-build-manifest.json'));
 console.log(JSON.stringify({articles:report.articles,additionalShellPages:additionalPaths.length,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:report.nonArticlePagesPreserved,reviewIsolationPublished:false}));

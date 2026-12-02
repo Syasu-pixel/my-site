@@ -2,6 +2,7 @@ import { COMMENT_API_ORIGIN, makeArticleClient, mountArticleComments } from './a
 
 export const SITE_ORIGIN = 'https://denkicontrol.com';
 export const ARTICLE_PATH = /^\/articles\/[a-z0-9-]+\.html$/;
+const EXTENSIONLESS_ARTICLE_PATH = /^\/articles\/[a-z0-9-]+$/;
 const readinessKeys = ['ready','release'];
 const selectors = {
  slot: '[data-article-comments-slot]',
@@ -15,7 +16,9 @@ export async function attachProductionArticleComments({
  fetcher = globalThis.fetch, makeClient = makeArticleClient, mount = mountArticleComments,
  timeoutMs = 6000
 } = {}) {
- const path = location?.pathname;
+ const readerPath = location?.pathname;
+ const path = typeof readerPath === 'string' && EXTENSIONLESS_ARTICLE_PATH.test(readerPath)
+   ? readerPath + '.html' : readerPath;
  if (enabled !== true || location?.origin !== SITE_ORIGIN || typeof path !== 'string'
      || !/^[a-f0-9]{64}$/.test(releaseSha??'') || !ARTICLE_PATH.test(path) || !(allowedPaths instanceof Set) || !allowedPaths.has(path)
      || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10000) return null;
@@ -33,7 +36,7 @@ export async function attachProductionArticleComments({
 
  const endpoint = COMMENT_API_ORIGIN + '/api/article-comments/readiness?article=' + encodeURIComponent(path) + '&release=' + releaseSha;
  const current = () => slot.isConnected && slot.hidden && !slot.querySelector(selectors.mounted)
-   && location.origin === SITE_ORIGIN && location.pathname === path;
+   && location.origin === SITE_ORIGIN && location.pathname === readerPath;
  async function checkReady(signal) {
   const response = await fetcher(endpoint, {
    method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error',
@@ -87,7 +90,7 @@ export async function attachProductionArticleComments({
     const deadline = setTimeout(() => pending.abort(), timeoutMs);
     try {
      const stillCurrent=()=>!pending.signal.aborted&&restored===pending&&slot.isConnected&&
-       slot.querySelector(selectors.mounted)===root&&location.origin===SITE_ORIGIN&&location.pathname===path;
+       slot.querySelector(selectors.mounted)===root&&location.origin===SITE_ORIGIN&&location.pathname===readerPath;
      if(!await checkReady(pending.signal)||!stillCurrent())return;
      const source=makeClient({
        path,apiOrigin:COMMENT_API_ORIGIN,releaseSha,

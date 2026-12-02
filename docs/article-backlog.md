@@ -282,3 +282,17 @@
 ## 2026-11-17 PLC・安全機器4コマ追従
 
 本人採用済み「PLCって、気が利く？」「安全機器があれば安心？」はPR #1948（merge `b64f8b35`）で本番公開。Pages run `44060919177`成功、本番33作品・両元記事リンク・配信WebPを確認し、四コマ追従完了。8種CIと個別8条件の通常/拡大表示・独立16枚目視合格。Instagramは12月7日・8日各10:00 JST予約済み（429844601 / 429855460、PENDING・draft:false）。予約重複作成なし。実投稿は未確認。本文・更新日・90日ガードは変更しない。詳細は各comic scriptを参照。
+
+- 四コマ追従 — articles/control-panel-cooling-fan-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月9日 10:00 JST予約済み。トップの公開・実表示の確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/forward-reverse-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月10日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/flicker-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月11日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/iai-robocylinder-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月12日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/encoder-basic.html。2026-12-02 修正版を正式採用・原本照合済み。トップ公開確認待ち。Instagram旧投稿は画像の置換不可。修正版の再投稿・旧版のアーカイブは本人確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/encoder-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/mega.html。2026-12-02 正式採用・原本照合済み。Instagram 12月13日 10:00 JST予約済み（450517557）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/mega-yonkoma-01.md。
+
+- 四コマ追従 — articles/motor-breaker-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月14日 10:00 JST予約済み（450557516）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/motor-breaker-basic-yonkoma-01.md。

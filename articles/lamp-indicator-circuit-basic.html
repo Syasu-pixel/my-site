@@ -13,7 +13,7 @@
   <meta property="og:title" content="ランプ表示回路とは？運転・停止・異常を表示する基本回路をやさしく解説">
   <meta property="og:description" content="ランプ表示回路の基本、運転中・停止中・異常中の表示、PLC出力と表示灯の関係、GX Works3で見る時の基本ラダー例をやさしく整理します。">
   <meta property="og:url" content="https://denkicontrol.com/articles/lamp-indicator-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-ogp-editorial-r2.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/common/site-logo-dcl-16.png">
@@ -92,7 +92,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero.png") right center / auto 100% no-repeat;
+      background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero-editorial-r2.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -638,7 +638,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero-editorial-r2.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
       .article-hero::after{
@@ -683,7 +683,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero.png") right center / auto 92% no-repeat;
+        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero-editorial-r2.webp") right center / auto 92% no-repeat;
         opacity:.24;
       }
       .article-hero::after{
@@ -729,7 +729,7 @@
     }
     @media (max-width:640px){
       .article-hero::before{
-        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero.png") right -46px bottom -20px / 178% auto no-repeat;
+        background:url("../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-hero-editorial-r2.webp") right -46px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       .article-hero::after{
@@ -1341,6 +1341,7 @@ body{
 
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-ogp-editorial-r2.webp">
 </head>
 <body>
     <header class="site-header">
@@ -1440,7 +1441,7 @@ body{
         <ul>
           <li>ランプ表示回路は<span class="mark">設備状態を見える化する基本回路</span>です。</li>
           <li>運転・停止・異常などを<span class="mark">条件ごとに分けて表示</span>します。</li>
-          <li>点かない時は<span class="mark">条件・出力・電源・配線・ランプ本体</span>を順番に確認します。</li>
+          <li>点かない時は、表示条件 → PLC出力 → 表示灯側の電源・配線・本体の順に切り分けます。消灯は安全や無電圧の証拠ではありません。</li>
         </ul>
       </section>
     </section>
@@ -1468,8 +1469,7 @@ body{
             運転中、停止中、異常中、準備完了などの状態を、表示灯やパイロットランプで知らせます。
           </p>
           <p>
-            回路としてはシンプルですが、現場ではかなり大事です。
-            ランプ表示が分かりにくいと、設備が動いているのか、止まっているのか、異常で止まっているのかを判断しづらくなります。
+            運転指令で点ける灯と、運転フィードバックで点ける灯は意味が違います。指令がONでも実際の動作までは確認できません。設備の仕様書で、どちらを表示しているかを確かめます。
           </p>
 
           <div class="key-highlight">
@@ -1483,18 +1483,18 @@ body{
           <div class="talk-thread">
             <div class="talk-row">
               <div class="talk-avatar">
-                <img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩">
+                <img src="../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt="先輩">
               </div>
               <div class="talk-bubble">
-                <p><span class="talk-name talk-name--senpai">先輩</span>ランプ表示回路は地味だけど大事だよ。状態が見えるだけで、現場で迷う時間がかなり減るからね。</p>
+                <p><span class="talk-name talk-name--senpai">先輩</span>「運転」と書いてあっても、指令かフィードバックかで意味が違うよ。まず何を点灯の根拠にしているかを見よう。</p>
               </div>
             </div>
             <div class="talk-row talk-row--right">
               <div class="talk-avatar">
-                <img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="新人">
+                <img src="../assets/images/guide-characters/dc-chibi-junior-20261130.webp" alt="新人">
               </div>
               <div class="talk-bubble">
-                <p><span class="talk-name talk-name--kouhai">新人</span>動かす回路ではないけど、設備の状態を伝えるための回路なんですね。</p>
+                <p><span class="talk-name talk-name--kouhai">新人</span>運転指令の灯が点いても、機械が実際に動いているとは限らないんですね。</p>
               </div>
             </div>
           </div>
@@ -1512,8 +1512,8 @@ body{
           </p>
 
           <figure class="article-figure">
-            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-overview.png" alt="ランプ表示回路の基本構成を示す概要図" loading="lazy" decoding="async">
-            <figcaption>PLC出力、表示灯、電源、設備状態の関係を簡略化した概要図です。</figcaption>
+            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-overview-v2.svg" alt="ランプ表示回路の基本構成を示す概要図" loading="lazy" decoding="async">
+            <figcaption>表示条件、PLC出力、実際の点灯を分けて読む概念図です。電気的な結線は示していません。</figcaption>
           </figure>
 
           <div class="field-highlight">
@@ -1528,7 +1528,7 @@ body{
         <section class="section-card" id="structure">
           <h2>3. ランプ表示回路の基本構成</h2>
           <p>
-            ランプ表示回路は、表示したい状態、PLC出力、表示灯、電源で考えると分かりやすいです。
+            ランプ表示回路は、表示したい状態、PLC出力、表示灯、電源の役割を分けると、どこまで信号が届いているかを追いやすくなります。
             ランプを点ける条件が成立した時に、PLC出力やリレー接点を通して表示灯へ電気を送ります。
           </p>
 
@@ -1554,8 +1554,7 @@ body{
           <div class="note-box">
             <h3>ランプの色は設備ルールに合わせる</h3>
             <p>
-              赤・緑・黄・白などの色の使い方は、設備や会社のルールで決まっていることがあります。
-              新しく追加する時は、既存設備の表示ルールに合わせるのが基本です。
+              機械の表示灯について、<a href="https://www.idec.com/ja-jp/solutions/safety/law/iso-iec/iec60204">IDECのIEC 60204-1解説「表示灯の色」表4</a>では、赤を非常、黄を異常、緑を正常の例として挙げています。表示色はこの考え方と設備の銘板・仕様を照合し、既設機の状態を色だけで決めつけないようにします。
             </p>
           </div>
         </section>
@@ -1579,13 +1578,13 @@ body{
               <tbody>
                 <tr>
                   <th>運転中</th>
-                  <td class="cell-green">設備が動作中</td>
-                  <td>モーターやシリンダなどが動作している、または自動運転中であることを示します。</td>
+                  <td class="cell-green">仕様で定義した運転状態</td>
+                  <td>実際の動作を知らせたいなら、運転指令ではなく、仕様で定義したフィードバックを確認します。</td>
                 </tr>
                 <tr>
                   <th>停止中</th>
                   <td class="cell-blue">設備が停止中</td>
-                  <td>設備が停止している状態です。異常停止なのか通常停止なのかは別表示で分けると分かりやすいです。</td>
+                  <td>停止表示の名称と実際の点灯条件を確認します。異常停止と通常停止は区別し、停止表示を作業開始の許可には使いません。</td>
                 </tr>
                 <tr>
                   <th>異常中</th>
@@ -1618,8 +1617,8 @@ body{
           </p>
 
           <figure class="article-figure">
-            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-ladder.png" alt="ランプ表示回路の基本ラダー例" loading="lazy" decoding="async">
-            <figcaption>運転中条件・停止中条件・異常条件から、各ランプ出力へつなぐ基本ラダー例です。実機では設備仕様に合わせて条件を決めます。</figcaption>
+            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-ladder-v2.svg" alt="ランプ表示回路の基本ラダー例" loading="lazy" decoding="async">
+            <figcaption>M100・M101・M102の例示条件と、対応するY0・Y1・Y2の出力を追う学習用ラダーです。電源や実端子の結線図ではありません。</figcaption>
           </figure>
 
           <ul class="simple-list">
@@ -1632,9 +1631,7 @@ body{
           <div class="field-highlight">
             <h3>停止ランプの条件は設備によって考え方が変わる</h3>
             <p>
-              停止中ランプは、単純に「運転中ではない」で点ける場合もあれば、
-              「異常なし、停止中、運転準備完了」などの条件を組み合わせる場合もあります。
-              何を作業者へ伝えたいかで条件を決めるのが大切です。
+              「運転指令がOFF」と「停止が確認できた」は別です。たとえば通常停止だけを表示する場合は、停止のフィードバックと異常がない条件を分けて確認します。停止・運転・異常のどれも表示しない状態があるかも、設備仕様に沿って整理します。
             </p>
           </div>
         </section>
@@ -1646,8 +1643,7 @@ body{
             運転ランプなら運転中条件、異常ランプなら異常条件が入っているはずです。
           </p>
           <p>
-            ランプが点かない時は、出力コイルだけを見るのではなく、左側の接点がどこで切れているかを順番に追います。
-            入力、内部リレー、異常条件、リセット状態などを見ていくと、原因を切り分けやすくなります。
+            たとえばランプに対応するY0がOFFなら、その出力先と、出力を決める入力・内部条件を図面とモニター表示で照合します。Y0がONでも、実ランプの点灯までは示しません。確認は読み取りに限り、強制出力や値の変更は行いません。
           </p>
 
           <div class="check-grid">
@@ -1673,7 +1669,7 @@ body{
             <h3>この記事のラダー図は概念図です</h3>
             <p>
               実際のGX Works3では、使用PLC、出力番号、内部リレー、異常条件、タッチパネル表示などに合わせて設計します。
-              この記事では、初心者がランプ表示回路の考え方を追いやすいように簡略化しています。
+              この記事では、初心者がランプ表示回路の考え方を追いやすいように簡略化しています。モニター機能の参照先は、<a href="https://www.mitsubishielectric.co.jp/fa/products/cnt/plceng/smerit/gx_works3/gx3go_all.html">三菱電機「教えて！GX3号」の「デバイスの変化をモニタで確認」</a>です。
             </p>
           </div>
         </section>
@@ -1686,8 +1682,8 @@ body{
           </p>
 
           <figure class="article-figure">
-            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-checkpoints.png" alt="ランプ表示回路の確認ポイントを示すチェックリスト図" loading="lazy" decoding="async">
-            <figcaption>ランプが点かない、消えない、表示が合わない時に見る確認ポイントです。</figcaption>
+            <img src="../assets/images/lamp-indicator-circuit-basic/lamp-indicator-circuit-basic-checkpoints-v2.svg" alt="ランプ表示回路の確認ポイントを示すチェックリスト図" loading="lazy" decoding="async">
+            <figcaption>点灯しない時に、表示条件側と実ランプ側を分けて確認する概念図です。</figcaption>
           </figure>
 
           <div class="check-grid">
@@ -1701,7 +1697,7 @@ body{
             </div>
             <div class="check-item">
               <h3>電源</h3>
-              <p>表示灯に必要な電源が来ているか、電圧仕様が合っているか確認します。</p>
+              <p>まず図面と銘板で、表示灯の定格、電源との組み合わせ、出力回路の方式を確認します。</p>
             </div>
             <div class="check-item">
               <h3>配線</h3>
@@ -1720,8 +1716,7 @@ body{
           <div class="danger-box">
             <h3>実機確認は安全を優先する</h3>
             <p>
-              表示灯の確認でも、盤内電源や出力回路に触れる場合があります。
-              実機では設備仕様、社内手順、安全確認、メーカー資料に従って作業してください。
+              表示灯の消灯は、無電圧や安全停止の証拠ではありません。通電した盤内に触れず、現物での点検は担当者が設備の停止・遮断・無電圧確認を含む現場手順に従って行います。
             </p>
           </div>
         </section>
@@ -1740,7 +1735,7 @@ body{
           <ul class="simple-list">
             <li>ランプ表示回路は、設備状態を見える化する基本回路</li>
             <li>運転・停止・異常などを条件ごとに分けて表示する</li>
-            <li>GX Works3では、表示灯出力と左側の条件を順番に追う</li>
+            <li>GX Works3では、モニターを読み取り、出力指示と実際の点灯を区別する</li>
             <li>点かない時は、条件・出力・電源・配線・ランプ本体を順番に見る</li>
           </ul>
 

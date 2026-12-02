@@ -222,6 +222,36 @@
 | [docs/reference-notes/ratchet-wrench.md](../reference-notes/ratchet-wrench.md) — ラチェットレンチの選び方：公式資料確認メモ | 既存記事「ラチェットレンチの選び方：公式資料確認メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/safety-door-switch-interlock-basic.md](../reference-notes/safety-door-switch-interlock-basic.md) — 安全ドアスイッチ：確認した一次資料 | 既存記事「安全ドアスイッチ：確認した一次資料」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/air-breaker-basic.md](../reference-notes/air-breaker-basic.md) — エアブレーカー（低圧気中遮断器・ACB）の参照メモ | 既存記事「エアブレーカー（低圧気中遮断器・ACB）の参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/electrical-drawing-basic.md](../reference-notes/electrical-drawing-basic.md) — electrical-drawing-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gx-works3-device-monitor-basic.md](../reference-notes/gx-works3-device-monitor-basic.md) — gx-works3-device-monitor-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ladder-and-or-basic.md](../reference-notes/ladder-and-or-basic.md) — ladder-and-or-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/single-phase-three-phase-basic.md](../reference-notes/single-phase-three-phase-basic.md) — 記事別確認メモ：単相と三相の違い | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/voltage-current-resistance-basic.md](../reference-notes/voltage-current-resistance-basic.md) — 記事別確認メモ：電圧・電流・抵抗 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ac-dc-basic.md](../reference-notes/ac-dc-basic.md) — ac-dc-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gxw3-add-sub-instruction-basic.md](../reference-notes/gxw3-add-sub-instruction-basic.md) — GX Works3 ADD・SUBの根拠メモ（日本語既存記事の非公開プレビュー候補） | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/hydraulic-punch.md](../reference-notes/hydraulic-punch.md) — hydraulic-punch 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/lamp-indicator-circuit-basic.md](../reference-notes/lamp-indicator-circuit-basic.md) — ランプ表示回路 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/pliers.md](../reference-notes/pliers.md) — 電気工事のペンチ・プライヤー | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/din-rail-cutter.md](../reference-notes/din-rail-cutter.md) — DINレールカッター：メーカー資料確認 | 既存記事「din-rail-cutter」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/electrical-symbol-basic.md](../reference-notes/electrical-symbol-basic.md) — electrical-symbol-basic 公式参照メモ | 既存記事「electrical-symbol-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-out-set-rst-coil-usage.md](../reference-notes/gxw3-out-set-rst-coil-usage.md) — GX Works3：OUT・SET・RSTの違い | 既存記事「gxw3-out-set-rst-coil-usage」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/sequence-diagram-reading-basic.md](../reference-notes/sequence-diagram-reading-basic.md) — sequence-diagram-reading-basic 公式参照メモ | 既存記事「sequence-diagram-reading-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tepra-vs-lettertwin.md](../reference-notes/tepra-vs-lettertwin.md) — テプラとレタツインの違い｜メーカー一次資料 | 既存記事「tepra-vs-lettertwin」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/anchor-fixing.md](../reference-notes/anchor-fixing.md) — anchor-fixing 公式参照メモ | 既存記事「anchor-fixing」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/charging-tools.md](../reference-notes/charging-tools.md) — charging-tools 公式参照メモ | 既存記事「charging-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/cutting-tools.md](../reference-notes/cutting-tools.md) — cutting-tools 公式参照メモ | 既存記事「cutting-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-counter-up-down-reset.md](../reference-notes/gxw3-counter-up-down-reset.md) — gxw3-counter-up-down-reset 公式参照メモ | 既存記事「gxw3-counter-up-down-reset」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tajima-sef-boxes.md](../reference-notes/tajima-sef-boxes.md) — tajima-sef-boxes 公式参照メモ | 既存記事「tajima-sef-boxes」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gx-works3-force-on-off-basic.md](../reference-notes/gx-works3-force-on-off-basic.md) — GX Works3 強制ON／OFF：公式資料と編集根拠 | 既存記事「gx-works3-force-on-off-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/motor-nameplate-basic.md](../reference-notes/motor-nameplate-basic.md) — motor-nameplate-basic 公式資料メモ（2026-12-01 JST） | 既存記事「motor-nameplate-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/power-watt-basic.md](../reference-notes/power-watt-basic.md) — 電力（W）・VA・Wh 公式参照メモ | 既存記事「power-watt-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/short-ground-leakage-basic.md](../reference-notes/short-ground-leakage-basic.md) — short-ground-leakage-basic 公式参照メモ | 既存記事「short-ground-leakage-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/three-phase-induction-motor-basic.md](../reference-notes/three-phase-induction-motor-basic.md) — 三相誘導電動機記事／メーカー資料と編集記録 | 既存記事「three-phase-induction-motor-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/control-panel-noise-troubleshooting-guide.md](../reference-notes/control-panel-noise-troubleshooting-guide.md) — 制御盤のノイズ対策 公式参照メモ | 既存記事「control-panel-noise-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/equipment-maintenance-career.md](../reference-notes/equipment-maintenance-career.md) — equipment-maintenance-career 公式参照メモ | 既存記事「equipment-maintenance-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/ohms-law-basic.md](../reference-notes/ohms-law-basic.md) — オームの法則 公式参照メモ | 既存記事「ohms-law-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/pe-fg-sg-difference-basic.md](../reference-notes/pe-fg-sg-difference-basic.md) — PE・FG・SGの違い（2026-12-01候補） | 既存記事「pe-fg-sg-difference-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/plc-io-troubleshooting-guide.md](../reference-notes/plc-io-troubleshooting-guide.md) — PLC入出力トラブルシューティング総合：12/1編集記録 | 既存記事「plc-io-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 
@@ -290,6 +320,13 @@
 | [docs/comic-scripts/plc-basic-yonkoma-01.md](../comic-scripts/plc-basic-yonkoma-01.md) — PLCって、気が利く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/safety-control-basic-yonkoma-01.md](../comic-scripts/safety-control-basic-yonkoma-01.md) — 安全機器があれば安心？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/reference-notes/iai-robocylinder-basic.md](../reference-notes/iai-robocylinder-basic.md) — iai-robocylinder-basic 公式参照メモ | IAIロボシリンダー記事の一次資料、機種別適用範囲、画像採用、変更前基準を確認するとき。公開完了や全ルール読了の証明には使用しない。 |
+| [docs/comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md](../comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md) — ファンが回ってるのに、暑い？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md](../comic-scripts/flicker-circuit-basic-yonkoma-01.md) — 消えたら、異常解除？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md](../comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md) — 正転と逆転、同時に入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md](../comic-scripts/iai-robocylinder-basic-yonkoma-01.md) — ロボシリンダーの位置No. 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/encoder-basic-yonkoma-01.md](../comic-scripts/encoder-basic-yonkoma-01.md) — 1回転なのに、400？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/mega-yonkoma-01.md](../comic-scripts/mega-yonkoma-01.md) — テスターで代用できる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/motor-breaker-basic-yonkoma-01.md](../comic-scripts/motor-breaker-basic-yonkoma-01.md) — 止める理由が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

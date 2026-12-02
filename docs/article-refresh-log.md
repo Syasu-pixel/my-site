@@ -249,6 +249,26 @@
 | `air-breaker-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-23（本文） | 2026-11-23（本文・出典） | [PR #2071](https://github.com/Syasu-pixel/my-site/pull/2071)・[Pages run 46266374548](https://github.com/Syasu-pixel/my-site/actions/runs/46266374548) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:14 JST受付、更新後の検索反映は未確認。 |
 | `plc-error-lamp-troubleshooting-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-21（本文） | 2026-11-21（本文・出典） | [PR #2072](https://github.com/Syasu-pixel/my-site/pull/2072)・[Pages run 46269755181](https://github.com/Syasu-pixel/my-site/actions/runs/46269755181) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:49:39 JST受付、更新後の検索反映は未確認。 |
 | `plc-tc-device-basic` | 刷新main反映・本番確認済み | 2026-11-29（JST） | 2026-11-28（本文） | 2026-11-28（本文・出典） | [PR #2076](https://github.com/Syasu-pixel/my-site/pull/2076)・[Pages run 46273084518](https://github.com/Syasu-pixel/my-site/actions/runs/46273084518) | 完成・凍結、公開日起点の最短再評価2027-02-27。IndexNow HTTP 200。Google再リクエストは11月29日 23:50:02 JST受付、更新後の検索反映は未確認。 |
+| `din-rail-cutter` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083)・[Pages run 46566752451](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Googleへの更新リクエスト・検索反映は未確認。 |
+| `sequence-diagram-reading-basic` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `gxw3-out-set-rst-coil-usage` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `electrical-symbol-basic` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `tepra-vs-lettertwin` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)・[Pages run 46574178333](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `gxw3-counter-up-down-reset` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `anchor-fixing` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `charging-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `cutting-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `tajima-sef-boxes` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `control-panel-noise-troubleshooting-guide` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `equipment-maintenance-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `gx-works3-force-on-off-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `motor-nameplate-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `ohms-law-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `pe-fg-sg-difference-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `plc-io-troubleshooting-guide` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `power-watt-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `short-ground-leakage-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `three-phase-induction-motor-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1164,3 +1184,37 @@
 
 - #2073 の4記事、#2071 の気中遮断器、#2072 のPLCエラーランプ、#2076 のPLCのT・Cの更新版を本番の正規URLで確認。7件はいずれも2026-11-14時点の既存日本語174記事に含まれ、新規公開分には含めない。過去に報告した122本との重複が未照合のため、累計は加算しない。
 - IndexNowは7件ともHTTP 200。Google Search Consoleでは上記7件を各1回リクエストし、すべて優先クロールのキューへ追加された表示を確認。申請時点で脚立・はしごのURLだけは「クロール済み・インデックス未登録」、残り6件の既存URLは登録済み。今回の更新内容の再クロール完了・検索反映とは区別する。
+
+## 2026-12-01 — DINレールカッターの刷新・本番公開
+
+- 対象は [DINレールカッター](https://denkicontrol.com/articles/din-rail-cutter.html) の1記事のみ。対応レールの断面・板厚・材質、工具の用途差、切断面確認を刷新。既存アフィリエイト13導線を維持。内容更新日と公式資料確認日は 2026-12-01（本文、別掲）。
+- [PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083) は公開前必須8検査すべて成功。main `36dba0bf8c750eaed7c73c95472486434f6f5908` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451) が12:18:26 JSTに配信成功。対象HTMLおよびHero、OGP、本文図2点の4 WebPはHTTP 200で、採用版とSHA-256一致。
+- [自動IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/46566752333) は12:13:02 JSTにHTTP 200。Google登録リクエストと検索への反映は確認していない。完成・凍結。公開日起点の最短再評価日: 2027-03-01。
+
+## 2026-12-01 — 日本語4記事の刷新・本番確認
+
+- 対象: [シーケンス図の読み方](https://denkicontrol.com/articles/sequence-diagram-reading-basic.html)、[GX Works3 OUT・SET・RST](https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html)、[電気図面の図記号と文字記号](https://denkicontrol.com/articles/electrical-symbol-basic.html)、[テプラとレタツイン](https://denkicontrol.com/articles/tepra-vs-lettertwin.html)。DINレールカッターは対象外。
+- [PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085) は必須8検査に合格。main `ad25ab3dd48e4fde2f2d12eba42f777ac05acdf1` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333) の成功で確認し、4記事HTMLと新図23点を実際に取得して採用版と同じSHA-256であることを確認。
+- IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 最短再評価: 2027-03-01。
+
+## 2026-12-01 — 日本語5記事の刷新・本番確認
+
+- 対象: [GX Works3 カウンタ](https://denkicontrol.com/articles/gxw3-counter-up-down-reset.html)、[アンカー固定](https://denkicontrol.com/articles/anchor-fixing.html)、[充電工具](https://denkicontrol.com/articles/charging-tools.html)、[切断工具](https://denkicontrol.com/articles/cutting-tools.html)、[タジマのセフボックス](https://denkicontrol.com/articles/tajima-sef-boxes.html)。前の公開分は対象外。
+- [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087) は必須8検査に合格。main `4c8f71e57da4b120939693bb472cc79a8e687a4c` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) の成功で確認し、5記事HTMLと新図18点を実際に取得して採用版と同じSHA-256であることを確認。
+- IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 最短再評価: 2027-03-01。
+
+## 2026-12-02 — 承認済み日本語記事10本の刷新・本番公開
+
+- [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091) は必須8検査に合格。main `b63ec3ef83090234bcbf5ce077279e7636300f45` の [Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) が正常に配信。正規URL10本を取得し、見出し・本文の主要段落、OGPおよび記事画像参照の一致を確認。
+- [IndexNow 46802029104](https://github.com/Syasu-pixel/my-site/actions/runs/46802029104) で対象10 URLがHTTP 200。Googleの更新リクエストの受付・検索結果の反映とは別。対象は上記10本のみ。職種紹介の後続5本は記録・サイトマップの対象外。
+
+- [control-panel-noise-troubleshooting-guide](../articles/control-panel-noise-troubleshooting-guide.html)
+- [equipment-maintenance-career](../articles/equipment-maintenance-career.html)
+- [gx-works3-force-on-off-basic](../articles/gx-works3-force-on-off-basic.html)
+- [motor-nameplate-basic](../articles/motor-nameplate-basic.html)
+- [ohms-law-basic](../articles/ohms-law-basic.html)
+- [pe-fg-sg-difference-basic](../articles/pe-fg-sg-difference-basic.html)
+- [plc-io-troubleshooting-guide](../articles/plc-io-troubleshooting-guide.html)
+- [power-watt-basic](../articles/power-watt-basic.html)
+- [short-ground-leakage-basic](../articles/short-ground-leakage-basic.html)
+- [three-phase-induction-motor-basic](../articles/three-phase-induction-motor-basic.html)

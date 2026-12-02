@@ -325,6 +325,7 @@
 | [docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md](../comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md) — 正転と逆転、同時に入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md](../comic-scripts/iai-robocylinder-basic-yonkoma-01.md) — ロボシリンダーの位置No. 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/encoder-basic-yonkoma-01.md](../comic-scripts/encoder-basic-yonkoma-01.md) — 1回転なのに、400？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/mega-yonkoma-01.md](../comic-scripts/mega-yonkoma-01.md) — テスターで代用できる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

@@ -8,7 +8,7 @@
 })();
 
 (() => {
- const images=[...document.querySelectorAll('.article-figure img')];
+ const images=[...document.querySelectorAll('.article-figure img')].filter(img=>!img.closest('[data-dc-no-image-zoom]'));
  if(!images.length)return;
  const isJa=(document.documentElement.lang||'').toLowerCase().startsWith('ja');
  const hintText=isJa?'画像をクリック／タップすると拡大表示できます':'Click or tap the image to enlarge.';

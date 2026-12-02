@@ -12,11 +12,11 @@
 <meta content="PLC入出力トラブルシューティングの基本｜入力・出力・電源・COM・機器を切り分ける考え方" property="og:title"/>
 <meta content="PLC入出力トラブルを、入力・PLC内部・出力・電源・COM・接続機器の流れから整理する考え方を解説します。" property="og:description"/>
 <meta content="https://denkicontrol.com/articles/plc-io-troubleshooting-guide.html" property="og:url"/>
-<meta content="https://denkicontrol.com/assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-ogp.png" property="og:image"/>
+<meta content="https://denkicontrol.com/assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-ogp-20261201.webp" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="PLC入出力トラブルシューティングの基本｜入力・出力・電源・COM・機器を切り分ける考え方" name="twitter:title"/>
 <meta content="PLC入出力トラブルを、入力・PLC内部・出力・電源・COM・接続機器の流れから整理します。" name="twitter:description"/>
-<meta content="https://denkicontrol.com/assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-ogp.png" name="twitter:image"/>
+<meta content="https://denkicontrol.com/assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-ogp-20261201.webp" name="twitter:image"/>
 <meta content="#f8fbff" name="theme-color"/>
 <link href="../assets/images/common/site-logo-dcl-16.png" rel="icon" sizes="16x16" type="image/png"/>
 <link href="../assets/images/common/site-logo-dcl-32.png" rel="icon" sizes="32x32" type="image/png"/>
@@ -283,7 +283,7 @@
     }
     .article-hero::before{
       content:"";position:absolute;inset:0;
-      background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero.png") right center / auto 100% no-repeat;
+      background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero-20261201.webp") right center / auto 100% no-repeat;
       opacity:.34;pointer-events:none;z-index:0;
     }
     .article-hero::after{
@@ -519,7 +519,7 @@
         background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero.png") right -28px bottom -14px / 162% auto no-repeat;
+        background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero-20261201.webp") right -28px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
       .article-hero::after{
@@ -566,7 +566,7 @@
       .header-search-icon{width:14px;height:14px}
       .search-box-panel{right:-48px;width:min(340px,94vw)}
       .article-hero::before{
-        background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero.png") right -40px bottom -20px / 178% auto no-repeat;
+        background:url("../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-hero-20261201.webp") right -40px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       .article-hero::after{
@@ -585,7 +585,7 @@
       .talk-avatar img{width:60px}
     }
   </style>
-</head>
+<style id="dc-local-toc-rail-clearance">/* Keep the desktop article TOC control clear of its own sticky sidebar. */@media(min-width:1101px){aside.side-rail{top:136px}}</style><style id="dc-local-dark-summary-spacing">html[data-dc-theme=dark] #summary.top-summary{background:transparent!important}</style></head>
 <body>
 <header class="site-header">
 <div class="site-header-inner">
@@ -621,7 +621,7 @@
 <div class="article-hero-copy">
 <span class="hero-label">中級への入口｜PLC・入出力</span>
 <h1>PLC入出力トラブルシューティングの基本｜入力・出力・電源・COM・機器を切り分ける考え方</h1>
-<p class="hero-lead">「設備が動かない」とき、いきなり原因を決めつけず、入力機器からPLC、出力、接続機器まで信号の流れを分けて考えるための全体地図です。</p>
+<p class="hero-lead">設備が止まったら、安全を確保して、入力表示・PLC内の条件・出力表示・負荷のうち、期待と実際が最初に食い違った場所を探します。</p>
 <div class="hero-actions"><a class="btn btn-primary" href="#signal-flow">信号の流れから見る</a><a class="btn btn-secondary" href="#summary">先に要点を見る</a></div>
 </div>
 </section>
@@ -638,16 +638,12 @@
 
 <div class="page-layout"><article class="main-column">
 
-<section class="section-card" id="signal-flow"><h2>まず「信号がどこまで進んでいるか」で考える</h2>
-<p>PLCを使った設備では、ひとつの動作にも複数の領域が関わります。トラブルを整理するときは、最初から「PLCが悪い」「センサーが悪い」と決めるより、<strong>信号の流れをいくつかの領域に分けて考える</strong>と全体像をつかみやすくなります。</p>
-<div class="key-highlight"><h3>基本の地図</h3><p><strong>入力機器 → PLC入力 → PLC内部の条件 → PLC出力 → 接続機器</strong></p></div>
-<p>さらに、この流れを支える土台としてDC24Vなどの制御電源やCOMの考え方があります。この記事では各領域の詳細作業ではなく、<strong>「次にどの記事を読むべきか」を判断するための地図</strong>として整理します。</p>
-<figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-flow.png" alt="入力機器からPLC入力、PLC内部、PLC出力、接続機器までの信号の流れを示す概念図" loading="lazy" decoding="async"><figcaption>設備の動作をひとつの塊で見ず、信号が通る領域に分けて考えます。図は概念を学ぶためのものです。</figcaption></figure>
+<section class="section-card" id="signal-flow"><h2>最初に、安全確保と連絡。その後で信号を区切る</h2>
+<p><strong>停止時は担当者へ連絡し、現場の手順で安全を確保してから、期待と実際が最初に食い違う場所を探します。</strong> 異常停止を解除して再現する必要はありません。残っている画面表示、警報履歴、承認済みの読み取り情報を優先します。</p><div class="key-highlight"><h3>信号の地図</h3><p>入力機器 → PLC入力表示と入力デバイス → プログラム条件・出力指令 → 出力表示 → 負荷の状態</p></div><figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/io-signal-map-20261201.svg" alt="入力から負荷まで、観察する五つの段階" loading="lazy" decoding="async"><figcaption>番号は情報を追う順序です。配線や機器の実際の配置を示しません。</figcaption></figure>
+
 </section>
 
-<section class="section-card" id="symptoms"><h2>症状を「どの領域の話か」に分ける</h2>
-<p>同じ「動かない」という症状でも、入口となる入力信号、PLC内部の制御条件、出力信号、その先の接続機器では意味が違います。まず症状を領域に分けると、読むべき図面や資料、関連記事を絞りやすくなります。</p>
-<div class="table-wrap"><table>
+<section class="section-card" id="symptoms"><h2>最初に食い違う場所で、読むべき資料を決める</h2><p><strong>同じ信号の、同じ時刻の状態を比べます。</strong> 断続的な異常で表示を見逃した場合は「未確認」と記録し、消灯とは区別します。アドレスと機器の対応は設備のI/O割付表が基準です。</p><div class="table-wrap"><table>
 <thead><tr><th>見えている状態</th><th>次に整理する領域</th><th>関連するテーマ</th></tr></thead>
 <tbody>
 <tr><td>入力機器側の状態とPLC入力の認識が一致しない</td><td class="cell-blue">入力側</td><td>センサー、NPN/PNP、入力ユニット、COM</td></tr>
@@ -655,40 +651,31 @@
 <tr><td>PLC内部では出力条件が成立しているように見える</td><td class="cell-green">出力側</td><td>出力ユニット、リレー、接続機器</td></tr>
 <tr><td>複数の信号がまとめて成立しない</td><td class="cell-red">共通の土台</td><td>DC24V、COM、電源系統、正式図面</td></tr>
 </tbody></table></div>
-<figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-map.png" alt="PLCトラブルを入力側、PLC内部、出力側、電源とCOMに分けて整理する概念図" loading="lazy" decoding="async"><figcaption>症状を領域に分けると、個別の記事へ進みやすくなります。</figcaption></figure>
+<figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/io-stop-record-20261201.svg" alt="停止時刻・運転状態・信号・事実と未確認を分ける記録例" loading="lazy" decoding="async"><figcaption>架空の例です。画面時刻と履歴の時刻が異なる場合は、どの時刻を記録したかも残します。</figcaption></figure>
 </section>
 
-<section class="section-card" id="input-side"><h2>入力側：入力機器とPLC入力の間を整理する</h2>
-<p>入力側には、押しボタンや各種センサーなどの入力機器、入力ユニット、DC24V、COM、NPN/PNPなど複数の要素があります。ここでは個々の配線方法ではなく、<strong>「入力機器の状態」と「PLCが入力として認識している状態」は別の段階</strong>だと理解することが重要です。</p>
-<div class="check-grid">
-<div class="check-item check-item--blue"><h3>入力機器</h3><p>センサーなどが何を検出し、どのような信号方式なのかを仕様書・図面で整理します。</p></div>
-<div class="check-item check-item--green"><h3>PLC入力</h3><p>入力ユニットがその信号をどの入力として扱う設計なのかを確認する領域です。</p></div>
-</div>
-<figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-input.png" alt="センサーなどの入力機器とPLC入力を別の段階として示す概念図" loading="lazy" decoding="async"><figcaption>入力機器が反応することと、PLC入力として認識されることは同じ段階ではありません。</figcaption></figure>
+<section class="section-card" id="input-side"><h2>入力LEDと入力デバイスは、別々の表示として照合する</h2>
+<p><strong>センサーの表示、PLCの入力LED、モニタの入力デバイスを混同しません。</strong> まず図面とI/O割付表で同じ信号を指していることを確かめます。三菱電機のFX5U-32MT/DSは入力ON時にLEDが点灯する仕様です。意味や表示の位置は機種・ユニットの資料で確認します（<a href="https://www.mitsubishielectric.co.jp/fa/products/faspec/detail.page?category=ex&amp;formNm=FX5-_M-D-_FX5U-32MT%2FDS_3331&amp;id=spec&amp;kisyu=%2Fplcf">三菱電機：FX5U-32MT/DSの入力・出力仕様</a>）。</p><p>センサー側だけ反応しているなら入力側の記事へ。入力LEDを確認できたのにモニタが違うなら、見ているアドレス・ユニット・接続先と表示時刻をそろえます。短い信号は、目視したLEDと別時刻のモニタだけでは判断できません。</p><figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/io-input-displays-20261201.svg" alt="センサー表示、PLC入力LED、入力デバイスを照合" loading="lazy" decoding="async"><figcaption>表示が違うときに、入力機器の故障と決めつけないための区分です。</figcaption></figure>
 <div class="article-footer-nav"><a class="btn btn-secondary" href="plc-input-troubleshooting-basic.html">PLC入力の記事を見る</a><a class="btn btn-secondary" href="npn-pnp-basic.html">NPN/PNPの基本を見る</a></div>
 </section>
 
-<section class="section-card" id="plc-inside"><h2>PLC内部：入力が入った後の条件を分けて考える</h2>
-<p>PLC入力が認識されても、それだけで出力が成立するとは限りません。PLC内部では複数の条件、内部デバイス、タイマやカウンタなどが組み合わさる場合があります。</p>
-<p>ここで役立つのが、<strong>X・Y・M・Dなどのデバイスの役割</strong>と、PLCがプログラムを繰り返し処理する<strong>スキャン</strong>の基本です。個別のプログラムを追う前に、入力と内部条件と出力を別の段階として理解しておくと整理しやすくなります。</p>
-<div class="field-highlight"><h3>「入力ON＝出力ON」ではない</h3><p>入力は制御条件のひとつです。実際の動作条件は設備のプログラムや仕様によって異なるため、正式なプログラム資料・図面・メーカー資料を基準に読みます。</p></div>
-<figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/plc-io-troubleshooting-guide-plc.png" alt="PLC入力から内部条件を経てPLC出力へ進む考え方を示す概念図" loading="lazy" decoding="async"><figcaption>PLC内部では入力情報と制御条件を分けて考えます。</figcaption></figure>
+<section class="section-card" id="plc-inside"><h2>入力がONでも、出力を決める条件を別に読む</h2>
+<p><strong>入力ONは条件の一つで、最終的な出力指令とは別です。</strong> 自動・手動モード、運転許可、工程ステップ、タイマ完了など、目的の出力を止めている条件がないかを正式なプログラムと照合します。画面上の一条件が成立していても、別の行や別処理で出力状態が決まる場合があります。</p><p>三菱電機GX Works3のモニタにはラダーの表示とデバイスの表示があります（<a href="https://www.mitsubishielectric.co.jp/fa/document/techlib/plcr/l0810008/l0810008a.pdf#page=43">三菱電機：モニタ表示の例</a>）。ここでは既存状態の読み取りだけを扱います。強制ON/OFFや値の変更は対象外です。</p>
 <div class="article-footer-nav"><a class="btn btn-secondary" href="plc-xymd-device-basic.html">X・Y・M・Dの基本を見る</a><a class="btn btn-secondary" href="plc-scan-basic.html">PLCスキャンの基本を見る</a></div>
 </section>
 
-<section class="section-card" id="output-side"><h2>出力側：PLC出力と接続機器を同じものにしない</h2>
-<p>PLCの出力状態と、その先にある機器の動作も別の段階です。出力ユニットの先には、リレー、電磁弁など、設備によってさまざまな機器が接続されます。</p>
-<p>そのため、<strong>PLC出力が成立しているように見えることだけで、接続機器まで正常と判断することはできません。</strong> 出力側の記事では、出力ユニットや接続機器との関係をさらに詳しく整理します。</p>
+<section class="section-card" id="output-side"><h2>出力指令・出力LED・負荷の動作を分ける</h2>
+<p><strong>出力LEDの点灯だけでは、負荷が動いたとは判断できません。</strong> 出力指令とLEDが食い違うなら、正しい出力点か、CPUやI/Oの状態はどうかを資料と照合します。指令がONでLEDが点灯していても、PLCの出力回路や端子が正常とは限りません。</p><p>負荷が動かないときは、出力回路・端子、負荷電源や出力COM、中継リレー、負荷側の信号・許可を切り分け候補として担当者に引き継ぎます。</p><p>FX5U-32MT/DSでは出力ON時にLEDが点灯します。トランジスタ出力には別途負荷電圧や出力コモンの仕様があるため、表示だけで負荷へ通電したとは言えません（<a href="https://www.mitsubishielectric.co.jp/fa/products/faspec/detail.page?category=ex&amp;formNm=FX5-_M-D-_FX5U-32MT%2FDS_3331&amp;id=spec&amp;kisyu=%2Fplcf">三菱電機：出力動作表示と出力仕様</a>）。</p><figure class="article-figure"><img src="../assets/images/plc-io-troubleshooting-guide/io-output-displays-20261201.svg" alt="出力指令、PLC出力LED、負荷の状態は別の観察点" loading="lazy" decoding="async"><figcaption>例：指令ON・LED点灯でも負荷は停止。出力回路・端子から負荷側までが確認範囲で、原因はまだ特定できません。</figcaption></figure>
 <div class="article-footer-nav"><a class="btn btn-secondary" href="plc-output-troubleshooting-basic.html">PLC出力の記事を見る</a><a class="btn btn-secondary" href="input-output-basic.html">入力・出力の基本を見る</a></div>
 </section>
 
-<section class="section-card" id="power-common"><h2>DC24VとCOMは信号の流れを支える土台</h2>
-<p>PLC入出力を考えるときは、信号だけでなく<strong>制御電源とCOMの関係</strong>も重要です。特にDC24V系では、+24V、0V、COM、NPN/PNPなどの言葉が同時に出てくるため、混同しやすいところです。</p>
+<section class="section-card" id="power-common"><h2>複数点が同時に変わったら、共通の範囲を見る</h2>
+<p><strong>複数の信号がほぼ同時に変わったら、まず同じ制御電源・COMグループ・I/Oユニットに属するかを正式図面で確認します。</strong> 共通範囲があっても、電源やCOMの異常とは断定しません。特にDC24V系では、+24V、0V、COM、NPN/PNPなどの言葉が同時に出てくるため、混同しやすいところです。</p>
 <p>ただし、COMの扱いや回路構成は機種・ユニット・設計によって異なります。名称だけで決めつけず、<strong>正式図面と対象機器のメーカー資料を基準に読む</strong>ことが基本です。</p>
 <div class="article-footer-nav"><a class="btn btn-secondary" href="dc24v-common-basic.html">DC24VとCOMを見る</a><a class="btn btn-secondary" href="dc24v-power-supply-basic.html">DC24V電源の基本を見る</a><a class="btn btn-secondary" href="dc24v-power-troubleshooting-basic.html">DC24Vトラブル記事を見る</a></div>
 </section>
 
-<section class="section-card" id="mistakes"><h2>PLCトラブルで混同しやすいポイント</h2>
+<section class="section-card" id="mistakes"><h2>止まった時刻・確認できた状態・未確認を引き継ぐ</h2><p><strong>停止時刻、設備と運転モード、直前の工程や警報、対象信号、最後に一致した観察点を残します。</strong> たとえば「10:24に自動搬送停止。履歴で起動要求あり。停止時点のPLC入力LEDは未確認」と書けば、次の担当者は未確認をOFFと誤読しません。</p>
 <ul class="simple-list">
 <li><strong>入力機器が反応している＝PLC入力が認識している</strong>とは限りません。別の段階として考えます。</li>
 <li><strong>PLC入力がON＝出力条件が成立する</strong>とは限りません。PLC内部には別の制御条件があります。</li>

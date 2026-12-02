@@ -4,6 +4,24 @@ ROOT=Path(__file__).resolve().parent.parent;PKG=ROOT/'.github/article-components
 sys.path.insert(0,str(PKG/'sidebar'));from html_spans import Parser,text
 def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+def verify_admin_mobile_navigation(page, source, prior_blob):
+ # Restore only the exact adopted admin links for the immutable page check.
+ # The sixth tab appears on both desktop and mobile.
+ pages={'admin/index.html':'./','admin/cases.html':'./cases.html'}
+ active=pages[page]
+ links=(('./','記事評価'),('./cases.html','案件管理'),('./search.html','検索分析'),('./articles.html','記事管理'),('./health.html','サイト異常'),('./comments.html','コメント管理'))
+ def nav(entries,current_attrs):
+  return ('<nav class="mobile-admin-nav" aria-label="スマホ管理メニュー">'+
+          ''.join('<a'+(current_attrs if href==active else '')+' href="'+href+'">'+label+'</a>' for href,label in entries)+'</nav>').encode('utf-8')
+ current=nav(links,' class="active" aria-current="page"')
+ prior=nav(links[:3],' class="active"')
+ if source.count(current)!=1:raise ValueError('Approved admin mobile nav missing or repeated: '+page)
+ original=source.replace(current,prior,1)
+ desktop=('        <a href="./health.html">サイト異常</a><a href="./comments.html">コメント管理</a>').encode('utf-8')
+ if original.count(desktop)!=1:raise ValueError('Approved desktop comments link missing or repeated: '+page)
+ original=original.replace(desktop,('        <a href="./health.html">サイト異常</a>').encode('utf-8'),1)
+ restored=hashlib.sha1(b'blob '+str(len(original)).encode()+b'\0'+original).hexdigest()
+ if restored!=prior_blob:raise ValueError('Unapproved non-navigation admin change: '+page)
 def raw(s,n):return s[n.start:n.end]
 def inner(s,n):return s[n.open_end:s.rfind('</'+n.tag,n.start,n.end)]
 def end_grid(n):return (n.has('related-grid') or n.has('internal-grid') and n.ancestor(lambda a:a.attrs.get('id') in ['related','related-career'])) and not n.ancestor(lambda a:a.tag=='aside')
@@ -59,7 +77,9 @@ for item in inventory:
   # Keep the historical inventory immutable. For articles only, verify that
   # removing one exact footer-only profile link restores the recorded Git blob.
   if not article:
-   if page=='contact/index.html':
+   if page in ('admin/index.html','admin/cases.html'):
+    verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
+   elif page=='contact/index.html':
     html=source_bytes.decode('utf-8')
     if 'id="generalConsultationForm"' not in html or 'contact-confidentiality-notice' not in html or 'id="zip-input"' in html or 'id="consultation-paused-title"' in html:
      raise ValueError('Ordinary contact contract invalid: '+page)
@@ -103,8 +123,8 @@ for item in inventory:
  if article:entry.update(asideCount=coverage[page]['asideCount'],endAdapter=coverage[page]['endAdapter'],knownSelfLinks=coverage[page].get('knownSelfLinks',[]))
  ledger.append(entry)
 counts=dict(collections.Counter(r['state'] for r in ledger))
-if len(ledger)!=312 or sum(r['article'] for r in ledger)!=289 or sum(counts.values())!=312:raise ValueError('Inventory reconciliation failed')
-(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':312,'articles':289,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
+if len(ledger)!=315 or sum(r['article'] for r in ledger)!=292 or sum(counts.values())!=315:raise ValueError('Inventory reconciliation failed')
+(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':315,'articles':292,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
 with (build/'coverage-ledger.csv').open('w',encoding='utf-8-sig',newline='') as f:
  fields=['path','article','state','kind','strategy','productionApplied'];writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');writer.writeheader();writer.writerows(ledger)
 print(json.dumps({'preservedArticles':len(rows),'serviceByteIdentical':True,'ledgerCounts':counts},ensure_ascii=False))

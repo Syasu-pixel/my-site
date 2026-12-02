@@ -25,6 +25,17 @@
 
 ## 改善進捗
 
+- [x] `articles/din-rail-cutter.html` — DINレールカッター。[PR #2083](https://github.com/Syasu-pixel/my-site/pull/2083)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46566752451)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認日とも2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200、Google登録リクエスト・検索反映は未確認。[統合更新台帳](article-refresh-log.md#統合更新台帳状態集計の正本)を正とする。
+- [x] `articles/sequence-diagram-reading-basic.html` — シーケンス図の読み方。[PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/gxw3-out-set-rst-coil-usage.html` — GX Works3 OUT・SET・RST。[PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/electrical-symbol-basic.html` — 電気図面の図記号と文字記号。[PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/tepra-vs-lettertwin.html` — テプラとレタツイン。[PR #2085](https://github.com/Syasu-pixel/my-site/pull/2085)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46574178333)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/gxw3-counter-up-down-reset.html` — GX Works3 カウンタ。[PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/anchor-fixing.html` — アンカー固定。[PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/charging-tools.html` — 充電工具。[PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/cutting-tools.html` — 切断工具。[PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+- [x] `articles/tajima-sef-boxes.html` — タジマのセフボックス。[PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)／[Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433)、2026-12-01 JST 本番確認。最終内容更新・公式資料確認は2026-12-01。完成・凍結、最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。[記事更新ログ](article-refresh-log.md#記事更新台帳状態集約の正本)を正本とする。
+
 - [x] `articles/ladder-reading.html` — ラダー図の読み方。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-24、公式資料確認2026-11-24、90日基準の最短再評価2027-02-22。詳細は[統合更新台帳](article-refresh-log.md)。
 
 - [x] `articles/ratchet-wrench.html` — ラチェットレンチ。[PR #2048](https://github.com/Syasu-pixel/my-site/pull/2048)、2026-11-25本番確認済み。完成・凍結。最終内容更新2026-11-25、公式資料確認2026-11-24、90日基準の最短再評価2027-02-23。詳細は[統合更新台帳](article-refresh-log.md)。
@@ -210,3 +221,16 @@
 - 本人採用「出力なのに、入力？」を正式PR1918通常マージ、21作品。本番21作品・採用画像・正しい記事リンク、Hero/カテゴリ保全を独立確認済み。
 - Instagram 2026-11-23 10:00 JST予約 post428500781、PENDING再取得確認。実投稿とは区別。
 - [採用記録](comic-scripts/plc-io-unit-basic-yonkoma-01.md)。記事本文・更新日・90日ガードは変更しない。
+
+## 2026-11-28 日本語10記事の公開確認
+
+- [x] `articles/alarm-hold-circuit-basic.html` — 異常保持回路。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/bandsaw.html` — バンドソー。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/cable-cutter.html` — ケーブルカッター。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/crimping-hydraulic-vs-electric.html` — 油圧・電動圧着工具。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/driver.html` — 電工ドライバー。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/gx-works3-monitor-basic.html` — GX Works3 ラダーモニター。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/gxw3-comparison-instruction-basic.html` — GX Works3 比較命令。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/gxw3-mul-div-instruction-basic.html` — GX Works3 乗算・除算。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/safety-relay-control-basic.html` — 安全リレー。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。
+- [x] `articles/solenoid-valve-manual-override-basic.html` — 電磁弁の手動操作。[PR #2067](https://github.com/Syasu-pixel/my-site/pull/2067)、2026-11-28本番確認。最短再評価2027-02-26。[統合更新台帳](article-refresh-log.md)。

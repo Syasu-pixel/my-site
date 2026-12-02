@@ -95,16 +95,26 @@
 | [docs/preview-environment.md](../preview-environment.md) — Denkicontrol Preview Environment v0.1 | Preview環境・生成・公開・公開通知を扱う。サービスの現行接続を別途実証し、旧サービス固定記述を実装済みと扱わない。 |
 | [docs/reference-notes/README.md](../reference-notes/README.md) — Reference Notes | 技術記事の用語またはメーカー公式一次資料を調査・更新する。記事別資料も展開する。 |
 | [docs/reference-notes/air-cylinder-troubleshooting-basic.md](../reference-notes/air-cylinder-troubleshooting-basic.md) — air-cylinder-troubleshooting-basic 公式参照メモ | articles/air-cylinder-troubleshooting-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/alarm-hold-circuit-basic.md](../reference-notes/alarm-hold-circuit-basic.md) — 異常保持回路：メーカー公式資料照合 | 既存記事「alarm-hold-circuit-basic」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/area-sensor-basic.md](../reference-notes/area-sensor-basic.md) — area-sensor-basic 公式参照メモ | articles/area-sensor-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/bandsaw.md](../reference-notes/bandsaw.md) — バンドソーの選び方 公式参照メモ | 既存記事「bandsaw」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/cable-cutter.md](../reference-notes/cable-cutter.md) — cable-cutter 公式参照メモ | 既存記事「cable-cutter」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/charging-tools-accessories.md](../reference-notes/charging-tools-accessories.md) — 充電工具アクセサリの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
+| [docs/reference-notes/crimping-hydraulic-vs-electric.md](../reference-notes/crimping-hydraulic-vs-electric.md) — 充電式・手動油圧圧着機比較：一次資料確認 | 既存記事「充電式・手動油圧圧着機比較：一次資料確認」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/dc-motor-control-basic.md](../reference-notes/dc-motor-control-basic.md) — DCモーター制御 公式参照メモ | DCモーター制御記事の駆動方式・停止方法・回生の説明を更新または確認する。 |
 | [docs/reference-notes/dc24v-common-basic.md](../reference-notes/dc24v-common-basic.md) — DC24V COM 四コマ技術参照メモ | DC24V COMの記事・四コマ内容を確認するとき。 |
 | [docs/reference-notes/dc24v-power-supply-basic.md](../reference-notes/dc24v-power-supply-basic.md) — DC24V電源（パワーサプライ）公式参照・刷新記録 | DC24V電源装置記事の作成・更新・画像・検査を扱う。一次資料、適用条件、検索根拠、採否記録を確認する。 |
 | [docs/reference-notes/dc24v-power-troubleshooting-basic.md](../reference-notes/dc24v-power-troubleshooting-basic.md) — dc24v-power-troubleshooting-basic 公式参照メモ | articles/dc24v-power-troubleshooting-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/din-rail-basic.md](../reference-notes/din-rail-basic.md) — din-rail-basic 公式参照メモ | DINレール記事の技術内容・画像・公式資料・用語を更新または監査する場合。 |
+| [docs/reference-notes/driver.md](../reference-notes/driver.md) — 電気工事のドライバー：一次資料確認 | 既存記事「電気工事のドライバー：一次資料確認」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/earth-leakage-breaker-basic.md](../reference-notes/earth-leakage-breaker-basic.md) — earth-leakage-breaker-basic 公式参照メモ | articles/earth-leakage-breaker-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/electromagnetic-contactor-vs-switch.md](../reference-notes/electromagnetic-contactor-vs-switch.md) — electromagnetic-contactor-vs-switch 公式参照メモ | articles/electromagnetic-contactor-vs-switch.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/emergency-stop-switch-basic.md](../reference-notes/emergency-stop-switch-basic.md) — 非常停止スイッチ記事の公式参照メモ | 非常停止スイッチ記事の制作・更新・技術監査・画像監査を行う。 |
 | [docs/reference-notes/flow-switch-basic.md](../reference-notes/flow-switch-basic.md) — フロースイッチ 公式参照メモ | フロースイッチ記事の流量表示・設定条件・スイッチ出力・PLC入力や適用型式を更新または確認する。 |
+| [docs/reference-notes/gx-works3-monitor-basic.md](../reference-notes/gx-works3-monitor-basic.md) — gx-works3-monitor-basic 公式参照メモ | 既存記事「gx-works3-monitor-basic 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/gxw3-comparison-instruction-basic.md](../reference-notes/gxw3-comparison-instruction-basic.md) — gxw3-comparison-instruction-basic 公式参照メモ | 既存記事「gxw3-comparison-instruction-basic 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/gxw3-mov-instruction-basic.md](../reference-notes/gxw3-mov-instruction-basic.md) — GX Works3のMOVの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
+| [docs/reference-notes/ladder-work-platform.md](../reference-notes/ladder-work-platform.md) — 脚立・はしごの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
 | [docs/reference-notes/load-cell-basic.md](../reference-notes/load-cell-basic.md) — load-cell-basic 公式参照メモ | articles/load-cell-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/magnetic-switch-basic.md](../reference-notes/magnetic-switch-basic.md) — magnetic-switch-basic 公式参照メモ | articles/magnetic-switch-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/nipper.md](../reference-notes/nipper.md) — nipper 公式参照メモ | ニッパー記事の型式別切断能力・対象線材・公式資料を更新または確認する。 |
@@ -112,14 +122,19 @@
 | [docs/reference-notes/no-nc-basic.md](../reference-notes/no-nc-basic.md) — no-nc-basic 公式参照メモ | articles/no-nc-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/npn-pnp-basic.md](../reference-notes/npn-pnp-basic.md) — npn-pnp-basic 公式参照メモ | articles/npn-pnp-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/plc-basic.md](../reference-notes/plc-basic.md) — plc-basic 公式参照メモ | articles/plc-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/plc-error-lamp-troubleshooting-basic.md](../reference-notes/plc-error-lamp-troubleshooting-basic.md) — PLCエラーランプの確認｜メーカー公式資料 | 当該記事の制作・更新・一次資料監査時。 |
 | [docs/reference-notes/plc-io-allocation-basic.md](../reference-notes/plc-io-allocation-basic.md) — PLCのI/O割付 公式参照メモ | articles/plc-io-allocation-basic.html の技術内容・割付例・図・公式資料を更新または監査する。 |
+| [docs/reference-notes/plc-tc-device-basic.md](../reference-notes/plc-tc-device-basic.md) — PLCのT・Cの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
 | [docs/reference-notes/reed-switch-basic.md](../reference-notes/reed-switch-basic.md) — reed-switch-basic 公式参照メモ | articles/reed-switch-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/safety-control-basic.md](../reference-notes/safety-control-basic.md) — safety-control-basic 公式参照メモ | articles/safety-control-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/safety-relay-control-basic.md](../reference-notes/safety-relay-control-basic.md) — 安全リレー：一次資料確認記録 | 既存記事「safety-relay-control-basic」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/self-hold-circuit.md](../reference-notes/self-hold-circuit.md) — self-hold-circuit 公式参照メモ | articles/self-hold-circuit.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/sensor-basic.md](../reference-notes/sensor-basic.md) — sensor-basic 公式参照メモ | articles/sensor-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/servo-motor-basic.md](../reference-notes/servo-motor-basic.md) — servo-motor-basic 公式参照メモ | articles/servo-motor-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/solenoid-valve-manual-override-basic.md](../reference-notes/solenoid-valve-manual-override-basic.md) — 電磁弁の手動操作：一次資料 | 既存記事「電磁弁の手動操作：一次資料」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/solenoid-valve-troubleshooting-basic.md](../reference-notes/solenoid-valve-troubleshooting-basic.md) — solenoid-valve-troubleshooting-basic 公式参照メモ | articles/solenoid-valve-troubleshooting-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/start-stop-circuit-basic.md](../reference-notes/start-stop-circuit-basic.md) — start-stop-circuit-basic 公式参照メモ | articles/start-stop-circuit-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
+| [docs/reference-notes/steel-wire.md](../reference-notes/steel-wire.md) — 通線ワイヤーの参照資料 | 該当する既存日本語記事の技術説明・メーカー資料・適用範囲を確認する。 |
 | [docs/reference-notes/sto-basic.md](../reference-notes/sto-basic.md) — sto-basic 公式参照メモ | articles/sto-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/stripper.md](../reference-notes/stripper.md) — stripper 公式参照メモ | ストリッパー記事の被覆区分・型式別適用電線・公式資料を更新または確認する。 |
 | [docs/reference-notes/terminal-block-basic.md](../reference-notes/terminal-block-basic.md) — terminal-block-basic 公式参照メモ | 端子台記事の技術説明・識別例・安全表現・画像を編集または確認する。未完了事項と公開承認を区別する。 |
@@ -182,6 +197,7 @@
 | [docs/reference-notes/circuit-protector-basic.md](../reference-notes/circuit-protector-basic.md) — サーキットプロテクタ 公式参照メモ | サーキットプロテクタの用途・適用規格、回路条件と遮断器との違いを確認するとき。 |
 | [docs/reference-notes/vacuum-ejector-basic.md](../reference-notes/vacuum-ejector-basic.md) — 真空発生器（エジェクタ）の公式参照メモ | 真空エジェクタの給気・吸着・排気、機種の用途と取扱条件を確認するとき。 |
 | [docs/reference-notes/air-filter-regulator-lubricator-basic.md](../reference-notes/air-filter-regulator-lubricator-basic.md) — エアフィルタ・FRLの公式参照メモ | 空圧FRLの異常を観察し、空気のろ過・減圧・給油の機種別仕様を確認するとき。 |
+| [docs/reference-notes/fr-d700-fr-d800-replacement-basic.md](../reference-notes/fr-d700-fr-d800-replacement-basic.md) — FR-D700からFR-D800への置き換え 公式参照メモ | 三菱電機FR-D700からFR-D800への置き換え記事、確認シート、型式別の参照根拠を確認するとき。 |
 | [docs/reference-notes/current-transformer-basic.md](../reference-notes/current-transformer-basic.md) — CT・電流センサの公式参照メモ | 既存記事「CT・電流センサの公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/buzzer-circuit-basic.md](../reference-notes/buzzer-circuit-basic.md) — ブザー回路 公式参照メモ | 既存記事「ブザー回路 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/air-valve-basic.md](../reference-notes/air-valve-basic.md) — エアバルブ：公式参照と採否 | 既存記事「エアバルブ：公式参照と採否」のメーカー資料と技術判断を確認するとき。 |
@@ -205,6 +221,27 @@
 | [docs/reference-notes/ladder-reading.md](../reference-notes/ladder-reading.md) — ラダー図の読み方 公式参照メモ | 既存記事「ラダー図の読み方 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/ratchet-wrench.md](../reference-notes/ratchet-wrench.md) — ラチェットレンチの選び方：公式資料確認メモ | 既存記事「ラチェットレンチの選び方：公式資料確認メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/safety-door-switch-interlock-basic.md](../reference-notes/safety-door-switch-interlock-basic.md) — 安全ドアスイッチ：確認した一次資料 | 既存記事「安全ドアスイッチ：確認した一次資料」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/air-breaker-basic.md](../reference-notes/air-breaker-basic.md) — エアブレーカー（低圧気中遮断器・ACB）の参照メモ | 既存記事「エアブレーカー（低圧気中遮断器・ACB）の参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/electrical-drawing-basic.md](../reference-notes/electrical-drawing-basic.md) — electrical-drawing-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gx-works3-device-monitor-basic.md](../reference-notes/gx-works3-device-monitor-basic.md) — gx-works3-device-monitor-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ladder-and-or-basic.md](../reference-notes/ladder-and-or-basic.md) — ladder-and-or-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/single-phase-three-phase-basic.md](../reference-notes/single-phase-three-phase-basic.md) — 記事別確認メモ：単相と三相の違い | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/voltage-current-resistance-basic.md](../reference-notes/voltage-current-resistance-basic.md) — 記事別確認メモ：電圧・電流・抵抗 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/ac-dc-basic.md](../reference-notes/ac-dc-basic.md) — ac-dc-basic 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/gxw3-add-sub-instruction-basic.md](../reference-notes/gxw3-add-sub-instruction-basic.md) — GX Works3 ADD・SUBの根拠メモ（日本語既存記事の非公開プレビュー候補） | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/hydraulic-punch.md](../reference-notes/hydraulic-punch.md) — hydraulic-punch 公式参照メモ | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/lamp-indicator-circuit-basic.md](../reference-notes/lamp-indicator-circuit-basic.md) — ランプ表示回路 | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/pliers.md](../reference-notes/pliers.md) — 電気工事のペンチ・プライヤー | 当該記事の制作・更新、メーカー資料や技術要件の確認時。 |
+| [docs/reference-notes/din-rail-cutter.md](../reference-notes/din-rail-cutter.md) — DINレールカッター：メーカー資料確認 | 既存記事「din-rail-cutter」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/electrical-symbol-basic.md](../reference-notes/electrical-symbol-basic.md) — electrical-symbol-basic 公式参照メモ | 既存記事「electrical-symbol-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-out-set-rst-coil-usage.md](../reference-notes/gxw3-out-set-rst-coil-usage.md) — GX Works3：OUT・SET・RSTの違い | 既存記事「gxw3-out-set-rst-coil-usage」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/sequence-diagram-reading-basic.md](../reference-notes/sequence-diagram-reading-basic.md) — sequence-diagram-reading-basic 公式参照メモ | 既存記事「sequence-diagram-reading-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tepra-vs-lettertwin.md](../reference-notes/tepra-vs-lettertwin.md) — テプラとレタツインの違い｜メーカー一次資料 | 既存記事「tepra-vs-lettertwin」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/anchor-fixing.md](../reference-notes/anchor-fixing.md) — anchor-fixing 公式参照メモ | 既存記事「anchor-fixing」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/charging-tools.md](../reference-notes/charging-tools.md) — charging-tools 公式参照メモ | 既存記事「charging-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/cutting-tools.md](../reference-notes/cutting-tools.md) — cutting-tools 公式参照メモ | 既存記事「cutting-tools」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gxw3-counter-up-down-reset.md](../reference-notes/gxw3-counter-up-down-reset.md) — gxw3-counter-up-down-reset 公式参照メモ | 既存記事「gxw3-counter-up-down-reset」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/tajima-sef-boxes.md](../reference-notes/tajima-sef-boxes.md) — tajima-sef-boxes 公式参照メモ | 既存記事「tajima-sef-boxes」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 
@@ -247,7 +284,7 @@
 | [docs/reference-notes/field-knowledge-round17-2026-11-08.md](../reference-notes/field-knowledge-round17-2026-11-08.md) — 現場知識調査 第17回 — 世界の故障事例・暗黙知・旧Bの再検証 | 第17回の原典本文・故障経緯・工具適合・A/B/CとJP判定・旧Bの追補・記事別採否を参照する。掲載承認や実機実証ではない。 |
 | [docs/reference-notes/field-knowledge-round18-2026-11-08.md](../reference-notes/field-knowledge-round18-2026-11-08.md) — 現場知識調査 第18回 — 空圧・油圧・搬送同期・低速軸受と再発防止 | 第18回の原典本文・診断過程・測定条件・A/B/CとJP判定・旧B再検証・記事別採否を参照する。掲載承認・実機実証・監視設定ではない。 |
 | [docs/reference-notes/field-knowledge-round19-2026-11-08.md](../reference-notes/field-knowledge-round19-2026-11-08.md) — 第19回：B判定再検証・国内メーカー型式別条件 | FK10〜FK18の現行B集計・優先度・型式別条件・再検証履歴を参照する。原典原因の実証や掲載承認とは区別する。 |
-| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 |
+| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 |
 | [docs/reference-notes/interlock-basic.md](../reference-notes/interlock-basic.md) — インターロック回路 記事刷新の根拠ノート | インターロック回路記事の技術根拠・画像・安全機能との区別を確認する。 |
 | [docs/reference-notes/mega.md](../reference-notes/mega.md) — mega 公式参照メモ | メガー記事の根拠・安全条件・機種差・画像の採否を確認する。 |
 | [docs/reference-notes/alternate-operation-circuit-basic.md](../reference-notes/alternate-operation-circuit-basic.md) — 交互運転回路の技術参照メモ | 交互運転回路の記事更新・技術根拠・画像説明を確認する。 |

@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OUT・SET・RSTの違いとは？GX Works3でコイルを使い分ける基本</title>
-  <meta name="description" content="GX Works3でよく使うOUT・SET・RST命令の違いを初心者向けに整理。条件がONの間だけ出力するOUT、一度ONした状態を保持するSET、保持を解除するRSTの使い分け、二重コイルや解除忘れの注意点まで現場目線で解説します。">
+  <meta name="description" content="GX Works3で入力がOFFでもMがONのまま残る理由を解説。同じ条件を使うOUTとSET・RSTのラダー、解除条件、同じデバイスへの書込み元の読み方を整理します。">
   <link rel="canonical" href="https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/gxw3-out-set-rst-coil-usage.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="OUT・SET・RSTの違いとは？GX Works3でコイルを使い分ける基本">
-  <meta property="og:description" content="OUT・SET・RSTの基本動作と使い分け、GX Works3で追う時のポイントを初心者向けに整理します。">
+  <meta property="og:description" content="GX Works3で入力がOFFでもMがONのまま残る理由を解説。同じ条件を使うOUTとSET・RSTのラダー、解除条件、同じデバイスへの書込み元の読み方を整理します。">
   <meta property="og:url" content="https://denkicontrol.com/articles/gxw3-out-set-rst-coil-usage.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ogp-20261201.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="OUT・SET・RSTの違いとは？GX Works3でコイルを使い分ける基本">
-  <meta name="twitter:description" content="OUT・SET・RSTの基本動作と使い分け、GX Works3で追う時のポイントを初心者向けに整理します。">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ogp.png">
+  <meta name="twitter:description" content="GX Works3で入力がOFFでもMがONのまま残る理由を解説。同じ条件を使うOUTとSET・RSTのラダー、解除条件、同じデバイスへの書込み元の読み方を整理します。">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ogp-20261201.webp">
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/common/site-logo-dcl-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/common/site-logo-dcl-32.png">
@@ -95,7 +95,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero.png") right center / auto 100% no-repeat;
+      background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero-20261201.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -641,7 +641,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero-20261201.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
       .article-hero::after{
@@ -686,7 +686,7 @@
           #f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero.png") right center / auto 92% no-repeat;
+        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero-20261201.webp") right center / auto 92% no-repeat;
         opacity:.24;
       }
       .article-hero::after{
@@ -732,7 +732,7 @@
     }
     @media (max-width:640px){
       .article-hero::before{
-        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero.png") right -46px bottom -20px / 178% auto no-repeat;
+        background:url("../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-hero-20261201.webp") right -46px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       .article-hero::after{
@@ -1409,7 +1409,7 @@ body{
 }
 
 </style>
-</head>
+<style id="dc-local-toc-rail-clearance">/* Desktop TOC occupies its own control lane above the sticky rail. */@media(min-width:1101px){aside.side-rail{top:136px}}</style></head>
 <body>
     <header class="site-header">
   <div class="site-header-inner">
@@ -1464,21 +1464,70 @@ body{
     <nav class="breadcrumb" aria-label="パンくず">
       <a href="../index.html">ホーム</a><span>›</span><a href="../categories/control-basics.html">制御の基礎</a><span>›</span><span>OUT・SET・RSTの違いとは？</span>
     </nav>
-    <section class="article-hero" aria-labelledby="page-title"><div class="article-hero-copy"><span class="hero-label">制御の基礎</span><h1 id="page-title">OUT・SET・RSTの違いとは？<br>GX Works3でコイルを使い分ける基本</h1><p class="hero-lead">OUTは条件で動くコイル、SET/RSTは状態を保持するコイルとして考えると、GX Works3でも追いやすくなります。</p><div class="hero-actions"><a class="btn btn-primary" href="#conclusion">先に結論</a><a class="btn btn-secondary" href="#usage">使い分けを見る</a></div></div></section>
-    <section class="top-summary" aria-label="記事の導入まとめ"><section class="summary-card summary-card--fit"><h2>向いている人</h2><ul><li>GX Works3でOUT/SET/RSTを使い分けたい人</li><li>命令の基本動作を現場目線で整理したい人</li><li>同じデバイスの追い方を知りたい人</li></ul></section><section class="summary-card summary-card--notyet"><h2>まだ不要な人</h2><ul><li>自己保持回路の配線だけを学びたい人</li><li>機種固有の応用命令まで一気に学びたい人</li><li>命令リファレンス全文を先に読む人</li></ul></section><section class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>OUTは<span class="mark">条件ON中だけON</span></li><li>SETは<span class="mark">ON状態を保持</span></li><li>RSTは<span class="mark">保持を解除</span></li></ul></section></section>
+    <section class="article-hero" aria-labelledby="page-title"><div class="article-hero-copy"><span class="hero-label">制御の基礎</span><h1 id="page-title">OUT・SET・RSTの違いとは？<br>GX Works3でコイルを使い分ける基本</h1><p class="hero-lead">入力がOFFになったのにMが残る理由を、同じ条件で動くOUTとSET／RSTの学習ラダーで整理します。</p><div class="hero-actions"><a class="btn btn-primary" href="#conclusion">先に結論</a><a class="btn btn-secondary" href="#usage">使い分けを見る</a></div></div></section>
+    <section class="top-summary" aria-label="記事の導入まとめ"><section class="summary-card summary-card--fit"><h2>向いている人</h2><ul><li>GX Works3でOUT/SET/RSTを使い分けたい人</li><li>命令の基本動作を現場目線で整理したい人</li><li>同じデバイスの追い方を知りたい人</li></ul></section><section class="summary-card summary-card--notyet"><h2>まだ不要な人</h2><ul><li>自己保持回路の配線だけを学びたい人</li><li>機種固有の応用命令まで一気に学びたい人</li><li>命令リファレンス全文を先に読む人</li></ul></section><section class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>OUTは<span class="mark">通常のビットでは条件に追従</span></li><li>SETは<span class="mark">ONを書き込み、条件OFF後も保持</span></li><li>RSTは<span class="mark">対象ビットをOFFにする</span></li></ul></section></section>
     <section class="mini-toc-card"><h2 id="mini-toc-title">この記事のポイント</h2><div class="mini-toc"><a href="#difference">OUT・SET・RSTの違い</a><a href="#conclusion">先に結論</a><a href="#out">OUT命令</a><a href="#set">SET命令</a><a href="#rst">RST命令</a><a href="#usage">使い分け</a><a href="#caution">注意点</a><a href="#gxworks3">GX Works3での確認</a><a href="#mistakes">初心者ミス</a><a href="#summary">まとめ</a></div></section>
     <div class="page-layout"><div class="main-column">
-    <section class="section-card" id="difference"><h2>1. OUT・SET・RSTの違いとは？</h2><p>どれもラダー右側のコイルでよく使いますが、動き方が違います。OUTは条件に追従、SETは保持、RSTは解除です。</p><figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-overview.png" alt="OUT SET RSTの位置づけ" loading="lazy" decoding="async"></figure></section>
-    <section class="section-card" id="conclusion"><h2>2. 先に結論：OUTは条件、SET/RSTは保持</h2><p>初心者のうちは、まずOUTで回路を組み、状態を残す必要がある箇所だけSET/RSTを使うと整理しやすいです。</p><div class="talk-thread"><div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩"></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span>まずOUTで追える形にして、必要な箇所だけSET/RSTにすると保守しやすいよ。</p></div></div><div class="talk-row talk-row--right"><div class="talk-avatar"><img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="新人"></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">新人</span>SETを使う時はRSTまで必ずセットで考える、ですね。</p></div></div></div>
+    <section class="section-card" id="difference">
+      <h2>1. 入力をOFFにしたのに、なぜMが残る？</h2>
+      <p class="article-updated">最終内容更新：<time datetime="2026-12-01">2026年12月1日</time></p>
+      <p><strong>同じ条件でMをONにしても、OUTは今回の条件を反映し、SETはONを書き込んで残します。</strong>GX Works3で入力がOFFなのにMが残ったら、まずMの書込み元で、通常のOUTなのか、SETとRSTの組合せなのかを確かめます。</p>
+      <p>ここでは三菱電機MELSEC iQ-Fの内部リレーMで比較します。ラダーを普通に毎スキャン実行し、同じMに図以外の書込みがなく、初期状態をOFFとした教材です。実機の出力や安全回路は扱いません。</p>
     </section>
-    <section class="section-card" id="out"><h2>3. OUT命令とは？</h2><p>OUTは左側条件がONの間だけ対象デバイスをONします。条件がOFFになるとOFFに戻る、という見方が基本です。</p></section>
-    <section class="section-card" id="set"><h2>4. SET命令とは？</h2><p>SETは条件成立で対象をONし、その後条件がOFFでもON状態を保持します。保持を切るにはRSTが必要です。</p></section>
-    <section class="section-card" id="rst"><h2>5. RST命令とは？</h2><p>RSTはSETで保持した状態をOFFへ戻す命令です。SETだけで終わらせず、解除条件までセットで考えるのが実務的です。</p></section>
-    <section class="section-card" id="usage"><h2>6. OUT・SET・RSTの使い分け</h2><p>まずはOUTを基本に考え、状態記憶が必要な場面だけSET/RSTを採用します。</p><p>迷ったときは「信号をそのまま出したいのか」「一度成立した状態を残したいのか」で切り分けると、命令選定がぶれにくくなります。</p><p>OUTは条件に追従させたい時に向きます。条件がOFFになれば対象もOFFへ戻るため、入力状態や現在条件をそのまま反映したい場面で考えやすいです。一方でSET/RSTは、一度成立した状態を残したい時に使います。異常保持や工程状態のように「なぜ保持するのか」と「どの条件で解除するのか」をセットで決めておくと、後から追いやすくなります。</p><ul class="simple-list"><li>条件がONの間だけ出したい → OUT</li><li>センサー状態をそのまま表示したい → OUT</li><li>一瞬の異常を残したい → SET/RST</li><li>リセットボタンで解除したい → SET/RST</li><li>運転モードや工程状態を記憶したい → SET/RST</li><li>出力Yを直接保持したい → 慎重に判断（基本はMで状態を作って最後にYへOUT）</li></ul><figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ladder-flow.png" alt="OUT SET RSTのラダーフロー" loading="lazy" decoding="async"></figure></section>
-    <section class="section-card" id="caution"><h2>7. SET/RSTを使うときの注意点</h2><p>SETを使うならRST条件まで必ず設計します。同じデバイスを複数箇所でSET/RSTしすぎると、原因追跡が難しくなります。</p><p>Y出力を直接SET/RSTするより、Mで状態を作って最後にYへOUTする方が整理しやすい場面もあります。</p><figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-comparison.png" alt="使い分け比較" loading="lazy" decoding="async"></figure></section>
-    <section class="section-card" id="gxworks3"><h2>8. GX Works3で確認するときのポイント</h2><p>同じデバイス番号を検索し、OUT/SET/RSTがどこにあるかを一覧で追います。ラダー監視時は、今ONしている命令と解除側命令の両方を見ると判断しやすいです。</p><p>同じデバイスにOUT、SET、RSTが混在している場合、オンラインモニタで現在ON/OFFだけを見ても理由を判断しにくいことがあります。GX Works3では、クロスリファレンスやデバイス検索で、そのデバイスへ書き込んでいる箇所、保持している箇所、解除している箇所をセットで追うと整理しやすくなります。実際の表示や命令仕様は、使用しているCPUやプロジェクト、三菱電機FA公式マニュアルを確認してください。</p><ol class="step-list"><li>対象デバイス名（例：M100、Y20）を検索する</li><li>SETされている場所を確認する</li><li>RSTされている場所を確認する</li><li>同じデバイスにOUTが混在していないか確認する</li><li>そのMが最終的にどのY出力へつながるか確認する</li><li>オンラインモニタでは「今ONしている条件」だけでなく「どこで保持されたか」まで追う</li></ol></section>
-    <section class="section-card" id="mistakes"><h2>9. 初心者が間違えやすいポイント</h2><ul class="simple-list"><li>SETしたのにRST条件がなく、復旧しても異常が消えない</li><li>同じデバイスにOUTとSET/RSTが混在し、どちらが効いたか判断しづらい</li><li>同じMやYを複数箇所でSET/RSTして、保持・解除の責任箇所が追いにくい</li><li>Y出力を直接SETして、解除条件が回路上で見つけにくくなる</li><li>異常保持なのに、確認復帰（原因確認後にRSTする条件）が整理されていない</li></ul></section>
-    <section class="section-card" id="summary"><h2>10. まとめ</h2><p>OUTは条件、SET/RSTは保持と解除。この軸で見ればGX Works3でも迷いにくくなります。</p><figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/gxw3-out-set-rst-coil-usage-ogp.png" alt="まとめイメージ" loading="lazy" decoding="async"></figure></section>
+    <section class="section-card" id="conclusion">
+      <h2>2. 先に結論：今の条件か、過去の成立か</h2>
+      <p><strong>今の条件をそのまま見たいならOUT。一度成立したことを残すならSETと解除条件。</strong>両方を並べると、入力がOFFになった直後に違いが見えます。</p>
+      <div class="talk-thread">
+        <div class="talk-row talk-row--right"><div class="talk-avatar"><img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="後輩"></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span> M0がOFFなのに、M101はまだONです。入力が戻っていないんでしょうか？</p></div></div>
+        <div class="talk-row"><div class="talk-avatar"><img src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="先輩"></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span> SETで残したMならその動きで合っているよ。今のM0と、M101を消す条件を分けて見よう。</p></div></div>
+        <div class="talk-row talk-row--right"><div class="talk-avatar"><img src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="後輩"></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span> M101に残っていたのは、いまの入力じゃなくて、前の出来事なんですね。</p></div></div>
+      </div>
+    </section>
+    <section class="section-card" id="out">
+      <h2>3. OUT命令：今回の条件をそのまま書く</h2>
+      <p>教材の1段目では、M0のa接点が成立すると通常コイルの<strong>OUT M100</strong>がM100をONにします。M0がOFFになったスキャンで同じ段を実行すると、M100もOFFです。ここでのOUTは内部ビットM100への書込みであり、外部端子を動かす意味ではありません。</p>
+    </section>
+    <section class="section-card" id="set">
+      <h2>4. SET命令：条件が切れても、書いたONを残す</h2>
+      <p>2段目も同じM0のa接点ですが、行先は<strong>SET M101</strong>です。M0がONのスキャンでM101をONにし、M0がOFFならこの段からはM101へ書き込みません。他の処理が変更しなければ、M101はONのまま残ります。</p>
+      <p>「SET条件が切れた」と「M101にOFFを書いた」は別です。なお、条件がOFFになった後の保持と、電源断後も値を残すラッチ設定は別の話です。電源復帰時の値はCPU・パラメータ・初期化の仕様を確認してください。</p>
+    </section>
+    <section class="section-card" id="rst">
+      <h2>5. RST命令：別の条件でOFFへ戻す</h2>
+      <p>3段目はM1のa接点が成立すると、<strong>RST M101</strong>で、SETと同じM101をOFFにします。M1はこの教材では別の解除条件で、機械の再始動指令ではありません。SETの右端とRSTの右端の番号を並べると、対応を読み違えにくくなります。</p>
+      <figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/out-set-rst-ladder-20261201.png" alt="学習ラダー3段。M0のa接点から通常コイルM100、同じM0のa接点からSET M101、M1のa接点からRST M101。M100とM101は別の内部リレー。" width="1672" height="941" loading="lazy" decoding="async"><figcaption>上段はOUT、下2段はSETとRSTの組合せ。比較のために対象をM100とM101に分け、SETとRSTだけが同じM101に書き込みます。</figcaption></figure>
+    </section>
+    <section class="section-card" id="usage">
+      <h2>6. 同じM0をON→OFFにしたときの使い分け</h2>
+      <p>学習用の画面に「いま読取りエラー」と「前にエラーが出たので記録を確認」を別々に表示する例です。M0を今の判定、M100を現在状態表示用、M101を確認待ちの記憶とします。エラー判定がOFFに戻るとM100はOFFですが、M101は残り、確認後に教材上の解除条件M1が成立するとOFFになります。保持ビットは発生時刻や回数を持つ履歴ではありません。</p>
+      <figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/out-set-rst-wave-20261201.png" alt="同じM0をON後にOFFにする。OUT先M100はM0と同時にOFF、SET先M101はONを保持し、後からM1がONになった時点でRSTしてOFF。各線は実測ではない。" width="1672" height="941" loading="lazy" decoding="async"><figcaption>模式図は段の実行を終えた時点の比較です。M0のOFFで戻るのはM100、M1の成立で戻るのはM101です。</figcaption></figure>
+    </section>
+    <section class="section-card" id="caution">
+<h2>7. 同じMに複数の書き込みがある場合</h2>
+<p><strong>同じM101へ書く命令は、実際に実行された順に追います。</strong> この図は、上からSET・RSTの順に毎回通り、ほかにM101への書き込みがない教材の例です。</p>
+<p>M0とM1がどちらもONなら、SETでONになり、その後のRSTでOFFになります。次のスキャンでM0がONのまま、M1だけOFFになると、SETでまたONになります。</p>
+<p>この結果は「RSTが常に優先」という意味ではありません。出力許可と内部の表示履歴は分けて設計し、この例を安全機能・再始動防止に流用しないでください。</p>
+<figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/out-set-rst-write-order-20261201.svg" alt="M0とM1がONのスキャンではSET後ON、RST後OFF。次のスキャンでM0だけONなら再びON。" width="640" height="510" loading="lazy" decoding="async"><figcaption>この教材では同じM101へSET、RSTの順に書き込みます。先のスキャンと次のスキャンを分けて読んでください。</figcaption></figure>
+</section>
+    <section class="section-card" id="gxworks3">
+<h2>8. GX Works3では、接点と書き込み元を分けて追う</h2>
+<p><strong>M101が残る原因を調べるときは、読む接点と値を書き込む命令を分けます。</strong></p>
+<ol class="step-list"><li>M100や外部出力と区別し、対象番号をM101に絞る。</li><li>クロスリファレンスなどで使用箇所を調べ、接点の参照とSET・RST・OUTなどの書き込みに分ける。</li><li>同じ対象への書き込みについて、実行する条件、呼び出し、順序を確認する。</li></ol>
+<p>既存の記録があれば、M0・M1・M101を同じ時点で照合します。一瞬のON表示だけでは、それ以前に何がM101を書いたかまでは確定しません。実機書き込みや強制ON/OFFは扱いません。<a href="https://www.mitsubishielectric.co.jp/fa/products/cnt/plceng/smerit/gx_works3/gx3go/0033.html">三菱電機：GX Works3のクロスリファレンス</a></p>
+<figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/out-set-rst-cross-reference-20261201.svg" alt="M101の使用箇所を探し、読む接点と書く命令を分け、書き込む段の条件・対象・順序を追う概念図。" width="640" height="510" loading="lazy" decoding="async"><figcaption>GX Works3の画面を再現した図ではなく、検索後にどこを確認するかを整理した図です。</figcaption></figure>
+</section>
+    <section class="section-card" id="mistakes">
+<h2>9. 残る／消えないときに切り分けること</h2>
+<ul class="simple-list"><li><strong>M0がOFFなのに残る：</strong>SETで保持したM101なら、M0がOFFになるだけでは戻りません。</li><li><strong>RSTがあるのに消えない：</strong>RSTの段が成立したか、同じM101を指定したか、その後や次の一巡でSETされていないかを別々に確認します。</li><li><strong>短い入力が残らない：</strong>入力が短い場合、プログラムがSETの条件をONとして読めないことがあります。保持は、SETが実際にONを書き込んだ後の動作です。</li></ul>
+<figure class="article-figure"><img src="../assets/images/gxw3-out-set-rst-coil-usage/out-set-rst-mistakes-20261201.svg" alt="入力OFFでも残る、RSTがあるのに消えない、短い入力が残らないという三つの確認ポイント。" width="640" height="510" loading="lazy" decoding="async"><figcaption>同じ『残った・消えない』でも、現在の表示、書き込み条件、信号が読めたかは別の問題です。</figcaption></figure>
+</section>
+    <section class="section-card" id="summary">
+      <h2>10. まとめ：戻った条件と、残った状態は別</h2>
+      <p>同じM0でも、OUT先のM100は条件に追従し、SET先のM101は変更されるまで残ります。残ったMを追うときは、現在の入力表示だけでなく、書込み元と解除の条件・順序を確認します。</p>
+      <h3>メーカー公式資料</h3>
+      <p>公式資料確認：<time datetime="2026-12-01">2026年12月1日</time>。</p>
+      <ul class="simple-list"><li><a href="https://www.mitsubishielectric.co.jp/fa/service-support/global/satellite/pdf/jy997d41501e.pdf#page=86">三菱電機「はじめてのシーケンサ 入門編」</a> §4.1.7、印刷p.4-8（FX3Gの日本語教材）。OUTとSET・RSTの基本動作。</li><li><a href="https://www.mitsubishielectric.co.jp/fa/download/search.page?kisyu=%2Fplcf&amp;lang=1&amp;mode=manual">三菱電機：FX5プログラミングマニュアル JY997D54701（日本語）</a>。命令仕様の検索先。PDFの取得にはFAメンバーズのログインが必要な場合があります。</li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d69701/jy997d69701a.pdf#page=86">三菱電機「MELSEC iQ-F基礎コース（GX Works3版・英語）」</a> §4.3.2、印刷p.4-11。FX5向けの表示と動作。</li></ul>
+    </section>
     <section class="section-card" aria-labelledby="related-title"><h2 id="related-title">あわせて読みたい記事</h2><p>回路そのものの構成を深掘りしたい場合は、次の記事をあわせて確認すると理解がつながります。</p><div class="related-grid"><a class="related-card" href="self-hold-circuit.html"><h3>自己保持回路とは？</h3><p>回路の形としての保持を確認できます。</p></a><a class="related-card" href="reset-circuit-basic.html"><h3>リセット回路の基本</h3><p>解除動作の考え方を整理できます。</p></a><a class="related-card" href="start-stop-circuit-basic.html"><h3>起動停止回路の基本</h3><p>運転状態と停止条件の作り方を確認できます。</p></a><a class="related-card" href="one-shot-circuit-basic.html"><h3>ワンショット回路の基本</h3><p>瞬時信号を1回だけ使う考え方を補強できます。</p></a><a class="related-card" href="ladder-reading.html"><h3>ラダー図の読み方</h3><p>同じデバイスを追う基本を学べます。</p></a></div></section>
     </div><aside class="side-rail" aria-label="記事サイドメニュー"><section class="side-card"><h3>記事内メニュー</h3><ul><li><a href="#difference">違い</a></li><li><a href="#out">OUT</a></li><li><a href="#set">SET</a></li><li><a href="#rst">RST</a></li><li><a href="#usage">使い分け</a></li><li><a href="#gxworks3">GX Works3確認</a></li></ul></section><section class="side-card"><h3>この回路で見るポイント</h3><ul><li>OUTは条件追従</li><li>SETは保持</li><li>RSTは解除</li><li>同デバイス検索で追う</li></ul></section><section class="side-card"><h3>関連カテゴリ</h3><ul><li><a href="../categories/control-basics.html">制御の基礎</a></li><li><a href="../categories/circuit-basics.html">回路の基礎</a></li></ul></section>
         <section class="side-card support-card" aria-label="サイト応援">

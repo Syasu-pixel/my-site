@@ -296,3 +296,7 @@
 - 四コマ追従 — articles/mega.html。2026-12-02 正式採用・原本照合済み。Instagram 12月13日 10:00 JST予約済み（450517557）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/mega-yonkoma-01.md。
 
 - 四コマ追従 — articles/motor-breaker-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月14日 10:00 JST予約済み（450557516）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/motor-breaker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/thermal-relay-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月15日 10:00 JST予約済み（450620452）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/thermal-relay-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/tool-belt.html。2026-12-02 正式採用・原本照合済み。Instagram 12月16日 10:00 JST予約済み（450669370）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/tool-belt-yonkoma-01.md。

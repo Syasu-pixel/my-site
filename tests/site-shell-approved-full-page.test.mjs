@@ -68,3 +68,36 @@ test('only unchanged committed base metadata is read; head substitution or boots
     rmSync(join(cwd,manifest)); const removed=commit();assert.throws(()=>approve(pinnedBase,removed));
   } finally {rmSync(cwd,{recursive:true,force:true});}
 });
+
+const {reviewedFooterRasterRegistry,inspectReviewedFooterRaster}=await import('../scripts/site-shell-reviewed-footer-raster.mjs');
+function makeReviewedFooter(){
+ const e=reviewedFooterRasterRegistry.transitions[0],side=old=>e.rows.map(r=>({target:r.target,device:r.device,region:r.region,
+ geometry:{before:{rect:{x:0,y:old?r.oldY:r.newY,width:r.width,height:r.cssHeight}}},
+ phase:{sha256:old?r.oldPNG:r.newPNG,method:'raw-only',eligibility:{reason:old?r.oldReason:r.newReason},contract:{identical:true}}}));
+ const html=old=>Object.fromEntries(e.rows.map(r=>[r.target,old?r.oldSource:r.newSource]));
+ return {cohort:'existing',contractDifferences:[],interactionChanged:false,newErrors:[],
+  common:{environment:structuredClone(e.environment),images:side(false),htmlHashes:html(false)},
+  baseline:{environment:structuredClone(e.environment),images:side(true),htmlHashes:html(true)},
+  results:e.rows.map(r=>({target:r.target,device:r.device,region:r.region,width:r.width,height:Math.max(r.oldCrop[1],r.newCrop[1]),pixels:1}))};
+}
+test('accepts only the nine reviewed #2099 subpixel footer capture pairs',()=>{
+ assert.equal(inspectReviewedFooterRaster(makeReviewedFooter()).accepted,true);
+});
+for(const [label,mutate] of Object.entries({
+ 'new image bytes':x=>x.common.images[0].phase.sha256='0'.repeat(64),
+ 'header change':x=>x.results[0].region='header',
+ 'additional difference':x=>x.results.push({...x.results[0],target:'articles/unreviewed.html'}),
+ 'unreviewed source':x=>x.common.htmlHashes[x.results[0].target]='0'.repeat(64),
+ 'at the exact one pixel limit':x=>x.common.images[0].geometry.before.rect.y=x.baseline.images[0].geometry.before.rect.y+1,
+ 'changed footer link':x=>x.common.images[0].phase.contract.href='/changed-contact/',
+ 'changed interactions':x=>x.interactionChanged=true,
+ 'changed layout contract':x=>x.common.images[0].phase.contract.changed=true,
+ 'shift larger than one pixel':x=>x.common.images[0].geometry.before.rect.y+=1,
+ 'different viewport':x=>x.common.environment.viewports.mobile.width=400,
+ 'page error':x=>x.newErrors.push({error:'new'}),
+ 'different method':x=>x.common.images[0].phase.method='phase-stable',
+ 'unexpected dimensions':x=>x.results[0].height+=1
+}))test('does not accept reviewed footer with '+label,()=>{
+ const input=makeReviewedFooter();mutate(input);
+ assert.equal(inspectReviewedFooterRaster(input).accepted,false);
+});

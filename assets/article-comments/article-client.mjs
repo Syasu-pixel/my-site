@@ -34,8 +34,15 @@ export function mountArticleComments({root,client,doc=document}){
  const form=root.querySelector('form'),status=root.querySelector('[role=status]');
  const text=form.querySelector('textarea'),nick=form.querySelector('input[name=nickname]'),consent=form.querySelector('input[name=consent]'),send=form.querySelector('[type=submit]');
  const mode=form.querySelector('[data-mode]'),cancel=form.querySelector('[data-cancel]');
+ const publicCount=root.querySelector('[data-comment-count]'),ownSection=root.querySelector('[data-own-section]');
+ const length=root.querySelector('[data-comment-length]');
+ let publicRows=[],ownRows=[],publicFailed=false,ownFailed=false;
  let requestId, draftMode=null, busy=false, composing=false;
  const el=(tag,value)=>{const n=doc.createElement(tag);if(value)n.textContent=value;return n;};
+ const styled=(tag,cls,value)=>{const n=el(tag,value);n.className=cls;return n;};
+ const notify=(message,tone='')=>{status.textContent=message;if(tone)status.setAttribute('data-tone',tone);else status.removeAttribute('data-tone');};
+ const paintLength=()=>{if(length)length.textContent=text.value.length+' / '+text.maxLength;};
+ const message=content=>styled('p','dc-thread-message',content);
  const targetKey=m=>m?.edit?'edit:'+m.id:m?.parent?'reply:'+m.parent:'new';
  const fields=()=>[text.value,nick.value,consent.checked];
  let baseline=fields();
@@ -45,43 +52,87 @@ export function mountArticleComments({root,client,doc=document}){
   if(!discard&&targetKey(next)===targetKey(draftMode)){text.focus();return;}
   if(!discard&&dirty()){
    cancel.hidden=false;
-   status.textContent='入力中の内容は元のコメントに残しています。別のコメントへ移るには、先に投稿するか、キャンセルしてください。';
+   notify('入力中の内容は元のコメントに残しています。別のコメントへ移るには、先に投稿するか、キャンセルしてください。','warning');
    text.focus();return;
   }
   draftMode=next;requestId=undefined;form.reset();
   cancel.hidden=!next;mode.textContent=next?.edit?'コメントを修正する':next?'返信を書く':'コメントを書く';
   if(next?.edit){text.value=next.body;nick.value=next.nickname==='匿名'?'':next.nickname;}
   consent.checked=false; baseline=fields();
-  status.textContent='';text.focus();
+  notify('');paintLength();text.focus();
  }
- function render(where,rows,isPending){
-  where.replaceChildren();
-  if(!Array.isArray(rows))throw new Error('コメントを読み込めませんでした。');
-  if(!rows.length&&!isPending)where.append(el('p','まだコメントはありません。'));
-  if(rows.length&&isPending)where.append(el('h3',rows.some(r=>r.state==='published')?'あなたのコメント':'あなたの承認待ち'));
-  const ordered=isPending?rows:rows.filter(r=>!r.parent).flatMap(parent=>[parent,...rows.filter(r=>r.parent===parent.id)]);
-  for(const row of ordered){
-   const card=el('article'); card.className=row.parent?'reader-card reader-reply':'reader-card';
-   card.append(el('strong',row.nickname),el('p',row.body));
-   if(isPending)card.append(el('small',row.state==='published'?'公開中':'承認待ち'));
-   if(row.editor==='運営')card.append(el('small','運営が編集'));
-   if(isPending||!row.parent){
-    const b=el('button',isPending?'修正する':'返信する');b.type='button';
-    b.addEventListener('click',()=>setMode(isPending?{...row,edit:true}:{parent:row.id}));card.append(b);
-   }
-   where.append(card);
+ function makeCard(row,{own=null,isPrivate=false}={}){
+  const card=styled('article',row.parent?'reader-card reader-reply':'reader-card');
+  const head=styled('div','reader-card-head');
+  const avatar=styled('span','reader-avatar',Array.from(row.nickname??'')[0]||'匿');
+  avatar.setAttribute('aria-hidden','true');
+  head.append(avatar,el('strong',row.nickname));
+  if(isPrivate)head.append(styled('small','reader-label',row.state==='published'?'公開中':'承認待ち'));
+  if(row.editor==='運営')head.append(styled('small','reader-label','運営が編集'));
+  card.append(head,styled('p','reader-body',row.body));
+  const tools=styled('div','reader-tools');
+  function addAction(label,next){
+   const button=el('button',label);button.type='button';
+   button.addEventListener('click',()=>setMode(next));tools.append(button);
   }
+  if(!isPrivate&&!row.parent)addAction('返信する',{parent:row.id});
+  if(own)addAction('修正する',{...own,edit:true});
+  if(tools.childElementCount)card.append(tools);
+  return card;
  }
- const refresh=({allow=()=>true,source=client}={})=>Promise.all([
-  source.publicRows().then(rows=>{if(allow())render(publicList,rows,false);return Array.isArray(rows);}).catch(()=>{
-   if(allow())publicList.replaceChildren(el('p','コメントを読み込めませんでした。'));
-   return false;
-  }),
-  source.pendingRows().then(rows=>{if(allow())render(pending,rows,true);}).catch(()=>{
-   if(allow())pending.replaceChildren(el('p','自分の承認待ちを読み込めませんでした。'));
-  })
- ]).then(([publicReady])=>publicReady);
- form.addEventListener('input',()=>{requestId=undefined;cancel.hidden=!draftMode&&!dirty();});
+ function render(){
+  publicList.replaceChildren();
+  pending.replaceChildren();
+  const editable=new Map(ownRows.filter(r=>r.state==='published').map(r=>[r.id,r]));
+  const visible=new Set();
+  if(publicFailed){
+   publicList.append(message('コメントを読み込めませんでした。'));
+  }else if(!publicRows.length){
+   publicList.append(message('まだコメントはありません。'));
+  }else{
+   const replies=new Map();
+   for(const row of publicRows){
+    if(!row.parent)continue;
+    if(!replies.has(row.parent))replies.set(row.parent,[]);
+    replies.get(row.parent).push(row);
+   }
+   for(const rootRow of publicRows.filter(r=>!r.parent)){
+    const thread=styled('div','reader-group');
+    visible.add(rootRow.id);
+    thread.append(makeCard(rootRow,{own:editable.get(rootRow.id)}));
+    if(replies.has(rootRow.id)){
+     const children=styled('div','reader-replies');
+     for(const row of replies.get(rootRow.id)){
+      visible.add(row.id);
+      children.append(makeCard(row,{own:editable.get(row.id)}));
+     }
+     thread.append(children);
+    }
+    publicList.append(thread);
+   }
+  }
+  if(publicCount){publicCount.hidden=publicFailed;publicCount.textContent=publicFailed?'':visible.size+'件';}
+  // A pending edit remains private and does not replace its existing public version.
+  // A published entry already on screen gets its edit action on that card, not a second card.
+  const ownVisible=ownRows.filter(row=>row.state!=='published'||!visible.has(row.id));
+  if(ownFailed)pending.append(message('自分の承認待ちを読み込めませんでした。'));
+  else for(const row of ownVisible)pending.append(makeCard(row,{own:row,isPrivate:true}));
+  if(ownSection)ownSection.hidden=!ownFailed&&!ownVisible.length;
+ }
+ const getRows=(get)=>Promise.resolve().then(get).then(rows=>{
+  if(!Array.isArray(rows))throw new Error('コメントを読み込めませんでした。');
+  return rows;
+ });
+ const refresh=({allow=()=>true,source=client}={})=>Promise.allSettled([
+  getRows(()=>source.publicRows()),getRows(()=>source.pendingRows())
+ ]).then(([shared,own])=>{
+  if(!allow())return false;
+  publicFailed=shared.status==='rejected'; ownFailed=own.status==='rejected';
+  publicRows=publicFailed?[]:shared.value; ownRows=ownFailed?[]:own.value;
+  render();
+  return !publicFailed;
+ });
+ form.addEventListener('input',()=>{requestId=undefined;cancel.hidden=!draftMode&&!dirty();paintLength();});
  form.addEventListener('compositionstart',()=>{composing=true;});
  form.addEventListener('compositionend',()=>{composing=false;});
  cancel.addEventListener('click',()=>setMode(null,{discard:true}));
@@ -94,9 +145,11 @@ export function mountArticleComments({root,client,doc=document}){
   const edit=draftMode?.edit;
   try{
    const rows=await client.submit(edit?{...data,action:'edit',id:draftMode.id,rev:draftMode.rev,requestId:requestId??=client.nextId()}:{...data,action:'post',requestId:requestId??=client.nextId(),parent:draftMode?.parent});
-   render(pending,rows,true);form.reset();baseline=fields();requestId=undefined;draftMode=null;cancel.hidden=true;mode.textContent='コメントを書く';
-   status.textContent='受け付けました。運営の承認後に公開されます。';
-  }catch(e){status.textContent=e.message;}
+   if(!Array.isArray(rows))throw new Error('コメントを読み込めませんでした。');
+   ownRows=rows;ownFailed=false;render();
+   form.reset();baseline=fields();requestId=undefined;draftMode=null;cancel.hidden=true;mode.textContent='コメントを書く';paintLength();
+   notify('受け付けました。運営の承認後に公開されます。');
+  }catch(e){notify(e.message,'warning');}
   finally{[text,nick,consent,cancel,send].forEach(input=>{input.disabled=false;});busy=false;}
  });
  return {refresh};

@@ -63,12 +63,13 @@ comment_markup=read(PKG/'end/comments-readiness.html')
 comment_template=comment_markup+'<link rel="stylesheet" href="/assets/article-comments/comments.css">\n<script type="module" src="/assets/article-comments/entry.mjs"></script>\n'
 comment_marker=re.compile(r'data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|/assets/article-comments/',re.I)
 comment_nodes=Parser(comment_markup).nodes
-comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a'}
+comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a','header','span','small'}
 comment_allowed_attrs={'class','data-article-comments-slot','data-article-comments-template','data-comments','id','aria-labelledby','aria-describedby','hidden','type','maxlength','name','required','role','data-public','data-pending','data-mode','data-cancel','method','href'}
+comment_presentation_attrs={'span':{'data-comment-count','data-comment-length','aria-hidden'},'section':{'data-own-section'},'label':{'for'},'input':{'placeholder'},'textarea':{'rows','placeholder'}}
 if (not comment_markup.startswith('<aside hidden data-article-comments-slot><template data-article-comments-template>')
     or not comment_markup.endswith('</section></template></aside>\n')
     or sum(n.tag=='form' and n.attrs.get('method')=='post' and bool(n.ancestor(lambda a:a.tag=='template')) for n in comment_nodes)!=1
-    or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs for n in comment_nodes)
+    or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs-comment_presentation_attrs.get(n.tag,set()) for n in comment_nodes)
     or any(n.tag in {'form','input','textarea','button'} and not n.ancestor(lambda a:a.tag=='template') for n in comment_nodes)
     or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=['/privacy-policy/#article-comments']):
  raise ValueError('Comment controls must remain in a hidden template with only the reviewed policy link')

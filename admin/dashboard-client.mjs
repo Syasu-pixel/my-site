@@ -17,7 +17,7 @@ export function makeClient({getToken,fetcher=fetch,apiOrigin=''}){
  };
  return {listPage,list:async state=>(await listPage(state)).rows,apply:async op=>run(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(op)})};
 }
-export function mountDashboard({root,client,doc=document,articleTitle=()=>null}){
+export function mountDashboard({root,client,doc=document,articleTitle=()=>null,onQueueChange=()=>{}}){
  const list=root.querySelector('[data-comments-list]'),status=root.querySelector('[data-comments-status]'),choose=root.querySelector('select'),refresh=root.querySelector('[data-comments-refresh]');
  const filter=root.querySelector('[data-comments-filter]'), heading=root.querySelector('[data-comments-heading]');
  let busy=false, state='pending', generation=0, rows=[], next=null, opened=null;
@@ -105,6 +105,7 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null})
    if(action){
     await client.apply(action);
     if(stamp!==generation)return;
+    onQueueChange();
     const labels={approve:'承認しました。',decline:'見送りました。',hide:'非表示にしました。',edit:'修正版を承認待ちに保存しました。'};
     try{await reload(labels[action.action],stamp);}
     catch{if(stamp===generation)status.textContent=labels[action.action]+' 一覧を更新できません。';}

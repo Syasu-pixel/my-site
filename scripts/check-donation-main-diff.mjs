@@ -13,6 +13,12 @@ const baseManifest=JSON.parse(await file(baseRoot,'.github/site-shells/additiona
 const headManifest=JSON.parse(await file(headRoot,'.github/site-shells/additional/manifest.json'));
 const basePaths=baseManifest.pages.map(x=>x.path);
 const headPaths=headManifest.pages.map(x=>x.path);
+const operatorPath='en/profile/index.html', japon='profile/index.html';
+const addingOperator=!basePaths.includes(operatorPath)&&headPaths.includes(operatorPath);
+const englishWithOperator=headPaths.includes(operatorPath);
+const alternates='<link rel="alternate" hreflang="ja" href="https://denkicontrol.com/profile/">\n<link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/profile/">\n';
+const englishOperator=headManifest.englishOperatorProfile;
+if(addingOperator)assert.ok(englishOperator?.sourceSha256&&englishOperator?.candidateSha256,'Missing approved English operator profile proof');
 const englishService='en/services/gxworks2-online-support.html';
 const scopedEnglish=['en/index.html',englishService,'en/contact/index.html','en/privacy-policy/index.html'];
 const addingApprovedEnglishService=!basePaths.includes(englishService)&&headPaths.includes(englishService);
@@ -29,6 +35,10 @@ if(addingApprovedEnglishService){
   assert.equal(headPaths.length,basePaths.length+1,'English consultation must be the only additional page');
   assert.deepEqual(englishRelease?.pages,scopedEnglish,'English release scope is not approved');
   assert.deepEqual(Object.keys(englishRelease?.reviewedTransition||{}),scopedEnglish,'English release lacks the exact reviewed transition');
+}else if(addingOperator){
+  assert.ok(!reviewingEnglishCategories,'Operator profile must be separate from category refresh');
+  assert.deepEqual(headPaths.filter(p=>p!==operatorPath),basePaths,'Only the English operator profile may be added');
+  assert.equal(headPaths.length,basePaths.length+1,'Duplicate operator profile');
 }else{
   assert.deepEqual(headPaths,basePaths,'Page inventory must remain unchanged');
 }
@@ -80,6 +90,12 @@ for(const path of headPaths){
     }
     continue;
   }
+  if(addingOperator&&path===operatorPath){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],[englishOperator.sourceSha256,englishOperator.candidateSha256],'Operator profile differs from approved exact version');
+    assert.match(rendered,/<a href="\/en\/profile\/">About the operator &amp; editorial policy<\/a>/);
+    continue;
+  }
   const before=await file(resolve(baseOut,'candidate'),path);
   const after=await file(resolve(headOut,'candidate'),path);
   const beforeSource=await file(baseRoot,path);
@@ -91,8 +107,22 @@ for(const path of headPaths){
   if(!home&&!category)other++;
   assert.equal(after.includes(homeCss),before.includes(homeCss),'Home donation visibility changed: '+path);
   assert.equal(after.includes(categoryCss),before.includes(categoryCss),'Category donation visibility changed: '+path);
-  const profileLink='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'">\n    <a href="/profile/">'+(path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針')+'</a>\n  </nav>\n  ';
+  const profileLink='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'">\n    <a href="'+(englishWithOperator&&path.startsWith('en/')?'/en/profile/':'/profile/')+'">'+(path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針')+'</a>\n  </nav>\n  ';
   assert.equal(after.split(profileLink).length,2,'Expected exactly one profile footer link: '+path);
+  if(addingOperator&&path.startsWith('en/')){
+    assert.equal(afterSource,beforeSource,'Existing English source changed: '+path);
+    assert.equal(after.replace(profileLink,profileLink.replace('href="/en/profile/"','href="/profile/"')),before,'Unexpected English change beyond the operator footer: '+path);
+    continue;
+  }
+  if(addingOperator&&path===japon){
+    assert.equal(afterSource,beforeSource.replace('<meta property="og:type"',alternates+'<meta property="og:type"'),'Unexpected Japanese profile source change');
+    const alternative='<a class="dc-alternative" href="/en/profile/" lang="en" hreflang="en"><span>English</span><span aria-hidden="true">→</span></a>';
+    const beforeHeader=firstElement(before,'header'),afterHeader=firstElement(after,'header');
+    assert.equal(afterHeader.split(alternative).length,2,'Missing Japanese profile language switch');
+    assert.equal(afterHeader.replace(alternative,''),beforeHeader,'Unexpected Japanese profile header change');
+    assert.equal(after.replace(afterHeader,beforeHeader).replace(alternates,''),before,'Unexpected Japanese profile change');
+    continue;
+  }
   if(reviewingEnglishCategories&&englishCategoryPaths.includes(path)){
     const proof=englishCategoryRelease.reviewedTransition[path];
     assert.deepEqual([proof.baseSource,proof.baseGenerated],[sha256(beforeSource),sha256(before)],'English category baseline differs: '+path);

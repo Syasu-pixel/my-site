@@ -288,3 +288,5 @@
 - 四コマ追従 — articles/forward-reverse-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月10日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md。
 
 - 四コマ追従 — articles/flicker-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月11日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/iai-robocylinder-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月12日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md。

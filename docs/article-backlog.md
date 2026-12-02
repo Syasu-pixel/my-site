@@ -292,3 +292,5 @@
 - 四コマ追従 — articles/iai-robocylinder-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月12日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md。
 
 - 四コマ追従 — articles/encoder-basic.html。2026-12-02 修正版を正式採用・原本照合済み。トップ公開確認待ち。Instagram旧投稿は画像の置換不可。修正版の再投稿・旧版のアーカイブは本人確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/encoder-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/mega.html。2026-12-02 正式採用・原本照合済み。Instagram 12月13日 10:00 JST予約済み（450517557）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/mega-yonkoma-01.md。

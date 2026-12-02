@@ -323,6 +323,7 @@
 | [docs/comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md](../comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md) — ファンが回ってるのに、暑い？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md](../comic-scripts/flicker-circuit-basic-yonkoma-01.md) — 消えたら、異常解除？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md](../comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md) — 正転と逆転、同時に入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md](../comic-scripts/iai-robocylinder-basic-yonkoma-01.md) — ロボシリンダーの位置No. 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

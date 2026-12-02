@@ -104,7 +104,7 @@ service_nodes=Parser(serviceold).nodes
 service_result={'path':service,'state':'excluded-service-exception-preserved','byteIdentical':True,'formCount':sum(n.tag=='form' for n in service_nodes),'formControlCount':sum(n.tag in ['input','select','textarea','button'] for n in service_nodes),'scriptsExact':True,'liveSubmissionTested':False}
 (build/'preservation.json').write_text(json.dumps({'articles':rows,'serviceException':service_result},ensure_ascii=False,indent=2),encoding='utf-8')
 # Reconcile the whole Git tree, including fixed pages. An untested page never becomes "done" by inference.
-approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html'}
+approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html','en/categories/circuit-basics.html','en/categories/control-basics.html'}
 english_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))['pages']
 approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
 if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')

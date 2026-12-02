@@ -332,6 +332,7 @@
 | [docs/comic-scripts/encoder-basic-yonkoma-01.md](../comic-scripts/encoder-basic-yonkoma-01.md) — 1回転なのに、400？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/mega-yonkoma-01.md](../comic-scripts/mega-yonkoma-01.md) — テスターで代用できる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/motor-breaker-basic-yonkoma-01.md](../comic-scripts/motor-breaker-basic-yonkoma-01.md) — 止める理由が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/thermal-relay-basic-yonkoma-01.md](../comic-scripts/thermal-relay-basic-yonkoma-01.md) — サーマル、すぐ戻らない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

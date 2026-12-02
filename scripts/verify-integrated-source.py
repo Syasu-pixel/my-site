@@ -104,6 +104,10 @@ service_nodes=Parser(serviceold).nodes
 service_result={'path':service,'state':'excluded-service-exception-preserved','byteIdentical':True,'formCount':sum(n.tag=='form' for n in service_nodes),'formControlCount':sum(n.tag in ['input','select','textarea','button'] for n in service_nodes),'scriptsExact':True,'liveSubmissionTested':False}
 (build/'preservation.json').write_text(json.dumps({'articles':rows,'serviceException':service_result},ensure_ascii=False,indent=2),encoding='utf-8')
 # Reconcile the whole Git tree, including fixed pages. An untested page never becomes "done" by inference.
+approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html'}
+english_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))['pages']
+approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
+if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
@@ -115,6 +119,9 @@ for item in inventory:
   if not article:
    if page in ('admin/index.html','admin/cases.html'):
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
+   elif page in approved_english_shells:
+    if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
+     raise ValueError('Approved English source hash differs: '+page)
    elif page=='contact/index.html':
     html=source_bytes.decode('utf-8')
     if 'id="generalConsultationForm"' not in html or 'contact-confidentiality-notice' not in html or 'id="zip-input"' in html or 'id="consultation-paused-title"' in html:

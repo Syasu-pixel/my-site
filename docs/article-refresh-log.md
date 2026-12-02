@@ -259,6 +259,16 @@
 | `charging-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
 | `cutting-tools` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
 | `tajima-sef-boxes` | 刷新main反映・本番確認済み | 2026-12-01（JST） | 2026-12-01（本文） | 2026-12-01（本文・出典） | [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087)・[Pages run 46597303433](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) | 完成・凍結、公開日起点の最短再評価2027-03-01。IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 |
+| `control-panel-noise-troubleshooting-guide` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `equipment-maintenance-career` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `gx-works3-force-on-off-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `motor-nameplate-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `ohms-law-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `pe-fg-sg-difference-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `plc-io-troubleshooting-guide` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `power-watt-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `short-ground-leakage-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | — | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
+| `three-phase-induction-motor-basic` | 刷新main反映・本番確認済み | 2026-12-02（JST） | — | 2026-12-01（本文） | [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091)・[Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) | 公開日起点の最短再評価2027-03-02。IndexNow HTTP 200。Google更新リクエスト・検索反映は公開確認時点で未確認。 |
 
 ### 圧力スイッチの記録不一致を解消（2026-11-14）
 
@@ -1192,3 +1202,19 @@
 - 対象: [GX Works3 カウンタ](https://denkicontrol.com/articles/gxw3-counter-up-down-reset.html)、[アンカー固定](https://denkicontrol.com/articles/anchor-fixing.html)、[充電工具](https://denkicontrol.com/articles/charging-tools.html)、[切断工具](https://denkicontrol.com/articles/cutting-tools.html)、[タジマのセフボックス](https://denkicontrol.com/articles/tajima-sef-boxes.html)。前の公開分は対象外。
 - [PR #2087](https://github.com/Syasu-pixel/my-site/pull/2087) は必須8検査に合格。main `4c8f71e57da4b120939693bb472cc79a8e687a4c` を [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/46597303433) の成功で確認し、5記事HTMLと新図18点を実際に取得して採用版と同じSHA-256であることを確認。
 - IndexNow HTTP 200。Google更新リクエスト・検索反映は未確認。 最短再評価: 2027-03-01。
+
+## 2026-12-02 — 承認済み日本語記事10本の刷新・本番公開
+
+- [PR #2091](https://github.com/Syasu-pixel/my-site/pull/2091) は必須8検査に合格。main `b63ec3ef83090234bcbf5ce077279e7636300f45` の [Pages run 46802028680](https://github.com/Syasu-pixel/my-site/actions/runs/46802028680) が正常に配信。正規URL10本を取得し、見出し・本文の主要段落、OGPおよび記事画像参照の一致を確認。
+- [IndexNow 46802029104](https://github.com/Syasu-pixel/my-site/actions/runs/46802029104) で対象10 URLがHTTP 200。Googleの更新リクエストの受付・検索結果の反映とは別。対象は上記10本のみ。職種紹介の後続5本は記録・サイトマップの対象外。
+
+- [control-panel-noise-troubleshooting-guide](../articles/control-panel-noise-troubleshooting-guide.html)
+- [equipment-maintenance-career](../articles/equipment-maintenance-career.html)
+- [gx-works3-force-on-off-basic](../articles/gx-works3-force-on-off-basic.html)
+- [motor-nameplate-basic](../articles/motor-nameplate-basic.html)
+- [ohms-law-basic](../articles/ohms-law-basic.html)
+- [pe-fg-sg-difference-basic](../articles/pe-fg-sg-difference-basic.html)
+- [plc-io-troubleshooting-guide](../articles/plc-io-troubleshooting-guide.html)
+- [power-watt-basic](../articles/power-watt-basic.html)
+- [short-ground-leakage-basic](../articles/short-ground-leakage-basic.html)
+- [three-phase-induction-motor-basic](../articles/three-phase-induction-motor-basic.html)

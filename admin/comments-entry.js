@@ -46,9 +46,10 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
     const response=await fetch(endpoint,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+session.access_token},signal:ctrl.signal});
     if(invalidated||!response.ok||response.url!==endpoint||response.redirected||(response.headers.get('content-type')??'').split(';')[0].trim().toLowerCase()!=='application/json')throw Error('unavailable');
     const r=await response.json();
-    if(invalidated||r?.ready!==true||r?.intake!=='closed')throw Error('unavailable');
-    canaryStatus.textContent='本番の保存先に接続できました。投稿受付は停止中です。';
-    if(intakeState)intakeState.textContent='停止中';
+    if(invalidated||r?.ready!==true||!['closed','open'].includes(r?.intake))throw Error('unavailable');
+    const open=r.intake==='open';
+    canaryStatus.textContent=open?'本番の保存先に接続できました。投稿受付中です。':'本番の保存先に接続できました。投稿受付は停止中です。';
+    if(intakeState)intakeState.textContent=open?'受付中':'停止中';
    }catch{if(!invalidated)canaryStatus.textContent='このボタンでは受付状況を確認できませんでした。';}
    finally{clearTimeout(timer);busy=false;if(!invalidated)canaryButton.disabled=false;}
   });
@@ -65,6 +66,43 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
     if(invalidated||e1||e2||u?.user?.is_anonymous!==false||u.user.id!==verified.data.user.id||s?.session?.user?.id!==u.user.id)return null;
     return typeof s.session.access_token==='string'?s.session.access_token:null;
    };
+   const releaseCheckUrl='https://comments.denkicontrol.com/api/article-comments/operator-release-check';
+   if(new URLSearchParams(location.search).get('release-check')==='closed'){
+    const checkBox=document.createElement('p'),start=document.createElement('button'),read=document.createElement('button'),result=document.createElement('output');
+    checkBox.hidden=true;
+    start.type=read.type='button';
+    start.textContent='運営用コメントを1件投稿';
+    read.textContent='運営用コメントの状態を確認';
+    result.setAttribute('aria-live','polite');
+    checkBox.append(start,' ',read,' ',result);
+    queue.before(checkBox);
+    let running=false;
+    async function inspectRelease(method,first=false){
+     if(running||invalidated)return;
+     running=true;start.disabled=read.disabled=true;
+     try{
+      const token=await getToken();
+      if(!token||invalidated)return;
+      const response=await fetch(releaseCheckUrl,{method,mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(9000)});
+      if(invalidated)return;
+      if(response.status===404||response.status===401||response.status===403||response.status===503){checkBox.hidden=true;return;}
+      if(!response.ok||response.url!==releaseCheckUrl||response.redirected)throw new Error('check');
+      const row=await response.json();
+      if(invalidated||row.ok!==true||!['not-submitted','pending','approved','hidden'].includes(row.state))throw new Error('check');
+      checkBox.hidden=false;
+      start.hidden=row.state!=='not-submitted'||row.eligible!==true;
+      if(row.state==='not-submitted')result.textContent=row.eligible?'未投稿・一般受付は停止中':'未投稿・テスト対象の受付範囲が未設定';
+      if(row.state==='pending')result.textContent='承認待ち・公開一覧には出ません';
+      if(row.state==='approved')result.textContent=row.wouldDisplay?'承認済み・公開用の取得処理で確認（一般受付は停止中）':'承認済みですが公開用の取得に失敗';
+      if(row.state==='hidden')result.textContent=row.wouldDisplay?'非表示の検査に失敗':'非表示済み・公開一覧には出ません';
+      if(method==='POST')await moderation?.refresh();
+     }catch{if(!invalidated&&!first)result.textContent='本番テストの状態を確認できませんでした。';}
+     finally{running=false;start.disabled=read.disabled=false;}
+    }
+    start.addEventListener('click',()=>void inspectRelease('POST'));
+    read.addEventListener('click',()=>void inspectRelease('GET'));
+    void inspectRelease('GET',true);
+   }
    const client=makeClient({getToken,apiOrigin:'https://comments.denkicontrol.com',fetcher:async (url,options)=>{
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
     try{

@@ -158,7 +158,9 @@
 
     const fmtDate=(value)=>value?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(value)):'—';
     const esc=(value)=>String(value??'').replace(/[&<>'"]/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-    const articleHref=(slug)=>{const s=String(slug??'');return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};
+    const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};
+    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;
+    const articleHref=(slug)=>{const s=String(slug??'');return Object.hasOwn(approvedEnglishFeedback,s)?approvedEnglishFeedback[s].path:/^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};
     const articleLink=(slug,label,className)=>{const href=articleHref(slug),safeLabel=esc(label);return href?`<a class="${className}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${safeLabel}を新しいタブで開く">${safeLabel}</a>`:`<span class="${className}">${safeLabel}</span>`;};
     const errorBanner=document.getElementById('errorBanner');
 

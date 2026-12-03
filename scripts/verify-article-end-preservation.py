@@ -18,6 +18,7 @@ def asset_path(path):
  return fallback
 if args.output.resolve()==args.oracle.resolve() or args.output.resolve().is_relative_to(C):raise SystemExit('Output must not overwrite the oracle or candidate tree')
 a=json.loads(args.oracle.read_text(encoding='utf-8'));rows=[];errors=[];total=0;nav=0;votes={'ja':0,'en':0};hashes={}
+english_feedback=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
 def has(e,k):return k in e.get('class','').split()
 def norm(s):return re.sub(r'\s+','',s or '')
 def resolve(p,u):return unquote(urlsplit(urljoin('https://denkicontrol.com/'+p,u)).path).lstrip('/')
@@ -46,7 +47,7 @@ for page in a['pages']:
    check(im.get('alt')==old['ogpTitle'],p,'target-ogp-alt',index=i)
    check(asset_path(old['ogpPath']).is_file(),p,'ogp-candidate-file',index=i)
   titles=new.xpath('.//h3|.//strong');check([x.tag for x in titles]==old['titleTags'],p,'title-tag-types',index=i);check([norm(x.text_content()) for x in titles]==[norm(html.fromstring(x).text_content()) for x in old['titleHtml']],p,'title-tags-text-order',index=i)
- fs=t.xpath('//*[@id="articleFeedbackCard"]');expected=1 if page['language']=='ja' else 0;votes[page['language']]+=len(fs);check(len(fs)==expected,p,'feedback-count',actual=len(fs),expected=expected)
+ fs=t.xpath('//*[@id="articleFeedbackCard"]');expected=int(page['language']=='ja' or p in english_feedback);votes[page['language']]+=len(fs);check(len(fs)==expected,p,'feedback-count',actual=len(fs),expected=expected)
  block=next((x for x in g.iterancestors() if x.tag=='section' or has(x,'section-card') or has(x,'article-card')),None)
  outside=[{'href':x.get('href'),'text':' '.join(x.text_content().split())} for x in block.xpath('.//a[@href]') if not any(y is g for y in x.iterancestors())] if block is not None else []
  check([{'href':x['href'],'text':norm(x['text'])} for x in outside]==[{'href':x['href'],'text':norm(x['text'])} for x in page['outsideGridArticleLinks']],p,'outside-grid-links')
@@ -54,7 +55,8 @@ for page in a['pages']:
   f=fs[0];check(f.getnext() is block,p,'feedback-immediate-sibling');check(f.getparent() is block.getparent(),p,'feedback-column')
   check(not f.xpath('ancestor::aside'),p,'feedback-outside-aside');check(f.xpath('.//button/@data-feedback-vote')==['helpful','not_helpful'],p,'feedback-votes');check(len(t.xpath('//*[@id="articleFeedbackStatus"]'))==1,p,'feedback-status-unique');check(len(t.xpath('//*[@id="articleFeedbackTitle"]'))==1,p,'feedback-title-unique')
  check(not t.xpath('//body/@data-article-slug'),p,'unexpected-slug-override')
- check(t.xpath('//script[contains(@src,"article-feedback.js")]/@src')==page['feedbackScripts'],p,'explicit-feedback-script-preserved')
+ check(t.xpath('//script[contains(@src,"article-feedback.js") and not(@data-integration-added="english-feedback")]/@src')==page['feedbackScripts'],p,'explicit-feedback-script-preserved')
+ check(t.xpath('//script[@data-integration-added="english-feedback"]/@src')==(['/assets/js/article-feedback.js?v=20261203-en1'] if p in english_feedback else []),p,'localized-feedback-loader-scope')
  check(t.xpath('//script[contains(@src,"site-search.js") and not(@data-integration-added="search")]/@src')==page['searchScripts'],p,'feedback-loader-preserved')
  added=t.xpath('//script[@data-integration-added="search"]/@src')
  check(added==(['/assets/js/site-search.js'] if p=='articles/fa-engineer-skill-map-career.html' and not page['searchScripts'] else []),p,'explicit-missing-search-loader-exception')

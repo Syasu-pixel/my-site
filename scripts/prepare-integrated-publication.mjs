@@ -22,6 +22,8 @@ const englishArticleRoutes=new Set();
 
 const allowedAdditional=['index.html','en/index.html',service,'en/services/gxworks2-online-support.html','contact/index.html','en/contact/index.html','privacy-policy/index.html','en/privacy-policy/index.html','categories/career.html','categories/air-pneumatic.html','categories/circuit-basics.html','categories/comparison-guide.html','categories/control-basics.html','categories/tools-guide.html','en/categories/circuit-basics.html','en/categories/control-basics.html','profile/index.html','en/profile/index.html'];
 assert(additionalPaths.length===allowedAdditional.length&&new Set(additionalPaths).size===allowedAdditional.length&&additionalPaths.every(p=>allowedAdditional.includes(p)),'Unexpected additional shell scope');
+const englishFeedback=new Set(config.englishRefreshB01);
+const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 for(const path of [...targets,...additionalPaths,...assets]){
   assert(additionalPaths.includes(path)||/^(?:(?:en\/)?articles\/[a-z0-9-]+\.html|assets\/(?:css|js)\/[a-z0-9.-]+)$/.test(path),'Unexpected publication path');
   const sourceFolder=additionalPaths.includes(path)?resolve(additionalBuild,'candidate'):candidate;
@@ -39,7 +41,7 @@ for(const path of [...targets,...additionalPaths,...assets]){
       assert(!/id="articleFeedbackCard"|class="dc-toc-button"/.test(html),'Article controls on non-article page');
     }else{
       assert((html.match(/<header\b[^>]*class="[^"]*\bdc-shell\b[^"]*"/g)||[]).length===1,'Missing/duplicate approved header: '+path);
-      assert((html.match(/id="articleFeedbackCard"/g)||[]).length===(path.startsWith('en/')?0:1),'Feedback language mismatch: '+path);
+      assert((html.match(/id="articleFeedbackCard"/g)||[]).length===Number(hasFeedback(path)),'Feedback language mismatch: '+path);
     }
   }
   let published=bytes;

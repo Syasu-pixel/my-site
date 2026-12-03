@@ -1293,3 +1293,15 @@
 - https://denkicontrol.com/en/articles/photoelectric-sensor-basic.html
 - https://denkicontrol.com/en/articles/plc-input-troubleshooting-basic.html
 - https://denkicontrol.com/en/articles/proximity-sensor-basic.html
+
+
+## 2026-12-03 — 英語記事刷新 第2弾（5本）の本番公開
+
+- [PR #2115](https://github.com/Syasu-pixel/my-site/pull/2115) の公開コミット `2035718d2fa1501042b270e4a2e4472f6b1e3b91` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47056448695) が2026-12-03 16:22:32（JST）に配信成功。サイトマップの更新日は、本文・図版を刷新した以下の英語5本だけに記録する。第1弾へのコメントフォーム接続は記事刷新として数えず、更新日は変更しない。
+- 同日の [IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47056448609) は対象5 URLを16:18:06（JST）にHTTP 200で受付。Google Search Consoleの再クロール申請は未実施、検索への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [analog-input-basic](../en/articles/analog-input-basic.html)
+- [dc24v-power-supply-basic](../en/articles/dc24v-power-supply-basic.html)
+- [limit-switch-basic](../en/articles/limit-switch-basic.html)
+- [limit-switch-troubleshooting-basic](../en/articles/limit-switch-troubleshooting-basic.html)
+- [no-nc-basic](../en/articles/no-nc-basic.html)

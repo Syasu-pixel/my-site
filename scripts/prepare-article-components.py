@@ -7,6 +7,7 @@ PACKAGE=ROOT/'.github/article-components'
 sys.path.insert(0,str(PACKAGE/'sidebar'))
 from html_spans import Parser,text
 from integrate import transform
+english_feedback=set(json.loads((ROOT/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
 def read(p):return p.read_bytes().decode('utf-8')
 def sha(s):return hashlib.sha256(s.encode()).hexdigest()
 def ancestors(n):
@@ -43,7 +44,7 @@ def end_data(page,s):
  replacements=[{'start':g.start,'end':g.end,'type':'related','cards':cards}]
  feedback=[n for n in nodes if n.attrs.get('id')=='articleFeedbackCard']
  if page.startswith('en/') and feedback:raise ValueError('English source unexpectedly contains feedback')
- if not page.startswith('en/'):
+ if not page.startswith('en/') or page in english_feedback:
   if len(feedback)>1:raise ValueError('Duplicate source feedback')
   replacements += [{'start':n.start,'end':n.end,'type':'remove'} for n in feedback]
   replacements.append({'start':block.start,'end':block.start,'type':'feedback'})
@@ -89,7 +90,7 @@ def main():
   if len(footers)!=1 or original.count(nav)!=1 or footers[0].count(nav)!=1 or sha(original.replace(nav,''))!=hashes[page]:
    raise ValueError('Current source changed beyond approved footer link: '+page)
   if page not in specs:raise ValueError('No reviewed sidebar role decisions: '+page)
-  header=read(args.headers/page);sidebar=transform(header,specs[page]);data=end_data(page,sidebar);pages.append(data)
+  header=read(args.headers/page);sidebar=transform(header,{**specs[page],'aboveRightRail':page in english_feedback});data=end_data(page,sidebar);pages.append(data)
   dest=out/'sidebar'/page;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(sidebar.encode())
   provenance.append({'path':page,'originalSha256':sha(original),'headerSha256':sha(header),'sidebarSha256':sha(sidebar),'sidebarKind':specs[page]['kind'],'compactMaxWidth':specs[page]['compactMaxWidth'],'removedSidebarTocCards':specs[page]['removedTocCardIndices'],'retainedSidebarCardOrder':specs[page]['retainedCardOrder']})
  (out/'pages.json').write_text(json.dumps(pages,ensure_ascii=False,indent=2),encoding='utf-8');(out/'provenance.json').write_text(json.dumps(provenance,ensure_ascii=False,indent=2),encoding='utf-8')

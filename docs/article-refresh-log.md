@@ -1282,3 +1282,14 @@
 - [fa-engineer-skill-map-career](../articles/fa-engineer-skill-map-career.html)
 - [plc-control-engineer-career](../articles/plc-control-engineer-career.html)
 - [production-engineering-career](../articles/production-engineering-career.html)
+
+
+## 2026-12-03 英語記事刷新 第1弾
+
+管理者が5本の修正版プレビューを採用。本文・図版・関連記事・ページ内目次を更新し、英語投票と日本語投票を別集計する。日本語記事の統合件数は変更しない。公開確認と検索側の通知結果は配信後に別記する。
+
+- https://denkicontrol.com/en/articles/input-output-basic.html
+- https://denkicontrol.com/en/articles/npn-pnp-basic.html
+- https://denkicontrol.com/en/articles/photoelectric-sensor-basic.html
+- https://denkicontrol.com/en/articles/plc-input-troubleshooting-basic.html
+- https://denkicontrol.com/en/articles/proximity-sensor-basic.html

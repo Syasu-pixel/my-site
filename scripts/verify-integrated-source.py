@@ -8,6 +8,10 @@ def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
  # The sixth tab appears on both desktop and mobile.
  pages={'admin/index.html':'./','admin/cases.html':'./cases.html'}
+ if page=='admin/index.html':
+  approved=b'const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};\n    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;\n    const articleHref=(slug)=>{const s=String(slug??\'\');return Object.hasOwn(approvedEnglishFeedback,s)?approvedEnglishFeedback[s].path:/^[a-z0-9-]+$/.test(s)&&s!==\'tester\'?(\'../articles/\'+s+\'.html\'):\'\';};'
+  if source.count(approved)!=1:raise ValueError('Approved English feedback links missing or repeated')
+  source=source.replace(approved,b"const articleHref=(slug)=>{const s=String(slug??'');return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};",1)
  active=pages[page]
  links=(('./','記事評価'),('./cases.html','案件管理'),('./search.html','検索分析'),('./articles.html','記事管理'),('./health.html','サイト異常'),('./comments.html','コメント管理'))
  def nav(entries,current_attrs):
@@ -30,7 +34,7 @@ def outer_content(s):
  for n in nodes:
   if n.tag=='header' or n.tag=='aside' or end_grid(n) or n.attrs.get('id')=='articleFeedbackCard':ranges.append((n.start,n.end))
   elif n.tag=='style' and n.attrs.get('data-ui-proposal')=='header':ranges.append((n.start,n.end))
-  elif n.tag=='script' and (n.attrs.get('data-ui-proposal')=='header' or n.attrs.get('id')=='dc-toc-data' or n.attrs.get('data-integration-added')=='search' or n.attrs.get('data-site-analytics')=='metricool' or n.attrs.get('src') in ['/assets/js/article-toc-v2.js','/assets/js/article-integration-compat.js']):ranges.append((n.start,n.end))
+  elif n.tag=='script' and (n.attrs.get('data-ui-proposal')=='header' or n.attrs.get('id')=='dc-toc-data' or n.attrs.get('data-integration-added') in ['search','english-feedback'] or n.attrs.get('data-site-analytics')=='metricool' or n.attrs.get('src') in ['/assets/js/article-toc-v2.js','/assets/js/article-integration-compat.js']):ranges.append((n.start,n.end))
   elif n.tag=='link' and n.attrs.get('href') in ['/assets/css/article-toc-v2.css','/assets/css/article-end-related.css','/assets/css/article-end-feedback.css','/assets/css/article-integration-compat.css']:ranges.append((n.start,n.end))
  ranges=[r for r in ranges if not any(q[0]<=r[0] and q[1]>=r[1] and q!=r for q in ranges)]
  for a,b in sorted(ranges,reverse=True):s=s[:a]+s[b:]
@@ -49,7 +53,7 @@ def body_links(s):
  return [n.attrs.get('href') for n in Parser(s).nodes if n.tag=='a' and not n.ancestor(lambda a:a.tag in ['header','aside'])]
 build=Path(sys.argv[1] if len(sys.argv)>1 else '../integration-build').resolve();config=json.loads(read(PKG/'integration.json'));rows=[]
 specs={p['path']:p for f in ['pages.json','additional-pages.json','all-pages.json'] if (PKG/'sidebar'/f).exists() for p in json.loads(read(PKG/'sidebar'/f))['pages']}
-targets=config.get('targets',config['representatives'])
+targets=config.get('targets',config['representatives']);english_feedback=set(config['englishRefreshB01'])
 
 # Keep the publication copy byte-identical to the reviewed candidate. This
 # verifier independently removes only the exact inert component once, when
@@ -95,7 +99,7 @@ for page in targets:
  row={'path':page,'outsideComponentsEquivalent':outer_content(old)==outer_content(new),'seoExact':seo(old)==seo(new),'bodyAndFooterHrefOrderExact':body_links(old)==body_links(new),'originalScriptsExact':all(x in newscripts for x in oldscripts),'retainedSidebarCardsExact':retained==actual,'sidebarCountPreserved':len(asideold)==len(asidenew),'footerExact':[raw(old,n) for n in a if n.tag=='footer']==[raw(new,n) for n in b if n.tag=='footer'],'feedbackCount':sum(n.attrs.get('id')=='articleFeedbackCard' for n in b),'sourceSha256':digest(old),'candidateSha256':digest(candidate_html)}
  for key in ['outsideComponentsEquivalent','seoExact','bodyAndFooterHrefOrderExact','originalScriptsExact','retainedSidebarCardsExact','sidebarCountPreserved','footerExact']:
   if not row[key]:raise ValueError(page+': '+key)
- if row['feedbackCount']!=(0 if page.startswith('en/') else 1):raise ValueError('Feedback language/count')
+ if row['feedbackCount']!=int(not page.startswith('en/') or page in english_feedback):raise ValueError('Feedback language/count')
  if 'plc-drilling-line-design-project-' in page and len(asidenew)!=0:raise ValueError('Design series must not acquire sidebar')
  rows.append(row)
 service='services/gxworks2-online-support.html';serviceold=read(ROOT/service);servicenew=read(build/'candidate'/service)

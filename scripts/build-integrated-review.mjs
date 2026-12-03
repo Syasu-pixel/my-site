@@ -11,6 +11,9 @@ if(out===root||out.startsWith(root+sep)||root.startsWith(out+sep))throw Error('U
 await mkdir(out,{recursive:true});
 const config=JSON.parse(await readFile(resolve(pkg,'integration.json'),'utf8'));
 const targets=config.targets||config.representatives;
+const englishFeedback=new Set(config.englishRefreshB01);
+const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
+if(englishFeedback.size!==5||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -81,9 +84,9 @@ for(const result of rendered){
   // requires it; the original feedback loader has its own duplicate guard.
   if(!/<script\b[^>]*src=["'][^"']*site-search\.js/i.test(html))html=html.replace('</body>','<script src="/assets/js/site-search.js" defer data-integration-added="search"></script></body>');
   if(!html.includes('data-site-analytics="metricool"'))html=html.replace('</body>','<script src="/assets/js/site-analytics.js" defer data-site-analytics="metricool"></script></body>');
-  html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(!path.startsWith('en/')?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
-  if(!path.startsWith('en/')&&(html.match(/id="articleFeedbackCard"/g)||[]).length!==1)throw Error('Japanese feedback count invalid');
-  if(path.startsWith('en/')&&html.includes('id="articleFeedbackCard"'))throw Error('English feedback forbidden');
+  html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(hasFeedback(path)?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
+  if((html.match(/id="articleFeedbackCard"/g)||[]).length!==Number(hasFeedback(path)))throw Error('Feedback count outside approved scope: '+path);
+  if(englishFeedback.has(path))html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v=20261203-en1" defer data-integration-added="english-feedback"></script></body>');
   // The paired evidence isolates only the hero renderer; apply the same independent
   // non-hero transformation to both inputs, while retaining the original hero on the left.
   before.set(path,addInertComments(path,html));

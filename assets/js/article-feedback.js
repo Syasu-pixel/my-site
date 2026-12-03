@@ -1,14 +1,41 @@
 (() => {
-  const pathMatch = location.pathname.replace(/\/+$/, '').match(/^\/articles\/([a-z0-9][a-z0-9-]*)(?:\.html)?$/i);
+  const englishFeedbackPaths = new Set([
+    '/en/articles/input-output-basic.html',
+    '/en/articles/npn-pnp-basic.html',
+    '/en/articles/photoelectric-sensor-basic.html',
+    '/en/articles/plc-input-troubleshooting-basic.html',
+    '/en/articles/proximity-sensor-basic.html'
+  ]);
+  const path = location.pathname.replace(/\/+$/, '');
+  const english = path.startsWith('/en/');
+  const pathMatch = path.match(english
+    ? /^\/en\/articles\/([a-z0-9][a-z0-9-]*)\.html$/i
+    : /^\/articles\/([a-z0-9][a-z0-9-]*)(?:\.html)?$/i);
   if (!pathMatch) return;
+  if (english && (!englishFeedbackPaths.has(path)
+    || document.documentElement.lang !== 'en'
+    || document.querySelector('link[rel="canonical"]')?.getAttribute('href') !== 'https://denkicontrol.com' + path)) return;
 
-  const articleSlug = (document.body?.dataset?.articleSlug || pathMatch[1]).trim();
+  const articleSlug = (english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();
   if (!/^[a-z0-9][a-z0-9-]{0,119}$/i.test(articleSlug)) return;
+  const message = english ? {
+    locked: 'You have already voted. Thank you!',
+    sending: 'Sending your feedback…',
+    accepted: 'Thank you. Your vote was recorded.',
+    failed: 'Could not send your vote. Please try again.'
+  } : {
+    locked: '投票済みです。ご協力ありがとうございます。',
+    sending: '送信しています…',
+    accepted: '回答ありがとうございます。投票済みです。',
+    failed: '送信できませんでした。もう一度お試しください。'
+  };
 
   const mainColumn = document.querySelector('.main-column, .article-main, .main');
   if (!mainColumn) return;
 
   let section = document.getElementById('articleFeedbackCard');
+
+  if (english && (!section || section.dataset.feedbackLanguage !== 'en')) return;
 
   if (!section) {
     const style = document.createElement('style');
@@ -114,7 +141,7 @@
     });
   };
 
-  const lockVote = (vote, message = '投票済みです。ご協力ありがとうございます。') => {
+  const lockVote = (vote, notice = message.locked) => {
     locked = true;
     storage.set(voteStorage, vote);
     renderSelection(vote);
@@ -122,7 +149,7 @@
       button.disabled = true;
       button.style.cursor = 'default';
     });
-    status.textContent = message;
+    status.textContent = notice;
   };
 
   buttons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
@@ -135,7 +162,7 @@
   const submitVote = async (vote) => {
     if (locked) return;
     buttons.forEach((button) => { button.disabled = true; });
-    status.textContent = '送信しています…';
+    status.textContent = message.sending;
 
     try {
       const response = await fetch(endpoint, {
@@ -160,10 +187,10 @@
         throw new Error(`feedback request failed: ${response.status}`);
       }
 
-      lockVote(vote, '回答ありがとうございます。投票済みです。');
+      lockVote(vote, message.accepted);
     } catch (error) {
       console.error('[article feedback]', error);
-      status.textContent = '送信できませんでした。もう一度お試しください。';
+      status.textContent = message.failed;
     } finally {
       if (!locked) buttons.forEach((button) => { button.disabled = false; });
     }

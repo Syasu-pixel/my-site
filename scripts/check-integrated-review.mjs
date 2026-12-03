@@ -5,6 +5,8 @@ const build=resolve(process.argv[2]||'../integration-build'),shardCount=Number(p
 if(!Number.isInteger(shardCount)||shardCount<1||!Number.isInteger(shardIndex)||shardIndex<0||shardIndex>=shardCount)throw Error('Invalid shard');
 const config=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
 let specs;try{specs=JSON.parse(await readFile('.github/article-components/sidebar/all-pages.json','utf8')).pages;}catch{specs=[...JSON.parse(await readFile('.github/article-components/sidebar/pages.json','utf8')).pages,...JSON.parse(await readFile('.github/article-components/sidebar/additional-pages.json','utf8')).pages];}
+const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishRefreshB01);
+const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const reviewScope=await loadIntegrationScope(config);
 const targets=reviewScope.targets.filter((p,i)=>i%shardCount===shardIndex);
 const browser=await chromium.launch({headless:true});const results=[],votes=[],failures=[],images=[];const origin='http://127.0.0.1:'+(process.env.REVIEW_PORT||8768),beforeOrigin='http://127.0.0.1:'+(process.env.REVIEW_BEFORE_PORT||8769);
@@ -20,7 +22,7 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   await page.goto(origin+'/'+path,{waitUntil:'networkidle'});await ready(page);const spec=specs.find(s=>s.path===path),compact=width<=spec.compactMaxWidth;
   if([390,1440].includes(width)){const file=key+'--light-full.png';await page.screenshot({path:resolve(evidence,file),fullPage:true,animations:'disabled'});images.push({key,part:'light-full',file});}
   assert(await page.locator('.dc-shell').count()===1,'header count');assert(await page.locator('.dc-toc-button').count()===1,'TOC duplicate');
-  const en=path.startsWith('en/');assert(await page.locator('header .dc-consult').count()===(en?0:1),'language consultation condition');
+  const en=path.startsWith('en/');assert(await page.locator('header .dc-consult').count()===Number(hasFeedback(path)),'language consultation condition');
   const headerOverflow=await page.locator('.dc-bar').evaluate(e=>[...e.querySelectorAll('*')].some(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1)}));assert(!headerOverflow,'header overflow');
   if([390,1440].includes(width))await shot(page,key,'after-header');
   await page.locator('#dc-search-toggle').click();await page.locator('#site-search-input').fill('PLC');await page.locator('#site-search-results li').first().waitFor({state:'visible'});
@@ -49,13 +51,13 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   const retainedThumbs=await page.locator('.article-end-related-grid .related-card-thumb,.article-end-related-grid .related-card-media').count();assert(retainedThumbs===0,'Old related image wrapper remains');
   const afterDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);let baselineDocumentWidth=null;
   const grid=page.locator('.article-end-related-grid');assert(await grid.count()===1,'related grid count');const gr=await grid.boundingBox();assert(gr.x>=-1&&gr.x+gr.width<=width+1,'related grid overflow');
-  assert(await page.locator('#articleFeedbackCard').count()===(en?0:1),'feedback language/count');
-  if(!en){const order=await grid.evaluate(g=>{const block=g.closest('section,.section-card,.article-card');return block.previousElementSibling?.id==='articleFeedbackCard';});assert(order,'feedback not immediately before related block');}
+  assert(await page.locator('#articleFeedbackCard').count()===Number(hasFeedback(path)),'feedback language/count');
+  if(hasFeedback(path)){const order=await grid.evaluate(g=>{const block=g.closest('section,.section-card,.article-card');return block.previousElementSibling?.id==='articleFeedbackCard';});assert(order,'feedback not immediately before related block');}
   if(path.includes('plc-drilling-line-design-project-'))assert(await page.locator('aside').count()===0,'design series acquired sidebar');
   if([390,1440].includes(width)){
-   await page.locator(en?'.article-end-related-grid':'#articleFeedbackCard').scrollIntoViewIfNeeded();await shot(page,key,'after-end');
+   await page.locator(!hasFeedback(path)?'.article-end-related-grid':'#articleFeedbackCard').scrollIntoViewIfNeeded();await shot(page,key,'after-end');
    await page.goto(beforeOrigin+'/'+path,{waitUntil:'networkidle'});await ready(page);baselineDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);await shot(page,key,'before-header');
-   const end=page.locator(en?'.related-grid,.internal-grid':'#articleFeedbackCard');await end.last().scrollIntoViewIfNeeded();await shot(page,key,'before-end');
+   const end=page.locator(!hasFeedback(path)?'.related-grid,.internal-grid':'#articleFeedbackCard');await end.last().scrollIntoViewIfNeeded();await shot(page,key,'before-end');
    for(const part of ['header','end']){const a=PNG.sync.read(await readFile(resolve(evidence,key+'--before-'+part+'.png'))),b=PNG.sync.read(await readFile(resolve(evidence,key+'--after-'+part+'.png'))),diff=new PNG({width:a.width,height:a.height});const pixels=pixelmatch(a.data,b.data,diff.data,a.width,a.height,{threshold:.1,includeAA:false});const file=key+'--intentional-diff-'+part+'.png';await writeFile(resolve(evidence,file),PNG.sync.write(diff));images.push({key,part:'intentional-diff-'+part,file,pixels});}
   }
   if(afterDocumentWidth>width+1){if(baselineDocumentWidth===null){await page.goto(beforeOrigin+'/'+path,{waitUntil:'networkidle'});await ready(page);baselineDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);}assert(afterDocumentWidth<=baselineDocumentWidth+1,'new page horizontal overflow');}
@@ -63,10 +65,10 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
  }catch(error){failures.push({path,width,error:error.message});console.log('FAIL',path,width,error.message);await shot(page,key,'failure').catch(()=>{});}finally{await c.close();}
 }
 // Real existing vote logic, with local mock only. No request reaches the production endpoint.
-for(const path of targets.filter(p=>!p.startsWith('en/'))){
+for(const path of targets.filter(hasFeedback)){
  const c=await context({width:390,height:844}),page=await c.newPage();try{
   await page.goto(origin+'/'+path,{waitUntil:'networkidle'});await page.locator('[data-feedback-vote=helpful]').click();await page.waitForFunction(()=>document.querySelector('[data-feedback-vote=helpful]')?.getAttribute('aria-pressed')==='true');
-  const sent=await page.evaluate(()=>window.__reviewVotes);assert(sent.length===1&&sent[0].article_slug===path.split('/').at(-1).replace('.html',''),'vote slug/count');assert(await page.locator('[data-feedback-vote]:disabled').count()===2,'vote lock');
+  const sent=await page.evaluate(()=>window.__reviewVotes);assert(sent.length===1&&sent[0].article_slug===(path.startsWith('en/')?'en-':'')+path.split('/').at(-1).replace('.html',''),'vote slug/count');assert(await page.locator('[data-feedback-vote]:disabled').count()===2,'vote lock');
   await page.reload({waitUntil:'networkidle'});assert(await page.locator('[data-feedback-vote]:disabled').count()===2,'reload lock');assert(await page.evaluate(()=>window.__reviewVotes.length)===0,'reload duplicate send');votes.push({path,mode:'success/reload',status:'passed',slug:sent[0].article_slug});
  }catch(error){failures.push({path,test:'vote',error:error.message});}finally{await c.close();}
 }

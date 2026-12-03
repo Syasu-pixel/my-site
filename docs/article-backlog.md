@@ -315,3 +315,5 @@
 - 四コマ追従 — articles/plc-io-allocation-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md。
 - 四コマ追従 — articles/dc-motor-control-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/dc-motor-control-basic-yonkoma-01.md。
 - 四コマ追従 — articles/flow-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flow-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/air-tube-fitting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/inverter-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/inverter-basic-yonkoma-01.md。

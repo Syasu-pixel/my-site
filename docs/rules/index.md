@@ -346,6 +346,8 @@
 | [docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md](../comic-scripts/plc-io-allocation-basic-yonkoma-01.md) — 端子番号が、PLCの住所？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/dc-motor-control-basic-yonkoma-01.md](../comic-scripts/dc-motor-control-basic-yonkoma-01.md) — PLCがモーターを回す？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/flow-switch-basic-yonkoma-01.md](../comic-scripts/flow-switch-basic-yonkoma-01.md) — 流量が見えたら、出力もON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md](../comic-scripts/air-tube-fitting-basic-yonkoma-01.md) — チューブが合えば、継手も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/inverter-basic-yonkoma-01.md](../comic-scripts/inverter-basic-yonkoma-01.md) — 運転指令だけで、速さも決まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

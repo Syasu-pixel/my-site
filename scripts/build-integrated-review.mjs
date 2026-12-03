@@ -56,10 +56,14 @@ function makeCommentRelease(scope, validPath=commentPath){
 }
 const commentRelease=makeCommentRelease(scope);
 const englishCommentRelease=makeCommentRelease(englishScope,englishCommentPath);
+const publicEnglishScope=JSON.parse(await readFile(resolve(pkg,'comment-english-public-scope.json'),'utf8'));
+const englishScopeSet=new Set(englishScope),publicEnglishScopeSet=new Set(publicEnglishScope);
+assert(Array.isArray(publicEnglishScope)&&publicEnglishScope.length===101&&publicEnglishScope.every(path=>!englishScopeSet.has(path)&&sitemapPaths.includes(path)&&registeredPaths.has(path)&&targets.includes(path)&&!offlinePaths.has(path)),'Invalid approved public English comment scope');
+const publicEnglishCommentRelease=makeCommentRelease(publicEnglishScope,englishCommentPath);
 
 const assetPrefix='/assets/article-comments/';
-async function checkedCommentMarkup(language, release){
- const suffix=language==='en'?'-en':'', entry='entry'+suffix+'.mjs';
+async function checkedCommentMarkup(language, release, entryOverride){
+ const suffix=language==='en'?'-en':'', entry=entryOverride||'entry'+suffix+'.mjs';
  const checks=await readFile(resolve(root,'assets/article-comments',entry),'utf8');
  const expected='import {attachProductionArticleComments} from "./article-production-mount.mjs";\n'+
   'const paths=new Set('+JSON.stringify(release.paths)+');\n'+
@@ -70,13 +74,16 @@ async function checkedCommentMarkup(language, release){
 }
 const commentMarkupJa=await checkedCommentMarkup('ja',commentRelease);
 const commentMarkupEn=await checkedCommentMarkup('en',englishCommentRelease);
-const scopeSet=new Set(scope), englishScopeSet=new Set(englishScope);
+const publicEnglishEntry='entry-en-public.mjs';
+const commentMarkupEnPublic=await checkedCommentMarkup('en',publicEnglishCommentRelease,publicEnglishEntry);
+const publicEnglishEntryMarkup='<script type="module" src="'+assetPrefix+publicEnglishEntry+'"></script>\n';
+const scopeSet=new Set(scope);
 function addInertComments(path, original){
  const clean = !/data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|dc-comments-off-(?:title|status)/i.test(original);
  assert(clean,'Existing comment component: '+path);
- const isEnglish=englishScopeSet.has(path);
+ const isPublicEnglish=publicEnglishScopeSet.has(path),isEnglish=isPublicEnglish||englishScopeSet.has(path);
  if(!isEnglish&&!scopeSet.has(path))return original;
- const commentMarkup=isEnglish?commentMarkupEn:commentMarkupJa;
+ const commentMarkup=isPublicEnglish?commentMarkupEnPublic:isEnglish?commentMarkupEn:commentMarkupJa;
  const languagePattern=isEnglish?/<html\b[^>]*\blang=["']en["']/i:/<html\b[^>]*\blang=["']ja["']/i;
  const canonical=[...original.matchAll(/<link\b(?=[^>]*\srel=["']canonical["'])(?=[^>]*\shref=["']([^"']+)["'])[^>]*>/gi)];
  assert(canonical.length===1&&canonical[0][1]===commentOrigin+'/'+path&&languagePattern.test(original),'Invalid comment article language or canonical: '+path);
@@ -106,6 +113,10 @@ for(const result of rendered){
 }
 const isolation=await readFile(resolve(pkg,'review-isolation.js'),'utf8');
 const reviewHead=`<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; worker-src 'none'"><script data-review-only="isolation">${isolation}</script>`;
+const privateReview=(path,html)=>{
+ if(publicEnglishScopeSet.has(path)&&html.includes(publicEnglishEntryMarkup))html=html.replace(publicEnglishEntryMarkup,'');
+ return html.replace(/<head\b[^>]*>/,m=>m+reviewHead);
+};
 const assets=new Set(['assets/js/site-search.js','assets/js/article-feedback.js','assets/data/search-index.json','assets/article-comments/article-client.mjs','assets/article-comments/article-production-mount.mjs']);
 // Service-specific layout is an explicit exception: copy it byte-for-byte, never template it as an article.
 const service='services/gxworks2-online-support.html';
@@ -113,9 +124,9 @@ pending.push([service,await readFile(resolve(root,service),'utf8')]);
 for(const [path,html]of pending){
   for(const folder of [candidate,review])await mkdir(dirname(resolve(folder,path)),{recursive:true});
   await writeFile(resolve(candidate,path),html);
-  await writeFile(resolve(review,path),html.replace(/<head\b[^>]*>/,m=>m+reviewHead));
+  await writeFile(resolve(review,path),privateReview(path,html));
   const beforePath=resolve(out,'before',path);await mkdir(dirname(beforePath),{recursive:true});
-  await writeFile(beforePath,(before.get(path)||html).replace(/<head\b[^>]*>/,m=>m+reviewHead));
+  await writeFile(beforePath,privateReview(path,before.get(path)||html));
   for(const match of html.matchAll(/(?:src|href)=["']([^"']+)["']|url\(["']?([^\)"']+)/g)){
     const href=match[1]||match[2];if(href.startsWith('data:'))continue;
     const u=new URL(href,'https://denkicontrol.com/'+path);if(u.origin==='https://denkicontrol.com'&&u.pathname.startsWith('/assets/'))assets.add(decodeURIComponent(u.pathname.slice(1)));
@@ -130,6 +141,7 @@ await writeFile(resolve(out,'missing-assets.json'),JSON.stringify(missing,null,2
 // The server gate is authoritative; emit evidence alongside the candidate.
 await writeFile(resolve(out,'article-comment-release.json'),JSON.stringify({...commentRelease,intake:'server-gated'},null,2)+'\n');
 await writeFile(resolve(out,'article-comment-release-en.json'),JSON.stringify({...englishCommentRelease,intake:'server-gated'},null,2)+'\n');
+await writeFile(resolve(out,'article-comment-release-en-public.json'),JSON.stringify({...publicEnglishCommentRelease,intake:'server-gated'},null,2)+'\n');
 await writeFile(resolve(out,'article-comment-release.mjs'),'export const releaseProtocol='+JSON.stringify(commentRelease.protocol)+';\n'+
  'export const releaseSha='+JSON.stringify(commentRelease.digest)+';\n'+
  'export const releasePaths=Object.freeze('+JSON.stringify(commentRelease.paths)+');\n');

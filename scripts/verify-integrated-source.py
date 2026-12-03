@@ -8,6 +8,13 @@ def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
  # The sixth tab appears on both desktop and mobile.
  pages={'admin/index.html':'./','admin/cases.html':'./cases.html'}
+ # PR #2118 adopted one versioned Comments badge loader, only after the health loader.
+ # Normalize that exact final addition; still require the original Git blob below.
+ badge=b'<script src="./comments-pending-badge.js?v=20261203" defer></script>'
+ health=b'<script src="./health-unread.js" defer></script>'
+ closing=b'</body>\n</html>'+(b'\n' if page=='admin/index.html' else b'')
+ if source.count(badge)==1 and source.endswith(health+badge+closing):
+  source=source[:-len(badge+closing)]+closing
  if page=='admin/index.html':
   approved=b'const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};\n    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;\n    const articleHref=(slug)=>{const s=String(slug??\'\');return Object.hasOwn(approvedEnglishFeedback,s)?approvedEnglishFeedback[s].path:/^[a-z0-9-]+$/.test(s)&&s!==\'tester\'?(\'../articles/\'+s+\'.html\'):\'\';};'
   if source.count(approved)!=1:raise ValueError('Approved English feedback links missing or repeated')

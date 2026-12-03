@@ -13,7 +13,7 @@ const config=JSON.parse(await readFile(resolve(pkg,'integration.json'),'utf8'));
 const targets=config.targets||config.representatives;
 const englishFeedback=new Set(config.englishRefreshB01);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
-if(englishFeedback.size!==10||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
+if(englishFeedback.size!==15||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -56,10 +56,24 @@ function makeCommentRelease(scope, validPath=commentPath){
 }
 const commentRelease=makeCommentRelease(scope);
 const englishCommentRelease=makeCommentRelease(englishScope,englishCommentPath);
+const cohortScopes=JSON.parse(await readFile(resolve(pkg,'comment-english-cohorts.json'),'utf8'));
+const keys=Object.keys(cohortScopes);
+assert(JSON.stringify(keys)===JSON.stringify(['B03'])||JSON.stringify(keys)===JSON.stringify(['B03','B04']),'Invalid English expansion stages');
+const cohortMembership=new Map();
+const englishCohortReleases=new Map();
+for(const batch of keys){
+ const paths=cohortScopes[batch];
+ assert(Array.isArray(paths)&&paths.length===5&&paths.every(path=>englishCommentPath.test(path)&&sitemapPaths.includes(path)&&registeredPaths.has(path)&&targets.includes(path)&&englishFeedback.has(path)&&!offlinePaths.has(path)&&!englishScope.includes(path)&&!cohortMembership.has(path)),'Invalid English comment cohort '+batch);
+ const release=makeCommentRelease(paths,englishCommentPath);
+ const entry='entry-en-'+batch.toLowerCase()+'.mjs';
+ englishCohortReleases.set(batch,{release,entry});
+ for(const p of paths)cohortMembership.set(p,batch);
+}
+
 
 const assetPrefix='/assets/article-comments/';
-async function checkedCommentMarkup(language, release){
- const suffix=language==='en'?'-en':'', entry='entry'+suffix+'.mjs';
+async function checkedCommentMarkup(language, release, designatedEntry){
+ const suffix=language==='en'?'-en':'', entry=designatedEntry??('entry'+suffix+'.mjs');
  const checks=await readFile(resolve(root,'assets/article-comments',entry),'utf8');
  const expected='import {attachProductionArticleComments} from "./article-production-mount.mjs";\n'+
   'const paths=new Set('+JSON.stringify(release.paths)+');\n'+
@@ -70,13 +84,16 @@ async function checkedCommentMarkup(language, release){
 }
 const commentMarkupJa=await checkedCommentMarkup('ja',commentRelease);
 const commentMarkupEn=await checkedCommentMarkup('en',englishCommentRelease);
+const cohortCommentMarkup=new Map();
+for(const [batch,{release,entry}] of englishCohortReleases)cohortCommentMarkup.set(batch,await checkedCommentMarkup('en',release,entry));
 const scopeSet=new Set(scope), englishScopeSet=new Set(englishScope);
 function addInertComments(path, original){
  const clean = !/data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|dc-comments-off-(?:title|status)/i.test(original);
  assert(clean,'Existing comment component: '+path);
- const isEnglish=englishScopeSet.has(path);
+ const cohort=cohortMembership.get(path);
+ const isEnglish=englishScopeSet.has(path)||cohort!==undefined;
  if(!isEnglish&&!scopeSet.has(path))return original;
- const commentMarkup=isEnglish?commentMarkupEn:commentMarkupJa;
+ const commentMarkup=cohort!==undefined?cohortCommentMarkup.get(cohort):isEnglish?commentMarkupEn:commentMarkupJa;
  const languagePattern=isEnglish?/<html\b[^>]*\blang=["']en["']/i:/<html\b[^>]*\blang=["']ja["']/i;
  const canonical=[...original.matchAll(/<link\b(?=[^>]*\srel=["']canonical["'])(?=[^>]*\shref=["']([^"']+)["'])[^>]*>/gi)];
  assert(canonical.length===1&&canonical[0][1]===commentOrigin+'/'+path&&languagePattern.test(original),'Invalid comment article language or canonical: '+path);
@@ -130,6 +147,10 @@ await writeFile(resolve(out,'missing-assets.json'),JSON.stringify(missing,null,2
 // The server gate is authoritative; emit evidence alongside the candidate.
 await writeFile(resolve(out,'article-comment-release.json'),JSON.stringify({...commentRelease,intake:'server-gated'},null,2)+'\n');
 await writeFile(resolve(out,'article-comment-release-en.json'),JSON.stringify({...englishCommentRelease,intake:'server-gated'},null,2)+'\n');
+await writeFile(resolve(out,'article-comment-release-en-cohorts.json'),JSON.stringify({
+  cohorts:Object.fromEntries(englishCohortReleases),
+  perPath:Object.fromEntries([...cohortMembership].sort((x,y)=>x[0].localeCompare(y[0])).map(([path,batch])=>['/'+path, {batch,digest:englishCohortReleases.get(batch).release.digest,entry:englishCohortReleases.get(batch).entry}]))
+},null,2)+'\n');
 await writeFile(resolve(out,'article-comment-release.mjs'),'export const releaseProtocol='+JSON.stringify(commentRelease.protocol)+';\n'+
  'export const releaseSha='+JSON.stringify(commentRelease.digest)+';\n'+
  'export const releasePaths=Object.freeze('+JSON.stringify(commentRelease.paths)+');\n');

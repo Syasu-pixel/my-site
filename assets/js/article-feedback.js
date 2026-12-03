@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/electromagnetic-contactor-vs-switch.html',
+    '/en/articles/relay-basic.html',
+    '/en/articles/relay-socket-basic.html',
+    '/en/articles/thermal-relay-basic.html',
+    '/en/articles/timer-relay-basic.html',
     '/en/articles/analog-input-basic.html',
     '/en/articles/dc24v-power-supply-basic.html',
     '/en/articles/limit-switch-basic.html',

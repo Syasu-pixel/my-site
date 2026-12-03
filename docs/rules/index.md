@@ -344,6 +344,8 @@
 | [docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md](../comic-scripts/vacuum-switch-basic-yonkoma-01.md) — ONとOFF、境目が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md](../comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md) — 全部？ それとも一部？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md](../comic-scripts/plc-io-allocation-basic-yonkoma-01.md) — 端子番号が、PLCの住所？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/dc-motor-control-basic-yonkoma-01.md](../comic-scripts/dc-motor-control-basic-yonkoma-01.md) — PLCがモーターを回す？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/flow-switch-basic-yonkoma-01.md](../comic-scripts/flow-switch-basic-yonkoma-01.md) — 流量が見えたら、出力もON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

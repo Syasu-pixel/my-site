@@ -115,7 +115,10 @@ for(const result of rendered){
   if(!html.includes('data-site-analytics="metricool"'))html=html.replace('</body>','<script src="/assets/js/site-analytics.js" defer data-site-analytics="metricool"></script></body>');
   html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(hasFeedback(path)?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
   if((html.match(/id="articleFeedbackCard"/g)||[]).length!==Number(hasFeedback(path)))throw Error('Feedback count outside approved scope: '+path);
-  if(englishFeedback.has(path))html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v=20261203-en1" defer data-integration-added="english-feedback"></script></body>');
+  if(englishFeedback.has(path)){
+    const cacheKey=cohortMembership.get(path)==='B03'?'20261203-en3':'20261203-en1';
+    html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v='+cacheKey+'" defer data-integration-added="english-feedback"></script></body>');
+  }
   // The paired evidence isolates only the hero renderer; apply the same independent
   // non-hero transformation to both inputs, while retaining the original hero on the left.
   before.set(path,addInertComments(path,html));

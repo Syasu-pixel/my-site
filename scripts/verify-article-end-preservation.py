@@ -19,6 +19,8 @@ def asset_path(path):
 if args.output.resolve()==args.oracle.resolve() or args.output.resolve().is_relative_to(C):raise SystemExit('Output must not overwrite the oracle or candidate tree')
 a=json.loads(args.oracle.read_text(encoding='utf-8'));rows=[];errors=[];total=0;nav=0;votes={'ja':0,'en':0};hashes={}
 english_feedback=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
+approved_batch_three_paths=('en/articles/electromagnetic-contactor-vs-switch.html', 'en/articles/relay-basic.html', 'en/articles/relay-socket-basic.html', 'en/articles/thermal-relay-basic.html', 'en/articles/timer-relay-basic.html')
+if not set(approved_batch_three_paths)<=english_feedback:raise ValueError("Approved B03 vote paths missing")
 def has(e,k):return k in e.get('class','').split()
 def norm(s):return re.sub(r'\s+','',s or '')
 def resolve(p,u):return unquote(urlsplit(urljoin('https://denkicontrol.com/'+p,u)).path).lstrip('/')
@@ -56,7 +58,8 @@ for page in a['pages']:
   check(not f.xpath('ancestor::aside'),p,'feedback-outside-aside');check(f.xpath('.//button/@data-feedback-vote')==['helpful','not_helpful'],p,'feedback-votes');check(len(t.xpath('//*[@id="articleFeedbackStatus"]'))==1,p,'feedback-status-unique');check(len(t.xpath('//*[@id="articleFeedbackTitle"]'))==1,p,'feedback-title-unique')
  check(not t.xpath('//body/@data-article-slug'),p,'unexpected-slug-override')
  check(t.xpath('//script[contains(@src,"article-feedback.js") and not(@data-integration-added="english-feedback")]/@src')==page['feedbackScripts'],p,'explicit-feedback-script-preserved')
- check(t.xpath('//script[@data-integration-added="english-feedback"]/@src')==(['/assets/js/article-feedback.js?v=20261203-en1'] if p in english_feedback else []),p,'localized-feedback-loader-scope')
+ cache_key='20261203-en3' if p in approved_batch_three_paths else '20261203-en1'
+ check(t.xpath('//script[@data-integration-added="english-feedback"]/@src')==(['/assets/js/article-feedback.js?v='+cache_key] if p in english_feedback else []),p,'localized-feedback-loader-scope')
  check(t.xpath('//script[contains(@src,"site-search.js") and not(@data-integration-added="search")]/@src')==page['searchScripts'],p,'feedback-loader-preserved')
  added=t.xpath('//script[@data-integration-added="search"]/@src')
  check(added==(['/assets/js/site-search.js'] if p=='articles/fa-engineer-skill-map-career.html' and not page['searchScripts'] else []),p,'explicit-missing-search-loader-exception')
@@ -68,8 +71,10 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
  if target=='assets/js/article-feedback.js':
   approved_batch_two=''.join("    '/"+p+"',\n" for p in ['en/articles/analog-input-basic.html', 'en/articles/dc24v-power-supply-basic.html', 'en/articles/limit-switch-basic.html', 'en/articles/limit-switch-troubleshooting-basic.html', 'en/articles/no-nc-basic.html'])
   anchor="    '/en/articles/input-output-basic.html',\n"
-  check(raw.count(approved_batch_two+anchor)==1,target,'approved-english-vote-scope')
-  raw=raw.replace(approved_batch_two+anchor,anchor,1)
+  approved_batch_three=''.join("    '/"+p+"',\n" for p in approved_batch_three_paths)
+  exact_extension=approved_batch_three+approved_batch_two+anchor
+  check(raw.count(exact_extension)==1,target,'approved-english-vote-scope')
+  raw=raw.replace(exact_extension,anchor,1)
  assets[target]=hashlib.sha256(raw.encode()).hexdigest()==expectedHash;check(assets[target],target,'accepted-asset-content')
 expected=a['expectedCounts']
 check(len(rows)==expected['pages'],'candidate','total-pages')

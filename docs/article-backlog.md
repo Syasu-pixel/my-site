@@ -302,3 +302,11 @@
 - 四コマ追従 — articles/tool-belt.html。2026-12-02 正式採用・原本照合済み。Instagram 12月16日 10:00 JST予約済み（450669370）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/tool-belt-yonkoma-01.md。
 
 - 四コマ追従 — articles/crimping-tips.html。2026-12-02 正式採用・原本照合済み。Instagram 12月18日 10:00 JST予約済み（451072285）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-tips-yonkoma-01.md。
+
+- 四コマ追従 — articles/analog-output-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/analog-output-basic-yonkoma-01.md。
+- 四コマ追従 — articles/limit-switch-troubleshooting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/relay-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/relay-basic-yonkoma-01.md。
+- 四コマ追従 — articles/timer-circuit-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/timer-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/jog-operation-circuit-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/relay-socket-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/relay-socket-basic-yonkoma-01.md。
+- 四コマ追従 — articles/vacuum-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md。

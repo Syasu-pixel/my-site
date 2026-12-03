@@ -335,6 +335,13 @@
 | [docs/comic-scripts/thermal-relay-basic-yonkoma-01.md](../comic-scripts/thermal-relay-basic-yonkoma-01.md) — サーマル、すぐ戻らない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/tool-belt-yonkoma-01.md](../comic-scripts/tool-belt-yonkoma-01.md) — 腰袋、全部入れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/crimping-tips-yonkoma-01.md](../comic-scripts/crimping-tips-yonkoma-01.md) — 圧着、入れば合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/analog-output-basic-yonkoma-01.md](../comic-scripts/analog-output-basic-yonkoma-01.md) — 指令が出たら、動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md](../comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md) — 当たったのに、反応なし？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/relay-basic-yonkoma-01.md](../comic-scripts/relay-basic-yonkoma-01.md) — リレーが光れば、接点も動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/timer-circuit-basic-yonkoma-01.md](../comic-scripts/timer-circuit-basic-yonkoma-01.md) — 待った時間は残る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md](../comic-scripts/jog-operation-circuit-basic-yonkoma-01.md) — 指令が切れたら、止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/relay-socket-basic-yonkoma-01.md](../comic-scripts/relay-socket-basic-yonkoma-01.md) — 形が似てれば、使える？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md](../comic-scripts/vacuum-switch-basic-yonkoma-01.md) — ONとOFF、境目が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

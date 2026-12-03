@@ -17,10 +17,11 @@ export function makeClient({getToken,fetcher=fetch,apiOrigin=''}){
  };
  return {listPage,list:async state=>(await listPage(state)).rows,apply:async op=>run(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(op)})};
 }
-export function mountDashboard({root,client,doc=document,articleTitle=()=>null}){
+export function mountDashboard({root,client,doc=document,articleTitle=()=>null,onListStart=()=>{},onListSuccess=()=>{},onListError=()=>{},onMutation=()=>{}}){
  const list=root.querySelector('[data-comments-list]'),status=root.querySelector('[data-comments-status]'),choose=root.querySelector('select'),refresh=root.querySelector('[data-comments-refresh]');
  const filter=root.querySelector('[data-comments-filter]'), heading=root.querySelector('[data-comments-heading]');
- let busy=false, state='pending', generation=0, rows=[], next=null, opened=null;
+ let busy=false, valid=true, queued=false, state='pending', generation=0, rows=[], next=null, opened=null;
+ const requestRefresh=()=>{if(!valid)return;if(opened||busy){queued=true;return;}return operate();};
  const stateLabel=()=>state==='pending'?'承認待ち':'公開中';
  const titleFor=path=>articleTitle(path)||path.replace(/^\/(?:en\/)?articles\//,'').replace(/\.html$/,'');
  const el=(tag,text)=>{const x=doc.createElement(tag); if(text)x.textContent=text;return x;};
@@ -32,7 +33,7 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null})
   list.setAttribute('aria-busy',String(off));
  };
  const openPanel=(card,panel,focus)=>{card.append(panel);opened=panel;controls(false);focus.focus();};
- const closePanel=(panel,trigger)=>{panel.remove();opened=null;controls(false);trigger.focus();};
+ const closePanel=(panel,trigger)=>{panel.remove();opened=null;controls(false);trigger.focus();if(queued){queued=false;requestRefresh();}};
  function render(notice){
   list.replaceChildren();if(heading)heading.textContent=stateLabel();
   const q=filter?.value?.normalize('NFKC').toLocaleLowerCase('ja').trim()??'';
@@ -92,32 +93,36 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null})
   if(append&&!after)return;
   if(!append){opened=null;rows=[];next=null;list.replaceChildren();}
   status.textContent='一覧を取得中です。';
+  onListStart();
   const result=client.listPage?await client.listPage(state,after):{rows:await client.list(state),next:null};
   if(stamp!==generation)return;
   if(!Array.isArray(result?.rows)||result.next&&(
     result.next===after||result.next!==result.rows.at(-1)?.id))throw new Error('一覧を取得できません。');
   const known=new Set(rows.map(row=>row.id));
   rows=[...rows,...result.rows.filter(row=>!known.has(row.id))];next=result.next??null;render(notice);
+  onListSuccess({state,count:rows.length,more:Boolean(next)});
  }
  async function operate(action,append=false){
-  if(busy)return;busy=true;controls(true);const stamp=generation;
+  if(busy||!valid)return;busy=true;controls(true);const stamp=generation;
   try{
    if(action){
     await client.apply(action);
     if(stamp!==generation)return;
+    onMutation();
     const labels={approve:'承認しました。',decline:'見送りました。',hide:'非表示にしました。',edit:'修正版を承認待ちに保存しました。'};
     try{await reload(labels[action.action],stamp);}
-    catch{if(stamp===generation)status.textContent=labels[action.action]+' 一覧を更新できません。';}
+    catch(e){if(stamp===generation){onListError(e);status.textContent=labels[action.action]+' 一覧を更新できません。';}}
    }else await reload(undefined,stamp,append);
   }catch(e){
    if(stamp!==generation)return;
    if(e.status===401||e.status===403||e.status===409){opened=null;rows=[];next=null;list.replaceChildren();}
+   if(!action||e.status===401||e.status===403)onListError(e);
    status.textContent=e.message;
-  }finally{busy=false;controls(false);}
+  }finally{busy=false;controls(!valid);if(valid&&queued){queued=false;requestRefresh();}}
  }
  choose.addEventListener('change',()=>{state=choose.value;operate();});
  refresh.addEventListener('click',()=>operate());
  filter?.addEventListener('input',()=>{if(!busy&&!opened&&rows.length)render();});
- return {refresh:()=>{if(!opened)return operate();},clear:()=>{generation++;opened=null;rows=[];next=null;if(filter)filter.value='';list.replaceChildren();controls(busy);status.textContent='ログインしてください。';}};
+ return {refresh:requestRefresh,updateTitles:()=>{if(valid&&!busy&&!opened&&rows.length)for(const card of list.querySelectorAll('.comment-card h4 a')){const name=articleTitle(new URL(card.href).pathname);if(name)card.textContent=name;}},clear:()=>{valid=false;queued=false;generation++;opened=null;rows=[];next=null;if(filter)filter.value='';list.replaceChildren();controls(true);status.textContent='ログインしてください。';}};
 }
 

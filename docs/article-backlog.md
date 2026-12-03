@@ -310,3 +310,6 @@
 - 四コマ追従 — articles/jog-operation-circuit-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md。
 - 四コマ追従 — articles/relay-socket-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/relay-socket-basic-yonkoma-01.md。
 - 四コマ追従 — articles/vacuum-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/dc24v-power-troubleshooting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-io-allocation-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md。

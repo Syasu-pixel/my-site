@@ -342,6 +342,8 @@
 | [docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md](../comic-scripts/jog-operation-circuit-basic-yonkoma-01.md) — 指令が切れたら、止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/relay-socket-basic-yonkoma-01.md](../comic-scripts/relay-socket-basic-yonkoma-01.md) — 形が似てれば、使える？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md](../comic-scripts/vacuum-switch-basic-yonkoma-01.md) — ONとOFF、境目が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md](../comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md) — 全部？ それとも一部？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md](../comic-scripts/plc-io-allocation-basic-yonkoma-01.md) — 端子番号が、PLCの住所？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

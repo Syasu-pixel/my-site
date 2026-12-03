@@ -63,25 +63,33 @@ comment_registered={p['output'] for p in json.loads(read(ROOT/'.github/site-shel
 comment_offline={p['path'] for p in json.loads(read(ROOT/'assets/data/site-health-unpublished.json'))['unpublished']}
 if not comment_scope or comment_scope-comment_registered or comment_scope-set(targets) or comment_scope&comment_offline:
  raise ValueError('Unsafe independent comment scope')
-comment_markup=read(PKG/'end/comments-readiness.html')
-comment_template=comment_markup+'<link rel="stylesheet" href="/assets/article-comments/comments.css">\n<script type="module" src="/assets/article-comments/entry.mjs"></script>\n'
+english_scope=json.loads(read(PKG/'comment-english-scope.json'))
+all_live_paths={e.text.strip().removeprefix('https://denkicontrol.com/') for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc') if e.text}
+if not isinstance(english_scope,list) or len(english_scope)!=10 or english_scope!=sorted(set(english_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_scope) or set(english_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_scope)&comment_offline:
+ raise ValueError('Unsafe approved English comment scope')
+comment_scope|=set(english_scope)
+comment_templates={}
 comment_marker=re.compile(r'data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|/assets/article-comments/',re.I)
-comment_nodes=Parser(comment_markup).nodes
 comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a','header','span','small'}
 comment_allowed_attrs={'class','data-article-comments-slot','data-article-comments-template','data-comments','id','aria-labelledby','aria-describedby','hidden','type','maxlength','name','required','role','data-public','data-pending','data-mode','data-cancel','method','href'}
 comment_presentation_attrs={'span':{'data-comment-count','data-comment-length','aria-hidden'},'section':{'data-own-section'},'label':{'for'},'input':{'placeholder'},'textarea':{'rows','placeholder'}}
-if (not comment_markup.startswith('<aside hidden data-article-comments-slot><template data-article-comments-template>')
-    or not comment_markup.endswith('</section></template></aside>\n')
-    or sum(n.tag=='form' and n.attrs.get('method')=='post' and bool(n.ancestor(lambda a:a.tag=='template')) for n in comment_nodes)!=1
-    or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs-comment_presentation_attrs.get(n.tag,set()) for n in comment_nodes)
-    or any(n.tag in {'form','input','textarea','button'} and not n.ancestor(lambda a:a.tag=='template') for n in comment_nodes)
-    or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=['/privacy-policy/#article-comments']):
- raise ValueError('Comment controls must remain in a hidden template with only the reviewed policy link')
+for language,suffix,policy in [('ja','','/privacy-policy/#article-comments'),('en','-en','/en/privacy-policy/#article-comments')]:
+ comment_markup=read(PKG/('end/comments-readiness'+suffix+'.html'))
+ comment_templates[language]=comment_markup+'<link rel="stylesheet" href="/assets/article-comments/comments.css">\n<script type="module" src="/assets/article-comments/entry'+suffix+'.mjs"></script>\n'
+ comment_nodes=Parser(comment_markup).nodes
+ if (not comment_markup.startswith('<aside hidden data-article-comments-slot><template data-article-comments-template>')
+     or not comment_markup.endswith('</section></template></aside>\n')
+     or sum(n.tag=='form' and n.attrs.get('method')=='post' and bool(n.ancestor(lambda a:a.tag=='template')) for n in comment_nodes)!=1
+     or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs-comment_presentation_attrs.get(n.tag,set()) for n in comment_nodes)
+     or any(n.tag in {'form','input','textarea','button'} and not n.ancestor(lambda a:a.tag=='template') for n in comment_nodes)
+     or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=[policy]):
+  raise ValueError('Comment controls must remain in a hidden template with only the reviewed policy link')
 def strip_checked_comments(page, old, new):
  if comment_marker.search(old):raise ValueError('Unexpected comment component in source: '+page)
  if page not in comment_scope:
   if comment_marker.search(new):raise ValueError('Comment component escaped eligible article scope: '+page)
   return new
+ comment_template=comment_templates['en' if page.startswith('en/') else 'ja']
  if new.count(comment_template)!=1:raise ValueError('Missing or duplicate exact comment component: '+page)
  i=new.index(comment_template)
  if not re.match(r'<footer\b[^>]*\bclass=["\x27][^"\x27]*\bsite-footer\b',new[i+len(comment_template):],re.I):
@@ -130,7 +138,12 @@ for item in inventory:
    elif page in ('admin/index.html','admin/cases.html'):
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
-    if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
+    shell_bytes=source_bytes
+    if page=='en/privacy-policy/index.html':
+     approved_clause=b'Comments are available on Japanese-language articles and selected English-language articles.'
+     if source_bytes.count(approved_clause)!=1:raise ValueError('English comment policy scope must match the released scope')
+     shell_bytes=source_bytes.replace(approved_clause,b'Comments are available on Japanese-language articles.',1)
+    if hashlib.sha256(shell_bytes).hexdigest()!=approved_english_sources[page]:
      raise ValueError('Approved English source hash differs: '+page)
    elif page=='contact/index.html':
     html=source_bytes.decode('utf-8')

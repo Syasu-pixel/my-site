@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/analog-input-basic.html',
+    '/en/articles/dc24v-power-supply-basic.html',
+    '/en/articles/limit-switch-basic.html',
+    '/en/articles/limit-switch-troubleshooting-basic.html',
+    '/en/articles/no-nc-basic.html',
     '/en/articles/input-output-basic.html',
     '/en/articles/npn-pnp-basic.html',
     '/en/articles/photoelectric-sensor-basic.html',

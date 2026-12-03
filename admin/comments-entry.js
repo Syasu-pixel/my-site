@@ -115,7 +115,19 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
    if(invalidated)return;
    if(!Array.isArray(first?.rows)||first.next&&first.next!==first.rows.at(-1)?.id)throw new Error('コメント管理に接続できません。');
    let firstPage=first;
-   moderation=mountDashboard({root:queue,client:{
+   const titles=new Map();
+   try {
+    const catalog=await fetch('/assets/data/search-index.json',{credentials:'same-origin',signal:AbortSignal.timeout(4000)});
+    if(catalog.ok){
+     const items=await catalog.json();
+     if(Array.isArray(items))for(const item of items){
+      const path=item?.url;
+      if(typeof path==='string'&&/^\/(?:en\/)?articles\/[a-z0-9-]+\.html$/.test(path)&&typeof item.title==='string')titles.set(path,item.title);
+     }
+    }
+   }catch{}
+   if(invalidated)return;
+   moderation=mountDashboard({root:queue,articleTitle:path=>titles.get(path),client:{
     listPage:(state,after)=>{if(firstPage&&state==='pending'&&!after){const page=firstPage;firstPage=null;return Promise.resolve(page);}return client.listPage(state,after);},
     apply:client.apply
    }});

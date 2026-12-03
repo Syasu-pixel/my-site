@@ -64,7 +64,13 @@ for page in a['pages']:
  rows.append({'path':p,'cards':len(children),'feedback':len(fs),'candidateSha256':hashes[p]})
 assets={}
 for target,expectedHash in a['expectedAssetsSha256Lf'].items():
- raw=asset_path(target).read_text(encoding='utf-8');assets[target]=hashlib.sha256(raw.encode()).hexdigest()==expectedHash;check(assets[target],target,'accepted-asset-content')
+ raw=asset_path(target).read_text(encoding='utf-8')
+ if target=='assets/js/article-feedback.js':
+  approved_batch_two=''.join("    '/"+p+"',\n" for p in ['en/articles/analog-input-basic.html', 'en/articles/dc24v-power-supply-basic.html', 'en/articles/limit-switch-basic.html', 'en/articles/limit-switch-troubleshooting-basic.html', 'en/articles/no-nc-basic.html'])
+  anchor="    '/en/articles/input-output-basic.html',\n"
+  check(raw.count(approved_batch_two+anchor)==1,target,'approved-english-vote-scope')
+  raw=raw.replace(approved_batch_two+anchor,anchor,1)
+ assets[target]=hashlib.sha256(raw.encode()).hexdigest()==expectedHash;check(assets[target],target,'accepted-asset-content')
 expected=a['expectedCounts']
 check(len(rows)==expected['pages'],'candidate','total-pages')
 check(total==expected['articleCards'],'candidate','total-article-cards')

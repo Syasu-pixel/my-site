@@ -1,8 +1,8 @@
 import { COMMENT_API_ORIGIN, makeArticleClient, mountArticleComments } from './article-client.mjs';
 
 export const SITE_ORIGIN = 'https://denkicontrol.com';
-export const ARTICLE_PATH = /^\/articles\/[a-z0-9-]+\.html$/;
-const EXTENSIONLESS_ARTICLE_PATH = /^\/articles\/[a-z0-9-]+$/;
+export const ARTICLE_PATH = /^\/(?:en\/)?articles\/[a-z0-9-]+\.html$/;
+const EXTENSIONLESS_ARTICLE_PATH = /^\/(?:en\/)?articles\/[a-z0-9-]+$/;
 const readinessKeys = ['ready','release'];
 const selectors = {
  slot: '[data-article-comments-slot]',
@@ -24,7 +24,8 @@ export async function attachProductionArticleComments({
      || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10000) return null;
  const canonical = doc?.querySelectorAll('link[rel=canonical]');
  if (canonical?.length !== 1 || canonical[0].getAttribute('href') !== SITE_ORIGIN + path) return null;
- if (doc.documentElement?.lang.toLowerCase() !== 'ja') return null;
+ const lang=path.startsWith('/en/')?'en':'ja';
+ if (doc.documentElement?.lang.toLowerCase() !== lang) return null;
  const slots = doc.querySelectorAll(selectors.slot);
  if (slots.length !== 1) return null;
  const slot = slots[0];
@@ -72,7 +73,7 @@ export async function attachProductionArticleComments({
     if (first === null) return client.publicRows();
     const rows = first; first = null; return Promise.resolve(rows);
    }};
-   const ui = mount({ root, client: reused, doc });
+   const ui = mount({ root, client: reused, doc, lang });
    await ui.refresh();
    if (controller.signal.aborted || !current()) return null;
    slot.append(root);

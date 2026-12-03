@@ -22,7 +22,7 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null})
  const filter=root.querySelector('[data-comments-filter]'), heading=root.querySelector('[data-comments-heading]');
  let busy=false, state='pending', generation=0, rows=[], next=null, opened=null;
  const stateLabel=()=>state==='pending'?'承認待ち':'公開中';
- const titleFor=path=>articleTitle(path)||path.slice('/articles/'.length).replace(/\.html$/,'');
+ const titleFor=path=>articleTitle(path)||path.replace(/^\/(?:en\/)?articles\//,'').replace(/\.html$/,'');
  const el=(tag,text)=>{const x=doc.createElement(tag); if(text)x.textContent=text;return x;};
  const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
  const controls=off=>{
@@ -39,7 +39,7 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null})
   const matching=rows.filter(r=>!q||[titleFor(r.path),r.path,r.nickname,r.body].some(s=>s.normalize('NFKC').toLocaleLowerCase('ja').includes(q)));
   for(const row of matching){
    const card=el('article');card.className='comment-card';
-   const article=el('h4'), link=el('a',titleFor(row.path));link.href=row.path;article.append(link);card.append(article);
+   const article=el('h4'), link=el('a',titleFor(row.path));link.href=row.path;article.append(link);card.append(article,el('small',row.path.startsWith('/en/articles/')?'英語記事':'日本語記事'));
    const info=el('p');info.className='comment-meta';
    const badge=el('span',row.state==='pending'?'承認待ち':'公開中');badge.className='comment-badge';info.append(badge,el('span',row.nickname),el('span',row.isReply?'返信':'コメント'));
    if(row.editedByOperator)info.append(el('span','運営が編集'));

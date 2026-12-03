@@ -13,7 +13,7 @@ const config=JSON.parse(await readFile(resolve(pkg,'integration.json'),'utf8'));
 const targets=config.targets||config.representatives;
 const englishFeedback=new Set(config.englishRefreshB01);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
-if(englishFeedback.size!==5||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
+if(englishFeedback.size!==10||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -24,7 +24,7 @@ run(process.execPath,['scripts/preview-site-shell-ui.mjs',resolve(out,'headers')
 run(process.env.PYTHON_EXECUTABLE||(process.platform==='win32'?'python':'python3'),['scripts/prepare-article-components.py','--headers',resolve(out,'headers'),'--out',out]);
 const pages=JSON.parse(await readFile(resolve(out,'pages.json'),'utf8'));
 const eleventy=new Eleventy(resolve(pkg,'end/page.njk'),resolve(out,'.render'),{configPath:false,quietMode:true,config:c=>{c.addGlobalData('integratedPages',pages);c.setNunjucksEnvironmentOptions({throwOnUndefined:true,autoescape:true});}});
-// Only eligible Japanese articles receive a hidden form. The checked server readiness gates rendering and posting.
+// Only eligible articles receive a hidden form. The checked server readiness gates rendering and posting.
 const commentOrigin='https://denkicontrol.com';
 const commentPath=/^articles\/[a-z0-9-]+\.html$/;
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
@@ -44,30 +44,42 @@ const registeredPaths=new Set(registered.map(p=>p.output)),offlinePaths=new Set(
 const scope=sitemapPaths.filter(path=>commentPath.test(path)).sort();
 assert(scope.length>0&&scope.every(path=>registeredPaths.has(path)&&targets.includes(path)&&!offlinePaths.has(path)),'Comment scope disagrees with publication registries');
 
-function makeCommentRelease(scope){
+const englishScope=JSON.parse(await readFile(resolve(pkg,'comment-english-scope.json'),'utf8'));
+const englishCommentPath=/^en\/articles\/[a-z0-9-]{1,120}\.html$/;
+assert(Array.isArray(englishScope)&&englishScope.length===10&&englishScope.every(path=>englishCommentPath.test(path)&&sitemapPaths.includes(path)&&registeredPaths.has(path)&&targets.includes(path)&&!offlinePaths.has(path)),'Invalid approved English comment scope');
+function makeCommentRelease(scope, validPath=commentPath){
  const paths=scope.map(path=>'/'+path);
- assert(paths.length>0&&paths.length<=5000&&paths.every((path,i)=>/^\/articles\/[a-z0-9-]{1,120}\.html$/.test(path)&&(i===0||paths[i-1]<path)),'Invalid comment release scope');
+ assert(paths.length>0&&paths.length<=5000&&paths.every((path,i)=>validPath.test(path.slice(1))&&path.length<145&&(i===0||paths[i-1]<path)),'Invalid comment release scope');
  const protocol='denkicontrol-comments/v1';
  const digest=createHash('sha256').update(protocol+'\n'+paths.join('\n')+'\n','utf8').digest('hex');
  return {protocol,digest,paths};
 }
 const commentRelease=makeCommentRelease(scope);
+const englishCommentRelease=makeCommentRelease(englishScope,englishCommentPath);
 
-const commentSource=await readFile(resolve(pkg,'end/comments-readiness.html'),'utf8');
 const assetPrefix='/assets/article-comments/';
-const commentMarkup=commentSource+'<link rel="stylesheet" href="'+assetPrefix+'comments.css">\n<script type="module" src="'+assetPrefix+'entry.mjs"></script>\n';
-const checkedEntry=await readFile(resolve(root,'assets/article-comments/entry.mjs'),'utf8');
-const expectedEntry='import {attachProductionArticleComments} from "./article-production-mount.mjs";\n'+
- 'const paths=new Set('+JSON.stringify(commentRelease.paths)+');\n'+
- 'void attachProductionArticleComments({enabled:true,allowedPaths:paths,releaseSha:'+JSON.stringify(commentRelease.digest)+'});\n';
-assert(checkedEntry===expectedEntry,'Comment asset and generated article scope differ');
-const scopeSet=new Set(scope);
+async function checkedCommentMarkup(language, release){
+ const suffix=language==='en'?'-en':'', entry='entry'+suffix+'.mjs';
+ const checks=await readFile(resolve(root,'assets/article-comments',entry),'utf8');
+ const expected='import {attachProductionArticleComments} from "./article-production-mount.mjs";\n'+
+  'const paths=new Set('+JSON.stringify(release.paths)+');\n'+
+  'void attachProductionArticleComments({enabled:true,allowedPaths:paths,releaseSha:'+JSON.stringify(release.digest)+'});\n';
+ assert(checks===expected,'Comment asset and generated article scope differ: '+language);
+ const source=await readFile(resolve(pkg,'end/comments-readiness'+suffix+'.html'),'utf8');
+ return source+'<link rel="stylesheet" href="'+assetPrefix+'comments.css">\n<script type="module" src="'+assetPrefix+entry+'"></script>\n';
+}
+const commentMarkupJa=await checkedCommentMarkup('ja',commentRelease);
+const commentMarkupEn=await checkedCommentMarkup('en',englishCommentRelease);
+const scopeSet=new Set(scope), englishScopeSet=new Set(englishScope);
 function addInertComments(path, original){
  const clean = !/data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|dc-comments-off-(?:title|status)/i.test(original);
  assert(clean,'Existing comment component: '+path);
- if(!scopeSet.has(path))return original;
+ const isEnglish=englishScopeSet.has(path);
+ if(!isEnglish&&!scopeSet.has(path))return original;
+ const commentMarkup=isEnglish?commentMarkupEn:commentMarkupJa;
+ const languagePattern=isEnglish?/<html\b[^>]*\blang=["']en["']/i:/<html\b[^>]*\blang=["']ja["']/i;
  const canonical=[...original.matchAll(/<link\b(?=[^>]*\srel=["']canonical["'])(?=[^>]*\shref=["']([^"']+)["'])[^>]*>/gi)];
- assert(canonical.length===1&&canonical[0][1]===commentOrigin+'/'+path&&/<html\b[^>]*\blang=["']ja["']/i.test(original),'Invalid comment article language or canonical: '+path);
+ assert(canonical.length===1&&canonical[0][1]===commentOrigin+'/'+path&&languagePattern.test(original),'Invalid comment article language or canonical: '+path);
  const footer=[...original.matchAll(/<footer\b[^>]*\bclass=["'][^"']*\bsite-footer\b[^"']*["'][^>]*>/gi)];
  assert(footer.length===1,'Missing or ambiguous comment placement: '+path);
  const idx=footer[0].index;
@@ -117,6 +129,7 @@ await writeFile(resolve(out,'required-assets.json'),JSON.stringify([...assets].s
 await writeFile(resolve(out,'missing-assets.json'),JSON.stringify(missing,null,2));
 // The server gate is authoritative; emit evidence alongside the candidate.
 await writeFile(resolve(out,'article-comment-release.json'),JSON.stringify({...commentRelease,intake:'server-gated'},null,2)+'\n');
+await writeFile(resolve(out,'article-comment-release-en.json'),JSON.stringify({...englishCommentRelease,intake:'server-gated'},null,2)+'\n');
 await writeFile(resolve(out,'article-comment-release.mjs'),'export const releaseProtocol='+JSON.stringify(commentRelease.protocol)+';\n'+
  'export const releaseSha='+JSON.stringify(commentRelease.digest)+';\n'+
  'export const releasePaths=Object.freeze('+JSON.stringify(commentRelease.paths)+');\n');

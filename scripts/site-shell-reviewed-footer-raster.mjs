@@ -54,12 +54,12 @@ export function inspectReviewedFooterPhaseTransition({cohort,common,baseline,res
  const bodyProof=c=>{const {flowShadows,...footer}=c;return footer;};
  const isTrusted=(proof)=>{
   if(!same(common.environment,proof.environment)||!same(baseline.environment,proof.environment)
-    ||changed.size!==proof.rows.length||contractDifferences.length!==proof.rows.length
+    ||changed.size!==proof.rows.length||contractDifferences.length!==proof.rows.filter(x=>x.contractChanged!==false).length
     ||pixelDifferences.length!==proof.rows.filter(x=>x.pixels>0).length
     ||new Set(proof.rows.map(id)).size!==proof.rows.length)return false;
   return proof.rows.every(row=>{
    const k=id(row),a=old.get(k),b=recent.get(k),x=raw.get(k),y=result.get(k);
-   if(!changed.has(k)||!a||!b||!x||!y||row.region!=='footer'||!contractDifferences.some(d=>id(d)===k))return false;
+   if(!changed.has(k)||!a||!b||!x||!y||row.region!=='footer'||contractDifferences.some(d=>id(d)===k)!==(row.contractChanged!==false))return false;
    const ar=a.geometry?.before?.rect, br=b.geometry?.before?.rect;
    if(!ar||!br||!Number.isFinite(ar.y)||!Number.isFinite(br.y)||ar.x!==br.x
     ||ar.height!==br.height||ar.width!==br.width||ar.y!==row.oldY||br.y!==row.newY

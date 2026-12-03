@@ -10,42 +10,26 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
 (async()=>{
  if(!window.supabase?.createClient){showUnavailable();return;}
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- let invalidated=false, moderation=null, loadedUserId=null,timer=null,expiryTimer=null,badgeRevision=0,expiresAt=Infinity;
+ let invalidated=false, moderation=null, loadedUserId=null,timer=null;
  const active=new Set(),tab='BroadcastChannel' in window?new BroadcastChannel('dc-comments-queue-changed-v1'):null;
- function drawPending(count=null,more=false){
-  document.querySelectorAll('[data-comments-pending-badge]').forEach(badge=>{
-   const show=!invalidated&&Date.now()<expiresAt&&Number.isSafeInteger(count)&&count>0;
-   badge.hidden=!show;badge.textContent=show?String(count)+(more?'+':''):'';
-   if(show)badge.setAttribute('aria-label','承認待ちコメント '+(more?'少なくとも ':'')+count+'件');
-   else badge.removeAttribute('aria-label');
-  });
- }
  function discard(){
   invalidated=true;
-  clearTimeout(timer);clearTimeout(expiryTimer);badgeRevision++;
+  clearTimeout(timer);window.dcCommentPending?.clear();
   for(const controller of active)controller.abort();
   active.clear();
-  drawPending();
   moderation?.clear();
   tab?.close();
- }
- function armExpiry(session){
-  clearTimeout(expiryTimer);
-  if(Number.isFinite(session?.expires_at)){
-   expiresAt=session.expires_at*1000;
-   expiryTimer=setTimeout(()=>{badgeRevision++;drawPending();},Math.max(0,Math.min(2147483647,expiresAt-Date.now())));
-  }
  }
  function refresh(){if(!invalidated&&!document.hidden)void moderation?.refresh();}
  function stopRetry(){clearTimeout(timer);timer=null;}
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){badgeRevision++;drawPending();stopRetry();}
+  if(document.hidden){stopRetry();}
   else refresh();
  });
  window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
- window.addEventListener('pagehide',()=>{badgeRevision++;drawPending();stopRetry();});
+ window.addEventListener('pagehide',()=>{stopRetry();});
  tab?.addEventListener('message',event=>{
-  if(event.data==='queue-changed'){badgeRevision++;drawPending();refresh();}
+  if(event.data==='queue-changed')refresh();
  });
  sb.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){discard();goLogin();return;}
@@ -53,7 +37,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
    discard();showUnavailable();return;
   }
   // Do not call Supabase auth methods synchronously within its auth callback.
-  if(loadedUserId&&event==='TOKEN_REFRESHED'&&session?.user?.id===loadedUserId){badgeRevision++;armExpiry(session);setTimeout(refresh,0);}
+  if(loadedUserId&&event==='TOKEN_REFRESHED'&&session?.user?.id===loadedUserId)setTimeout(refresh,0);
  });
  const {data,error}=await sb.auth.getSession();
  if(invalidated)return;
@@ -63,7 +47,9 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  if(invalidated)return;
  if(verified.error||!verified.data?.user||verified.data.user.is_anonymous!==false||verified.data.user.id!==data.session.user?.id){showUnavailable();return;}
  loadedUserId=verified.data.user.id;
- armExpiry(data.session);
+ const bindBadge=()=>window.dcCommentPending?.bind(sb);
+ if(window.dcCommentPending)bindBadge();
+ else document.addEventListener('DOMContentLoaded',bindBadge,{once:true});
  document.getElementById('commentLogout').addEventListener('click',async()=>{
   const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){discard();goLogin();}
  });
@@ -153,32 +139,21 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
    const titles=new Map();
    let retryAvailable=true;
    moderation=mountDashboard({root:queue,client,articleTitle:path=>titles.get(path),
-    onListStart:()=>{stopRetry();badgeRevision++;drawPending();},
-    onListSuccess:({state,count,more})=>{
+    onListStart:stopRetry,
+    onListSuccess:()=>{
      if(invalidated)return;
      retryAvailable=false;
      if(queueState)queueState.textContent='接続済み';
-     if(document.hidden)return;
-     if(state==='pending')drawPending(count,more);
-     else{
-      const revision=badgeRevision;
-      void client.listPage('pending').then(result=>{
-       if(invalidated||document.hidden||badgeRevision!==revision)return;
-       if(!Array.isArray(result?.rows)||result.next&&result.next!==result.rows.at(-1)?.id)return;
-       drawPending(result.rows.length,Boolean(result.next));
-      }).catch(()=>{if(badgeRevision===revision)drawPending();});
-     }
     },
     onListError:error=>{
      if(invalidated)return;
-     drawPending();
      if(queueState)queueState.textContent='未接続';
      if(retryAvailable&&!document.hidden&&(!error.status||error.status>=500)){
       retryAvailable=false;
       timer=setTimeout(refresh,1200);
      }
     },
-    onMutation:()=>{badgeRevision++;drawPending();tab?.postMessage('queue-changed');}
+    onMutation:()=>{void window.dcCommentPending?.refresh();tab?.postMessage('queue-changed');}
    });
    void moderation.refresh();
    // Optional article titles must never delay a usable queue.

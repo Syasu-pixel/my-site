@@ -138,12 +138,10 @@ for item in inventory:
    elif page in ('admin/index.html','admin/cases.html'):
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
-    shell_bytes=source_bytes
     if page=='en/privacy-policy/index.html':
      approved_clause=b'Comments are available on Japanese-language articles and selected English-language articles.'
      if source_bytes.count(approved_clause)!=1:raise ValueError('English comment policy scope must match the released scope')
-     shell_bytes=source_bytes.replace(approved_clause,b'Comments are available on Japanese-language articles.',1)
-    if hashlib.sha256(shell_bytes).hexdigest()!=approved_english_sources[page]:
+    if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
      raise ValueError('Approved English source hash differs: '+page)
    elif page=='contact/index.html':
     html=source_bytes.decode('utf-8')

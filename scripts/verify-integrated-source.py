@@ -74,7 +74,10 @@ english_scope=json.loads(read(PKG/'comment-english-scope.json'))
 all_live_paths={e.text.strip().removeprefix('https://denkicontrol.com/') for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc') if e.text}
 if not isinstance(english_scope,list) or len(english_scope)!=10 or english_scope!=sorted(set(english_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_scope) or set(english_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_scope)&comment_offline:
  raise ValueError('Unsafe approved English comment scope')
-comment_scope|=set(english_scope)
+english_public_scope=json.loads(read(PKG/'comment-english-public-scope.json'))
+if not isinstance(english_public_scope,list) or len(english_public_scope)!=101 or english_public_scope!=sorted(set(english_public_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_public_scope) or set(english_public_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_public_scope)&(comment_offline|set(english_scope)):
+ raise ValueError('Unsafe approved public English comment scope')
+comment_scope|=set(english_scope)|set(english_public_scope)
 comment_templates={}
 comment_marker=re.compile(r'data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|/assets/article-comments/',re.I)
 comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a','header','span','small'}
@@ -97,6 +100,10 @@ def strip_checked_comments(page, old, new):
   if comment_marker.search(new):raise ValueError('Comment component escaped eligible article scope: '+page)
   return new
  comment_template=comment_templates['en' if page.startswith('en/') else 'ja']
+ if page in english_public_scope:
+  legacy='src="/assets/article-comments/entry-en.mjs"'; public='src="/assets/article-comments/entry-en-public.mjs"'
+  if comment_template.count(legacy)!=1:raise ValueError('Unexpected English mount loader')
+  comment_template=comment_template.replace(legacy,public)
  if new.count(comment_template)!=1:raise ValueError('Missing or duplicate exact comment component: '+page)
  i=new.index(comment_template)
  if not re.match(r'<footer\b[^>]*\bclass=["\x27][^"\x27]*\bsite-footer\b',new[i+len(comment_template):],re.I):
@@ -146,7 +153,7 @@ for item in inventory:
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':
-     approved_clause=b'Comments are available on Japanese-language articles and selected English-language articles.'
+     approved_clause=b'Comments are available on Japanese-language articles and on public English-language articles that display a comment form.'
      if source_bytes.count(approved_clause)!=1:raise ValueError('English comment policy scope must match the released scope')
     if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
      raise ValueError('Approved English source hash differs: '+page)

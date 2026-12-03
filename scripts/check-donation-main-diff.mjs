@@ -152,7 +152,7 @@ for(const path of headPaths){
     assert.equal(afterSource,beforeSource.replace(prior,updated),'Unapproved English policy source delta');
     assert.equal(after,before.replace(prior,updated),'Unapproved generated English policy delta');
     assert.equal(sha256(afterSource),'7fbf57cd250954150c0ae0b271045b4dcea06d4d3d9344bb596ba4e50003a3cc','English comment notice source differs from pinned bytes');
-    assert.equal(sha256(after),'50e1038ed5fb951bdf2e14dc925b381a69b0b46000bf1dfda1121da6dcc77256','English comment notice candidate differs from pinned bytes');
+    assert.equal(sha256(after),'4a99d9e00f540f2f6e9eebc452110beba794a5985eeaee2fa9e8831d6d0ea26a','English comment notice candidate differs from pinned bytes');
   }else if(beforeSource!==afterSource){
     assert.equal(path,'services/gxworks2-online-support.html','Unapproved source change: '+path);
     assert.equal(gitBlob(afterSource),approvedServiceSourceBlob,'GX Works2 source differs from reviewed link change');

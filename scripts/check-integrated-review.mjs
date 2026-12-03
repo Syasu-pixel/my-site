@@ -57,7 +57,8 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   if([390,1440].includes(width)){
    await page.locator(!hasFeedback(path)?'.article-end-related-grid':'#articleFeedbackCard').scrollIntoViewIfNeeded();await shot(page,key,'after-end');
    await page.goto(beforeOrigin+'/'+path,{waitUntil:'networkidle'});await ready(page);baselineDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);await shot(page,key,'before-header');
-   const end=page.locator(!hasFeedback(path)?'.related-grid,.internal-grid':'#articleFeedbackCard');await end.last().scrollIntoViewIfNeeded();await shot(page,key,'before-end');
+   // Existing English source had no feedback card; inspect its related section on the before capture.
+   const end=page.locator(en?'.related-grid,.internal-grid':'#articleFeedbackCard');await end.last().scrollIntoViewIfNeeded();await shot(page,key,'before-end');
    for(const part of ['header','end']){const a=PNG.sync.read(await readFile(resolve(evidence,key+'--before-'+part+'.png'))),b=PNG.sync.read(await readFile(resolve(evidence,key+'--after-'+part+'.png'))),diff=new PNG({width:a.width,height:a.height});const pixels=pixelmatch(a.data,b.data,diff.data,a.width,a.height,{threshold:.1,includeAA:false});const file=key+'--intentional-diff-'+part+'.png';await writeFile(resolve(evidence,file),PNG.sync.write(diff));images.push({key,part:'intentional-diff-'+part,file,pixels});}
   }
   if(afterDocumentWidth>width+1){if(baselineDocumentWidth===null){await page.goto(beforeOrigin+'/'+path,{waitUntil:'networkidle'});await ready(page);baselineDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);}assert(afterDocumentWidth<=baselineDocumentWidth+1,'new page horizontal overflow');}

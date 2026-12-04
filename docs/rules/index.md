@@ -369,6 +369,8 @@
 | [docs/comic-scripts/vacuum-ejector-basic-yonkoma-01.md](../comic-scripts/vacuum-ejector-basic-yonkoma-01.md) — エアを吹くのに、吸う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/circuit-protector-basic-yonkoma-01.md](../comic-scripts/circuit-protector-basic-yonkoma-01.md) — 定格を超えたら、すぐ切れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md](../comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md) — 止まってる時は正常なのに？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/buzzer-circuit-basic-yonkoma-01.md](../comic-scripts/buzzer-circuit-basic-yonkoma-01.md) — 指令はON、でも無音？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/current-transformer-basic-yonkoma-01.md](../comic-scripts/current-transformer-basic-yonkoma-01.md) — 100/5 Aって、いつも5 A？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

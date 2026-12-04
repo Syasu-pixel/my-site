@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/control-panel-cooling-fan-basic.html',
+    '/en/articles/encoder-basic.html',
+    '/en/articles/interlock-basic.html',
+    '/en/articles/pressure-switch-basic.html',
+    '/en/articles/star-delta-start-basic.html',
     '/en/articles/forward-reverse-circuit-basic.html',
     '/en/articles/gxw3-timer-ton-toff-retentive.html',
     '/en/articles/pressure-gauge-basic.html',

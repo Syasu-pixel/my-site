@@ -74,27 +74,11 @@ english_scope=json.loads(read(PKG/'comment-english-scope.json'))
 all_live_paths={e.text.strip().removeprefix('https://denkicontrol.com/') for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc') if e.text}
 if not isinstance(english_scope,list) or len(english_scope)!=10 or english_scope!=sorted(set(english_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_scope) or set(english_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_scope)&comment_offline:
  raise ValueError('Unsafe approved English comment scope')
-comment_scope|=set(english_scope)
-english_cohort_scopes=json.loads(read(PKG/'comment-english-cohorts.json'))
-if list(english_cohort_scopes) not in [['B03'],['B03','B04']]:
- raise ValueError('Invalid English expansion stages')
-cohort_for={}
-for batch,paths in english_cohort_scopes.items():
- if not isinstance(paths,list) or len(paths)!=5 or paths!=sorted(set(paths)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',p) for p in paths) or set(paths)-(all_live_paths & comment_registered & set(targets) & english_feedback) or set(paths)&(comment_scope|comment_offline):
-  raise ValueError('Unsafe English cohort '+batch)
- comment_scope|=set(paths)
- entry='entry-en-'+batch.lower()+'.mjs'
- web_paths=['/'+p for p in paths]
- cohort_digest=hashlib.sha256(('denkicontrol-comments/v1\n'+'\n'.join(web_paths)+'\n').encode()).hexdigest()
- actual_entry=read(ROOT/'assets/article-comments'/entry)
- expected_entry='import {attachProductionArticleComments} from "./article-production-mount.mjs";\nconst paths=new Set('+json.dumps(web_paths,separators=(',',':'))+');\nvoid attachProductionArticleComments({enabled:true,allowedPaths:paths,releaseSha:'+json.dumps(cohort_digest)+'});\n'
- if actual_entry!=expected_entry:raise ValueError('English comment entry mismatch: '+batch)
- for p in paths:cohort_for[p]=(entry,batch,cohort_digest)
-report=json.loads(read(build/'article-comment-release-en-cohorts.json'))
-if report.get('perPath')!={'/'+p:{'entry':d[0],'batch':d[1],'digest':d[2]} for p,d in cohort_for.items()}:
- raise ValueError('English cohort build per-path record mismatch')
+english_public_scope=json.loads(read(PKG/'comment-english-public-scope.json'))
+if not isinstance(english_public_scope,list) or len(english_public_scope)!=101 or english_public_scope!=sorted(set(english_public_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_public_scope) or set(english_public_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_public_scope)&(comment_offline|set(english_scope)):
+ raise ValueError('Unsafe approved public English comment scope')
+comment_scope|=set(english_scope)|set(english_public_scope)
 comment_templates={}
-
 comment_marker=re.compile(r'data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|/assets/article-comments/',re.I)
 comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a','header','span','small'}
 comment_allowed_attrs={'class','data-article-comments-slot','data-article-comments-template','data-comments','id','aria-labelledby','aria-describedby','hidden','type','maxlength','name','required','role','data-public','data-pending','data-mode','data-cancel','method','href'}
@@ -116,10 +100,10 @@ def strip_checked_comments(page, old, new):
   if comment_marker.search(new):raise ValueError('Comment component escaped eligible article scope: '+page)
   return new
  comment_template=comment_templates['en' if page.startswith('en/') else 'ja']
- if page in cohort_for:
-  old_entry='/assets/article-comments/entry-en.mjs'
-  if comment_template.count(old_entry)!=1:raise ValueError('Invalid English template module')
-  comment_template=comment_template.replace(old_entry,'/assets/article-comments/'+cohort_for[page][0],1)
+ if page in english_public_scope:
+  legacy='src="/assets/article-comments/entry-en.mjs"'; public='src="/assets/article-comments/entry-en-public.mjs"'
+  if comment_template.count(legacy)!=1:raise ValueError('Unexpected English mount loader')
+  comment_template=comment_template.replace(legacy,public)
  if new.count(comment_template)!=1:raise ValueError('Missing or duplicate exact comment component: '+page)
  i=new.index(comment_template)
  if not re.match(r'<footer\b[^>]*\bclass=["\x27][^"\x27]*\bsite-footer\b',new[i+len(comment_template):],re.I):
@@ -169,7 +153,7 @@ for item in inventory:
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':
-     approved_clause=b'Comments are available on Japanese-language articles and selected English-language articles.'
+     approved_clause=b'Comments are available on Japanese-language articles and on public English-language articles that display a comment form.'
      if source_bytes.count(approved_clause)!=1:raise ValueError('English comment policy scope must match the released scope')
     if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
      raise ValueError('Approved English source hash differs: '+page)

@@ -328,3 +328,8 @@
 - 四コマ追従 — articles/limit-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/limit-switch-basic-yonkoma-01.md。
 - 四コマ追従 — articles/plc-output-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md。
 - 四コマ追従 — articles/plc-input-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-scan-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-scan-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pipe-wiring-tips.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pipe-wiring-tips-yonkoma-01.md。
+- 四コマ追従 — articles/float-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/float-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/fuse-holder-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/fuse-holder-basic-yonkoma-01.md。
+- 四コマ追従 — articles/panel-heater-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/panel-heater-basic-yonkoma-01.md。

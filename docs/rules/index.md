@@ -348,6 +348,17 @@
 | [docs/comic-scripts/flow-switch-basic-yonkoma-01.md](../comic-scripts/flow-switch-basic-yonkoma-01.md) — 流量が見えたら、出力もON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md](../comic-scripts/air-tube-fitting-basic-yonkoma-01.md) — チューブが合えば、継手も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/inverter-basic-yonkoma-01.md](../comic-scripts/inverter-basic-yonkoma-01.md) — 運転指令だけで、速さも決まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/wiring-duct-basic-yonkoma-01.md](../comic-scripts/wiring-duct-basic-yonkoma-01.md) — フタが閉まれば、余裕あり？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md](../comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md) — 2線式、OFFなら電流はゼロ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/photoelectric-sensor-basic-yonkoma-01.md](../comic-scripts/photoelectric-sensor-basic-yonkoma-01.md) — 光を遮ったら、出力はON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/timer-relay-basic-yonkoma-01.md](../comic-scripts/timer-relay-basic-yonkoma-01.md) — 同じ時間、いつON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/proximity-sensor-basic-yonkoma-01.md](../comic-scripts/proximity-sensor-basic-yonkoma-01.md) — 金属なら、同じ距離？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/analog-input-basic-yonkoma-01.md](../comic-scripts/analog-input-basic-yonkoma-01.md) — 0 MPaなら、0 mA？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/surge-protection-basic-yonkoma-01.md](../comic-scripts/surge-protection-basic-yonkoma-01.md) — サージ対策、ひとつで十分？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md](../comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md) — 自動を選ぶと、すぐ動く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/limit-switch-basic-yonkoma-01.md](../comic-scripts/limit-switch-basic-yonkoma-01.md) — 押すときも、戻るときも同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md) — 出力LEDが点いたら、動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md) — その入力、同じ番号？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

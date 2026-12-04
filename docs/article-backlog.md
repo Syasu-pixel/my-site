@@ -317,3 +317,14 @@
 - 四コマ追従 — articles/flow-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flow-switch-basic-yonkoma-01.md。
 - 四コマ追従 — articles/air-tube-fitting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md。
 - 四コマ追従 — articles/inverter-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/inverter-basic-yonkoma-01.md。
+- 四コマ追従 — articles/wiring-duct-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/wiring-duct-basic-yonkoma-01.md。
+- 四コマ追従 — articles/sensor-2wire-3wire-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md。
+- 四コマ追従 — articles/photoelectric-sensor-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/photoelectric-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/timer-relay-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/timer-relay-basic-yonkoma-01.md。
+- 四コマ追従 — articles/proximity-sensor-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/proximity-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/analog-input-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/analog-input-basic-yonkoma-01.md。
+- 四コマ追従 — articles/surge-protection-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/surge-protection-basic-yonkoma-01.md。
+- 四コマ追従 — articles/manual-auto-selector-circuit-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/limit-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/limit-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-output-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-input-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md。

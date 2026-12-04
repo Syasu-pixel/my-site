@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/circuit-protector-basic.html',
+    '/en/articles/control-transformer-basic.html',
+    '/en/articles/current-transformer-basic.html',
+    '/en/articles/earth-leakage-breaker-basic.html',
+    '/en/articles/no-fuse-breaker-basic.html',
     '/en/articles/control-panel-cooling-fan-basic.html',
     '/en/articles/encoder-basic.html',
     '/en/articles/interlock-basic.html',

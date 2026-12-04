@@ -1338,3 +1338,14 @@
 - [pressure-gauge-basic](../en/articles/pressure-gauge-basic.html)
 - [reed-switch-basic](../en/articles/reed-switch-basic.html)
 - [signal-tower-light-basic](../en/articles/signal-tower-light-basic.html)
+
+## 2026-12-05 — 英語記事刷新 第6弾（5本）の本番公開
+
+- [PR #2135](https://github.com/Syasu-pixel/my-site/pull/2135) の公開コミット `866b99d18cbdddcdb7fb59cdc480f7632f414225` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47408940027) が2026-12-05 04:37:55（JST）に配信成功。以下5本の本番ページ、canonical、Hero・OGP・本文の画像36点、コメント欄の読み込み先、投票欄を確認。
+- [IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47408940036) の対象5 URLの自動通知は HTTP 200 で受理。第6弾のGoogle Search Console手動申請は行っていない。検索結果への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [control-panel-cooling-fan-basic](../en/articles/control-panel-cooling-fan-basic.html)
+- [encoder-basic](../en/articles/encoder-basic.html)
+- [interlock-basic](../en/articles/interlock-basic.html)
+- [pressure-switch-basic](../en/articles/pressure-switch-basic.html)
+- [star-delta-start-basic](../en/articles/star-delta-start-basic.html)

@@ -333,3 +333,8 @@
 - 四コマ追従 — articles/float-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/float-switch-basic-yonkoma-01.md。
 - 四コマ追従 — articles/fuse-holder-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/fuse-holder-basic-yonkoma-01.md。
 - 四コマ追従 — articles/panel-heater-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/panel-heater-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pneumatic-silencer-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pneumatic-silencer-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ssr-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ssr-basic-yonkoma-01.md。
+- 四コマ追従 — articles/vacuum-ejector-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/vacuum-ejector-basic-yonkoma-01.md。
+- 四コマ追従 — articles/circuit-protector-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/circuit-protector-basic-yonkoma-01.md。
+- 四コマ追従 — articles/air-filter-regulator-lubricator-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md。

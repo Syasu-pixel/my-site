@@ -359,6 +359,11 @@
 | [docs/comic-scripts/limit-switch-basic-yonkoma-01.md](../comic-scripts/limit-switch-basic-yonkoma-01.md) — 押すときも、戻るときも同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md) — 出力LEDが点いたら、動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md) — その入力、同じ番号？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-scan-basic-yonkoma-01.md](../comic-scripts/plc-scan-basic-yonkoma-01.md) — Mの結果、次まで待つ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pipe-wiring-tips-yonkoma-01.md](../comic-scripts/pipe-wiring-tips-yonkoma-01.md) — 呼び線が通れば、電線も？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/float-switch-basic-yonkoma-01.md](../comic-scripts/float-switch-basic-yonkoma-01.md) — フロートで高さがわかる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fuse-holder-basic-yonkoma-01.md](../comic-scripts/fuse-holder-basic-yonkoma-01.md) — 回路を守るのはどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/panel-heater-basic-yonkoma-01.md](../comic-scripts/panel-heater-basic-yonkoma-01.md) — 盤の中に、なぜ水滴？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

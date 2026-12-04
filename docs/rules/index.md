@@ -364,6 +364,11 @@
 | [docs/comic-scripts/float-switch-basic-yonkoma-01.md](../comic-scripts/float-switch-basic-yonkoma-01.md) — フロートで高さがわかる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/fuse-holder-basic-yonkoma-01.md](../comic-scripts/fuse-holder-basic-yonkoma-01.md) — 回路を守るのはどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/panel-heater-basic-yonkoma-01.md](../comic-scripts/panel-heater-basic-yonkoma-01.md) — 盤の中に、なぜ水滴？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pneumatic-silencer-basic-yonkoma-01.md](../comic-scripts/pneumatic-silencer-basic-yonkoma-01.md) — 静かなら、正常？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ssr-basic-yonkoma-01.md](../comic-scripts/ssr-basic-yonkoma-01.md) — SSR、接点なしでも熱い？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/vacuum-ejector-basic-yonkoma-01.md](../comic-scripts/vacuum-ejector-basic-yonkoma-01.md) — エアを吹くのに、吸う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/circuit-protector-basic-yonkoma-01.md](../comic-scripts/circuit-protector-basic-yonkoma-01.md) — 定格を超えたら、すぐ切れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md](../comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md) — 止まってる時は正常なのに？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/forward-reverse-circuit-basic.html',
+    '/en/articles/gxw3-timer-ton-toff-retentive.html',
+    '/en/articles/pressure-gauge-basic.html',
+    '/en/articles/reed-switch-basic.html',
+    '/en/articles/signal-tower-light-basic.html',
     '/en/articles/pilot-lamp-basic.html',
     '/en/articles/push-button-switch-basic.html',
     '/en/articles/selector-switch-basic.html',

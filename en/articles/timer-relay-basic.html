@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Timer Relay Basics: ON Delay, OFF Delay, and Field Checks | Denki Control Lab</title>
-  <meta name="description" content="Learn what a timer relay does in hardwired control circuits, how ON-delay and OFF-delay timers differ, how hardware timers compare with PLC software timers, and what to check during troubleshooting.">
+  <title>Timer Relay Basics: ON Delay, Interval and OFF Delay | Denkicontrol</title>
+  <meta name="description" content="A timer relay changes its contacts after a set time or event. Read what starts timing, which contact you are looking at, and what happens at the end of the delay.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/timer-relay-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/timer-relay-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/timer-relay-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/timer-relay-basic.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Timer Relay Basics: ON Delay, OFF Delay, and Field Checks">
-  <meta property="og:description" content="A beginner-friendly guide to timer relays, ON-delay and OFF-delay operation, hardware timer checks, PLC timer differences, and troubleshooting points.">
+  <meta property="og:title" content="Timer Relay Basics: ON Delay, Interval and OFF Delay">
+  <meta property="og:description" content="A timer relay changes its contacts after a set time or event. Read what starts timing, which contact you are looking at, and what happens at the end of the delay.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/timer-relay-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/timer-relay-basic-en/timer-relay-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/timer-relay-basic-en/timer-relay-basic-ogp-canonical-chibi-b03.webp">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Timer Relay Basics: ON Delay, OFF Delay, and Field Checks">
-  <meta name="twitter:description" content="Understand how timer relays switch contacts after a set time and what to check in hardwired control panels.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/timer-relay-basic-en/timer-relay-basic-ogp-en.png">
+  <meta name="twitter:title" content="Timer Relay Basics: ON Delay, Interval and OFF Delay">
+  <meta name="twitter:description" content="A timer relay changes its contacts after a set time or event. Read what starts timing, which contact you are looking at, and what happens at the end of the delay.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/timer-relay-basic-en/timer-relay-basic-ogp-canonical-chibi-b03.webp">
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/common/site-logo-dcl-32.png">
@@ -83,7 +83,7 @@
     .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 14px;color:var(--muted);font-size:12px;font-weight:800}
     .breadcrumb a{color:#1d4ed8}
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-en.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-b03.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
     .article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 38%,rgba(255,255,255,.22) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
     .article-hero-copy{width:min(100%,720px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}
     .hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}
@@ -194,12 +194,38 @@
     .footer-links a{color:#334155;font-weight:700}
     .footer-separator{color:#cbd5e1}
     @media (max-width:1100px){.language-menu-current{display:none}.language-menu-button{width:38px;min-width:38px;padding:0}.language-menu-panel{right:0;width:210px}.page-layout{grid-template-columns:minmax(0,1fr)}.side-rail{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.flow-grid{grid-template-columns:1fr}.flow-card::after{display:none}}
-    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.site-header-inner{gap:8px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-height:40px}.container{width:min(100%,calc(100% - 20px))}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:34ch}.top-summary,.side-rail,.related-grid,.check-grid{grid-template-columns:1fr}.section-card{padding:22px}}
-    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,620px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.hero-lead{max-width:40ch;font-size:14px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
-    @media (max-width:640px){.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14}h1{font-size:28px}.hero-actions,.btn{width:100%}.section-card h2{font-size:20px}.section-card p{font-size:14px}.talk-avatar{width:58px;flex:0 0 58px}.talk-avatar img{width:58px}.talk-bubble{padding:12px 14px}}
+    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.site-header-inner{gap:8px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-height:40px}.container{width:min(100%,calc(100% - 20px))}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-b03.webp") right -34px bottom -14px / 162% auto no-repeat;opacity:.20}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:34ch}.top-summary,.side-rail,.related-grid,.check-grid{grid-template-columns:1fr}.section-card{padding:22px}}
+    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-b03.webp") right center / auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,620px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.hero-lead{max-width:40ch;font-size:14px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+    @media (max-width:640px){.article-hero::before{background:url("../../assets/images/timer-relay-basic-en/timer-relay-basic-hero-b03.webp") right -46px bottom -20px / 178% auto no-repeat;opacity:.14}h1{font-size:28px}.hero-actions,.btn{width:100%}.section-card h2{font-size:20px}.section-card p{font-size:14px}.talk-avatar{width:58px;flex:0 0 58px}.talk-avatar img{width:58px}.talk-bubble{padding:12px 14px}}
     @media (max-width:480px){:root{--header-h:72px}.site-header{padding:5px 6px}.brand{gap:8px}.brand-logo{height:32px}.brand-title{font-size:14px}.header-search{flex:1 1 auto;min-height:34px}.search-box-input{font-size:11px}.section-card{padding:18px;border-radius:22px}.summary-card{padding:18px;border-radius:20px}.mini-toc a{width:100%}}
     @media (max-width:640px){:root{--header-h:66px}html{scroll-padding-top:82px}.site-header{padding:7px 8px}.site-header-inner{gap:6px}.brand{gap:7px}.brand-logo{height:36px}.brand-title{font-size:13px;letter-spacing:0}.brand-sub{display:none}.language-menu-button{width:34px;min-width:34px;min-height:34px}.header-search{flex:0 1 138px;min-height:36px}.search-box{padding:0 9px;gap:6px}.search-box-input{font-size:11px}.header-search-icon{width:14px;height:14px}.search-box-panel{right:-48px;width:min(340px,94vw)}}
   </style>
+<meta name="author" content="Denki Control Lab operator">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Timer Relay Basics: ON Delay, Interval and OFF Delay",
+  "description": "A timer relay changes its contacts after a set time or event. Read what starts timing, which contact you are looking at, and what happens at the end of the delay.",
+  "inLanguage": "en",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://denkicontrol.com/en/articles/timer-relay-basic.html"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://denkicontrol.com/profile/#operator",
+    "name": "Denki Control Lab operator",
+    "url": "https://denkicontrol.com/en/profile/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://denkicontrol.com/#organization",
+    "name": "Denkicontrol",
+    "url": "https://denkicontrol.com/"
+  }
+}
+</script>
 </head>
 <body>
   <header class="site-header">
@@ -245,8 +271,8 @@
     <section class="article-hero">
       <div class="article-hero-copy">
         <span class="hero-label">Timer Relay Basics</span>
-        <h1>Timer Relay Basics: ON Delay, OFF Delay, and Field Checks</h1>
-        <p class="hero-lead">A practical guide to hardwired timer relays, the difference between ON-delay and OFF-delay operation, PLC timer differences, and troubleshooting points in control panels.</p>
+        <h1>Timer Relay Basics: ON Delay, Interval and OFF Delay</h1>
+        <p class="hero-lead">A timer relay changes its contacts after a set time or event. Read what starts timing, which contact you are looking at, and what happens at the end of the delay.</p>
         <ul class="hero-points">
           <li>Understand what changes after the set time</li>
           <li>Compare ON-delay and OFF-delay behavior</li>
@@ -282,105 +308,48 @@
       <div class="main-column">
         <section class="section-card" id="what-is-timer-relay">
           <h2>What is a timer relay?</h2>
-          <p class="section-intro-line">A timer relay is a hardwired control component that changes its contacts based on a time condition.</p>
-          <p>In a normal relay, the contact state changes almost immediately when the coil is energized or de-energized. A timer relay adds a time condition between the input signal and the contact change.</p>
-          <p>This makes it useful when a machine needs a short waiting time, a delayed start, a delayed stop, or a sequence that must not happen immediately.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-overview-en.png" alt="Timer relay overview showing input signal, timer unit, and delayed contact output"></div>
-            <figcaption>Overview image: the timer relay receives an input, counts the set time, and then changes its output contacts.</figcaption>
-          </figure>
-          <div class="key-highlight"><h3>Do not treat every timer as the same.</h3><p>The most important first check is whether the timer is ON-delay, OFF-delay, flicker, interval, or another timing mode.</p></div>
-        </section>
+          <p class="article-byline">By <a href="/en/profile/" rel="author">the Denki Control Lab operator</a></p>
+<p class="article-updated">Last updated: <time datetime="2026-12-03">December 3, 2026</time></p><p>A timer relay is a physical control-panel component. Its timed contact changes according to the selected mode. Some versions start when power is applied. Others take a separate signal while their power supply remains on; do not assume that these events are interchangeable.</p><p>In the timing charts here, the upper trace is the timer supply. The lower trace is the timed normally open (NO) contact: high means <strong>closed</strong>, low means <strong>open</strong>. That trace does not show whether the load has power.</p>
+</section>
 
         <section class="section-card" id="on-delay">
-          <h2>ON-delay timer: the contact changes after the input turns on</h2>
-          <p>An ON-delay timer starts counting when its input or coil is energized. After the set time has elapsed, the timed contact changes state.</p>
-          <p>For example, if the timer is set to 5 seconds, the output contact does not change immediately when the start signal enters. It changes after the 5-second delay.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-on-delay-en.png" alt="ON-delay timer timing chart showing input on, waiting time, and delayed output"></div>
-            <figcaption>ON-delay image: the input turns on first, then the output changes after the preset delay time.</figcaption>
-          </figure>
-          <div class="flow-grid">
-            <div class="flow-card"><h3>1. Input turns on</h3><p>The timer receives power or a start signal.</p></div>
-            <div class="flow-card"><h3>2. Time counts</h3><p>The timer waits for the preset time.</p></div>
-            <div class="flow-card"><h3>3. Contact changes</h3><p>The timed contact switches after the delay.</p></div>
-          </div>
-        </section>
+          <h2>ON-delay vs interval mode</h2>
+<p>For <strong>ON delay</strong>, the timed NO contact remains open after the start event and closes when the set time T expires, assuming the input stays on. In <strong>interval</strong> mode, it closes with the start event and opens after T, even if the supply remains on.</p><figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-on-delay-interval-b03.svg" alt="Two timing charts for H3CR-A8-301: mode A closes after T and mode E closes immediately and opens after T" loading="lazy" decoding="async"></div><figcaption>Power-start examples for Omron H3CR-A8-301 (A and E modes). Supply falls only after the interval shown. High on the contact trace means closed.</figcaption></figure>
+</section>
 
         <section class="section-card" id="off-delay">
-          <h2>OFF-delay timer: the contact stays active after the input turns off</h2>
-          <p>An OFF-delay timer behaves differently. The output contact may change when the input is on, but when the input turns off, the output stays in its timed state for a set period before returning.</p>
-          <p>This is often used when something should continue for a short time after the command disappears, such as keeping a fan, lamp, or relay output active briefly after a stop condition.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-off-delay-en.png" alt="OFF-delay timer timing chart showing output remaining on after input off"></div>
-            <figcaption>OFF-delay image: the output remains active for the preset time after the input turns off.</figcaption>
-          </figure>
-          <div class="note-box"><h3>Common field mistake</h3><p>Many timing troubles come from confusing ON-delay and OFF-delay operation. Always check the timing chart printed on the timer or in the manual.</p></div>
-        </section>
+          <h2>OFF-delay: power loss or a falling signal?</h2>
+<p>For <strong>OFF delay</strong>, the timer waits before returning the timed contact to its rest state. The start of the wait matters: the H3CR-H8L example starts timing when the <em>power supply</em> drops after the required minimum ON time; H3CR-A-301 mode D instead uses the falling <em>start signal</em> while power remains available.</p><figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-power-off-delay-b03.svg" alt="H3CR-H8L example: timed NO closes on power-on and stays closed for T after the supply turns off" loading="lazy" decoding="async"></div><figcaption>Power OFF-delay example only. Confirm the minimum power-on time and exact time range for the installed version.</figcaption></figure>
+</section>
 
         <section class="section-card" id="plc-vs-hardware">
           <h2>Hardware timer relay vs PLC software timer</h2>
-          <p>A hardware timer relay is a physical device in the panel. A PLC software timer is an instruction inside the PLC program. Both can create time-based behavior, but the checking method is different.</p>
-          <p>With a hardware timer, you check the supply voltage, dial or setting value, contact terminals, timing mode, and output contact state. With a PLC timer, you check the program condition, timer current value, preset value, and output bit.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-plc-vs-hardware-en.png" alt="Comparison between a hardware timer relay and a PLC software timer"></div>
-            <figcaption>Comparison image: a panel-mounted timer relay is checked physically, while a PLC timer is checked in the program and monitor screen.</figcaption>
-          </figure>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Point</th><th>Hardware timer relay</th><th>PLC software timer</th></tr></thead>
-              <tbody>
-                <tr><td class="cell-blue">Where it exists</td><td>Physical device in the control panel.</td><td>Instruction and data inside the PLC program.</td></tr>
-                <tr><td class="cell-green">Typical check</td><td>Power, setting dial, mode, terminals, contacts.</td><td>Input condition, preset value, current value, output bit.</td></tr>
-                <tr><td class="cell-orange">Field caution</td><td>Wrong timing range or mode can cause confusion.</td><td>Program condition may not be true even if the device is normal.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+<p>A hardware timer has a model-specific supply, start input or power-start circuit, and contact arrangement. A PLC timer has a program condition, preset, current value and completion bit. Do not assume a timer seen in software is the same device as one mounted in the panel.</p>
+<figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-plc-vs-hardware-en.png" alt="A panel timer relay beside an example PLC timer monitor" loading="lazy" decoding="async"></div><figcaption>A hardware timer is checked against its terminal diagram and timing chart. A software timer is checked in a read-only PLC monitor against its instructions and the logic using the done state. The monitor view here is conceptual.</figcaption></figure>
+</section>
 
         <section class="section-card" id="reading-panel">
           <h2>How to read a timer relay in a control panel</h2>
-          <p>When you find a timer relay in a panel, do not start by turning the dial. First identify what signal drives the timer and what contact the timer output controls.</p>
-          <p>Look for the coil or input terminals, the timed contacts, the selected timing range, and the wiring destination. This helps you understand whether the timer is controlling a lamp, relay, contactor, valve, or PLC input.</p>
-          <div class="check-grid">
-            <div class="check-item check-item--important"><h3>Input side</h3><p>Which signal energizes or starts the timer?</p></div>
-            <div class="check-item check-item--field"><h3>Timed contact</h3><p>Which contact changes after the set time?</p></div>
-            <div class="check-item"><h3>Time range</h3><p>Is the scale seconds, minutes, or another range?</p></div>
-            <div class="check-item check-item--warning"><h3>Mode setting</h3><p>Does the selected mode match the expected operation?</p></div>
-          </div>
-        </section>
+<p>Read the actual model and timing chart before adjusting anything.</p><ul><li>Identify whether power or a separate signal starts timing.</li><li>Find the selected mode, time unit and range; a dial number alone is not a time in seconds.</li><li>Separate timed NO/NC contacts from instantaneous contacts. Check socket compatibility and load duty for replacement.</li></ul>
+</section>
 
         <section class="section-card" id="troubleshooting">
           <h2>Troubleshooting timer relay problems</h2>
-          <p>When a timer relay does not operate as expected, split the problem into input, timing, contact output, and load side. This avoids replacing the timer before checking the circuit around it.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-troubleshooting-en.png" alt="Timer relay troubleshooting flow for supply, setting, timing, contacts, and load side"></div>
-            <figcaption>Troubleshooting image: check supply, input signal, setting range, timed contact, and the load side in order.</figcaption>
-          </figure>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician"></div>
-              <div class="talk-bubble"><span class="talk-name">Senior</span><p>Before replacing the timer, check whether the input signal is actually reaching it and whether the timing mode matches the circuit.</p></div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar"><img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician"></div>
-              <div class="talk-bubble"><span class="talk-name">Junior</span><p>So I should check the input, time setting, contact output, and load side step by step instead of judging only from the delay behavior.</p></div>
-            </div>
-          </div>
-          <div class="check-grid">
-            <div class="check-item check-item--important"><h3>Supply voltage</h3><p>Confirm the timer has the correct rated voltage.</p></div>
-            <div class="check-item"><h3>Input condition</h3><p>Check whether the start signal or coil signal is present.</p></div>
-            <div class="check-item check-item--warning"><h3>Setting and range</h3><p>Confirm seconds/minutes scale and selected operation mode.</p></div>
-            <div class="check-item check-item--field"><h3>Timed contact</h3><p>Measure whether the output contact changes after the set time.</p></div>
-          </div>
+<p>Use existing event records to separate the start condition, the timing interval, the contact state and the load response. Some indicators show the supply, others indicate timing or an output condition. Neither one proves the separate load operated.</p><div class="note-box"><h3>Scope</h3><p>These are general-control examples, not safety timers or emergency-stop timing instructions. Do not change settings, bypass contacts or run a machine to reproduce the symptom.</p></div>
+</section>
+
+        <section class="section-card" id="field-troubleshooting-qa">
+          <h2>Field troubleshooting Q&amp;A</h2>
+          <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/timer-relay-basic-en/timer-relay-basic-field-check-b03.svg" alt="Which event starts the delay?" loading="lazy" decoding="async"></div><figcaption>Wait, then switch: ON-delay: starts timing at the start event; Switch for a duration: Interval: output on during the set interval; Keep output after stop: Signal OFF or supply OFF? Check the model. Conceptual comparison, not an installation or wiring diagram.</figcaption></figure>
+<h3>The timer powers up, but nothing changes at the load. What should I read first?</h3><p>Identify the timer model, operating mode, time range and triggering event in its timing chart. Then identify the actual contact group: a timed contact and an instantaneous contact do not tell the same story. A supply indicator is not a timed output indication. The <a href="https://www.ia.omron.com/products/family/193/specification.html">Omron H3CR-A specifications</a> show different start modes and output options within one family.</p>
+<h3>Both products say OFF-delay. Why would they work differently?</h3><p>An H3CR-A model in signal OFF-delay mode D times from the falling start signal while the supply remains present; a supported H3CR-H power OFF-delay model times from supply interruption. A short supply-on period can also fail to satisfy the power OFF-delay model’s minimum ON time. Check the exact suffix, cycle and time chart; do not transfer timing or minimum times between models. See the <a href="https://www.ia.omron.com/data_pdf/cat/h3cr_l084-e1_3_6_csm1013792.pdf?id=1891#page=46">H3CR-H timing chart</a>.</p>
+<h3>Can a replacement that fits change the sequence?</h3><p>Yes. Fuji Electric’s <a href="https://faq-fa.fujielectric.co.jp/faq/show/992?category_id=83&amp;site_domain=default">replacement FAQ (Japanese)</a> documents a star-delta example in which the star output changes from NC on the old ST3PY-AP to NO on the MS4SY-AP. This is a model-specific compatibility warning, not a claim about all timers or a wiring instruction. When I change a timer, I check how it operates, the terminal diagram and the timing chart. Retain the old and new drawings for the qualified reviewer; do not test a presumed substitution by restarting machinery.</p>
         </section>
 
         <section class="section-card" id="summary">
           <h2>Summary</h2>
-          <p>A timer relay is a practical hardwired component that changes contacts based on a time condition. It is often used when a control circuit needs a delay before starting, a delay before stopping, or a clear time-based sequence.</p>
-          <p>The key beginner point is to separate ON-delay and OFF-delay behavior. Then check the supply voltage, input condition, timing range, operation mode, timed contact, and load side in order.</p>
-          <div class="field-highlight"><h3>Field-friendly way to remember it</h3><p>Timer relay troubleshooting is not only “is the timer broken?” It is “did the timer receive the right signal, count the right time, and switch the right contact?”</p></div>
-        </section>
+<p>Read the exact model’s timing chart. Find the start of T, whether the timed contact is open or closed during T, and what changes at its end.</p><h3>Manufacturer references</h3><ul><li><a href="https://www.ia.omron.com/products/family/193/specification.html">Omron H3CR-A specifications</a>: A/E power-start and model-specific signal-start modes</li><li><a href="https://www.ia.omron.com/products/family/1891/specification.html">Omron H3CR-H specifications</a>: power OFF delay and minimum power-on time</li><li><a href="https://www.ia.omron.com/support/guide/19/introduction.html">Omron Timer Technical Guide</a>: timing mode descriptions and definitions</li></ul><p>Manufacturer references checked December 3, 2026. Use the documentation for the exact installed model and applicable site procedures.</p>
+</section>
 
         <section class="section-card" aria-labelledby="related-title">
           <h2 id="related-title">Related articles</h2>

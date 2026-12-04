@@ -12,8 +12,9 @@ await mkdir(out,{recursive:true});
 const config=JSON.parse(await readFile(resolve(pkg,'integration.json'),'utf8'));
 const targets=config.targets||config.representatives;
 const englishFeedback=new Set(config.englishRefreshB01);
+const approvedB03Feedback=new Set(["en/articles/electromagnetic-contactor-vs-switch.html","en/articles/relay-basic.html","en/articles/relay-socket-basic.html","en/articles/thermal-relay-basic.html","en/articles/timer-relay-basic.html"]);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
-if(englishFeedback.size!==10||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
+if(englishFeedback.size!==15||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -59,6 +60,7 @@ const englishCommentRelease=makeCommentRelease(englishScope,englishCommentPath);
 const publicEnglishScope=JSON.parse(await readFile(resolve(pkg,'comment-english-public-scope.json'),'utf8'));
 const englishScopeSet=new Set(englishScope),publicEnglishScopeSet=new Set(publicEnglishScope);
 assert(Array.isArray(publicEnglishScope)&&publicEnglishScope.length===101&&publicEnglishScope.every(path=>!englishScopeSet.has(path)&&sitemapPaths.includes(path)&&registeredPaths.has(path)&&targets.includes(path)&&!offlinePaths.has(path)),'Invalid approved public English comment scope');
+assert([...approvedB03Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)),'Invalid approved B03 feedback routes');
 const publicEnglishCommentRelease=makeCommentRelease(publicEnglishScope,englishCommentPath);
 
 const assetPrefix='/assets/article-comments/';
@@ -105,7 +107,10 @@ for(const result of rendered){
   if(!html.includes('data-site-analytics="metricool"'))html=html.replace('</body>','<script src="/assets/js/site-analytics.js" defer data-site-analytics="metricool"></script></body>');
   html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(hasFeedback(path)?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
   if((html.match(/id="articleFeedbackCard"/g)||[]).length!==Number(hasFeedback(path)))throw Error('Feedback count outside approved scope: '+path);
-  if(englishFeedback.has(path))html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v=20261203-en1" defer data-integration-added="english-feedback"></script></body>');
+  if(englishFeedback.has(path)){
+    const cacheKey=approvedB03Feedback.has(path)?'20261203-en3':'20261203-en1';
+    html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v='+cacheKey+'" defer data-integration-added="english-feedback"></script></body>');
+  }
   // The paired evidence isolates only the hero renderer; apply the same independent
   // non-hero transformation to both inputs, while retaining the original hero on the left.
   before.set(path,addInertComments(path,html));

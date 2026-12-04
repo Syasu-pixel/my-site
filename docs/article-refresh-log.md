@@ -1305,3 +1305,14 @@
 - [limit-switch-basic](../en/articles/limit-switch-basic.html)
 - [limit-switch-troubleshooting-basic](../en/articles/limit-switch-troubleshooting-basic.html)
 - [no-nc-basic](../en/articles/no-nc-basic.html)
+
+## 2026-12-04 — 英語記事刷新 第3弾（5本）の本番公開
+
+- [PR #2122](https://github.com/Syasu-pixel/my-site/pull/2122) の公開コミット `19c0ad11a12ee0d43a1dd81f6f63459a769bf5b8` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47321329753) が2026-12-04 20:07:47（JST）に配信成功。以下5本の本番ページ、canonical、本文画像、コメント欄の読み込み先、投票欄を確認。
+- [IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47321329748) は対象5 URLの通知を20:02:09（JST）にHTTP 200で受付。Google Search Consoleの再クロール申請は未実施、検索への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [electromagnetic-contactor-vs-switch](../en/articles/electromagnetic-contactor-vs-switch.html)
+- [relay-basic](../en/articles/relay-basic.html)
+- [relay-socket-basic](../en/articles/relay-socket-basic.html)
+- [thermal-relay-basic](../en/articles/thermal-relay-basic.html)
+- [timer-relay-basic](../en/articles/timer-relay-basic.html)

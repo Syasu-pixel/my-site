@@ -6,6 +6,7 @@
 
   <title>Pressure Switch Basics: How Pressure Signals Are Used in Control | Denki Control Lab</title>
   <meta name="description" content="Learn what a pressure switch is and how it is used in control circuits. This beginner-friendly guide explains pressure detection, set pressure, ON/OFF signals, PLC inputs, pressure sensors, wiring checks, and troubleshooting points.">
+  <meta name="author" content="Denki Control Lab operator">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/pressure-switch-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/pressure-switch-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/pressure-switch-basic.html">
@@ -15,13 +16,13 @@
   <meta property="og:title" content="Pressure Switch Basics: How Pressure Signals Are Used in Control">
   <meta property="og:description" content="A practical beginner-friendly guide to pressure switches, set pressure, ON/OFF signals, PLC inputs, pressure sensors, wiring checks, and troubleshooting.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/pressure-switch-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/pressure-switch-basic-en/pressure-switch-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/pressure-switch-basic-en/pressure-switch-basic-ogp-b06.webp">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pressure Switch Basics: How Pressure Signals Are Used in Control">
   <meta name="twitter:description" content="Understand how pressure switches detect pressure and send simple ON/OFF signals to control circuits and PLC inputs.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/pressure-switch-basic-en/pressure-switch-basic-ogp-en.png">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/pressure-switch-basic-en/pressure-switch-basic-ogp-b06.webp">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -469,7 +470,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../../assets/images/pressure-switch-basic-en/pressure-switch-basic-hero-en.png") right center / auto 100% no-repeat;
+      background:url("../../assets/images/pressure-switch-basic-en/pressure-switch-basic-hero-b06.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -1310,7 +1311,7 @@
       }
 
       .article-hero::before{
-        background:url("../../assets/images/pressure-switch-basic-en/pressure-switch-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../../assets/images/pressure-switch-basic-en/pressure-switch-basic-hero-b06.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
 
@@ -1598,9 +1599,7 @@
 
           <h1>What Is a Pressure Switch?</h1>
 
-          <p class="hero-lead">
-            A pressure switch is a device that changes its electrical contact state when air, hydraulic, or fluid pressure reaches a set value. In control work, it is often used as a simple signal that tells the machine, “pressure is available” or “pressure has dropped.”
-          </p>
+          <p class="hero-lead">A pressure switch turns a pressure condition into an output. Read the pressure, the switch’s output status, and the receiving input separately before deciding what is wrong.</p>
 
           <ul class="hero-points">
             <li>Understand the difference between pressure, set pressure, and an ON/OFF signal.</li>
@@ -1662,6 +1661,7 @@
         <article class="main-column">
           <section class="section-card" id="basic">
             <h2>1. Basic idea: a pressure switch turns pressure into a simple signal</h2>
+          <p class="article-byline">By <a href="https://denkicontrol.com/en/profile/" rel="author">the Denki Control Lab operator</a></p>
             <p class="section-intro-line">Think of it as a device that answers one practical question: “Has the pressure reached the required level?”</p>
 
             <p>
@@ -1681,7 +1681,7 @@
                 <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-overview-en.png" alt="Overview of a pressure switch turning pressure into an electrical signal">
               </div>
               <figcaption>
-                A pressure switch converts a pressure condition into a simple electrical signal. This makes it easy to use in PLC input logic and safety or readiness checks.
+                A pressure switch gives a discrete signal for a configured pressure condition. An ordinary operating indication is not a safety function or proof of isolation.
               </figcaption>
             </figure>
 
@@ -1746,7 +1746,7 @@
                 <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-structure-en.png" alt="Internal operation image of a pressure switch with pressure port, sensing element, and output contact">
               </div>
               <figcaption>
-                The internal sensing part reacts to pressure. When the set pressure is reached, the output contact changes state.
+                This shows one mechanical contact-switch concept, not the electronic ISE20A’s internal construction. The exact switch and reset points depend on the model and configured mode.
               </figcaption>
             </figure>
 
@@ -1804,7 +1804,7 @@
                 <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-switch-vs-sensor-en.png" alt="Comparison between pressure switch and pressure sensor">
               </div>
               <figcaption>
-                A pressure switch is mainly used for threshold detection, while a pressure sensor is used when the actual pressure value is needed.
+                The roles can coexist in one device: a digital pressure switch can display a value and provide threshold-based OUT signals. Check the product’s available outputs rather than relying on its name.
               </figcaption>
             </figure>
 
@@ -1833,7 +1833,7 @@
                 <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-plc-input-en.png" alt="Pressure switch connected to PLC input">
               </div>
               <figcaption>
-                The PLC input only receives an electrical ON/OFF signal. The pressure switch is the device that converts pressure condition into that signal.
+                This example shows a discrete OUT and a matching PLC input. The input sees an ON/OFF state only if its interface and wiring meet the receiving requirements; it does not measure pressure.
               </figcaption>
             </figure>
 
@@ -1879,14 +1879,7 @@
               Many pressure switches also have a difference between the ON point and OFF point. This difference is often called hysteresis or differential. It helps prevent the output from flickering ON and OFF when pressure is slightly unstable near the set value.
             </p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-setting-hysteresis-en.png" alt="Pressure switch set pressure and hysteresis concept">
-              </div>
-              <figcaption>
-                The ON point and OFF point may not be exactly the same. This gap helps keep the signal stable when pressure fluctuates near the threshold.
-              </figcaption>
-            </figure>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-hysteresis-b06.png" alt="Blue low-to-high path turns ON at the upper point; green high-to-low path turns OFF at the lower point. Between them the state depends on pressure history." width="1440" height="840" loading="lazy" decoding="async"></div><figcaption>Conceptual normal output and hysteresis only; verify the exact setup, OUT channel and configuration.</figcaption></figure>
 
             <div class="table-wrap">
               <table>
@@ -1938,7 +1931,7 @@
                 <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-wiring-check-en.png" alt="Pressure switch wiring and signal check points">
               </div>
               <figcaption>
-                Check the real pressure, the pressure switch output, the wiring path, and the PLC input monitor as separate points.
+                Compare existing pressure, OUT and PLC input records separately. Use the drawing for the wiring path; an energized terminal check is not part of this exercise.
               </figcaption>
             </figure>
 
@@ -1999,14 +1992,7 @@
               When a machine shows a pressure-related alarm, it is tempting to replace the pressure switch immediately. But the switch is only one part of the whole signal path. The real cause may be an air leak, a clogged port, a regulator setting, a disconnected connector, or a mismatch between the set pressure and the actual operating pressure.
             </p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-troubleshooting-en.png" alt="Pressure switch troubleshooting flow">
-              </div>
-              <figcaption>
-                Troubleshooting is easier when you follow the signal path from pressure source to switch output to PLC input.
-              </figcaption>
-            </figure>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/pressure-switch-basic-en/pressure-switch-basic-output-check-b06.png" alt="Observe the actual measurement, indicated output and exact PLC input separately." width="1440" height="968" loading="lazy" decoding="async"></div><figcaption>An output/input mismatch does not establish a failed component; verify the models and records before handoff.</figcaption></figure>
 
             <div class="table-wrap">
               <table>
@@ -2048,7 +2034,12 @@
                 Start from what can be observed safely: gauge or display value, pressure switch output LED, PLC input LED, PLC monitor, and connector condition. Do not loosen pressure piping or change settings without following site safety rules.
               </p>
             </div>
-          </section>
+          <h3>Field Q&amp;A: what to check next</h3>
+<h4>The pressure looks the same, but OUT changes between cycles. Is the switch faulty?</h4><p>First confirm the measuring point, units, operating mode, and stored preset and hysteresis for the exact output. The output can legitimately differ at the same pressure depending on whether pressure rose or fell to that value. An SMC ISE20A is an example with documented normal/reversed behavior and hysteresis settings; do not assume it is configured as shipped.</p>
+<h4>OUT is on, but the corresponding PLC input is off. What changes the next check?</h4><p>Match OUT1 or OUT2 to the intended input and compare records from the same instant. If the switch never reports ON, investigate its pressure condition or settings; if it reports ON but the PLC does not, report the signal path and exact input compatibility. Check the specific NPN sinking or PNP sourcing model and the controller’s input arrangement on paper; do not infer the circuit from the connector or its colors. There is no single international wiring rule.</p>
+<h4>Changing the switch did not clear a persistent input. What should I record?</h4><p>Record pressure, switch indication, and the precise PLC input independently, along with when the discrepancy occurred. Conditions such as dampness are useful observations, not proof of a leakage fault. If diagnosis requires access to energized terminals or the pressure circuit, stop and hand the model and records to qualified maintenance. Do not force the input, duplicate the fault, or change the setpoint to make it disappear.</p>
+<p>Manufacturer references: <a href="https://www.smcworld.com/upfiles/manual/en-jp/files/ZISE20A.eng.pdf">SMC ISE20A family installation guide: output mode, hysteresis and model options</a>; <a href="https://ca01.smcworld.com/catalog/New-products-en/mpv/es100-114-zise20/data/es100-114-zise20.pdf#page=26">SMC ISE20A series catalog: exact NPN and PNP variants</a>.</p>
+</section>
 
           <section class="section-card" id="summary">
             <h2>8. Summary</h2>
@@ -2070,8 +2061,8 @@
             </div>
 
             <div class="article-footer-nav">
-              <a class="btn btn-secondary" href="../categories/control-basics.html">Back to Control Basics</a>
-              <a class="btn btn-primary" href="./sensor-basic.html">Next: Sensor Basics</a>
+              <a class="btn btn-secondary" href="https://denkicontrol.com/en/categories/control-basics.html">Back to Control Basics</a>
+              <a class="btn btn-primary" href="https://denkicontrol.com/en/articles/sensor-basic.html">Next: Sensor Basics</a>
             </div>
           </section>
 
@@ -2110,34 +2101,31 @@
                 <p>Review the basic idea of contacts, coils, and simple control signals.</p>
               </a>
             </div>
+
           </section>
         </article>
 
         <aside class="side-rail" aria-label="Article sidebar">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ol>
-              <li><a href="#basic">Basic idea</a></li>
-              <li><a href="#how-it-works">How it works</a></li>
-              <li><a href="#pressure-sensor">Switch vs sensor</a></li>
-              <li><a href="#plc-input">PLC input</a></li>
-              <li><a href="#setting">Set pressure</a></li>
-              <li><a href="#wiring-check">Wiring checks</a></li>
-              <li><a href="#troubleshooting">Troubleshooting</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ol>
-          </section>
-
-          <section class="side-card">
-            <h3>Quick reminder</h3>
+<section class="side-card">
+            <h3>Key ideas</h3>
             <ul>
-              <li>A pressure switch is usually an ON/OFF threshold device.</li>
-              <li>The PLC sees the electrical input, not the pressure itself.</li>
-              <li>Check pressure, set value, wiring, and input monitor separately.</li>
+              <li><a href="#setting">Switch-on and reset points</a> differ by hysteresis.</li>
+              <li><a href="#plc-input">Pressure, OUT and PLC input</a> are separate observations.</li>
+              <li><a href="#troubleshooting">If the signals disagree</a>, match the model, channel and timing first.</li>
             </ul>
           </section>
-
-          <section class="side-card support-card">
+<section class="side-card">
+            <h3>Quick reminder</h3>
+            <p>An OUT light is not proof that the PLC received the signal or that pressure is safe.</p>
+          </section>
+<section class="side-card">
+            <h3>Category links</h3>
+            <ul>
+              <li><a href="https://denkicontrol.com/en/categories/control-basics.html">Control Basics</a></li>
+              <li><a href="https://denkicontrol.com/en/index.html">English Home</a></li>
+            </ul>
+          </section>
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">
               If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.
@@ -2147,15 +2135,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-
-          <section class="side-card">
-            <h3>Category links</h3>
-            <ul>
-              <li><a href="../categories/control-basics.html">Control Basics</a></li>
-              <li><a href="../index.html">English Home</a></li>
-            </ul>
-          </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>

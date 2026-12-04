@@ -25,6 +25,8 @@ approved_batch_four_paths=('en/articles/pilot-lamp-basic.html', 'en/articles/pus
 if not set(approved_batch_four_paths)<=english_feedback or set(approved_batch_four_paths)&set(approved_batch_three_paths):raise ValueError("Approved B04 vote scope mismatch")
 approved_batch_five_paths=('en/articles/forward-reverse-circuit-basic.html', 'en/articles/gxw3-timer-ton-toff-retentive.html', 'en/articles/pressure-gauge-basic.html', 'en/articles/reed-switch-basic.html', 'en/articles/signal-tower-light-basic.html')
 if not set(approved_batch_five_paths)<=english_feedback or set(approved_batch_five_paths)&(set(approved_batch_four_paths)|set(approved_batch_three_paths)):raise ValueError("Approved B05 vote scope mismatch")
+approved_batch_six_paths=('en/articles/control-panel-cooling-fan-basic.html', 'en/articles/encoder-basic.html', 'en/articles/interlock-basic.html', 'en/articles/pressure-switch-basic.html', 'en/articles/star-delta-start-basic.html')
+if not set(approved_batch_six_paths)<=english_feedback or set(approved_batch_six_paths)&(set(approved_batch_five_paths)|set(approved_batch_four_paths)|set(approved_batch_three_paths)):raise ValueError("Approved B06 vote scope mismatch")
 def has(e,k):return k in e.get('class','').split()
 def norm(s):return re.sub(r'\s+','',s or '')
 def resolve(p,u):return unquote(urlsplit(urljoin('https://denkicontrol.com/'+p,u)).path).lstrip('/')
@@ -62,7 +64,7 @@ for page in a['pages']:
   check(not f.xpath('ancestor::aside'),p,'feedback-outside-aside');check(f.xpath('.//button/@data-feedback-vote')==['helpful','not_helpful'],p,'feedback-votes');check(len(t.xpath('//*[@id="articleFeedbackStatus"]'))==1,p,'feedback-status-unique');check(len(t.xpath('//*[@id="articleFeedbackTitle"]'))==1,p,'feedback-title-unique')
  check(not t.xpath('//body/@data-article-slug'),p,'unexpected-slug-override')
  check(t.xpath('//script[contains(@src,"article-feedback.js") and not(@data-integration-added="english-feedback")]/@src')==page['feedbackScripts'],p,'explicit-feedback-script-preserved')
- cache_key='20261204-en5' if p in approved_batch_five_paths else '20261204-en4' if p in approved_batch_four_paths else '20261203-en3' if p in approved_batch_three_paths else '20261203-en1'
+ cache_key='20261204-en6' if p in approved_batch_six_paths else '20261204-en5' if p in approved_batch_five_paths else '20261204-en4' if p in approved_batch_four_paths else '20261203-en3' if p in approved_batch_three_paths else '20261203-en1'
  check(t.xpath('//script[@data-integration-added="english-feedback"]/@src')==(['/assets/js/article-feedback.js?v='+cache_key] if p in english_feedback else []),p,'localized-feedback-loader-scope')
  check(t.xpath('//script[contains(@src,"site-search.js") and not(@data-integration-added="search")]/@src')==page['searchScripts'],p,'feedback-loader-preserved')
  added=t.xpath('//script[@data-integration-added="search"]/@src')
@@ -78,7 +80,8 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   approved_batch_three=''.join("    '/"+p+"',\n" for p in approved_batch_three_paths)
   approved_batch_four=''.join("    '/"+p+"',"+chr(10) for p in approved_batch_four_paths)
   approved_batch_five=''.join("    '/"+p+"',"+chr(10) for p in approved_batch_five_paths)
-  exact_extension=approved_batch_five+approved_batch_four+approved_batch_three+approved_batch_two+anchor
+  approved_batch_six=''.join("    '/"+p+"',"+chr(10) for p in approved_batch_six_paths)
+  exact_extension=approved_batch_six+approved_batch_five+approved_batch_four+approved_batch_three+approved_batch_two+anchor
   check(raw.count(exact_extension)==1,target,'approved-english-vote-scope')
   raw=raw.replace(exact_extension,anchor,1)
  assets[target]=hashlib.sha256(raw.encode()).hexdigest()==expectedHash;check(assets[target],target,'accepted-asset-content')

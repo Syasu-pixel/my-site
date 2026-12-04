@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <title>What Is a Self-Holding Circuit? Start/Stop Control Explained | Denki Control Lab</title>
+<meta name="author" content="Denki Control Lab operator">
   <meta name="description" content="Learn how a self-holding circuit works in relay and PLC ladder logic. This beginner-friendly guide explains start and stop pushbuttons, holding contacts, output coils, troubleshooting checks, and practical safety notes.">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/self-hold-circuit.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/self-hold-circuit.html">
@@ -15,13 +16,13 @@
   <meta property="og:title" content="What Is a Self-Holding Circuit? Start/Stop Control Explained">
   <meta property="og:description" content="A practical beginner-friendly guide to self-holding circuits, holding contacts, start/stop pushbuttons, and basic PLC ladder logic.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/self-hold-circuit.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/self-hold-circuit-en/self-hold-circuit-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/self-hold-circuit-en/self-hold-circuit-ogp-b04.webp">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="What Is a Self-Holding Circuit? Start/Stop Control Explained">
   <meta name="twitter:description" content="Understand why a start button can keep a relay or PLC output running, and what to check when the circuit does not stay on.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/self-hold-circuit-en/self-hold-circuit-ogp-en.png">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/self-hold-circuit-en/self-hold-circuit-ogp-b04.webp">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -408,7 +409,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-en.png") right center / auto 100% no-repeat;
+      background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-b04.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -1215,7 +1216,7 @@
         background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;
       }
       .article-hero::before{
-        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-b04.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.20;
       }
       .article-hero-copy{
@@ -1248,7 +1249,7 @@
         background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff;
       }
       .article-hero::before{
-        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-en.png") right center / auto 92% no-repeat;
+        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-b04.webp") right center / auto 92% no-repeat;
         opacity:.24;
       }
       .article-hero-copy{
@@ -1270,7 +1271,7 @@
 
     @media (max-width:640px){
       .article-hero::before{
-        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;
+        background:url("../../assets/images/self-hold-circuit-en/self-hold-circuit-hero-b04.webp") right -46px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       h1{font-size:28px;}
@@ -1385,9 +1386,7 @@
       <div class="article-hero-copy">
         <span class="hero-label">Circuit Basics</span>
         <h1>What Is a Self-Holding Circuit?</h1>
-        <p class="hero-lead">
-          A <span class="marker-green">self-holding circuit</span>, also called a <span class="marker-blue">seal-in circuit</span>, keeps an output energized even after the start pushbutton is released. It is one of the most important start/stop patterns in relay control and PLC ladder logic.
-        </p>
+        <p class="hero-lead">A conventional holding circuit keeps an ordinary run request active after a momentary START is released. The stop/permissive path must remain satisfied. That is control logic, not a safety stop or generic restart prevention.</p>
 
         <ul class="hero-points">
           <li>You can understand the idea without advanced PLC knowledge.</li>
@@ -1448,6 +1447,7 @@
       <article class="main-column">
         <section class="section-card" id="how-it-works">
           <h2>1. What a self-holding circuit does</h2>
+          <p class="article-byline">By <a href="/en/profile/" rel="author">the Denki Control Lab operator</a></p>
           <p class="section-intro-line">First, only remember one thing: <strong>the circuit keeps itself on after the start button is released.</strong></p>
 
           <p>
@@ -1577,7 +1577,8 @@
               </div>
             </div>
           </div>
-        </section>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/self-hold-circuit-en/self-hold-circuit-parallel-path-b04.png" alt="The released START contact is open; its parallel holding contact remains closed while the upstream stop path is healthy." width="1440" height="840" loading="lazy" decoding="async"></div><figcaption>The closed holding path bypasses only the released START contact, never the stop or permissive path.</figcaption></figure>
+          </section>
 
         <section class="section-card" id="stop-button">
           <h2>3. How the stop button breaks the holding path</h2>
@@ -1620,158 +1621,39 @@
 
         <section class="section-card" id="ladder-example">
           <h2>4. Basic ladder logic example</h2>
-          <p class="section-intro-line">You do not need perfect ladder notation to understand the logic. Follow the path from left to right.</p>
-
-          <p>
-            A common ladder-style self-holding rung can be described like this:
-          </p>
-
-          <div class="ladder-box" aria-label="Text-based ladder logic example">
-            <div class="ladder-row">
-              <span class="ladder-label">Rung</span>
-              <span class="ladder-line">[ Stop NC ] --+-- [ Start NO ] -------- ( Output Coil )</span>
-            </div>
-            <div class="ladder-row">
-              <span class="ladder-label"></span>
-              <span class="ladder-line">              |-- [ Output Holding Contact NO ] --|</span>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/self-hold-circuit-en/self-holding-ladder-logic.png" alt="Self-holding ladder logic" loading="lazy">
-            </div>
-            <figcaption>
-              The stop contact is in series with the rung. The start contact and the output holding contact are in parallel. That parallel branch is what lets the output <strong>hold itself on</strong>.
-            </figcaption>
-          </figure>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>When START is pressed</h3>
-              <p>The start contact closes, the rung becomes true, and the output coil turns on.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>After START is released</h3>
-              <p>The start contact opens again, but the holding contact is now closed, so the output remains on.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>When STOP is pressed</h3>
-              <p>The stop contact opens, the rung becomes false, and the output coil turns off.</p>
-            </div>
-            <div class="check-item">
-              <h3>After the output turns off</h3>
-              <p>The holding contact opens too, so the circuit is reset and waits for the next start command.</p>
-            </div>
-          </div>
-
-          <p>
-            In Mitsubishi PLC work, you may see this idea expressed with devices, labels, contacts, and coils inside ladder logic. The exact addresses and symbols depend on the project, but the reasoning is still the same: a contact linked to the output provides the self-holding path.
-          </p>
+          <p class="section-intro-line"><strong>Hold the request in M0. Then use a separate rung to command Y0.</strong> Keeping these two steps apart tells you whether the request dropped, the output command dropped, or the equipment failed to follow the command.</p>
+<figure class="article-figure" data-no-amazon-link><div class="article-figure-inner"><img src="../../assets/images/self-hold-circuit-en/self-hold-circuit-two-rung-b04-v2.svg" alt="Two PLC rungs. On rung 1, the X0 ON test is in series with parallel X1 and M0 ON tests, followed by the ordinary M0 coil. Rung 2 uses an M0 ON test to drive Y0." width="680" height="460" loading="lazy" decoding="async"></div><figcaption>Educational ladder only. M0 is an internal request; Y0 is a separate output command, not feedback that the load moved.</figcaption></figure>
+<ol>
+  <li><strong>Before START:</strong> In this example X0 is ON (STOP is not pressed), X1 is OFF, and M0 and Y0 are OFF.</li>
+  <li><strong>Press START:</strong> X1 turns ON with X0 already ON. Rung 1 turns M0 ON; rung 2 then commands Y0 ON.</li>
+  <li><strong>Release START:</strong> X1 goes OFF, but the parallel M0 ON test keeps rung 1 true while X0 remains ON. M0 and Y0 stay ON.</li>
+  <li><strong>Press STOP:</strong> X0 goes OFF. Rung 1 goes false, M0 drops, and rung 2 commands Y0 OFF. If START is now released, restoring X0 alone does not recreate the hold in this example.</li>
+</ol>
+<p>This is the logic sequence, not a timing guarantee at the terminals. Project conditions, input/output updates and the connected machine determine what happens on the equipment. The diagram is not a restart-prevention or safety design.</p>
         </section>
 
         <section class="section-card" id="hardwired-vs-plc">
           <h2>5. Relay wiring and PLC ladder logic use the same idea</h2>
-          <p class="section-intro-line">Different hardware, same control logic.</p>
-
-          <p>
-            A self-holding circuit can be built with physical relays, or it can be written as PLC ladder logic. The hardware may be different, but the logic pattern is very similar.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Viewpoint</th>
-                  <th>Hardwired relay circuit</th>
-                  <th>PLC ladder logic</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Holding path</td>
-                  <td>Made with an auxiliary relay contact.</td>
-                  <td>Made with a contact instruction linked to an output or internal bit.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Output</td>
-                  <td>Relay coil, magnetic contactor coil, or lamp circuit.</td>
-                  <td>Output coil, internal relay, or control bit in the program.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Troubleshooting</td>
-                  <td>Check wiring, contact state, coil voltage, and terminal connections.</td>
-                  <td>Check input status, device state, duplicate coils, interlocks, and reset logic.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character"></div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Senior</span><br>If you already understand relay contacts and coils, PLC ladder logic becomes much easier. You can still read it as a path made of <strong>contacts</strong> and <strong>coils</strong>.</p>
-              </div>
-            </div>
-          </div>
+          <p class="section-intro-line"><strong>On paper, both hold around START. In practice, a wired contact and a PLC bit are different evidence.</strong> First identify which one the current drawing or record is showing.</p>
+<figure class="article-figure" data-no-amazon-link><div class="article-figure-inner"><img src="../../assets/images/self-hold-circuit-en/self-hold-circuit-wired-vs-bit-b04-v2.svg" alt="A hardwired circuit holds through the relay’s own NO auxiliary contact. In the PLC example the physical NC STOP opens when pressed, turning X0 off; the ladder tests X0 for ON." width="680" height="516" loading="lazy" decoding="async"></div><figcaption>Two different things can be called a “contact”: the switch in the panel, and the condition evaluated in the program. They are not interchangeable.</figcaption></figure>
+<div class="check-grid">
+  <div class="check-item check-item--important"><h3>Hardwired: read the actual path</h3><p>A relay’s NO auxiliary contact closes with the relay and forms a path around the momentary START contact. The physical NC STOP sits upstream of both paths; opening it removes the coil’s holding path. Start with the approved wiring drawing and the identified auxiliary contact, not a software bit.</p></div>
+  <div class="check-item check-item--field"><h3>PLC: read the input state</h3><p>In Mitsubishi’s example, the physical NC STOP is closed when released, so X0 is ON. Pressing STOP opens it and X0 goes OFF. The ladder therefore uses an <strong>ON test</strong> on X0. Do not swap the instruction just because the pushbutton is marked NC. Confirm the actual input assignment and the intended state.</p></div>
+</div>
+<p>See <a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d69701/jy997d69701a.pdf#page=199">Mitsubishi MELSEC iQ-F English Basic Course, section 14.2.4: physical stop contact and PLC holding example</a>, and <a href="https://www.se.com/us/en/faqs/FA117145/">Schneider Electric’s normally open holding auxiliary-contact FAQ</a>. Our two-rung diagram isolates the principle; it is not the manufacturer’s complete sequence.</p>
         </section>
 
         <section class="section-card" id="troubleshooting">
           <h2>6. What to check when the circuit does not stay on</h2>
-          <p class="section-intro-line">If it only stays on while you keep pressing START, think “holding path” first.</p>
-
-          <p>
-            If the circuit turns on only while the start button is pressed, the holding path is probably not being completed. The cause may be wiring, device assignment, ladder logic, or another condition that is opening the rung.
-          </p>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>1. Is the holding contact linked to the correct output?</h3>
-              <p>The holding contact should follow the same output coil or control bit that you expect to hold. If the wrong device is used, the circuit will not latch.</p>
-            </div>
-
-            <div class="check-item">
-              <h3>2. Is the holding contact placed in parallel with START?</h3>
-              <p>If the holding contact is placed in the wrong series position, it may not create a bypass path around the start pushbutton.</p>
-            </div>
-
-            <div class="check-item check-item--warning">
-              <h3>3. Is the STOP contact logic correct?</h3>
-              <p>A normally closed stop contact is a common source of confusion. Check the actual input state and the ladder instruction state, not just the button name.</p>
-            </div>
-
-            <div class="check-item check-item--field">
-              <h3>4. Is another interlock opening the rung?</h3>
-              <p>Overload contacts, safety-related conditions, limit switches, permissive signals, and alarm bits may all prevent the output from staying on.</p>
-            </div>
-
-            <div class="check-item">
-              <h3>5. Is the same output being reset somewhere else?</h3>
-              <p>In PLC programs, another rung, reset instruction, function block, or sequence step may turn the same output off.</p>
-            </div>
-
-            <div class="check-item">
-              <h3>6. Are you watching the live status?</h3>
-              <p>During troubleshooting, monitor the actual input and output states. A drawing alone may not show a broken wire, failed contact, or unexpected field condition.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/self-hold-circuit-en/why-self-holding-circuit-does-not-stay-on.png" alt="Troubleshooting a self-holding circuit" loading="lazy">
-            </div>
-            <figcaption>
-              For beginners, this troubleshooting order works well: <strong>start with the holding contact</strong>, then check stop logic, interlocks, and anything else that may open the rung.
-            </figcaption>
-          </figure>
-
-          <div class="field-highlight">
-            <h3>Field-friendly way to read it</h3>
-            <p>
-              Do not start by memorizing symbols. Follow the path: <strong>stop condition closed</strong> → <strong>start or holding path closed</strong> → <strong>output coil energized</strong>. If one part of that path is open, the circuit will not stay on.
-            </p>
-          </div>
+          <p class="section-intro-line"><strong>If it drops when START is released, find the first state that changed.</strong> Use an approved drawing and an existing read-only record. Keep the START request, stop/permissive, M0, Y0 and equipment feedback separate. Do not recreate the fault, force a bit or change logic to gather a reading.</p>
+<figure class="article-figure" data-no-amazon-link><div class="article-figure-inner"><img src="../../assets/images/self-hold-circuit-en/self-hold-circuit-release-decision-b04-v2.svg" alt="Three decisions after START release: a stop or permissive drops first; M0 drops with the stop path healthy; or M0 stays on. Follow the first change before concluding a cause." width="680" height="528" loading="lazy" decoding="async"></div><figcaption>If the record misses the moment of release or does not show which condition fell first, mark the cause unconfirmed and hand off the record.</figcaption></figure>
+<div class="check-grid">
+ <div class="check-item check-item--warning"><h3>Stop or permissive dropped first</h3><p>Follow the recorded stop, overload, limit or other permissive in the site’s approved fault procedure. A lost condition is not a reason to bypass it.</p></div>
+ <div class="check-item check-item--important"><h3>M0 dropped while X0 stayed ON</h3><p>Check whether the branch across START reads the same M0 that rung 1 writes. If it does, use the approved program to look for an additional condition or another write to M0. A sampled record can miss a brief change; do not declare a failed contact from that alone.</p></div>
+ <div class="check-item check-item--field"><h3>M0 held but the equipment stopped</h3><p>If Y0’s recorded command went OFF, follow the conditions on the output rung. If Y0 stayed ON, the holding logic alone does not explain the stop. Compare recorded feedback and status, and hand off the downstream checks to qualified personnel. An ON command does not prove a powered terminal or movement.</p></div>
+</div>
+<p>In the field, I monitor the ladder and trace the conditions to see which one drops out. I use what I see as a clue, not proof of the cause; read-only observation does not authorize restarting the equipment or changing its program.</p>
+<p>Schneider Electric documents a <a href="https://www.se.com/us/en/faqs/FA337423/">model-specific soft-starter case that stops on button release</a>. Use it as a reminder to distinguish a momentary command from a maintained request, not as a diagnosis or wiring prescription for other equipment.</p>
         </section>
 
         <section class="section-card" id="safety-notes">

@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/pilot-lamp-basic.html',
+    '/en/articles/push-button-switch-basic.html',
+    '/en/articles/selector-switch-basic.html',
+    '/en/articles/self-hold-circuit.html',
+    '/en/articles/terminal-block-jumper-basic.html',
     '/en/articles/electromagnetic-contactor-vs-switch.html',
     '/en/articles/relay-basic.html',
     '/en/articles/relay-socket-basic.html',

@@ -1316,3 +1316,14 @@
 - [relay-socket-basic](../en/articles/relay-socket-basic.html)
 - [thermal-relay-basic](../en/articles/thermal-relay-basic.html)
 - [timer-relay-basic](../en/articles/timer-relay-basic.html)
+
+## 2026-12-04 — 英語記事刷新 第4弾（5本）の本番公開
+
+- [PR #2129](https://github.com/Syasu-pixel/my-site/pull/2129) の公開コミット `b4511c177a9e3f1a42b581d248809a992c4fd8e9` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47344356930) が2026-12-04 22:36（JST）に配信成功。以下5本の本番ページ、canonical、OGP・本文の画像27点、コメント欄の読み込み先、投票欄を確認。
+- [IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47344356906) の対象5 URLの自動通知は成功。第4弾のGoogle Search Console手動申請は行っていない。検索結果への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [pilot-lamp-basic](../en/articles/pilot-lamp-basic.html)
+- [push-button-switch-basic](../en/articles/push-button-switch-basic.html)
+- [selector-switch-basic](../en/articles/selector-switch-basic.html)
+- [self-hold-circuit](../en/articles/self-hold-circuit.html)
+- [terminal-block-jumper-basic](../en/articles/terminal-block-jumper-basic.html)

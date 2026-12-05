@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/air-cylinder-basic.html',
+    '/en/articles/air-filter-regulator-lubricator-basic.html',
+    '/en/articles/air-valve-basic.html',
+    '/en/articles/speed-controller-basic.html',
+    '/en/articles/vacuum-ejector-basic.html',
     '/en/articles/circuit-protector-basic.html',
     '/en/articles/control-transformer-basic.html',
     '/en/articles/current-transformer-basic.html',

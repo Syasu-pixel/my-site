@@ -382,6 +382,18 @@
 | [docs/comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md](../comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md) — 信号が戻っても、なぜ残る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/bandsaw-yonkoma-01.md](../comic-scripts/bandsaw-yonkoma-01.md) — 替刃は、山数だけで選べる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/cable-cutter-yonkoma-01.md](../comic-scripts/cable-cutter-yonkoma-01.md) — 口に入れば、切っていい？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md](../comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md) — まず、どこが止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-label-basic-yonkoma-01.md](../comic-scripts/control-panel-label-basic-yonkoma-01.md) — ラベルは読める。でもどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md](../comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md) — 消える前に、信号が戻ったら？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/noise-filter-basic-yonkoma-01.md](../comic-scripts/noise-filter-basic-yonkoma-01.md) — フィルタで全部止まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/reset-circuit-basic-yonkoma-01.md](../comic-scripts/reset-circuit-basic-yonkoma-01.md) — リセットしたら、再始動？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-light-basic-yonkoma-01.md](../comic-scripts/control-panel-light-basic-yonkoma-01.md) — 点いてるのに、読めない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/delayed-start-circuit-basic-yonkoma-01.md](../comic-scripts/delayed-start-circuit-basic-yonkoma-01.md) — あと1秒で点く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/got-touch-panel-basic-yonkoma-01.md](../comic-scripts/got-touch-panel-basic-yonkoma-01.md) — 画面の数字、止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-reading-yonkoma-01.md](../comic-scripts/ladder-reading-yonkoma-01.md) — 枝が通っても、なぜOFF？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ratchet-wrench-yonkoma-01.md](../comic-scripts/ratchet-wrench-yonkoma-01.md) — 入るのに、振れない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md](../comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md) — 閉まった＝ロックした？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md](../comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md) — 圧着工具、どう選ぶ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

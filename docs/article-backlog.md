@@ -349,3 +349,11 @@
 - 四コマ追従 — articles/temperature-sensor-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/temperature-sensor-basic-yonkoma-01.md。
 - 四コマ追従 — articles/control-panel-outlet-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-outlet-basic-yonkoma-01.md。
 - 四コマ追従 — articles/wire-number-marker-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/wire-number-marker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/alarm-hold-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/bandsaw.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/bandsaw-yonkoma-01.md。
+- 四コマ追従 — articles/cable-cutter.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/cable-cutter-yonkoma-01.md。
+
+- 四コマ追従 — articles/air-pneumatic-troubleshooting-guide.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-label-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-label-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-timer-ton-toff-retentive.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md。

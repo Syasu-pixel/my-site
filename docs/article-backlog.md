@@ -367,3 +367,9 @@
 - 四コマ追従 — articles/ratchet-wrench.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ratchet-wrench-yonkoma-01.md。
 - 四コマ追従 — articles/safety-door-switch-interlock-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md。
 - 四コマ追従 — articles/crimping-hydraulic-vs-electric.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md。
+
+- 四コマ追従 — articles/driver.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/driver-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-monitor-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-monitor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-comparison-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-mul-div-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/safety-relay-control-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md。

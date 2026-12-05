@@ -394,6 +394,11 @@
 | [docs/comic-scripts/ratchet-wrench-yonkoma-01.md](../comic-scripts/ratchet-wrench-yonkoma-01.md) — 入るのに、振れない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md](../comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md) — 閉まった＝ロックした？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md](../comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md) — 圧着工具、どう選ぶ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/driver-yonkoma-01.md](../comic-scripts/driver-yonkoma-01.md) — 100 mmは、どこの長さ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-monitor-basic-yonkoma-01.md](../comic-scripts/gx-works3-monitor-basic-yonkoma-01.md) — 10がAに。値も変わった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md) — 100ちょうどで、ON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md) — 割り算の余り、どこに入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md](../comic-scripts/safety-relay-control-basic-yonkoma-01.md) — 入力がそろえば、出力も戻る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

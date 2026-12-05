@@ -1349,3 +1349,14 @@
 - [interlock-basic](../en/articles/interlock-basic.html)
 - [pressure-switch-basic](../en/articles/pressure-switch-basic.html)
 - [star-delta-start-basic](../en/articles/star-delta-start-basic.html)
+
+## 2026-12-05 — 英語記事刷新 第7弾（5本）の本番公開
+
+- [PR #2137](https://github.com/Syasu-pixel/my-site/pull/2137) の公開コミット `d613e30ba870fb60b047b70a5450b6220c1666ca` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47456760293) が2026-12-05 09:52:02（JST）に配信成功。以下5本の本番ページ、canonical、Hero・OGP・本文の画像34点、コメント欄の読み込み先、投票欄を確認。
+- [IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47456760367) の対象5 URLの自動通知は HTTP 200 で受理。第7弾のGoogle Search Console手動申請は行っていない。検索結果への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [circuit-protector-basic](../en/articles/circuit-protector-basic.html)
+- [control-transformer-basic](../en/articles/control-transformer-basic.html)
+- [current-transformer-basic](../en/articles/current-transformer-basic.html)
+- [earth-leakage-breaker-basic](../en/articles/earth-leakage-breaker-basic.html)
+- [no-fuse-breaker-basic](../en/articles/no-fuse-breaker-basic.html)

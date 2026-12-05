@@ -357,3 +357,13 @@
 - 四コマ追従 — articles/air-pneumatic-troubleshooting-guide.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md。
 - 四コマ追従 — articles/control-panel-label-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-label-basic-yonkoma-01.md。
 - 四コマ追従 — articles/gxw3-timer-ton-toff-retentive.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md。
+
+- 四コマ追従 — articles/noise-filter-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/noise-filter-basic-yonkoma-01.md。
+- 四コマ追従 — articles/reset-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/reset-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-light-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-light-basic-yonkoma-01.md。
+- 四コマ追従 — articles/delayed-start-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/delayed-start-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/got-touch-panel-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/got-touch-panel-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-reading.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-reading-yonkoma-01.md。
+- 四コマ追従 — articles/ratchet-wrench.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ratchet-wrench-yonkoma-01.md。
+- 四コマ追従 — articles/safety-door-switch-interlock-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md。
+- 四コマ追従 — articles/crimping-hydraulic-vs-electric.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md。

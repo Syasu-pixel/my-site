@@ -340,3 +340,12 @@
 - 四コマ追従 — articles/air-filter-regulator-lubricator-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md。
 - 四コマ追従 — articles/buzzer-circuit-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/buzzer-circuit-basic-yonkoma-01.md。
 - 四コマ追従 — articles/current-transformer-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/current-transformer-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/upper-lower-limit-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pressure-gauge-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pressure-gauge-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pressure-switch-vs-gauge-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-cross-reference-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md。
+- 四コマ追従 — articles/electrician-knife.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/electrician-knife-yonkoma-01.md。
+- 四コマ追従 — articles/temperature-sensor-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/temperature-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-outlet-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-outlet-basic-yonkoma-01.md。
+- 四コマ追従 — articles/wire-number-marker-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/wire-number-marker-basic-yonkoma-01.md。

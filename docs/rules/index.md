@@ -382,6 +382,9 @@
 | [docs/comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md](../comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md) — 信号が戻っても、なぜ残る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/bandsaw-yonkoma-01.md](../comic-scripts/bandsaw-yonkoma-01.md) — 替刃は、山数だけで選べる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/cable-cutter-yonkoma-01.md](../comic-scripts/cable-cutter-yonkoma-01.md) — 口に入れば、切っていい？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md](../comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md) — まず、どこが止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-label-basic-yonkoma-01.md](../comic-scripts/control-panel-label-basic-yonkoma-01.md) — ラベルは読める。でもどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md](../comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md) — 消える前に、信号が戻ったら？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

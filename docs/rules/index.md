@@ -371,6 +371,14 @@
 | [docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md](../comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md) — 止まってる時は正常なのに？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/buzzer-circuit-basic-yonkoma-01.md](../comic-scripts/buzzer-circuit-basic-yonkoma-01.md) — 指令はON、でも無音？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/current-transformer-basic-yonkoma-01.md](../comic-scripts/current-transformer-basic-yonkoma-01.md) — 100/5 Aって、いつも5 A？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md](../comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md) — 上限に来たら、下に戻る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pressure-gauge-basic-yonkoma-01.md](../comic-scripts/pressure-gauge-basic-yonkoma-01.md) — 止まってるときだけでいい？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md](../comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md) — 数字と合図は同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md](../comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md) — どこで使ってる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/electrician-knife-yonkoma-01.md](../comic-scripts/electrician-knife-yonkoma-01.md) — どっちの被覆？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/temperature-sensor-basic-yonkoma-01.md](../comic-scripts/temperature-sensor-basic-yonkoma-01.md) — 同じ温度なら、同じ入力？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-outlet-basic-yonkoma-01.md](../comic-scripts/control-panel-outlet-basic-yonkoma-01.md) — 機械が止まれば、電源も切れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/wire-number-marker-basic-yonkoma-01.md](../comic-scripts/wire-number-marker-basic-yonkoma-01.md) — 同じ線番なら、同じ回路？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

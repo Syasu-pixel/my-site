@@ -391,3 +391,9 @@
 - 四コマ追従 — articles/ladder-and-or-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md。
 - 四コマ追従 — articles/lamp-indicator-circuit-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md。
 - 四コマ追従 — articles/pliers.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pliers-yonkoma-01.md。
+
+- 四コマ追従 — articles/single-phase-three-phase-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/single-phase-three-phase-basic-yonkoma-01.md。
+- 四コマ追従 — articles/voltage-current-resistance-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/voltage-current-resistance-basic-yonkoma-01.md。
+- 四コマ追従 — articles/din-rail-cutter.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/din-rail-cutter-yonkoma-01.md。
+- 四コマ追従 — articles/sequence-diagram-reading-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-out-set-rst-coil-usage.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md。

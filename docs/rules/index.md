@@ -414,6 +414,11 @@
 | [docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md](../comic-scripts/ladder-and-or-basic-yonkoma-01.md) — OR、両方でも成立？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md](../comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md) — 「運転」が点いたら、動いてる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/pliers-yonkoma-01.md](../comic-scripts/pliers-yonkoma-01.md) — ネジ頭、見えればつかめる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/single-phase-three-phase-basic-yonkoma-01.md](../comic-scripts/single-phase-three-phase-basic-yonkoma-01.md) — 三相の山は同時？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/voltage-current-resistance-basic-yonkoma-01.md](../comic-scripts/voltage-current-resistance-basic-yonkoma-01.md) — 同じ24 V、電流も同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/din-rail-cutter-yonkoma-01.md](../comic-scripts/din-rail-cutter-yonkoma-01.md) — 同じ35 mmなら、刃も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md](../comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md) — この接点、どのページ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md](../comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md) — 条件が切れたら、どっちもOFF？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

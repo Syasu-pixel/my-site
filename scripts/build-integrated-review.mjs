@@ -14,13 +14,14 @@ const targets=config.targets||config.representatives;
 const englishFeedback=new Set(config.englishRefreshB01);
 const approvedB08Feedback=new Set(["en/articles/air-cylinder-basic.html","en/articles/air-filter-regulator-lubricator-basic.html","en/articles/air-valve-basic.html","en/articles/speed-controller-basic.html","en/articles/vacuum-ejector-basic.html"]);
 const approvedB09Feedback=new Set(["en/articles/air-regulator-basic.html","en/articles/air-tube-fitting-basic.html","en/articles/pneumatic-silencer-basic.html","en/articles/solenoid-valve-manual-override-basic.html","en/articles/vacuum-switch-basic.html"]);
+const approvedB10Feedback=new Set(["en/articles/analog-output-basic.html","en/articles/float-switch-basic.html","en/articles/flow-switch-basic.html","en/articles/pressure-switch-vs-gauge-basic.html","en/articles/temperature-sensor-basic.html"]);
 const approvedB07Feedback=new Set(["en/articles/circuit-protector-basic.html","en/articles/control-transformer-basic.html","en/articles/current-transformer-basic.html","en/articles/earth-leakage-breaker-basic.html","en/articles/no-fuse-breaker-basic.html"]);
 const approvedB06Feedback=new Set(["en/articles/control-panel-cooling-fan-basic.html","en/articles/encoder-basic.html","en/articles/interlock-basic.html","en/articles/pressure-switch-basic.html","en/articles/star-delta-start-basic.html"]);
 const approvedB05Feedback=new Set(["en/articles/forward-reverse-circuit-basic.html","en/articles/gxw3-timer-ton-toff-retentive.html","en/articles/pressure-gauge-basic.html","en/articles/reed-switch-basic.html","en/articles/signal-tower-light-basic.html"]);
 const approvedB04Feedback=new Set(["en/articles/pilot-lamp-basic.html", "en/articles/push-button-switch-basic.html", "en/articles/selector-switch-basic.html", "en/articles/self-hold-circuit.html", "en/articles/terminal-block-jumper-basic.html"]);
 const approvedB03Feedback=new Set(["en/articles/electromagnetic-contactor-vs-switch.html","en/articles/relay-basic.html","en/articles/relay-socket-basic.html","en/articles/thermal-relay-basic.html","en/articles/timer-relay-basic.html"]);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
-if(englishFeedback.size!==45||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
+if(englishFeedback.size!==50||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -73,6 +74,7 @@ assert(approvedB06Feedback.size===5&&[...approvedB06Feedback].every(path=>englis
 assert(approvedB07Feedback.size===5&&[...approvedB07Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)),'Invalid approved B07 feedback routes');
 assert(approvedB08Feedback.size===5&&[...approvedB08Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)),'Invalid approved B08 feedback routes');
 assert(approvedB09Feedback.size===5&&[...approvedB09Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)),'Invalid approved B09 feedback routes');
+assert(approvedB10Feedback.size===5&&[...approvedB10Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)&&!approvedB09Feedback.has(path)),'Invalid approved B10 feedback routes');
 const publicEnglishCommentRelease=makeCommentRelease(publicEnglishScope,englishCommentPath);
 
 const assetPrefix='/assets/article-comments/';
@@ -120,7 +122,7 @@ for(const result of rendered){
   html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(hasFeedback(path)?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
   if((html.match(/id="articleFeedbackCard"/g)||[]).length!==Number(hasFeedback(path)))throw Error('Feedback count outside approved scope: '+path);
   if(englishFeedback.has(path)){
-    const cacheKey=approvedB09Feedback.has(path)?'20261206-en9':approvedB08Feedback.has(path)?'20261204-en8':approvedB07Feedback.has(path)?'20261204-en7':approvedB06Feedback.has(path)?'20261204-en6':approvedB05Feedback.has(path)?'20261204-en5':approvedB04Feedback.has(path)?'20261204-en4':approvedB03Feedback.has(path)?'20261203-en3':'20261203-en1';
+    const cacheKey=approvedB10Feedback.has(path)?'20261206-en10':approvedB09Feedback.has(path)?'20261206-en9':approvedB08Feedback.has(path)?'20261204-en8':approvedB07Feedback.has(path)?'20261204-en7':approvedB06Feedback.has(path)?'20261204-en6':approvedB05Feedback.has(path)?'20261204-en5':approvedB04Feedback.has(path)?'20261204-en4':approvedB03Feedback.has(path)?'20261203-en3':'20261203-en1';
     html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v='+cacheKey+'" defer data-integration-added="english-feedback"></script></body>');
   }
   // The paired evidence isolates only the hero renderer; apply the same independent

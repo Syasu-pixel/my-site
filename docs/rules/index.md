@@ -399,6 +399,11 @@
 | [docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md) — 100ちょうどで、ON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md) — 割り算の余り、どこに入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md](../comic-scripts/safety-relay-control-basic-yonkoma-01.md) — 入力がそろえば、出力も戻る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md](../comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md) — 手動で動いた。電気も正常？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md) — MOVとMOVP、いつコピー？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/charging-tools-accessories-yonkoma-01.md](../comic-scripts/charging-tools-accessories-yonkoma-01.md) — 充電できれば、工具にも？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-work-platform-yonkoma-01.md](../comic-scripts/ladder-work-platform-yonkoma-01.md) — 天板の高さまで、立てる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-breaker-basic-yonkoma-01.md](../comic-scripts/air-breaker-basic-yonkoma-01.md) — エアブレーカーの「エア」って？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

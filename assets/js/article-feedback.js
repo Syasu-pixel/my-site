@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/air-regulator-basic.html',
+    '/en/articles/air-tube-fitting-basic.html',
+    '/en/articles/pneumatic-silencer-basic.html',
+    '/en/articles/solenoid-valve-manual-override-basic.html',
+    '/en/articles/vacuum-switch-basic.html',
     '/en/articles/air-cylinder-basic.html',
     '/en/articles/air-filter-regulator-lubricator-basic.html',
     '/en/articles/air-valve-basic.html',

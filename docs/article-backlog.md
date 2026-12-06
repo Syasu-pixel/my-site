@@ -373,3 +373,9 @@
 - 四コマ追従 — articles/gxw3-comparison-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md。
 - 四コマ追従 — articles/gxw3-mul-div-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md。
 - 四コマ追従 — articles/safety-relay-control-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/solenoid-valve-manual-override-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-mov-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/charging-tools-accessories.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/charging-tools-accessories-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-work-platform.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-work-platform-yonkoma-01.md。
+- 四コマ追従 — articles/air-breaker-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-breaker-basic-yonkoma-01.md。

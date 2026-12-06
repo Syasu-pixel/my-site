@@ -404,6 +404,11 @@
 | [docs/comic-scripts/charging-tools-accessories-yonkoma-01.md](../comic-scripts/charging-tools-accessories-yonkoma-01.md) — 充電できれば、工具にも？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/ladder-work-platform-yonkoma-01.md](../comic-scripts/ladder-work-platform-yonkoma-01.md) — 天板の高さまで、立てる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/air-breaker-basic-yonkoma-01.md](../comic-scripts/air-breaker-basic-yonkoma-01.md) — エアブレーカーの「エア」って？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md) — どのランプが、いつ変わった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-tc-device-basic-yonkoma-01.md](../comic-scripts/plc-tc-device-basic-yonkoma-01.md) — K20なら、20秒？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ac-dc-basic-yonkoma-01.md](../comic-scripts/ac-dc-basic-yonkoma-01.md) — 電圧が揺れたら、交流？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md](../comic-scripts/electrical-drawing-basic-yonkoma-01.md) — 図の右にあるから、盤でも右？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md](../comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md) — モニタの「100」は、何の100？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

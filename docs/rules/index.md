@@ -409,6 +409,11 @@
 | [docs/comic-scripts/ac-dc-basic-yonkoma-01.md](../comic-scripts/ac-dc-basic-yonkoma-01.md) — 電圧が揺れたら、交流？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md](../comic-scripts/electrical-drawing-basic-yonkoma-01.md) — 図の右にあるから、盤でも右？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md](../comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md) — モニタの「100」は、何の100？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md) — 残数は0で止まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/hydraulic-punch-yonkoma-01.md](../comic-scripts/hydraulic-punch-yonkoma-01.md) — この穴、どっちの寸法？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md](../comic-scripts/ladder-and-or-basic-yonkoma-01.md) — OR、両方でも成立？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md](../comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md) — 「運転」が点いたら、動いてる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pliers-yonkoma-01.md](../comic-scripts/pliers-yonkoma-01.md) — ネジ頭、見えればつかめる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

@@ -385,3 +385,9 @@
 - 四コマ追従 — articles/ac-dc-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ac-dc-basic-yonkoma-01.md。
 - 四コマ追従 — articles/electrical-drawing-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md。
 - 四コマ追従 — articles/gx-works3-device-monitor-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/gxw3-add-sub-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/hydraulic-punch.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/hydraulic-punch-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-and-or-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md。
+- 四コマ追従 — articles/lamp-indicator-circuit-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pliers.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pliers-yonkoma-01.md。

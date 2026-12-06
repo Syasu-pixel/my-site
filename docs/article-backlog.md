@@ -379,3 +379,9 @@
 - 四コマ追従 — articles/charging-tools-accessories.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/charging-tools-accessories-yonkoma-01.md。
 - 四コマ追従 — articles/ladder-work-platform.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-work-platform-yonkoma-01.md。
 - 四コマ追従 — articles/air-breaker-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-breaker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/plc-error-lamp-troubleshooting-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-tc-device-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-tc-device-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ac-dc-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ac-dc-basic-yonkoma-01.md。
+- 四コマ追従 — articles/electrical-drawing-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-device-monitor-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md。

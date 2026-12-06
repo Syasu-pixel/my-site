@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/analog-output-basic.html',
+    '/en/articles/float-switch-basic.html',
+    '/en/articles/flow-switch-basic.html',
+    '/en/articles/pressure-switch-vs-gauge-basic.html',
+    '/en/articles/temperature-sensor-basic.html',
     '/en/articles/air-regulator-basic.html',
     '/en/articles/air-tube-fitting-basic.html',
     '/en/articles/pneumatic-silencer-basic.html',

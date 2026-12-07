@@ -1,5 +1,10 @@
 (() => {
   const englishFeedbackPaths = new Set([
+    '/en/articles/din-rail-basic.html',
+    '/en/articles/power-signal-wiring-separation-basic.html',
+    '/en/articles/terminal-block-basic.html',
+    '/en/articles/wire-number-marker-basic.html',
+    '/en/articles/wiring-duct-basic.html',
     '/en/articles/analog-output-basic.html',
     '/en/articles/float-switch-basic.html',
     '/en/articles/flow-switch-basic.html',

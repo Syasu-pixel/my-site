@@ -982,6 +982,35 @@ async function handleAdminRequest(request, env, origin, url) {
   if (!env.DB) return json({ ok:false, error:'Database is not configured' }, 503, origin);
   const admin = await verifyAdminAuthorization(request);
   if (!admin) return json({ ok:false, error:'Administrator access required' }, 401, origin);
+  // General inquiries use the existing admin permission and never run case sync or mutate intake records.
+  if (url.pathname === '/admin/inquiries' || url.pathname.startsWith('/admin/inquiries/')) {
+    const respond = (data, status = 200) => {
+      const response = json(data, status, origin);
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
+    };
+    if (origin !== PROD_ORIGIN) return respond({ ok:false, error:'Origin not allowed' }, 403);
+    if (request.method !== 'GET') return respond({ ok:false, error:'Method not allowed' }, 405);
+    if (url.pathname === '/admin/inquiries') {
+      const result = await env.DB.prepare("SELECT case_number,accepted_at,category FROM admin_cases WHERE source='general' ORDER BY accepted_at DESC,case_number DESC LIMIT 101").all();
+      const rows = result.results || [];
+      return respond({ ok:true, inquiries:rows.slice(0,100), hasMore:rows.length > 100 });
+    }
+    const id = /^\/admin\/inquiries\/(WEB-[0-9]{8}-[A-F0-9]{8})$/.exec(url.pathname)?.[1];
+    if (!id) return respond({ ok:false, error:'Inquiry not found' }, 404);
+    // The inbox can still display older receipts before the additive column exists.
+    const detailSql = "SELECT case_number,accepted_at,category,customer_name,customer_email,company,summary,";
+    const detailFilter = " FROM admin_cases WHERE case_number=?1 AND source='general' LIMIT 1";
+    let row;
+    try {
+      row = await env.DB.prepare(detailSql + "reply_wanted" + detailFilter).bind(id).first();
+    } catch (error) {
+      if (!/no such column:\s*(?:admin_cases\.)?reply_wanted\b/i.test(String(error?.message || error))) throw error;
+      row = await env.DB.prepare(detailSql + "NULL AS reply_wanted" + detailFilter).bind(id).first();
+    }
+    return row ? respond({ ok:true, inquiry:row, reply_enabled:false }) : respond({ ok:false, error:'Inquiry not found' }, 404);
+  }
+
   await ensureAdminCaseSchema(env.DB);
   await syncGxwCasesToAdmin(env.DB);
   await backfillAdminCaseDueDates(env.DB);

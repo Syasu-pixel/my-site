@@ -1360,3 +1360,14 @@
 - [current-transformer-basic](../en/articles/current-transformer-basic.html)
 - [earth-leakage-breaker-basic](../en/articles/earth-leakage-breaker-basic.html)
 - [no-fuse-breaker-basic](../en/articles/no-fuse-breaker-basic.html)
+
+## 2026-12-07 — 英語記事刷新 第11弾（5本）の本番公開
+
+- [PR #2155](https://github.com/Syasu-pixel/my-site/pull/2155) の公開コミット `c5c9d1da43754f85a51867cbd5494050a763e36b` は [GitHub Pages](https://github.com/Syasu-pixel/my-site/actions/runs/47831706096) で2026-12-07 22:38:56（JST）に配信成功。下記5本の本番表示、canonical、OGP参照、本文図17点の参照、メーカー参照欄13件、投票カードとコメント欄の表示を確認。動力線・信号線の交差図は青線が切れずオレンジ線の上を通る差し替え版を目視し、拡大表示も確認した。投票・コメントの試験送信はしていない。
+- サイト内検索と運用中のサイトマップを対象5本に更新。[IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/47831706063) は対象5 URLをHTTP 200で受理。第11弾のGoogle Search Console手動申請は未実施で、検索結果への反映は未確認。日本語記事の統合件数は変更しない。
+
+- [DIN Rail Basics](../en/articles/din-rail-basic.html)
+- [Terminal Block Basics](../en/articles/terminal-block-basic.html)
+- [Wire Numbers and Marker Tubes](../en/articles/wire-number-marker-basic.html)
+- [Wiring Duct Basics](../en/articles/wiring-duct-basic.html)
+- [Power and Signal Wiring](../en/articles/power-signal-wiring-separation-basic.html)

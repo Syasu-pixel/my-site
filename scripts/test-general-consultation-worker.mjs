@@ -7,7 +7,7 @@ const worker=mod.default;
 const originalFetch=globalThis.fetch;
 
 class FakeDB {
-  constructor(){this.rate=new Map();}
+  constructor(){this.rate=new Map();this.receipts=new Map();}
   prepare(sql){
     const db=this;
     return {
@@ -28,6 +28,14 @@ class FakeDB {
           const [cutoff]=this.args;
           for(const [key,row] of db.rate)if(row.window_start<cutoff)db.rate.delete(key);
           return {meta:{changes:0}};
+        }
+        if(/^CREATE (?:TABLE|INDEX) IF NOT EXISTS (?:admin_case|idx_admin_case)/.test(sql)||/^ALTER TABLE admin_cases ADD COLUMN (?:assignee_email|reply_wanted) /.test(sql))return {meta:{changes:0}};
+        if(sql.startsWith('INSERT INTO admin_case_events '))return {meta:{changes:1}};
+        if(sql.startsWith('INSERT OR IGNORE INTO admin_cases ')){
+          assert.match(sql,/reply_wanted/);
+          const id=this.args[0];
+          if(db.receipts.has(id))return {meta:{changes:0}};
+          db.receipts.set(id,this.args[9]);return {meta:{changes:1}};
         }
         throw new Error('Unexpected run SQL: '+sql);
       },
@@ -108,6 +116,7 @@ try{
   assert.equal(firstJson.ok,true);
   assert.match(firstJson.caseNumber,/^WEB-20260919-[A-F0-9]{8}$/);
   assert.equal(firstJson.ownerSent,true);
+  assert.equal(env.DB.receipts.get(firstJson.caseNumber),1);
   assert.equal(firstJson.confirmationSent,true);
   assert.equal(sent.length,2);
   assert.deepEqual(sent[0].payload.to,['owner@gmail.example']);
@@ -120,6 +129,11 @@ try{
   const secondJson=await second.json();
   assert.equal(second.status,200);
   assert.equal(secondJson.caseNumber,firstJson.caseNumber);
+  assert.equal(env.DB.receipts.size,1);
+  for(const [suffix,want,expected] of [['no',false,0],['legacy',undefined,null]]){
+    const res=await call({...baseBody,requestKey:'web_20260919_'+suffix+'-12345678901234567890',email:suffix+'@example.com',replyWanted:want});
+    assert.equal(res.status,200);assert.equal(env.DB.receipts.get((await res.json()).caseNumber),expected);
+  }
 
   const denied=await call(baseBody,'https://example.com');
   assert.equal(denied.status,403);

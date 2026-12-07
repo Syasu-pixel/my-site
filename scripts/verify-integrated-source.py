@@ -6,6 +6,18 @@ def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
 def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
+ # Normalize the exact inbox menu and loader. Restore every original byte before hashing below.
+ inbox_loader=b'<script type="module" src="./inquiries.mjs"></script>'
+ inbox_link='<a href="./inquiries.html">お問い合わせ受信</a>'.encode('utf-8')
+ if inbox_loader in source or inbox_link in source:
+  if source.count(inbox_loader)!=1 or source.count(inbox_link)!=2 or inbox_loader+b'</body>' not in source:
+   raise ValueError('Inquiry inbox menu or final loader missing or repeated: '+page)
+  source=source.replace(inbox_loader+b'</body>',b'</body>',1)
+  if page=='admin/cases.html':
+   source=source.replace(inbox_link,'<a class="active" href="./cases.html">案件管理</a>'.encode('utf-8'),1)
+   source=source.replace(inbox_link,'<a class="active" aria-current="page" href="./cases.html">案件管理</a>'.encode('utf-8'),1)
+  else:
+   source=source.replace(inbox_link,'<a href="./cases.html">案件管理</a>'.encode('utf-8'),2)
  # The sixth tab appears on both desktop and mobile.
  pages={'admin/index.html':'./','admin/cases.html':'./cases.html'}
  # PR #2118 adopted one versioned Comments badge loader, only after the health loader.

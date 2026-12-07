@@ -545,7 +545,7 @@ async function submitGeneralConsultation(request, env, origin) {
   const caseNumber = await createGeneralCaseNumber(requestKey);
   const acceptedAt = new Date().toISOString();
 
-  try { await upsertAdminCaseFromGeneral(env.DB, caseNumber, acceptedAt, data); } catch (error) { console.error('General consultation admin case sync failed', error); }
+  try { await upsertAdminCaseFromGeneral(env.DB, caseNumber, acceptedAt, data, typeof body.replyWanted === 'boolean' ? Number(body.replyWanted) : null); } catch (error) { console.error('General consultation admin case sync failed', error); }
 
   const adminPayload = {
     from: '電気と制御の実務メモ オンライン相談 <support@denkicontrol.com>',
@@ -997,7 +997,16 @@ async function handleAdminRequest(request, env, origin, url) {
     }
     const id = /^\/admin\/inquiries\/(WEB-[0-9]{8}-[A-F0-9]{8})$/.exec(url.pathname)?.[1];
     if (!id) return respond({ ok:false, error:'Inquiry not found' }, 404);
-    const row = await env.DB.prepare("SELECT case_number,accepted_at,category,customer_name,customer_email,company,summary FROM admin_cases WHERE case_number=?1 AND source='general' LIMIT 1").bind(id).first();
+    // The inbox can still display older receipts before the additive column exists.
+    const detailSql = "SELECT case_number,accepted_at,category,customer_name,customer_email,company,summary,";
+    const detailFilter = " FROM admin_cases WHERE case_number=?1 AND source='general' LIMIT 1";
+    let row;
+    try {
+      row = await env.DB.prepare(detailSql + "reply_wanted" + detailFilter).bind(id).first();
+    } catch (error) {
+      if (!/no such column:\s*(?:admin_cases\.)?reply_wanted\b/i.test(String(error?.message || error))) throw error;
+      row = await env.DB.prepare(detailSql + "NULL AS reply_wanted" + detailFilter).bind(id).first();
+    }
     return row ? respond({ ok:true, inquiry:row }) : respond({ ok:false, error:'Inquiry not found' }, 404);
   }
 
@@ -1128,6 +1137,13 @@ async function ensureAdminCaseSchema(db) {
     if (!message.includes('duplicate column')) throw error;
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_admin_cases_assignee_email ON admin_cases(assignee_email, status, updated_at DESC)").run();
+  try {
+    // Leave older inquiries unknown; never assume the sender asked for a reply.
+    await db.prepare("ALTER TABLE admin_cases ADD COLUMN reply_wanted INTEGER CHECK (reply_wanted IN (0,1))").run();
+  } catch (error) {
+    const message = String((error && error.message) || error || '').toLowerCase();
+    if (!message.includes('duplicate column')) throw error;
+  }
   adminSchemaReady = true;
 }
 
@@ -1150,11 +1166,11 @@ async function upsertAdminCaseFromGxw(db, row) {
   }
 }
 
-async function upsertAdminCaseFromGeneral(db, caseNumber, acceptedAt, data) {
+async function upsertAdminCaseFromGeneral(db, caseNumber, acceptedAt, data, replyWanted) {
   await ensureAdminCaseSchema(db);
   const subject = data.relatedUrl ? (data.category || 'オンライン相談') + ' / ' + data.relatedUrl : (data.category || 'オンライン相談');
   const dueDate = adminDueDateFromAcceptedAt(acceptedAt);
-  const result = await db.prepare("INSERT OR IGNORE INTO admin_cases (case_number,source,accepted_at,customer_name,customer_email,company,category,subject,summary,status,due_date,created_at,updated_at) VALUES (?1,'general',?2,?3,?4,?5,?6,?7,?8,'received',?9,?2,?2)").bind(caseNumber,acceptedAt,data.name||'',data.email||'',data.company||'',data.category||'オンライン相談',subject,data.message||'',dueDate||null).run();
+  const result = await db.prepare("INSERT OR IGNORE INTO admin_cases (case_number,source,accepted_at,customer_name,customer_email,company,category,subject,summary,status,due_date,created_at,updated_at,reply_wanted) VALUES (?1,'general',?2,?3,?4,?5,?6,?7,?8,'received',?9,?2,?2,?10)").bind(caseNumber,acceptedAt,data.name||'',data.email||'',data.company||'',data.category||'オンライン相談',subject,data.message||'',dueDate||null,replyWanted).run();
   if ((result.meta && result.meta.changes || 0) > 0) {
     await addAdminCaseEvent(db,caseNumber,'received','','received','オンライン相談を案件管理へ登録','system');
     if (dueDate) await addAdminCaseEvent(db,caseNumber,'due_date_auto_set','','','受付から2営業日後（日本の土日祝を除外）: '+dueDate,'system');

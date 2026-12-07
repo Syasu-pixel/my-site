@@ -5,6 +5,13 @@ const USER=/^[a-z0-9-]{1,90}$/i;
 const fmt=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'});
 const validRows=data=>data?.ok===true&&typeof data.hasMore==='boolean'&&Array.isArray(data.inquiries)&&data.inquiries.length<=100&&data.inquiries.every(r=>ID.test(r.case_number)&&Number.isFinite(Date.parse(r.accepted_at)))&&new Set(data.inquiries.map(r=>r.case_number)).size===data.inquiries.length;
 const date=value=>fmt.format(new Date(value));
+export function inquiryReplyHref(entry){
+ const to=typeof entry?.customer_email==='string'?entry.customer_email:'';
+ if(entry?.reply_wanted!==1||!ID.test(entry?.case_number??'')||to.length>254)return '';
+ const parts=to.split('@');
+ if(parts.length!==2||!/^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*$/.test(parts[0])||parts[0].length>64||!/^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/.test(parts[1]))return '';
+ return 'mailto:'+encodeURIComponent(parts[0])+'@'+parts[1]+'?subject='+encodeURIComponent('Re: ['+entry.case_number+']');
+}
 function el(tag,value,cls){
  const node=document.createElement(tag);
  if(value!=null)node.textContent=value;
@@ -94,7 +101,18 @@ export function mountInquiryAdmin(client,{fetcher=fetch}={}){
    for(const [label,value] of [['お名前',d.customer_name],['会社',d.company],['返信先',d.customer_email],['お問い合わせ内容',d.summary]]){
     dl.append(el('dt',label),el('dd',typeof value==='string'&&value?value:'—'));
    }
+   const replyChoice=d.reply_wanted===1?'希望する':d.reply_wanted===0?'返信不要':'未記録（受付通知メールで確認）';
+   dl.append(el('dt','返信希望'),el('dd',replyChoice));
    expanded.replaceChildren(dl);
+   const replyHref=inquiryReplyHref(d);
+   if(replyHref){
+    const reply=el('a','返信メールを作成','inquiry-reply');
+    reply.href=replyHref;
+    const note=el('p','メールアプリが開きます。差出人と宛先を確認してから送信してください。','muted');
+    expanded.append(reply,note);
+   }else if(d.reply_wanted===1){
+    expanded.append(el('p','このアドレスは自動入力できません。受付通知メールから返信先をご確認ください。','muted'));
+   }
    if(!read.has(id)){
     const confirm=el('button','確認済みにする');confirm.type='button';confirm.onclick=()=>mark(id);
     expanded.append(confirm);

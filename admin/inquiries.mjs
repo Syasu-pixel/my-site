@@ -97,6 +97,10 @@ export function mountInquiryAdmin(client,{fetcher=fetch}={}){
    const replyChoice=d.reply_wanted===1?'希望する':d.reply_wanted===0?'返信不要':'未記録（受付通知メールで確認）';
    dl.append(el('dt','返信希望'),el('dd',replyChoice));
    expanded.replaceChildren(dl);
+   if(!read.has(id)){
+    const confirm=el('button','確認済みにする');confirm.type='button';confirm.onclick=()=>mark(id);
+    expanded.append(confirm);
+   }
   }catch(e){
    if(current()){
     if(e.denied){clear();message('管理者のログインを確認してから更新してください。');}

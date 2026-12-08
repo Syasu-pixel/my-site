@@ -159,7 +159,11 @@ for item in inventory:
   # Keep the historical inventory immutable. For articles only, verify that
   # removing one exact footer-only profile link restores the recorded Git blob.
   if not article:
-   if page=='profile/index.html':
+   if page=='index.html' and (column_release:=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json')).get('japaneseColumnRelease')):
+    proof=column_release.get('reviewedTransition',{}).get('index.html',{})
+    if not re.fullmatch(r'Sentinel_[0-9a-f]+',column_release.get('approval','')) or digest(source_bytes.decode('utf-8'))!=proof.get('headSource'):
+     raise ValueError('Japanese column home source differs from the exact reviewed scope')
+   elif page=='profile/index.html':
     profile_source=source_bytes.decode('utf-8')
     alternates='<link rel="alternate" hreflang="ja" href="https://denkicontrol.com/profile/">\n<link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/profile/">\n'
     prior=profile_source.replace(alternates,'',1).encode('utf-8')

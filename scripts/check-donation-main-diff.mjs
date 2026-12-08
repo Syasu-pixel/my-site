@@ -14,6 +14,15 @@ const headManifest=JSON.parse(await file(headRoot,'.github/site-shells/additiona
 const basePaths=baseManifest.pages.map(x=>x.path);
 const headPaths=headManifest.pages.map(x=>x.path);
 const operatorPath='en/profile/index.html', japon='profile/index.html';
+const columnPaths=['columns/index.html','columns/electricity-from-power-plant.html','columns/japan-50hz-60hz-history.html','columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/watt-and-kwh.html','columns/power-outage-at-home.html'];
+const addingColumns=columnPaths.every(p=>!basePaths.includes(p)&&headPaths.includes(p));
+const columnRelease=headManifest.japaneseColumnRelease;
+if(addingColumns){
+  assert.deepEqual(columnRelease?.pages,columnPaths,'Unexpected column release scope');
+  assert.ok(/^Sentinel_[0-9a-f]+$/.test(columnRelease?.approval??''),'Missing column release authorization reference');
+  assert.deepEqual(Object.keys(columnRelease?.reviewedTransition??{}),['index.html',...columnPaths],'Exact homepage and seven-column proof required');
+}
+
 const addingOperator=!basePaths.includes(operatorPath)&&headPaths.includes(operatorPath);
 const englishWithOperator=headPaths.includes(operatorPath);
 const alternates='<link rel="alternate" hreflang="ja" href="https://denkicontrol.com/profile/">\n<link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/profile/">\n';
@@ -39,6 +48,10 @@ if(addingApprovedEnglishService){
   assert.ok(!reviewingEnglishCategories,'Operator profile must be separate from category refresh');
   assert.deepEqual(headPaths.filter(p=>p!==operatorPath),basePaths,'Only the English operator profile may be added');
   assert.equal(headPaths.length,basePaths.length+1,'Duplicate operator profile');
+}else if(addingColumns){
+  assert.ok(!reviewingEnglishCategories,'Japanese columns must be separate from English category refresh');
+  assert.deepEqual(headPaths.filter(p=>!columnPaths.includes(p)),basePaths,'Existing page inventory changed');
+  assert.equal(headPaths.length,basePaths.length+columnPaths.length,'Only the seven column pages may be added');
 }else{
   assert.deepEqual(headPaths,basePaths,'Page inventory must remain unchanged');
 }
@@ -70,6 +83,17 @@ const navigation=JSON.parse(await file(headRoot,'.github/site-shells/additional/
 assert.equal(navigation.version,1);
 let homes=0,categories=0,other=0,updatedServiceLinks=0,navigationChanges=0;
 for(const path of headPaths){
+  if(addingColumns&&columnPaths.includes(path)){
+    const proof=columnRelease.reviewedTransition[path];
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],[proof.headSource,proof.headGenerated],'Japanese column exact bytes differ: '+path);
+    const href=path==='columns/index.html'?'/columns/':'/'+path;
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com'+href+'">').length,2,'Missing/duplicate column canonical: '+path);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'Expected one shared column header: '+path);
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'Expected one shared column Instagram footer: '+path);
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/,'Unapproved controls or preview markup in generated columns');
+    continue;
+  }
   if(addingApprovedEnglishService&&scopedEnglish.includes(path)){
     const pair=englishRelease.reviewedTransition[path];
     const source=await file(headRoot,path);
@@ -136,7 +160,20 @@ for(const path of headPaths){
   }
   assert.equal(firstElement(after,'header'),firstElement(before,'header'),'Shared header changed: '+path);
   assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared footer changed: '+path);
-  if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
+  if(addingColumns&&path==='index.html'){
+    const proof=columnRelease.reviewedTransition[path];
+    assert.deepEqual([sha256(beforeSource),sha256(before)],[proof.baseSource,proof.baseGenerated],'Japanese home baseline differs');
+    assert.deepEqual([sha256(afterSource),sha256(after)],[proof.headSource,proof.headGenerated],'Japanese home differs from reviewed column placement');
+    const css='  <link rel="stylesheet" href="/assets/columns/column-discovery.css">\n';
+    const block=/<!-- columns-home-preview --><section[\s\S]*?<\/section>\n          /;
+    for(const [a,b] of [[afterSource,beforeSource],[after,before]]){
+      assert.match(a,block,'Missing Japanese home column shelf');
+      assert.equal(a.replace(block,'').replace(css,''),b,'Bytes changed beyond named column shelf and CSS');
+    }
+    assert.equal((after.match(/class="electric-card" href="\/columns\//g)||[]).length,3,'Home must feature exactly three columns');
+    assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
+    navigationChanges++;
+  }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
   }else if(beforeSource!==afterSource&&path===policyPath){
     assert.equal(sha256(beforeSource),policyBefore,'Policy baseline differs from reviewed source');

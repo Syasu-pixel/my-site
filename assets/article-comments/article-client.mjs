@@ -1,3 +1,4 @@
+import {isColumnCommentRelease} from './column-scope.mjs';
 const english=Object.freeze({
  "コメントの接続先を確認できません。": "The comment service address could not be verified.",
  "コメントの公開版を確認できません。": "The active version of the comment service could not be verified.",
@@ -31,7 +32,7 @@ export function commentApiBase(apiOrigin='', lang='ja') {
 export function makeArticleClient({path,apiOrigin='',releaseSha,fetcher=fetch,newId=()=>crypto.randomUUID()}){
  const lang=path?.startsWith('/en/')?'en':'ja';
  if(apiOrigin===COMMENT_API_ORIGIN&&!/^[a-f0-9]{64}$/.test(releaseSha??''))throw new Error(tr(lang,'コメントの公開版を確認できません。'));
- if(!/^\/(?:en\/)?articles\/[a-z0-9-]+\.html$/.test(path))throw new Error(tr(lang,'対象外の記事です。'));
+ if(!/^\/(?:en\/)?articles\/[a-z0-9-]+\.html$/.test(path)&&!(apiOrigin===COMMENT_API_ORIGIN&&isColumnCommentRelease(path,releaseSha)))throw new Error(tr(lang,'対象外の記事です。'));
  const base=commentApiBase(apiOrigin,lang);
  const url=name=>base+name+'?article='+encodeURIComponent(path)+(releaseSha?'&release='+releaseSha:'');
  async function request(name,body){

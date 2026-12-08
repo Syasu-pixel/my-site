@@ -5,7 +5,7 @@ const build=resolve(process.argv[2]||'../integration-build'),shardCount=Number(p
 if(!Number.isInteger(shardCount)||shardCount<1||!Number.isInteger(shardIndex)||shardIndex<0||shardIndex>=shardCount)throw Error('Invalid shard');
 const config=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
 let specs;try{specs=JSON.parse(await readFile('.github/article-components/sidebar/all-pages.json','utf8')).pages;}catch{specs=[...JSON.parse(await readFile('.github/article-components/sidebar/pages.json','utf8')).pages,...JSON.parse(await readFile('.github/article-components/sidebar/additional-pages.json','utf8')).pages];}
-const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishRefreshB01);
+const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishFeedbackRoutes);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const reviewScope=await loadIntegrationScope(config);
 const targets=reviewScope.targets.filter((p,i)=>i%shardCount===shardIndex);

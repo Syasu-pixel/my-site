@@ -35,7 +35,7 @@ for(const x of related)assert(x.content.includes(marker)&&x.content.replace(mark
 checks.push({component:'shared-related-card-grid',expected:targets.length,changed:related.length});
 await cp(resolve(endOriginal,'components/related.njk'),rp);
 const fp=resolve(endFixture,'components/feedback.njk');await writeFile(fp,(await readFile(fp,'utf8')).replaceAll('<section','<section'+marker));
-const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishRefreshB01);
+const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishFeedbackRoutes);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const feedback=await render(resolve(endFixture,'page.njk'),'integratedPages',data);let ja=0,en=0;
 for(const x of feedback){if(!hasFeedback(x.url.slice(1))){assert(x.content===bm.get(x.url),'Feedback propagated to English');en++;}else{assert(x.content.includes(marker)&&x.content.replace(marker,'')===bm.get(x.url),'Feedback edit changed unrelated content');ja++;}}

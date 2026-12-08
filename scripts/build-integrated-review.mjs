@@ -11,7 +11,8 @@ if(out===root||out.startsWith(root+sep)||root.startsWith(out+sep))throw Error('U
 await mkdir(out,{recursive:true});
 const config=JSON.parse(await readFile(resolve(pkg,'integration.json'),'utf8'));
 const targets=config.targets||config.representatives;
-const englishFeedback=new Set(config.englishRefreshB01);
+const englishFeedback=new Set(config.englishFeedbackRoutes);
+const historicalEnglishRefresh=new Set(config.englishRefreshB01);
 const approvedB08Feedback=new Set(["en/articles/air-cylinder-basic.html","en/articles/air-filter-regulator-lubricator-basic.html","en/articles/air-valve-basic.html","en/articles/speed-controller-basic.html","en/articles/vacuum-ejector-basic.html"]);
 const approvedB09Feedback=new Set(["en/articles/air-regulator-basic.html","en/articles/air-tube-fitting-basic.html","en/articles/pneumatic-silencer-basic.html","en/articles/solenoid-valve-manual-override-basic.html","en/articles/vacuum-switch-basic.html"]);
 const approvedB10Feedback=new Set(["en/articles/analog-output-basic.html","en/articles/float-switch-basic.html","en/articles/flow-switch-basic.html","en/articles/pressure-switch-vs-gauge-basic.html","en/articles/temperature-sensor-basic.html"]);
@@ -22,7 +23,8 @@ const approvedB05Feedback=new Set(["en/articles/forward-reverse-circuit-basic.ht
 const approvedB04Feedback=new Set(["en/articles/pilot-lamp-basic.html", "en/articles/push-button-switch-basic.html", "en/articles/selector-switch-basic.html", "en/articles/self-hold-circuit.html", "en/articles/terminal-block-jumper-basic.html"]);
 const approvedB03Feedback=new Set(["en/articles/electromagnetic-contactor-vs-switch.html","en/articles/relay-basic.html","en/articles/relay-socket-basic.html","en/articles/thermal-relay-basic.html","en/articles/timer-relay-basic.html"]);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
-if(englishFeedback.size!==55||[...englishFeedback].some(p=>!targets.includes(p)||!p.startsWith('en/articles/')))throw Error('Invalid approved English scope');
+if(englishFeedback.size!==config.englishFeedbackRoutes.length||[...englishFeedback].some(p=>!targets.includes(p)||!/^en\/articles\/[a-z0-9-]+\.html$/.test(p)))throw Error('Invalid approved English feedback scope');
+if(historicalEnglishRefresh.size!==55||[...historicalEnglishRefresh].some(p=>!englishFeedback.has(p)))throw Error('Historical English refresh scope changed');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});
@@ -68,16 +70,22 @@ const englishCommentRelease=makeCommentRelease(englishScope,englishCommentPath);
 const publicEnglishScope=JSON.parse(await readFile(resolve(pkg,'comment-english-public-scope.json'),'utf8'));
 const englishScopeSet=new Set(englishScope),publicEnglishScopeSet=new Set(publicEnglishScope);
 assert(Array.isArray(publicEnglishScope)&&publicEnglishScope.length===101&&publicEnglishScope.every(path=>!englishScopeSet.has(path)&&sitemapPaths.includes(path)&&registeredPaths.has(path)&&targets.includes(path)&&!offlinePaths.has(path)),'Invalid approved public English comment scope');
-assert([...approvedB03Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)),'Invalid approved B03 feedback routes');
-assert(approvedB04Feedback.size===5&&[...approvedB04Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B04 feedback routes');
-assert(approvedB05Feedback.size===5&&[...approvedB05Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB04Feedback.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B05 feedback routes');
-assert(approvedB06Feedback.size===5&&[...approvedB06Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB05Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B06 feedback routes');
-assert(approvedB07Feedback.size===5&&[...approvedB07Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)),'Invalid approved B07 feedback routes');
-assert(approvedB08Feedback.size===5&&[...approvedB08Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)),'Invalid approved B08 feedback routes');
-assert(approvedB09Feedback.size===5&&[...approvedB09Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)),'Invalid approved B09 feedback routes');
-assert(approvedB10Feedback.size===5&&[...approvedB10Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)&&!approvedB09Feedback.has(path)),'Invalid approved B10 feedback routes');
-assert(approvedB11Feedback.size===5&&[...approvedB11Feedback].every(path=>englishFeedback.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)&&!approvedB09Feedback.has(path)&&!approvedB10Feedback.has(path)),'Invalid approved B11 feedback routes');
+assert([...approvedB03Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)),'Invalid approved B03 feedback routes');
+assert(approvedB04Feedback.size===5&&[...approvedB04Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B04 feedback routes');
+assert(approvedB05Feedback.size===5&&[...approvedB05Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB04Feedback.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B05 feedback routes');
+assert(approvedB06Feedback.size===5&&[...approvedB06Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB05Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB03Feedback.has(path)),'Invalid approved B06 feedback routes');
+assert(approvedB07Feedback.size===5&&[...approvedB07Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)),'Invalid approved B07 feedback routes');
+assert(approvedB08Feedback.size===5&&[...approvedB08Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)),'Invalid approved B08 feedback routes');
+assert(approvedB09Feedback.size===5&&[...approvedB09Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)),'Invalid approved B09 feedback routes');
+assert(approvedB10Feedback.size===5&&[...approvedB10Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)&&!approvedB09Feedback.has(path)),'Invalid approved B10 feedback routes');
+assert(approvedB11Feedback.size===5&&[...approvedB11Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&!approvedB03Feedback.has(path)&&!approvedB04Feedback.has(path)&&!approvedB05Feedback.has(path)&&!approvedB06Feedback.has(path)&&!approvedB07Feedback.has(path)&&!approvedB08Feedback.has(path)&&!approvedB09Feedback.has(path)&&!approvedB10Feedback.has(path)),'Invalid approved B11 feedback routes');
 const publicEnglishCommentRelease=makeCommentRelease(publicEnglishScope,englishCommentPath);
+const publishedEnglish=sitemapPaths.filter(path=>englishCommentPath.test(path)).sort();
+assert(JSON.stringify([...englishFeedback].sort())===JSON.stringify(publishedEnglish),'English feedback must match public sitemap');
+assert([...englishFeedback].every(path=>englishScopeSet.has(path)||publicEnglishScopeSet.has(path)),'Missing public English comment coverage');
+const feedbackScript=await readFile(resolve(root,'assets/js/article-feedback.js'),'utf8');
+const feedbackRoutes=[...(feedbackScript.split('  const path =')[0]).matchAll(/'\/(en\/articles\/[a-z0-9-]+\.html)'/g)].map(m=>m[1]).sort();
+assert(JSON.stringify(feedbackRoutes)===JSON.stringify(publishedEnglish),'English browser voting routes differ from published registry');
 
 const assetPrefix='/assets/article-comments/';
 async function checkedCommentMarkup(language, release, entryOverride){
@@ -124,7 +132,7 @@ for(const result of rendered){
   html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/article-end-related.css">'+(hasFeedback(path)?'<link rel="stylesheet" href="/assets/css/article-end-feedback.css">':'')+'<link rel="stylesheet" href="/assets/css/article-integration-compat.css"></head>').replace('</body>','<script src="/assets/js/article-integration-compat.js" defer></script></body>');
   if((html.match(/id="articleFeedbackCard"/g)||[]).length!==Number(hasFeedback(path)))throw Error('Feedback count outside approved scope: '+path);
   if(englishFeedback.has(path)){
-    const cacheKey=approvedB11Feedback.has(path)?'20261207-en11':approvedB10Feedback.has(path)?'20261206-en10':approvedB09Feedback.has(path)?'20261206-en9':approvedB08Feedback.has(path)?'20261204-en8':approvedB07Feedback.has(path)?'20261204-en7':approvedB06Feedback.has(path)?'20261204-en6':approvedB05Feedback.has(path)?'20261204-en5':approvedB04Feedback.has(path)?'20261204-en4':approvedB03Feedback.has(path)?'20261203-en3':'20261203-en1';
+    const cacheKey='20261208-en-all';
     html=html.replace('</body>','<script src="/assets/js/article-feedback.js?v='+cacheKey+'" defer data-integration-added="english-feedback"></script></body>');
   }
   // The paired evidence isolates only the hero renderer; apply the same independent

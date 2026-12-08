@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Surge Protection Basics: Protect Control Panels from Lightning and Switching Surges | Denki Control Lab</title>
+  <title>Power-Line Surge Protection vs. Coil Suppression | Denki Control Lab</title>
   <meta name="description" content="Learn the basics of surge protection, lightning surges, switching surges, SPD devices, grounding, control panel protection, and field checks.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/surge-protection-basic.html">
@@ -314,6 +314,7 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<style data-b12-working>.b12-caution{border-inline-start:4px solid #ba6e22;background:rgba(186,110,34,.13);margin:1rem 0;padding:.75rem 1rem;border-radius:.35rem}.b12-draft u{text-underline-offset:.2em;text-decoration-thickness:.12em}#b12-manufacturer-references a{overflow-wrap:anywhere}</style>
 </head>
 <body>
   <header class="site-header">
@@ -369,21 +370,18 @@
 
       <section class="article-hero" id="top">
         <div class="article-hero-copy">
-          <span class="hero-label">Control Basics</span>
-          <h1>Surge Protection Basics: Protect Control Panels from Lightning and Switching Surges</h1>
-          <p class="hero-lead">A surge is a short, abnormal overvoltage that can enter a control panel through power lines, signal lines, or grounding paths. This guide explains the basic idea of surge protection and why SPD devices are used in control panels.</p>
-          <ul class="hero-points">
-            <li>Understand lightning surges and switching surges in simple terms</li>
-            <li>Learn what an SPD does inside a control panel</li>
-            <li>Check wiring, grounding, indicators, and replacement points safely</li>
-          </ul>
+          <span class="hero-label">Control panel guide</span>
+          <h1>Power-Line Surge Protection vs. Coil Suppression</h1>
+          <p class="hero-lead">A supply-side surge protective device and local suppression at a switched coil are not interchangeable.</p>
+          <ul class="hero-points"><li>Distinguish an incoming surge from local coil turn-off.</li><li>Check the exact device and its timing before drawing conclusions.</li></ul>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#what-is-surge-protection">Start with the basics</a>
-            <a class="btn btn-secondary" href="#field-checks">Field checkpoints</a>
+            <a class="btn btn-primary" href="#surge-types">Start with the basics</a>
+            <a class="btn btn-secondary" href="#b12-field-faq">Field checkpoints</a>
           </div>
         </div>
       </section>
 
+      <p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
       <section class="top-summary" aria-label="Article summary">
         <article class="summary-card summary-card--fit">
           <h2>Good fit for</h2>
@@ -403,33 +401,21 @@
         </article>
         <article class="summary-card summary-card--conclusion">
           <h2>Main point</h2>
-          <ul>
-            <li>Surge protection gives abnormal voltage a safer discharge path.</li>
-            <li>SPD wiring and grounding are part of the protection, not details to ignore.</li>
-            <li>SPD indicators and replacement status must be checked after operation.</li>
-          </ul>
+          <ul><li>Distinguish an incoming surge from local coil turn-off.</li><li>Check the exact device and its timing before drawing conclusions.</li></ul>
         </article>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>What this guide covers</h2>
-        <div class="mini-toc">
-          <a href="#what-is-surge-protection">What it is</a>
-          <a href="#surge-types">Surge types</a>
-          <a href="#how-spd-works">How SPD works</a>
-          <a href="#with-without-protection">With / without protection</a>
-          <a href="#conversation">Senpai / kouhai</a>
-          <a href="#field-checks">Field checks</a>
-          <a href="#related">Related articles</a>
-        </div>
+        <div class="mini-toc"><a href="#what-is-surge-protection">1. What is surge protection?</a><a href="#surge-types">What the supply-side SPD rating tells you</a><a href="#how-spd-works">A coil has a local event when it switches off</a><a href="#with-without-protection">4. What changes with and without surge protection?</a><a href="#conversation">5. Senior and Junior: what should I check first?</a><a href="#field-checks">Example: recurring output-off faults versus wider upset during a storm</a><a href="#b12-field-faq">Field troubleshooting Q&amp;A</a><a href="#b12-manufacturer-references">Manufacturer references</a><a href="#related">Related articles</a></div>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="what-is-surge-protection">
+<section class="section-card" id="what-is-surge-protection">
             <h2>1. What is surge protection?</h2>
             <p class="section-intro-line">Surge protection helps protect electrical equipment from short, abnormal overvoltage.</p>
-            <p>A <span class="marker-blue">surge</span> is a sudden voltage rise that lasts for a very short time. It may be caused by lightning, switching large loads, coils, motors, contactors, or power system disturbances.</p>
+            <p>For readers checking control-panel drawings and equipment in the field.</p>
             <p>A <span class="marker-green">surge protective device</span>, often called an SPD, is installed to limit this abnormal voltage and send surge current toward the grounding path. It does not make a system invincible, but it helps reduce the risk of damage.</p>
 
             <figure class="article-figure">
@@ -444,83 +430,21 @@
               <p>The SPD is not just another terminal block. Its wiring length, grounding path, rating, and replacement status affect how well it can protect the panel.</p>
             </div>
           </section>
-
-          <section class="section-card" id="surge-types">
-            <h2>2. Lightning surges and switching surges</h2>
-            <p class="section-intro-line">Surges can come from outside the facility or from equipment operation inside the system.</p>
-            <p>Lightning surges are often associated with thunderstorm activity and can enter through power lines, communication lines, or grounding systems. Switching surges can occur when inductive loads, motors, coils, or breakers are switched.</p>
-
-            <div class="flow-grid" aria-label="Main surge sources">
-              <div class="flow-card">
-                <h3>Lightning surge</h3>
-                <p>Abnormal voltage caused by direct or nearby lightning influence.</p>
-              </div>
-              <div class="flow-card">
-                <h3>Switching surge</h3>
-                <p>Voltage spike caused by switching coils, motors, transformers, or large loads.</p>
-              </div>
-              <div class="flow-card">
-                <h3>Signal-line surge</h3>
-                <p>Noise or surge entering through sensor, communication, or external wiring.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/surge-protection-basic-en/surge-protection-basic-surge-types-en.png" alt="Comparison of lightning surge, switching surge, and signal line surge entering a control panel">
-              </div>
-              <figcaption>Surges can enter from multiple paths, so power and signal routes may both need attention.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="how-spd-works">
-            <h2>3. How an SPD fits into a control panel</h2>
-            <p class="section-intro-line">An SPD is installed between the protected circuit and the grounding path.</p>
-            <p>In normal operation, an SPD should not disturb the circuit. When an abnormal overvoltage appears, it conducts surge current and helps clamp the voltage to a safer level. After a severe surge, the SPD may degrade or show a replacement indicator.</p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Part</th>
-                    <th>Basic role</th>
-                    <th>Beginner viewpoint</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Protected line</td>
-                    <td>Power or signal line connected to equipment</td>
-                    <td>Check where the surge can enter the panel</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">SPD</td>
-                    <td>Limits overvoltage and conducts surge current</td>
-                    <td>Check rating, indicator, wiring, and installation position</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Grounding path</td>
-                    <td>Provides a path for surge current</td>
-                    <td>Keep wiring short and follow the manufacturer instructions</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <figure class="article-figure">
+<section class="section-card" id="surge-types">
+            <h2>What the supply-side SPD rating tells you</h2>
+<div class="b12-draft"><p><strong>A supply-side surge protective device and local suppression at a switched coil are not interchangeable.</strong> A transient overvoltage may arrive along an incoming line, or it may be produced inside the assembly when current through an inductive load is interrupted. Start by distinguishing the path of an incoming transient from the location of a switching event.</p><p>An SPD limits transients within its specified conditions; its voltage protection level (Up) is not a promise that every downstream device sees precisely that voltage. Phoenix Contact's explanations distinguish the rating at specified terminals and what added connecting-path voltage can mean in a particular arrangement. Read those relationships as a design review, not an installation recipe. Sustained overvoltage is not the same thing as the brief event covered here.</p></div>
+<figure class="article-figure"><img width="1536" height="1024" loading="lazy" alt="Incoming surge and supply-side SPD contrasted with local coil turn-off and suppression." src="/assets/b12/surge-protection-basic-key.webp"><figcaption>Incoming surge and supply-side SPD contrasted with local coil turn-off and suppression.</figcaption></figure></section>
+<section class="section-card" id="how-spd-works">
+            <h2>A coil has a local event when it switches off</h2>
+<div class="b12-draft"><p>An energized coil stores energy in its magnetic field. As current is interrupted, the coil can create a transient. Suppression changes the turn-off behavior; for some DC coil configurations a diode can make release slower. <u>Type and timing must be checked on the actual coil and output combination.</u> Do not substitute an AC or DC suppression part based on its look.</p><h3>An incoming surge does not have to originate in the cabinet</h3><p>A transient from outside the apparatus may be coupled into supply or other connected lines, depending on the site and installation. A switching transient can be generated locally when an inductive load is interrupted. It can affect nearby circuitry even if there was no storm. The distinction is useful because it keeps the source and the protection location separate: redraw the first as entry path → protected assembly, and the second as command → switching point → local transient. The maps are conceptual; neither predicts exactly what a particular fault will do, and a device installed for one path tells you nothing about the other.</p></div>
+<figure class="article-figure">
               <div class="article-figure-inner">
                 <img src="../../assets/images/surge-protection-basic-en/surge-protection-basic-spd-role-en.png" alt="SPD role in a control panel showing normal operation and surge current path to ground">
               </div>
               <figcaption>The SPD and its grounding path work together. Poor wiring can reduce protection performance.</figcaption>
             </figure>
-
-            <div class="danger-box">
-              <h3>Do not treat grounding as optional</h3>
-              <p>Surge protection depends heavily on the grounding path and installation method. Always follow the equipment manual and applicable site standards.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="with-without-protection">
+</section>
+<section class="section-card" id="with-without-protection">
             <h2>4. What changes with and without surge protection?</h2>
             <p class="section-intro-line">An SPD helps reduce the stress that reaches sensitive devices.</p>
             <p>Without surge protection, abnormal voltage may reach PLCs, power supplies, sensors, communication modules, or drives more directly. With suitable surge protection, part of the surge energy can be diverted before it reaches sensitive equipment.</p>
@@ -538,9 +462,8 @@
               <p>If a panel has repeated device failures after storms or switching events, check not only the failed device but also SPD condition, grounding, and incoming wiring routes.</p>
             </div>
           </section>
-
-          <section class="section-card" id="conversation">
-            <h2>5. Senpai / kouhai conversation: what should I check first?</h2>
+<section class="section-card" id="conversation">
+            <h2>5. Senior and Junior: what should I check first?</h2>
             <p class="section-intro-line">A short conversation helps avoid seeing the SPD as just a small accessory.</p>
 
             <div class="talk-thread">
@@ -549,7 +472,7 @@
                   <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
                 </div>
                 <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
+                  <span class="talk-name">Senior</span>
                   <p>When you see an SPD in a panel, do not only check whether it exists. Check the indicator, wiring length, grounding path, and whether it matches the circuit it protects.</p>
                 </div>
               </div>
@@ -559,7 +482,7 @@
                   <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
                 </div>
                 <div class="talk-bubble">
-                  <span class="talk-name">Kouhai</span>
+                  <span class="talk-name">Junior</span>
                   <p>So an SPD can be installed, but the protection may still be weak if the wiring or grounding is poor?</p>
                 </div>
               </div>
@@ -569,50 +492,26 @@
                   <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
                 </div>
                 <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
+                  <span class="talk-name">Senior</span>
                   <p>Exactly. Surge protection is a system: SPD, wiring, grounding, and maintenance all matter.</p>
                 </div>
               </div>
             </div>
           </section>
-
-          <section class="section-card" id="field-checks">
-            <h2>6. Field checkpoints around surge protection</h2>
-            <p class="section-intro-line">Most practical checks are about SPD condition, wiring, grounding, and signs of past surge stress.</p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>1. Is the SPD indicator normal?</h3>
-                <p>Check visual indicators, alarm contacts, replacement marks, and whether the SPD has operated or failed.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>2. Is the wiring short and correct?</h3>
-                <p>Check line-side wiring, ground wiring, terminal looseness, cable routing, and manufacturer instructions.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>3. Is grounding reliable?</h3>
-                <p>Check the grounding route, bonding, panel grounding terminal, and site grounding practice.</p>
-              </div>
-              <div class="check-item">
-                <h3>4. Are there damage patterns?</h3>
-                <p>Check repeated failures, storm history, burnt marks, power supply alarms, communication errors, and sensor failures.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
+<section class="section-card" id="field-checks">
+            <h2>Example: recurring output-off faults versus wider upset during a storm</h2>
+<div class="b12-draft"><p>An isolated event follows the same coil opening on several cycles; record the command, exact device/output and sequence. Multiple devices upset during a storm; preserve timestamps, affected devices and point-of-entry evidence. Neither pattern proves cause. A qualified review can use machine logs, the exact SPD identity and isolation procedure, and the manufacturer documentation without using a symptom as a reason to bypass protection.</p>
+<div class="note-box b12-caution" role="note">Caution: Do not change a suppression component or manipulate a protective device in an energized panel. A replacement can change release timing, especially where sequence and safety behavior depend on that timing.</div><h3>Three different timestamps</h3><p>Keep the input command, the actual release or feedback event and the fault log as separate observations. They can be separated by scan, mechanical and logging delays. Where repeated events show a consistent order, investigate the exact load and associated equipment first; where timing does not repeat, do not assume a particular coil caused it. In a protection review, preserve the installed SPD model and indicator reading as observations. A visibly normal status indicator is not a waveform recording, and there is no need to invent a transient value where none was measured. This is why the diagram uses unlabeled amplitude and distinguishes timing from cause.</p></div>
+<figure class="article-figure">
               <div class="article-figure-inner">
                 <img src="../../assets/images/surge-protection-basic-en/surge-protection-basic-field-check-en.png" alt="Field checklist for surge protection including SPD indicator, wiring, grounding, and damage patterns">
               </div>
               <figcaption>Check the SPD as part of the full protection path, not as an isolated part.</figcaption>
             </figure>
-
-            <div class="note-box">
-              <h3>Practical note</h3>
-              <p>SPD replacement and testing procedures differ by product. Use the manufacturer manual and follow the site safety procedure before working inside a panel.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="related">
+</section>
+<section class="section-card" id="b12-field-faq"><h2>Field troubleshooting Q&amp;A</h2><h3>The fault appears as a solenoid switches off. Should I start at the incoming SPD?</h3><p>Record the command, feedback and fault timing separately, and identify the exact coil and output device on the drawing before deciding which protection function is relevant.</p><p><a href="https://www.ia.omron.com/product/cautions/36/safety_precautions.html" rel="noopener noreferrer">OMRON: Relay coil suppression and release time</a></p><h3>Will a supply-side SPD replace suppression across a local inductive load?</h3><p>No. They address different points and conditions.</p><h3>Does any diode fit any coil?</h3><p>No. Follow the exact equipment guidance; do not change a timing-sensitive circuit based on this overview.</p><h3>Is an SPD status indicator proof that the machine was protected against a specific event?</h3><p>No. Read the model's indicator meaning and troubleshoot the actual event separately.</p></section>
+<section class="section-card" id="b12-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://www.phoenixcontact.com/assets/c8428ddc-254d-40b8-a2f2-540ac13bd818/epaper/5131327_TT_Basics_EN.pdf#page=17" rel="noopener noreferrer">Phoenix Contact, Fundamentals for Surge Protection, p.17</a></strong><p>Defines the test context for voltage protection level (Up).</p></li><li><strong><a href="https://www.ia.omron.com/product/cautions/36/safety_precautions.html" rel="noopener noreferrer">OMRON, General Purpose Relays Safety Precautions, section 2-2-5</a></strong><p>coil switch-off counter-EMF and effects of suppression on release time.</p></li><li><strong><a href="https://www.phoenixcontact.com/en-us/technologies/surge-protection-technology/surge-protection-for-main-power-distributions" rel="noopener noreferrer">Phoenix Contact, Surge protection for main power distributions</a></strong><p>Explains how connecting paths can contribute to the voltage seen at the equipment.</p></li></ul></section>
+<section class="section-card" id="related">
             <h2>7. Related articles</h2>
             <p class="section-intro-line">These articles help connect surge protection with control panels and field devices.</p>
             <div class="related-grid">
@@ -664,11 +563,7 @@
 
           <section class="side-card">
             <h3>Category links</h3>
-            <ul class="side-link-list">
-              <li><a href="../categories/control-basics.html">Control Basics</a></li>
-              <li><a href="../categories/circuit-basics.html">Circuit Basics</a></li>
-              <li><a href="../index.html#category">All English categories</a></li>
-            </ul>
+            <ul class="side-link-list"><li><a href="#what-is-surge-protection">1. What is surge protection?</a></li><li><a href="#surge-types">What the supply-side SPD rating tells you</a></li><li><a href="#how-spd-works">A coil has a local event when it switches off</a></li><li><a href="#with-without-protection">4. What changes with and without surge protection?</a></li></ul>
           </section>
         </aside>
       </div>

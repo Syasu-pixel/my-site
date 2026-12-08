@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Noise Filter Basics: Reducing Electrical Noise in Control Panels | Denki Control Lab</title>
+  <title>What an EMI Line Filter Can (and Cannot) Fix | Denki Control Lab</title>
   <meta name="description" content="Learn the basics of noise filters used in control panels. This beginner-friendly guide explains electrical noise, power-line filtering, inverters and servos, grounding, wiring layout, and field checks.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/noise-filter-basic.html">
@@ -326,6 +326,7 @@
       .section-card{padding:18px;}
     }
   </style>
+<style data-b12-working>.b12-caution{border-inline-start:4px solid #ba6e22;background:rgba(186,110,34,.13);margin:1rem 0;padding:.75rem 1rem;border-radius:.35rem}.b12-draft u{text-underline-offset:.2em;text-decoration-thickness:.12em}#b12-manufacturer-references a{overflow-wrap:anywhere}</style>
 </head>
 
 <body>
@@ -388,23 +389,18 @@
 
       <section class="article-hero">
         <div class="article-hero-copy">
-          <span class="hero-label">Control Panel Basics</span>
-          <h1>Noise Filter Basics: Reducing Electrical Noise in Control Panels</h1>
-          <p class="hero-lead">
-            A noise filter is used to reduce unwanted electrical noise on power lines and control circuits. It is often installed near power supplies, inverters, servos, and other devices that can affect sensitive control signals.
-          </p>
-          <ul class="hero-points">
-            <li>Understand what a noise filter does in a control panel.</li>
-            <li>Learn how power-line noise relates to inverters, servos, and control wiring.</li>
-            <li>Check wiring distance, grounding, input/output sides, and field symptoms.</li>
-          </ul>
+          <span class="hero-label">Control panel guide</span>
+          <h1>What an EMI Line Filter Can (and Cannot) Fix</h1>
+          <p class="hero-lead">A power-line EMC filter is intended to attenuate conducted interference on the lines it is designed for.</p>
+          <ul class="hero-points"><li>Separate the noise source, its path, and the affected device.</li><li>Compare timestamps and routes before deciding what to replace.</li></ul>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#overview">Start with the overview</a>
-            <a class="btn btn-secondary" href="#checks">Jump to field checks</a>
+            <a class="btn btn-primary" href="#noise-path">Start with the overview</a>
+            <a class="btn btn-secondary" href="#b12-field-faq">Jump to field checks</a>
           </div>
         </div>
       </section>
 
+      <p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
       <section class="top-summary" aria-label="Article summary">
         <div class="summary-card summary-card--fit">
           <h2>Good fit for</h2>
@@ -424,35 +420,21 @@
         </div>
         <div class="summary-card summary-card--conclusion">
           <h2>Main point</h2>
-          <ul>
-            <li>A noise filter helps reduce noise traveling through power lines.</li>
-            <li>It must be wired on the correct side and grounded according to the design.</li>
-            <li>Filtering, wiring separation, grounding, and shielding should be checked together.</li>
-          </ul>
+          <ul><li>Separate the noise source, its path, and the affected device.</li><li>Compare timestamps and routes before deciding what to replace.</li></ul>
         </div>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>What this guide covers</h2>
-        <nav class="mini-toc">
-          <a href="#overview">What a noise filter is</a>
-          <a href="#noise-path">Where noise travels</a>
-          <a href="#where-used">Where filters are used</a>
-          <a href="#wiring">Wiring and grounding</a>
-          <a href="#checks">Field checks</a>
-          <a href="#mistakes">Common mistakes</a>
-          <a href="#summary">Summary</a>
-        </nav>
+        <nav class="mini-toc"><a href="#overview">What is a noise filter?</a><a href="#noise-path">Draw the source, path and affected device separately</a><a href="#where-used">Read insertion loss with mode, frequency and conditions</a><a href="#wiring">Wiring and grounding around a noise filter</a><a href="#checks">Example: one input changes versus several devices reset</a><a href="#mistakes">Common mistakes</a><a href="#summary">Summary: filtering works with layout and grounding</a><a href="#b12-field-faq">Field troubleshooting Q&amp;A</a><a href="#b12-manufacturer-references">Manufacturer references</a></nav>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="overview">
+<section class="section-card" id="overview">
             <h2>What is a noise filter?</h2>
             <p class="section-intro-line">A noise filter is an electrical component used to reduce unwanted noise on a power or control line.</p>
-            <p>
-              In a control panel, devices such as inverters, servo amplifiers, switching power supplies, solenoids, and contactors can generate electrical noise. That noise can travel through wiring, grounding paths, and nearby cables.
-            </p>
+            <p>For readers checking control-panel drawings and equipment in the field.</p>
             <p>
               A <span class="term">noise filter</span> is installed to reduce the amount of unwanted noise that passes through a line. Depending on the context, it may also be called an electrical noise filter, power-line noise filter, or EMI filter. It is commonly used on power input lines or near equipment that can generate or receive noise, but the exact type, rating, and wiring method must follow the manufacturer manual and wiring diagram.
             </p>
@@ -467,78 +449,16 @@
               <figcaption>A noise filter is typically installed in the power path to help reduce unwanted electrical noise.</figcaption>
             </figure>
           </section>
+<section class="section-card" id="noise-path">
+            <h2>Draw the source, path and affected device separately</h2>
+<div class="b12-draft"><p><strong>A power-line EMC filter is intended to attenuate conducted interference on the lines it is designed for.</strong> It does not sit in every possible coupling path. A signal cable running beside a noisy power cable may pick up interference elsewhere, including on a route that never goes through the filter.</p><p>An inverter transition can be a candidate source. The shared supply, nearby routing and other paths are distinct hypotheses. If you annotate where multiple affected devices share a supply and where one signal runs alongside power, it becomes easier to choose what evidence to gather first. No schematic arrow is proof of a confirmed path.</p></div>
+<figure class="article-figure"><img width="1536" height="1024" loading="lazy" alt="One interference path follows a shared supply; another couples between nearby unconnected cables." src="/assets/b12/noise-filter-basic-key.webp"><figcaption>One interference path follows a shared supply; another couples between nearby unconnected cables.</figcaption></figure></section>
+<section class="section-card" id="where-used">
+            <h2>Read insertion loss with mode, frequency and conditions</h2>
+<div class="b12-draft"><p>An insertion-loss graph plots attenuation against frequency and may show separate common- and differential-mode curves. Find the exact part number and graph legend first. Some datasheets show typical 50 Ω test results. <u>A catalog curve is not an on-machine guarantee at every frequency.</u> Source/load impedance, connection arrangement and the rest of the assembly matter; an isolated dB value is not enough to choose a filter.</p><h3>Distinguish the part before diagnosing the path</h3><p>A line EMC filter, an input reactor, an SPD and a suppression component near a coil may all sit in the same general area, but their names and intended jobs differ. A line filter's connection side and intended frequency range come from its exact documentation. An SPD addresses transient overvoltage within its specified conditions; it is not described by the same frequency plot. Likewise, a filter placed on the supply is not automatically a substitute for the drive maker's cable-routing or output-side instructions. Start with the labeled schematic and installed model, then match the observed timing. Do not label a device as the “noise filter” just because it is a metal box near a drive.</p></div>
 
-          <section class="section-card" id="noise-path">
-            <h2>Where electrical noise can travel</h2>
-            <p class="section-intro-line">Noise can travel through power wiring, grounding paths, and nearby signal cables.</p>
-            <p>
-              Noise trouble is not always visible from the outside. A machine may show symptoms such as analog value fluctuation, communication errors, sensor input flicker, or intermittent faults only when a motor, inverter, servo, or large load operates.
-            </p>
-            <p>
-              In the field, it is helpful to think about <span class="marker-orange">how noise is generated, how it travels, and where it affects a signal</span>. A noise filter usually targets the path where noise moves through a power line.
-            </p>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/noise-filter-basic-en/noise-filter-basic-noise-path.png" alt="Diagram showing electrical noise path from inverter power wiring through a filter and toward sensitive control wiring">
-              </div>
-              <figcaption>Noise can move through wiring routes and affect sensitive signals if layout, grounding, and filtering are not handled carefully.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="where-used">
-            <h2>Where noise filters are used</h2>
-            <p class="section-intro-line">Noise filters are often used near power supplies, inverters, servo amplifiers, and noisy loads.</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Area</th>
-                    <th>Why a filter may be used</th>
-                    <th>Field note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Power input line</td>
-                    <td>To reduce noise entering or leaving the panel through the power line.</td>
-                    <td>Check line side, load side, and grounding method.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Inverter or servo area</td>
-                    <td>These devices can switch power at high speed and create noise.</td>
-                    <td>Follow the manufacturer wiring manual carefully.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Control power area</td>
-                    <td>To help stabilize power supplied to control devices.</td>
-                    <td>Do not assume the filter is the only required countermeasure.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="talk-thread" aria-label="Senior and Junior conversation">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician" loading="lazy">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>When you see a noise filter, check what it is protecting and which direction the line and load sides face. The wiring around it matters a lot.</p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician" loading="lazy">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>So I should not just check whether a filter is installed. I should also check how it is wired and grounded.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="wiring">
+</section>
+<section class="section-card" id="wiring">
             <h2>Wiring and grounding around a noise filter</h2>
             <p class="section-intro-line">A noise filter must be installed with the correct wiring path and grounding method.</p>
             <p>
@@ -567,37 +487,18 @@
               <p>If input-side and output-side wiring are bundled together after the filter, the layout can reduce the filter's practical effect. Check the line side, load side, grounding terminal, mounting surface, and wiring distance according to the filter manual, equipment manual, and panel drawing before changing the wiring.</p>
             </div>
           </section>
-
-          <section class="section-card" id="checks">
-            <h2>Field checks for noise filters</h2>
-            <p class="section-intro-line">When checking a noise filter, look at the filter itself and also the surrounding wiring layout.</p>
-            <figure class="article-figure">
+<section class="section-card" id="checks">
+            <h2>Example: one input changes versus several devices reset</h2>
+<div class="b12-draft"><p>A single photoelectric input changes at one point in the sequence, but adjacent units stay online. Its cable, I/O history and routing are useful first checks. Several units reset at once; find the common supply and collect logs, while still distinguishing power disturbance, communications or a process sequence from proven interference. Check the documented filter model, designated line/load terminals and routing without changing the assembly.</p>
+<div class="note-box b12-caution" role="note">Caution: Do not bypass a protective device or remove earthing to see whether a symptom disappears. Diagnosis and equipment changes use qualified personnel, the installed drive/filter manual and the site's safe work process.</div><p><strong>From my work:</strong> I normally route power and control or signal wiring in separate ducts. That is a routing practice, not a report of a fault I experienced.</p><p><strong>Published field observation:</strong> <a href="https://www.insanehydraulics.com/battlefield/pveactivefaultmonitoringfail.html" rel="noopener noreferrer">Technician Sergiy Sydorenko</a> reported an actuator fault light that changed with drive operation on a test bench. He suspected interference but did not capture a waveform, so the cause and coupling path were not established.</p><h3>A useful handover separates observation from interpretation</h3><p>For one affected signal, record event time, tag, expected result, actual result and whether the PLC saw a change. For a wider upset, preserve event ordering and list which units share a supply or communications segment. If an engineer reads the exact filter documentation afterward, the record should show the type and terminal context, not a verdict about what to replace. Where the filter is already in place, the input and output routes as documented help reveal whether the proposed interference path even crosses it. Keeping the affected signal path and the supply hypothesis on separate lines helps avoid treating every unexplained reset as noise.</p></div>
+<figure class="article-figure">
               <div class="article-figure-inner">
                 <img src="../../assets/images/noise-filter-basic-en/noise-filter-basic-field-checks.png" alt="Field checklist for noise filters including line side load side grounding wiring route and nearby signal cables">
               </div>
               <figcaption>Noise filter checks should include wiring direction, grounding, mounting, nearby cables, and actual machine symptoms.</figcaption>
             </figure>
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Check line and load sides</h3>
-                <p>Confirm input and output sides according to the filter marking and equipment drawing.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Check grounding</h3>
-                <p>Look at the ground terminal, mounting surface, and bonding condition around the filter.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Check wiring route</h3>
-                <p>Do not bundle noisy wiring, filtered wiring, and sensitive signal wiring together casually.</p>
-              </div>
-              <div class="check-item">
-                <h3>Check symptoms</h3>
-                <p>Relate the timing of faults to motor start, inverter operation, servo movement, or load switching.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="mistakes">
+</section>
+<section class="section-card" id="mistakes">
             <h2>Common mistakes</h2>
             <p class="section-intro-line">Noise filters are often misunderstood as a single part that solves all noise issues.</p>
             <ul>
@@ -612,8 +513,7 @@
               <p>Noise filters are connected to power circuits. Do not inspect, replace, or rewire them unless you are qualified and following the site's isolation and verification procedure.</p>
             </div>
           </section>
-
-          <section class="section-card" id="summary">
+<section class="section-card" id="summary">
             <h2>Summary: filtering works with layout and grounding</h2>
             <p>
               A noise filter helps reduce unwanted electrical noise on power or control lines. It is especially important around devices such as inverters, servos, switching power supplies, and other equipment that can generate switching noise.
@@ -626,8 +526,9 @@
               <a class="btn btn-secondary" href="shielded-cable-basic.html">Read Shielded Cable Basics</a>
             </div>
           </section>
-
-          <section class="section-card">
+<section class="section-card" id="b12-field-faq"><h2>Field troubleshooting Q&amp;A</h2><h3>The sensor indication changes only when a drive runs. What do I check first?</h3><p>Compare the event timestamps and review the documented routing of power and signal cables. Correlation is a lead, not proof of the cause.</p><p><a href="https://www.ia.omron.com/support/guide/26/further_information.html" rel="noopener noreferrer">OMRON: Routing power and signal wiring</a></p><h3>Can I compare two filters by the largest dB number on the sheet?</h3><p>Not without comparing frequency, mode and test conditions.</p><h3>If a filter is present, can noise still couple into a signal cable?</h3><p>Yes. Different paths remain possible.</p><h3>Does a motor start occurring at the same time prove the motor is the cause?</h3><p>No. It establishes timing worth comparing with other evidence.</p></section>
+<section class="section-card" id="b12-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://product.tdk.com/en/system/files/dam/doc/product/emc/emc/power-line/data_sheet/b84110a.pdf#page=6" rel="noopener noreferrer">TDK, Power Line EMC Filters, B84110A datasheet, insertion-loss figures</a></strong><p>actual typical 50 Ω curves with separate modes; do not present this model as a cabinet recommendation.</p></li><li><strong><a href="https://support.industry.siemens.com/cs/attachments/60612658/EMV_config_man_202407_en-US.pdf#page=18" rel="noopener noreferrer">Siemens, Electromagnetic Compatibility configuration manual</a></strong><p>coupling/route separation guidance for the relevant drive context; not proof that the reader's particular symptom is EMI.</p></li><li><strong><a href="https://www.ia.omron.com/support/guide/26/further_information.html" rel="noopener noreferrer">OMRON, Programmable Controllers Technical Guide — Wiring</a></strong><p>Explains separating signal and power routes in controller wiring.</p></li></ul></section>
+<section class="section-card">
             <h2>Related articles</h2>
             <div class="related-grid">
               <a class="related-card" href="shielded-cable-basic.html">
@@ -652,15 +553,7 @@
         <aside class="side-rail" aria-label="Side navigation">
           <section class="side-card">
             <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">What a noise filter is</a></li>
-              <li><a href="#noise-path">Where noise travels</a></li>
-              <li><a href="#where-used">Where filters are used</a></li>
-              <li><a href="#wiring">Wiring and grounding</a></li>
-              <li><a href="#checks">Field checks</a></li>
-              <li><a href="#mistakes">Common mistakes</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ul>
+            <ul class="side-link-list"><li><a href="#overview">What is a noise filter?</a></li><li><a href="#noise-path">Draw the source, path and affected device separately</a></li><li><a href="#where-used">Read insertion loss with mode, frequency and conditions</a></li><li><a href="#wiring">Wiring and grounding around a noise filter</a></li></ul>
           </section>
           <section class="side-card">
             <h3>Quick takeaway</h3>

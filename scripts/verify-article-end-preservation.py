@@ -107,6 +107,9 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   exact_extension=approved_batch_eleven+approved_batch_ten+approved_batch_nine+approved_batch_eight+approved_batch_seven+approved_batch_six+approved_batch_five+approved_batch_four+approved_batch_three+approved_batch_two+anchor
   check(raw.count(exact_extension)==1,target,'approved-english-vote-scope')
   previous=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
+  b12_layout_routes=set(['en/articles/control-panel-grounding-basic.html', 'en/articles/noise-filter-basic.html', 'en/articles/panel-heater-basic.html', 'en/articles/shielded-cable-basic.html', 'en/articles/surge-protection-basic.html'])
+  check(b12_layout_routes<=previous and len(b12_layout_routes)==5,target,'b12-layout-routes')
+  previous-=b12_layout_routes
   added=sorted(english_feedback-previous)
   old_tail="    '/en/articles/proximity-sensor-basic.html'"
   new_tail=old_tail+',\n'+',\n'.join("    '/"+p+"'" for p in added)

@@ -9,6 +9,13 @@ cli.add_argument('--candidate',required=True,type=pathlib.Path)
 cli.add_argument('--assets-source',type=pathlib.Path,help='Optional source assets used by the isolated review server')
 cli.add_argument('--output',required=True,type=pathlib.Path)
 args=cli.parse_args();C=args.candidate.resolve()
+def reverse_column_reader_additions(source, kind):
+ pairs=json.loads((__import__("pathlib").Path(__file__).resolve().parent.parent/'.github/article-components/column-reader-controls-reversible.json').read_text(encoding='utf-8'))[kind]
+ for old,new in reversed(pairs):
+  if source.count(new)!=1:raise ValueError('Unexpected approved column reader additions: '+kind)
+  source=source.replace(new,old,1)
+ return source
+
 def asset_path(path):
  target=C/path
  if target.is_file() or not args.assets_source:return target
@@ -85,6 +92,7 @@ assets={}
 for target,expectedHash in a['expectedAssetsSha256Lf'].items():
  raw=asset_path(target).read_text(encoding='utf-8')
  if target=='assets/js/article-feedback.js':
+  raw=reverse_column_reader_additions(raw,'readerPairs')
   approved_batch_two=''.join("    '/"+p+"',\n" for p in ['en/articles/analog-input-basic.html', 'en/articles/dc24v-power-supply-basic.html', 'en/articles/limit-switch-basic.html', 'en/articles/limit-switch-troubleshooting-basic.html', 'en/articles/no-nc-basic.html'])
   anchor="    '/en/articles/input-output-basic.html',\n"
   approved_batch_three=''.join("    '/"+p+"',\n" for p in approved_batch_three_paths)

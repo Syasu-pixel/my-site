@@ -4,6 +4,13 @@ ROOT=Path(__file__).resolve().parent.parent;PKG=ROOT/'.github/article-components
 sys.path.insert(0,str(PKG/'sidebar'));from html_spans import Parser,text
 def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+def reverse_column_reader_additions(source, kind):
+ pairs=json.loads((__import__("pathlib").Path(__file__).resolve().parent.parent/'.github/article-components/column-reader-controls-reversible.json').read_text(encoding='utf-8'))[kind]
+ for old,new in reversed(pairs):
+  if source.count(new)!=1:raise ValueError('Unexpected approved column reader additions: '+kind)
+  source=source.replace(new,old,1)
+ return source
+
 def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
  # Normalize the exact inbox menu and loader. Restore every original byte before hashing below.
@@ -170,6 +177,7 @@ for item in inventory:
     if profile_source.count(alternates)!=1 or hashlib.sha1(b'blob '+str(len(prior)).encode()+b'\0'+prior).hexdigest()!=item['gitBlob']:
      raise ValueError('Unapproved Japanese profile source change: '+page)
    elif page in ('admin/index.html','admin/cases.html'):
+    if page=='admin/index.html':source_bytes=reverse_column_reader_additions(source_bytes.decode('utf-8'),'adminPairs').encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':

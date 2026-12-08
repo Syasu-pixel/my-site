@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Shielded Cable Basics: Reducing Noise in Control Wiring | Denki Control Lab</title>
+  <title>Shielded Cable: What the Shield Does and Where to Check Its Connection | Denki Control Lab</title>
   <meta name="description" content="Learn the basics of shielded cables used in control wiring. This beginner-friendly guide explains noise reduction, cable shields, grounding ideas, routing, and field checks.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/shielded-cable-basic.html">
@@ -326,6 +326,7 @@
       .section-card{padding:18px;}
     }
   </style>
+<style data-b12-working>.b12-caution{border-inline-start:4px solid #ba6e22;background:rgba(186,110,34,.13);margin:1rem 0;padding:.75rem 1rem;border-radius:.35rem}.b12-draft u{text-underline-offset:.2em;text-decoration-thickness:.12em}#b12-manufacturer-references a{overflow-wrap:anywhere}</style>
 </head>
 
 <body>
@@ -388,23 +389,18 @@
 
       <section class="article-hero">
         <div class="article-hero-copy">
-          <span class="hero-label">Control Wiring Basics</span>
-          <h1>Shielded Cable Basics: Reducing Noise in Control Wiring</h1>
-          <p class="hero-lead">
-            A shielded cable has a conductive layer around the internal wires. In control panels and machines, it helps protect sensitive signals from electrical noise when it is selected, routed, and grounded correctly.
-          </p>
-          <ul class="hero-points">
-            <li>Understand what the shield layer does around a cable.</li>
-            <li>Learn why analog, communication, and encoder signals often need attention.</li>
-            <li>Check routing, shield grounding, terminal treatment, and field symptoms.</li>
-          </ul>
+          <span class="hero-label">Control panel guide</span>
+          <h1>Shielded Cable: What the Shield Does and Where to Check Its Connection</h1>
+          <p class="hero-lead">A cable&#x27;s shield and its signal conductors do different jobs.</p>
+          <ul class="hero-points"><li>Identify the shield and the conductors separately.</li><li>Check the arrangement at both equipment ends against the drawing.</li></ul>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#overview">Start with the overview</a>
-            <a class="btn btn-secondary" href="#checks">Jump to field checks</a>
+            <a class="btn btn-secondary" href="#b12-field-faq">Jump to field checks</a>
           </div>
         </div>
       </section>
 
+      <p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
       <section class="top-summary" aria-label="Article summary">
         <div class="summary-card summary-card--fit">
           <h2>Good fit for</h2>
@@ -424,51 +420,22 @@
         </div>
         <div class="summary-card summary-card--conclusion">
           <h2>Main point</h2>
-          <ul>
-            <li>Shielded cable helps reduce noise influence on sensitive signals.</li>
-            <li>The shield must be treated according to the design or manual.</li>
-            <li>Routing and grounding matter as much as choosing a shielded cable.</li>
-          </ul>
+          <ul><li>Identify the shield and the conductors separately.</li><li>Check the arrangement at both equipment ends against the drawing.</li></ul>
         </div>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>What this guide covers</h2>
-        <nav class="mini-toc">
-          <a href="#overview">What a shielded cable is</a>
-          <a href="#noise">Why noise matters</a>
-          <a href="#grounding">Shield grounding ideas</a>
-          <a href="#routing">Routing basics</a>
-          <a href="#checks">Field checks</a>
-          <a href="#mistakes">Common mistakes</a>
-          <a href="#summary">Summary</a>
-        </nav>
+        <nav class="mini-toc"><a href="#overview">Identify cable layers before interpreting the connections</a><a href="#noise">Why electrical noise matters</a><a href="#grounding">Decide from the installed interface, not a one-end rule</a><a href="#routing">Routing basics for shielded cables</a><a href="#checks">Example: one sensor value jumps when the motor ramps</a><a href="#mistakes">Common mistakes</a><a href="#summary">Summary: shield, route, and ground must work together</a><a href="#b12-field-faq">Field troubleshooting Q&amp;A</a><a href="#b12-manufacturer-references">Manufacturer references</a></nav>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="overview">
-            <h2>What is a shielded cable?</h2>
-            <p class="section-intro-line">A shielded cable has a conductive shield layer around the internal conductors to help reduce electrical noise influence.</p>
-            <p>
-              A normal cable carries signals through its internal conductors. A <span class="term">shielded cable</span> adds a conductive layer, such as braided wire, foil, or a combination of both, around those conductors. Some shielded cables also include a drain wire to make shield termination easier. This layer helps reduce the influence of surrounding electrical noise on the signal inside the cable, but the actual construction should be checked in the cable specification.
-            </p>
-            <p>
-              Shielded cables are often used for <span class="marker-blue">analog signals, encoder signals, communication lines, load cell signals, and other weak or sensitive signals</span>. They are also closely related to wiring separation and grounding practices in control panels.
-            </p>
-            <div class="key-highlight">
-              <h3>The shield is not magic by itself</h3>
-              <p>A shielded cable only works well when the shield is treated correctly. Routing, grounding, termination, and the connected equipment all matter.</p>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/shielded-cable-basic-en/shielded-cable-basic-overview.png" alt="Overview of a shielded cable protecting sensitive control signals from electrical noise">
-              </div>
-              <figcaption>The shield layer surrounds the signal wires and helps reduce noise influence from nearby equipment and wiring.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="noise">
+<section class="section-card" id="overview">
+            <h2>Identify cable layers before interpreting the connections</h2>
+<div class="b12-draft"><p>For readers checking control-panel drawings and equipment in the field.</p><p>A cable can have an outer jacket, a cable-wide shield or separate pair shields, insulated cores and, in some constructions, a drain. Twisting and shielding are distinct features. Use the cable part number and interface pinout, rather than guessing from the diameter or silver color. <u>A cable identified as shielded does not reveal where the shield is terminated at either end.</u> A connector shell or a specific clamp can form the termination without a visible drain pigtail.</p></div>
+<figure class="article-figure"><img width="1536" height="1024" loading="lazy" alt="Two separate insulated cores emerge from a common braided shield and outer jacket." src="/assets/b12/shielded-cable-basic-key.webp"><figcaption>Two separate insulated cores emerge from a common braided shield and outer jacket.</figcaption></figure></section>
+<section class="section-card" id="noise">
             <h2>Why electrical noise matters</h2>
             <p class="section-intro-line">Sensitive signals can be affected when they run near motors, inverters, solenoids, or other noisy equipment.</p>
             <p>
@@ -498,54 +465,17 @@
               </div>
             </div>
           </section>
-
-          <section class="section-card" id="grounding">
-            <h2>Shield grounding ideas</h2>
-            <p class="section-intro-line">The shield must be connected according to the equipment manual, drawing, or site rule.</p>
-            <p>
-              A shield needs a path for noise current. Depending on the system, the shield may be connected at one end, both ends, or through a specific grounding method. This is why the drawing and equipment manual should be followed instead of guessing.
-            </p>
-            <figure class="article-figure">
+<section class="section-card" id="grounding">
+            <h2>Decide from the installed interface, not a one-end rule</h2>
+<div class="b12-draft"><p>Some drive and digital interface applications specify a broad shield connection at both ends. Others use a different arrangement. The same manufacturer may specify different treatments for different interfaces; even matching diagrams can assume particular equipotential bonding or connector hardware. Compare the equipment model, interface, exact cable and both endpoint documents before drawing a conclusion. A shield will not automatically fix coupling created by an unsuitable route.</p><h3>Signals tell you where shielding deserves attention</h3><p>An analog input may show a plausible but changing value; an encoder issue may appear as a missing position update; a network may log retries or a loss of link. They are distinct symptom types, not evidence that the shield caused any of them. A screened Ethernet or drive encoder connection may terminate through a specified connector body, whereas a different analog interface may document a separate shield treatment. The same exterior look can hide different cable construction: neither the presence of a foil wrap nor the number of insulated cores establishes an appropriate termination. Use the interface hardware documentation and verify cable identity separately.</p></div>
+<figure class="article-figure">
               <div class="article-figure-inner">
                 <img src="../../assets/images/shielded-cable-basic-en/shielded-cable-basic-shield-grounding.png" alt="Shield grounding concept showing cable shield connection to a control panel ground point">
               </div>
               <figcaption>Shield treatment depends on the equipment and system design. Do not assume that every shield should be connected in the same way.</figcaption>
             </figure>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>What it means</th>
-                    <th>Field note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Shield layer</td>
-                    <td>Conductive layer around the internal wires.</td>
-                    <td>Check whether it is properly terminated and not cut back too far.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Ground point</td>
-                    <td>Where the shield is connected to earth, frame ground, or signal ground.</td>
-                    <td>Follow the drawing, terminal marking, and equipment manual.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Drain wire</td>
-                    <td>A wire connected to the shield for easier termination.</td>
-                    <td>Check whether it is insulated and connected as specified.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="note-box">
-              <h3>One-end or both-end grounding is not a universal rule</h3>
-              <p>The correct method depends on signal type, equipment, frequency, machine structure, and the manufacturer's instructions.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="routing">
+</section>
+<section class="section-card" id="routing">
             <h2>Routing basics for shielded cables</h2>
             <p class="section-intro-line">Shielded cable helps, but poor routing can still create problems.</p>
             <p>
@@ -574,37 +504,18 @@
               <p>If a sensitive cable is routed beside noisy wiring for a long distance, the shield may not fully prevent trouble. Keep both route and shield treatment in mind.</p>
             </div>
           </section>
-
-          <section class="section-card" id="checks">
-            <h2>Field checks for shielded cables</h2>
-            <p class="section-intro-line">When noise-like symptoms appear, check the cable route, shield end, ground point, and terminal treatment together.</p>
-            <figure class="article-figure">
+<section class="section-card" id="checks">
+            <h2>Example: one sensor value jumps when the motor ramps</h2>
+<div class="b12-draft"><p>Note the signal tag, timestamps, route alongside the drive output and whether other signals were affected. Separate three questions: what physically runs together, how the interface documentation shows the two terminations, and what can be verified at each end. Coincidence in the alarm history makes a useful lead, not a proven cause. Put unexplained field changes on the record rather than disconnecting the shield to see what happens.</p>
+<div class="note-box b12-caution" role="note">Caution: A shield is not a substitute for protective earthing. Do not alter shield connections or bypass safety measures while troubleshooting; use the installed model's instructions and qualified procedures.</div><p><strong>From my work:</strong> On jobs where the wiring drawing calls for bonding the shield at the panel only, I follow that drawing: panel end bonded, equipment end left unbonded. That is the specified arrangement for that job, not a rule for every cable.</p><h3>Use one small worksheet</h3><p>Record the cable tag and exact part number, both endpoint models, the specified shield connection at each endpoint, and any terminal blocks, plug transitions or splices shown between them. Note where cable routes run alongside motor or switching equipment and whether the affected input shares a path with otherwise stable inputs. If the paper and cabinet do not agree, record what was actually observed, not which endpoint “should” be removed. Restoration of a connector or an interface is a model-specific repair. A repeatable symptom after a cable replacement may be evidence to examine its physical route and documented construction but does not make your first hypothesis correct.</p></div>
+<figure class="article-figure">
               <div class="article-figure-inner">
                 <img src="../../assets/images/shielded-cable-basic-en/shielded-cable-basic-field-checks.png" alt="Field checklist for shielded cables including routing shield grounding terminal treatment and noise symptoms">
               </div>
               <figcaption>Shielded cable checks should include both physical wiring and the actual signal symptoms.</figcaption>
             </figure>
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Check cable route</h3>
-                <p>Look for long parallel runs beside inverter, motor, heater, or high-current wiring.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Check shield termination</h3>
-                <p>Confirm whether the shield or drain wire is connected, insulated, or clamped as designed. Also check whether the shield is cut back too far, left floating when it should be terminated, or connected to the wrong terminal. Do not change shield termination without checking the drawing, equipment manual, and site grounding rules.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Check ground point</h3>
-                <p>Verify the terminal marking and grounding method before changing any connection.</p>
-              </div>
-              <div class="check-item">
-                <h3>Check the symptom</h3>
-                <p>Analog fluctuation, input flicker, encoder errors, or communication faults can guide the inspection.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="mistakes">
+</section>
+<section class="section-card" id="mistakes">
             <h2>Common mistakes</h2>
             <p class="section-intro-line">Many mistakes come from using shielded cable but not treating the shield correctly.</p>
             <ul>
@@ -619,8 +530,7 @@
               <p>Incorrect grounding can create new problems or safety risks. Follow the drawing, equipment manual, and site procedure.</p>
             </div>
           </section>
-
-          <section class="section-card" id="summary">
+<section class="section-card" id="summary">
             <h2>Summary: shield, route, and ground must work together</h2>
             <p>
               A shielded cable helps reduce electrical noise influence on sensitive control signals. It is commonly used for analog signals, communication lines, encoder signals, and other wiring that should not pick up unwanted noise.
@@ -633,8 +543,9 @@
               <a class="btn btn-secondary" href="power-signal-wiring-separation-basic.html">Read Wiring Separation Basics</a>
             </div>
           </section>
-
-          <section class="section-card">
+<section class="section-card" id="b12-field-faq"><h2>Field troubleshooting Q&amp;A</h2><h3>The drawing shows a shield bond at one end only. Should I add another?</h3><p>No change should be made on that assumption. Check both endpoint instructions against the approved drawing and ask the responsible designer to resolve any conflict.</p><p><a href="https://support.industry.siemens.com/cs/attachments/60612658/EMV_config_man_202407_en-US.pdf#page=18" rel="noopener noreferrer">Manufacturer guidance for this topic</a></p><h3>Does the shield carry the measured signal?</h3><p>Not in the typical configurations shown here; the designated conductors and terminal assignments do.</p><h3>Does a drain wire prove the far end is connected?</h3><p>No. It identifies one possible termination method and says nothing about the other end.</p><h3>Should a shield always meet ground at one end?</h3><p>No. Follow the installed interface's documented design.</p></section>
+<section class="section-card" id="b12-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://support.industry.siemens.com/cs/attachments/60612658/EMV_config_man_202407_en-US.pdf#page=18" rel="noopener noreferrer">Siemens, EMC — Electromagnetic Compatibility, 2024/07, §2.4 Shielded cables</a></strong><p>specific drive and communications examples of broad shield termination/contact and routing.</p></li><li><strong><a href="https://cache.industry.siemens.com/dl/files/909/109745909/att_1329882/v1/motion-control-drives-D23_1-complete-English-11-2024_Update-06-2025.pdf#page=144" rel="noopener noreferrer">Siemens, Motion Control Drives catalog, EMC-compliant installation</a></strong><p>distinguishes applicability and equipotential bonding assumptions; not independent proof of compatibility with a different interface.</p></li></ul></section>
+<section class="section-card">
             <h2>Related articles</h2>
             <div class="related-grid">
               <a class="related-card" href="power-signal-wiring-separation-basic.html">
@@ -659,15 +570,7 @@
         <aside class="side-rail" aria-label="Side navigation">
           <section class="side-card">
             <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">What a shielded cable is</a></li>
-              <li><a href="#noise">Why noise matters</a></li>
-              <li><a href="#grounding">Shield grounding ideas</a></li>
-              <li><a href="#routing">Routing basics</a></li>
-              <li><a href="#checks">Field checks</a></li>
-              <li><a href="#mistakes">Common mistakes</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ul>
+            <ul class="side-link-list"><li><a href="#overview">Identify cable layers before interpreting the connections</a></li><li><a href="#noise">Why electrical noise matters</a></li><li><a href="#grounding">Decide from the installed interface, not a one-end rule</a></li><li><a href="#routing">Routing basics for shielded cables</a></li></ul>
           </section>
           <section class="side-card">
             <h3>Quick takeaway</h3>

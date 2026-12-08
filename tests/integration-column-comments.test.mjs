@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {COLUMN_COMMENT_PATHS as paths,COLUMN_COMMENT_RELEASE as release} from '../assets/article-comments/column-scope.mjs';
+import {makeArticleClient,COMMENT_API_ORIGIN} from '../assets/article-comments/article-client.mjs';
+import {attachProductionArticleComments,SITE_ORIGIN} from '../assets/article-comments/article-production-mount.mjs';
+const json=(u,value,status=200)=>({ok:status<400,status,url:u,redirected:false,headers:new Headers({'content-type':'application/json'}),json:async()=>value});
+function fixture(path,{origin=SITE_ORIGIN,canonical=SITE_ORIGIN+path,language='ja'}={}){
+ let inserted=null;
+ const root={matches:()=>true};
+ const template={content:{childElementCount:1,firstElementChild:{cloneNode:()=>root}}};
+ const slot={hidden:true,isConnected:true,querySelector:()=>inserted,querySelectorAll:()=>[template],append:e=>{inserted=e;}};
+ const doc={documentElement:{lang:language},querySelectorAll:selector=>selector==='link[rel=canonical]'?[{getAttribute:()=>canonical}]:[slot]};
+ return {doc,slot,location:{origin,pathname:path}};
+}
+for(const path of paths){
+ test('registered exact route starts and queues only its own comment: '+path,async()=>{
+  const rows=[],calls=[];
+  const transport=async(u,o)=>{
+   const p=new URL(u);assert.equal(p.origin,COMMENT_API_ORIGIN);assert.equal(p.searchParams.get('article'),path);assert.equal(p.searchParams.get('release'),release);
+   const endpoint=p.pathname.split('/').at(-1); calls.push(endpoint);
+   if(endpoint==='readiness')return json(u,{ready:true,release});
+   if(endpoint==='session')return json(u,{ready:true});
+   if(endpoint==='post'){
+    const trial=JSON.parse(o.body);
+    rows.push({path,state:'pending',body:trial.body});
+    return json(u,{rows});
+   }
+   return json(u,{rows:[]});
+  };
+  const {doc,slot,location}=fixture(path);
+  const visible=await attachProductionArticleComments({enabled:true,location,doc,allowedPaths:new Set([path]),releaseSha:release,fetcher:transport,mount:({client})=>({refresh:async()=>assert.deepEqual(await client.publicRows(),[]),client})});
+  assert(visible);assert.equal(slot.hidden,false);
+  assert.deepEqual(await visible.client.submit({action:'post',body:'synthetic'}),[{path,state:'pending',body:'synthetic'}]);
+  assert.deepEqual(calls,['readiness','public','session','post']);
+ });
+}
+test('scope derives exactly from six canonical sitemap pages and pinned digest',()=>{
+ const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
+ assert.equal(paths.length,6);
+ for(const path of paths)assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
+ assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+paths.join('\n')+'\n').digest('hex'),release);
+});
+test('wrong canonical/origin, unknown/category, wrong release and wrong language never call API',async()=>{
+ const good=paths[0];for(const [path,extra,sha] of [[good,{origin:'https://example.invalid'},release],[good,{canonical:SITE_ORIGIN+'/columns/'},release],[good,{language:'en'},release],[good,{},'a'.repeat(64)],['/columns/index.html',{},release],['/columns/future.html',{},release]]){
+  const f=fixture(path,extra);
+  assert.equal(await attachProductionArticleComments({enabled:true,location:f.location,doc:f.doc,allowedPaths:new Set([path]),releaseSha:sha,fetcher:()=>assert.fail('should not request')}),null);
+  assert.equal(f.slot.hidden,true);
+  if(!paths.includes(path)||sha!==release)assert.throws(()=>makeArticleClient({path,releaseSha:sha,apiOrigin:COMMENT_API_ORIGIN}));
+ }
+});
+test('extensionless routes normalize only when approved; server denial leaves form hidden',async()=>{
+ const path=paths[0],f=fixture(path.replace('.html',''),{canonical:SITE_ORIGIN+path});
+ let called=false;
+ assert.equal(await attachProductionArticleComments({enabled:true,location:f.location,doc:f.doc,allowedPaths:new Set([path]),releaseSha:release,fetcher:async u=>{called=true;assert.equal(new URL(u).searchParams.get('article'),path);return json(u,{ready:false,release},503);}}),null);
+ assert(called);assert.equal(f.slot.hidden,true);
+});
+
+test('existing Japanese and English mounts still use their own articles and do not submit',async()=>{
+ for(const [path,language] of [['/articles/ohms-law-basic.html','ja'],['/en/articles/air-breaker-basic.html','en']]){
+  const {doc,slot,location}=fixture(path,{language});
+  const existingRelease='b'.repeat(64),calls=[];
+  const result=await attachProductionArticleComments({enabled:true,location,doc,allowedPaths:new Set([path]),releaseSha:existingRelease,fetcher:async(u,o)=>{
+   const target=new URL(u);assert.equal(o.method??'GET','GET');assert.equal(target.searchParams.get('article'),path);calls.push(target.pathname);
+   return json(u,target.pathname.endsWith('/readiness')?{ready:true,release:existingRelease}:{rows:[]});
+  },mount:args=>({refresh:async()=>assert.equal(args.lang,language)})});
+  assert(result);assert.equal(slot.hidden,false);assert.equal(calls.length,2);
+ }
+});

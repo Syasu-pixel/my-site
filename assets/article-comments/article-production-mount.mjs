@@ -1,3 +1,4 @@
+import {isColumnCommentRelease,isColumnCommentPath} from './column-scope.mjs';
 import { COMMENT_API_ORIGIN, makeArticleClient, mountArticleComments } from './article-client.mjs';
 
 export const SITE_ORIGIN = 'https://denkicontrol.com';
@@ -17,10 +18,10 @@ export async function attachProductionArticleComments({
  timeoutMs = 6000
 } = {}) {
  const readerPath = location?.pathname;
- const path = typeof readerPath === 'string' && EXTENSIONLESS_ARTICLE_PATH.test(readerPath)
+ const path = typeof readerPath === 'string' && (EXTENSIONLESS_ARTICLE_PATH.test(readerPath)||isColumnCommentPath(readerPath+'.html'))
    ? readerPath + '.html' : readerPath;
  if (enabled !== true || location?.origin !== SITE_ORIGIN || typeof path !== 'string'
-     || !/^[a-f0-9]{64}$/.test(releaseSha??'') || !ARTICLE_PATH.test(path) || !(allowedPaths instanceof Set) || !allowedPaths.has(path)
+     || !/^[a-f0-9]{64}$/.test(releaseSha??'') || (!ARTICLE_PATH.test(path) && !isColumnCommentRelease(path,releaseSha)) || !(allowedPaths instanceof Set) || !allowedPaths.has(path)
      || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10000) return null;
  const canonical = doc?.querySelectorAll('link[rel=canonical]');
  if (canonical?.length !== 1 || canonical[0].getAttribute('href') !== SITE_ORIGIN + path) return null;

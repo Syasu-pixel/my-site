@@ -5,7 +5,10 @@ const build=resolve(process.argv[2]||'../integration-build'),shardCount=Number(p
 if(!Number.isInteger(shardCount)||shardCount<1||!Number.isInteger(shardIndex)||shardIndex<0||shardIndex>=shardCount)throw Error('Invalid shard');
 const config=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
 let specs;try{specs=JSON.parse(await readFile('.github/article-components/sidebar/all-pages.json','utf8')).pages;}catch{specs=[...JSON.parse(await readFile('.github/article-components/sidebar/pages.json','utf8')).pages,...JSON.parse(await readFile('.github/article-components/sidebar/additional-pages.json','utf8')).pages];}
-const englishFeedback=new Set(JSON.parse(await readFile('.github/article-components/integration.json','utf8')).englishFeedbackRoutes);
+const scopeConfig=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
+const englishFeedback=new Set(scopeConfig.englishFeedbackRoutes);
+const englishConsultation=new Set(scopeConfig.englishRefreshB01);
+const hasConsultation=p=>!p.startsWith('en/')||englishConsultation.has(p);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const reviewScope=await loadIntegrationScope(config);
 const targets=reviewScope.targets.filter((p,i)=>i%shardCount===shardIndex);
@@ -22,7 +25,7 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   await page.goto(origin+'/'+path,{waitUntil:'networkidle'});await ready(page);const spec=specs.find(s=>s.path===path),compact=width<=spec.compactMaxWidth;
   if([390,1440].includes(width)){const file=key+'--light-full.png';await page.screenshot({path:resolve(evidence,file),fullPage:true,animations:'disabled'});images.push({key,part:'light-full',file});}
   assert(await page.locator('.dc-shell').count()===1,'header count');assert(await page.locator('.dc-toc-button').count()===1,'TOC duplicate');
-  const en=path.startsWith('en/');assert(await page.locator('header .dc-consult').count()===Number(hasFeedback(path)),'language consultation condition');
+  const en=path.startsWith('en/');assert(await page.locator('header .dc-consult').count()===Number(hasConsultation(path)),'language consultation condition');
   const headerOverflow=await page.locator('.dc-bar').evaluate(e=>[...e.querySelectorAll('*')].some(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1)}));assert(!headerOverflow,'header overflow');
   if([390,1440].includes(width))await shot(page,key,'after-header');
   await page.locator('#dc-search-toggle').click();await page.locator('#site-search-input').fill('PLC');await page.locator('#site-search-results li').first().waitFor({state:'visible'});

@@ -18,7 +18,7 @@ def asset_path(path):
  return fallback
 if args.output.resolve()==args.oracle.resolve() or args.output.resolve().is_relative_to(C):raise SystemExit('Output must not overwrite the oracle or candidate tree')
 a=json.loads(args.oracle.read_text(encoding='utf-8'));rows=[];errors=[];total=0;nav=0;votes={'ja':0,'en':0};hashes={}
-english_feedback=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
+english_feedback=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishFeedbackRoutes'])
 approved_batch_three_paths=('en/articles/electromagnetic-contactor-vs-switch.html', 'en/articles/relay-basic.html', 'en/articles/relay-socket-basic.html', 'en/articles/thermal-relay-basic.html', 'en/articles/timer-relay-basic.html')
 if not set(approved_batch_three_paths)<=english_feedback:raise ValueError("Approved B03 vote paths missing")
 approved_batch_four_paths=('en/articles/pilot-lamp-basic.html', 'en/articles/push-button-switch-basic.html', 'en/articles/selector-switch-basic.html', 'en/articles/self-hold-circuit.html', 'en/articles/terminal-block-jumper-basic.html')
@@ -74,7 +74,7 @@ for page in a['pages']:
   check(not f.xpath('ancestor::aside'),p,'feedback-outside-aside');check(f.xpath('.//button/@data-feedback-vote')==['helpful','not_helpful'],p,'feedback-votes');check(len(t.xpath('//*[@id="articleFeedbackStatus"]'))==1,p,'feedback-status-unique');check(len(t.xpath('//*[@id="articleFeedbackTitle"]'))==1,p,'feedback-title-unique')
  check(not t.xpath('//body/@data-article-slug'),p,'unexpected-slug-override')
  check(t.xpath('//script[contains(@src,"article-feedback.js") and not(@data-integration-added="english-feedback")]/@src')==page['feedbackScripts'],p,'explicit-feedback-script-preserved')
- cache_key='20261207-en11' if p in approved_batch_eleven_paths else '20261206-en10' if p in approved_batch_ten_paths else '20261206-en9' if p in approved_batch_nine_paths else '20261204-en8' if p in approved_batch_eight_paths else '20261204-en7' if p in approved_batch_seven_paths else '20261204-en6' if p in approved_batch_six_paths else '20261204-en5' if p in approved_batch_five_paths else '20261204-en4' if p in approved_batch_four_paths else '20261203-en3' if p in approved_batch_three_paths else '20261203-en1'
+ cache_key='20261208-en-all'
  check(t.xpath('//script[@data-integration-added="english-feedback"]/@src')==(['/assets/js/article-feedback.js?v='+cache_key] if p in english_feedback else []),p,'localized-feedback-loader-scope')
  check(t.xpath('//script[contains(@src,"site-search.js") and not(@data-integration-added="search")]/@src')==page['searchScripts'],p,'feedback-loader-preserved')
  added=t.xpath('//script[@data-integration-added="search"]/@src')
@@ -98,13 +98,18 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   approved_batch_eleven=''.join("    '/"+p+"',"+chr(10) for p in approved_batch_eleven_paths)
   exact_extension=approved_batch_eleven+approved_batch_ten+approved_batch_nine+approved_batch_eight+approved_batch_seven+approved_batch_six+approved_batch_five+approved_batch_four+approved_batch_three+approved_batch_two+anchor
   check(raw.count(exact_extension)==1,target,'approved-english-vote-scope')
-  raw=raw.replace(exact_extension,anchor,1)
+  previous=set(json.loads((pathlib.Path(__file__).resolve().parent.parent/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
+  added=sorted(english_feedback-previous)
+  old_tail="    '/en/articles/proximity-sensor-basic.html'"
+  new_tail=old_tail+',\n'+',\n'.join("    '/"+p+"'" for p in added)
+  check(len(added)==56 and raw.count(new_tail)==1,target,'approved-public-english-vote-extension')
+  raw=raw.replace(new_tail,old_tail,1).replace(exact_extension,anchor,1)
  assets[target]=hashlib.sha256(raw.encode()).hexdigest()==expectedHash;check(assets[target],target,'accepted-asset-content')
 expected=a['expectedCounts']
 check(len(rows)==expected['pages'],'candidate','total-pages')
 check(total==expected['articleCards'],'candidate','total-article-cards')
 check(nav==expected['navigationCards'],'candidate','total-navigation-cards')
-check(votes==expected['feedback'],'candidate','total-feedback')
+check(votes=={**expected['feedback'],'en':len(english_feedback)},'candidate','total-feedback')
 actualPaths={p.relative_to(C).as_posix() for folder in ['articles','en/articles'] for p in (C/folder).glob('*.html')}
 check(actualPaths=={p['path'] for p in a['pages']},'candidate','article-path-set')
 stable=all(hashlib.sha256((C/p).read_bytes()).hexdigest()==h for p,h in hashes.items());check(stable,'candidate','input-stable-during-check')

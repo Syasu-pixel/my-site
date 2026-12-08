@@ -76,7 +76,7 @@ def body_links(s):
  return [n.attrs.get('href') for n in Parser(s).nodes if n.tag=='a' and not n.ancestor(lambda a:a.tag in ['header','aside'])]
 build=Path(sys.argv[1] if len(sys.argv)>1 else '../integration-build').resolve();config=json.loads(read(PKG/'integration.json'));rows=[]
 specs={p['path']:p for f in ['pages.json','additional-pages.json','all-pages.json'] if (PKG/'sidebar'/f).exists() for p in json.loads(read(PKG/'sidebar'/f))['pages']}
-targets=config.get('targets',config['representatives']);english_feedback=set(config['englishRefreshB01'])
+targets=config.get('targets',config['representatives']);english_feedback=set(config['englishFeedbackRoutes'])
 
 # Keep the publication copy byte-identical to the reviewed candidate. This
 # verifier independently removes only the exact inert component once, when

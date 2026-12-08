@@ -7,7 +7,9 @@ PACKAGE=ROOT/'.github/article-components'
 sys.path.insert(0,str(PACKAGE/'sidebar'))
 from html_spans import Parser,text
 from integrate import transform
-english_feedback=set(json.loads((ROOT/'.github/article-components/integration.json').read_text(encoding='utf-8'))['englishRefreshB01'])
+integration=json.loads((PACKAGE/'integration.json').read_text(encoding='utf-8'))
+english_feedback=set(integration['englishFeedbackRoutes'])
+english_refresh=set(integration['englishRefreshB01'])
 def read(p):return p.read_bytes().decode('utf-8')
 def sha(s):return hashlib.sha256(s.encode()).hexdigest()
 def ancestors(n):
@@ -90,7 +92,7 @@ def main():
   if len(footers)!=1 or original.count(nav)!=1 or footers[0].count(nav)!=1 or sha(original.replace(nav,''))!=hashes[page]:
    raise ValueError('Current source changed beyond approved footer link: '+page)
   if page not in specs:raise ValueError('No reviewed sidebar role decisions: '+page)
-  header=read(args.headers/page);sidebar=transform(header,{**specs[page],'aboveRightRail':page in english_feedback});data=end_data(page,sidebar);pages.append(data)
+  header=read(args.headers/page);sidebar=transform(header,{**specs[page],'aboveRightRail':page in english_refresh});data=end_data(page,sidebar);pages.append(data)
   dest=out/'sidebar'/page;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(sidebar.encode())
   provenance.append({'path':page,'originalSha256':sha(original),'headerSha256':sha(header),'sidebarSha256':sha(sidebar),'sidebarKind':specs[page]['kind'],'compactMaxWidth':specs[page]['compactMaxWidth'],'removedSidebarTocCards':specs[page]['removedTocCardIndices'],'retainedSidebarCardOrder':specs[page]['retainedCardOrder']})
  (out/'pages.json').write_text(json.dumps(pages,ensure_ascii=False,indent=2),encoding='utf-8');(out/'provenance.json').write_text(json.dumps(provenance,ensure_ascii=False,indent=2),encoding='utf-8')

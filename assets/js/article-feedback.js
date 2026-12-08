@@ -113,16 +113,23 @@
     '/en/articles/while-pressed-circuit-basic.html'
   ]);
   const path = location.pathname.replace(/\/+$/, '');
+  const columnFeedback = Object.freeze({"/columns/bird-on-power-line.html":"column-bird-on-power-line","/columns/electricity-from-power-plant.html":"column-electricity-from-power-plant","/columns/japan-50hz-60hz-history.html":"column-japan-50hz-60hz-history","/columns/phone-charger-ac-dc.html":"column-phone-charger-ac-dc","/columns/power-outage-at-home.html":"column-power-outage-at-home","/columns/watt-and-kwh.html":"column-watt-and-kwh"});
+  const column = Object.hasOwn(columnFeedback, path);
   const english = path.startsWith('/en/');
   const pathMatch = path.match(english
     ? /^\/en\/articles\/([a-z0-9][a-z0-9-]*)\.html$/i
     : /^\/articles\/([a-z0-9][a-z0-9-]*)(?:\.html)?$/i);
-  if (!pathMatch) return;
+  if (!pathMatch && !column) return;
+  if (column) {
+    const canonicals = document.querySelectorAll('link[rel="canonical"]');
+    if (location.origin !== 'https://denkicontrol.com' || document.documentElement.lang !== 'ja'
+      || canonicals.length !== 1 || canonicals[0].getAttribute('href') !== 'https://denkicontrol.com' + path) return;
+  }
   if (english && (!englishFeedbackPaths.has(path)
     || document.documentElement.lang !== 'en'
     || document.querySelector('link[rel="canonical"]')?.getAttribute('href') !== 'https://denkicontrol.com' + path)) return;
 
-  const articleSlug = (english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();
+  const articleSlug = (column ? columnFeedback[path] : english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();
   if (!/^[a-z0-9][a-z0-9-]{0,119}$/i.test(articleSlug)) return;
   const message = english ? {
     locked: 'You have already voted. Thank you!',
@@ -136,12 +143,14 @@
     failed: '送信できませんでした。もう一度お試しください。'
   };
 
-  const mainColumn = document.querySelector('.main-column, .article-main, .main');
+  const mainColumn = document.querySelector(column ? 'main#main > article' : '.main-column, .article-main, .main');
   if (!mainColumn) return;
 
   let section = document.getElementById('articleFeedbackCard');
 
   if (english && (!section || section.dataset.feedbackLanguage !== 'en')) return;
+  if (column && (!section || section.dataset.feedbackLanguage !== 'ja' || section.dataset.feedbackKind !== 'column'
+    || !mainColumn.contains(section))) return;
 
   if (!section) {
     const style = document.createElement('style');

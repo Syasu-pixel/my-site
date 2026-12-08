@@ -1,0 +1,34 @@
+{
+  "readerPairs": [
+    [
+      "  const path = location.pathname.replace(/\\/+$/, '');",
+      "  const path = location.pathname.replace(/\\/+$/, '');\n  const columnFeedback = Object.freeze({\"/columns/bird-on-power-line.html\":\"column-bird-on-power-line\",\"/columns/electricity-from-power-plant.html\":\"column-electricity-from-power-plant\",\"/columns/japan-50hz-60hz-history.html\":\"column-japan-50hz-60hz-history\",\"/columns/phone-charger-ac-dc.html\":\"column-phone-charger-ac-dc\",\"/columns/power-outage-at-home.html\":\"column-power-outage-at-home\",\"/columns/watt-and-kwh.html\":\"column-watt-and-kwh\"});\n  const column = Object.hasOwn(columnFeedback, path);"
+    ],
+    [
+      "  if (!pathMatch) return;",
+      "  if (!pathMatch && !column) return;\n  if (column) {\n    const canonicals = document.querySelectorAll('link[rel=\"canonical\"]');\n    if (location.origin !== 'https://denkicontrol.com' || document.documentElement.lang !== 'ja'\n      || canonicals.length !== 1 || canonicals[0].getAttribute('href') !== 'https://denkicontrol.com' + path) return;\n  }"
+    ],
+    [
+      "  const articleSlug = (english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();",
+      "  const articleSlug = (column ? columnFeedback[path] : english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();"
+    ],
+    [
+      "  const mainColumn = document.querySelector('.main-column, .article-main, .main');",
+      "  const mainColumn = document.querySelector(column ? 'main#main > article' : '.main-column, .article-main, .main');"
+    ],
+    [
+      "  if (english && (!section || section.dataset.feedbackLanguage !== 'en')) return;",
+      "  if (english && (!section || section.dataset.feedbackLanguage !== 'en')) return;\n  if (column && (!section || section.dataset.feedbackLanguage !== 'ja' || section.dataset.feedbackKind !== 'column'\n    || !mainColumn.contains(section))) return;"
+    ]
+  ],
+  "adminPairs": [
+    [
+      "    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;",
+      "    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;\n    const approvedColumnFeedback=Object.freeze({\"column-bird-on-power-line\":{\"path\":\"/columns/bird-on-power-line.html\",\"title\":\"電線にとまる鳥は、なぜ感電しにくい？\"},\"column-electricity-from-power-plant\":{\"path\":\"/columns/electricity-from-power-plant.html\",\"title\":\"コンセントの電気はどこから来る？\"},\"column-japan-50hz-60hz-history\":{\"path\":\"/columns/japan-50hz-60hz-history.html\",\"title\":\"なぜ日本には50Hzと60Hzがある？\"},\"column-phone-charger-ac-dc\":{\"path\":\"/columns/phone-charger-ac-dc.html\",\"title\":\"スマホの充電器は、コンセントの電気をどう変える？\"},\"column-power-outage-at-home\":{\"path\":\"/columns/power-outage-at-home.html\",\"title\":\"停電したのは家だけ？ 近所も？\"},\"column-watt-and-kwh\":{\"path\":\"/columns/watt-and-kwh.html\",\"title\":\"1,000Wの家電を30分使うと、電気はどれだけ使う？\"}});\n    for(const [slug,entry] of Object.entries(approvedColumnFeedback))articleNames[slug]=entry.title;"
+    ],
+    [
+      "      if(Object.hasOwn(approvedEnglishFeedback,s))return approvedEnglishFeedback[s].path;",
+      "      if(Object.hasOwn(approvedEnglishFeedback,s))return approvedEnglishFeedback[s].path;\n      if(s.startsWith('column-'))return Object.hasOwn(approvedColumnFeedback,s)?approvedColumnFeedback[s].path:'';"
+    ]
+  ]
+}

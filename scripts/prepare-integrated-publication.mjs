@@ -3,6 +3,7 @@ import {readFile,writeFile,copyFile,mkdir,realpath} from 'node:fs/promises';
 import {resolve,dirname,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {root} from './build-site-shells.mjs';
+import {withColumnReaderControls} from './column-reader-controls.mjs';
 const build=resolve(process.argv[2]||'../integration-build'),site=resolve(process.argv[3]||'_site');
 if(site===root||root.startsWith(site+sep)||build===root||site===build||build.startsWith(site+sep)||site.startsWith(build+sep))throw Error('Publication and build must be separate from the source and each other');
 assertSafeSite: { const actual=await realpath(site); if(actual!==site||actual===root)throw Error('Publication destination must not be a symlink or the source'); }
@@ -16,6 +17,7 @@ const additionalProof=JSON.parse(await readFile(resolve(additionalBuild,'preserv
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const pending=[];
+const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
 const legacyArticleProfile='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
 const englishArticleProfile=legacyArticleProfile.replace('href="/profile/"','href="/en/profile/"');
 const englishArticleRoutes=new Set();
@@ -45,6 +47,10 @@ for(const path of [...targets,...additionalPaths,...assets]){
     }
   }
   let published=bytes;
+  if(additionalPaths.includes(path)){
+    const columnHtml=withColumnReaderControls(path,html,sitemap);
+    if(columnHtml!==html)published=Buffer.from(columnHtml);
+  }
   if(/^en\/articles\/[a-z0-9-]+\.html$/.test(path)){
     const footer=html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi)||[];
     assert(footer.length===1&&footer[0].split(legacyArticleProfile).length===2&&html.split(legacyArticleProfile).length===2&&(html.match(/class="dc-footer-profile-link"/g)||[]).length===1&&!html.includes(englishArticleProfile),'Invalid English shared profile navigation: '+path);
@@ -55,7 +61,6 @@ for(const path of [...targets,...additionalPaths,...assets]){
   }
   pending.push({path,bytes:published});
 }
-const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
 const publicEnglishArticles=new Set([...sitemap.matchAll(/<loc>https:\/\/denkicontrol\.com\/(en\/articles\/[a-z0-9-]+\.html)<\/loc>/g)].map(m=>m[1]));
 assert(publicEnglishArticles.size>0&&[...publicEnglishArticles].every(path=>englishArticleRoutes.has(path)),'Sitemap English article missing localized footer');
 assert((sitemap.match(/<loc>https:\/\/denkicontrol\.com\/en\/profile\/<\/loc>/g)||[]).length===1,'English profile must appear once in the sitemap');

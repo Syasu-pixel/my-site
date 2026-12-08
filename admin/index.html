@@ -160,9 +160,12 @@
     const esc=(value)=>String(value??'').replace(/[&<>'"]/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
     const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};
     for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;
+    const approvedColumnFeedback=Object.freeze({"column-bird-on-power-line":{"path":"/columns/bird-on-power-line.html","title":"電線にとまる鳥は、なぜ感電しにくい？"},"column-electricity-from-power-plant":{"path":"/columns/electricity-from-power-plant.html","title":"コンセントの電気はどこから来る？"},"column-japan-50hz-60hz-history":{"path":"/columns/japan-50hz-60hz-history.html","title":"なぜ日本には50Hzと60Hzがある？"},"column-phone-charger-ac-dc":{"path":"/columns/phone-charger-ac-dc.html","title":"スマホの充電器は、コンセントの電気をどう変える？"},"column-power-outage-at-home":{"path":"/columns/power-outage-at-home.html","title":"停電したのは家だけ？ 近所も？"},"column-watt-and-kwh":{"path":"/columns/watt-and-kwh.html","title":"1,000Wの家電を30分使うと、電気はどれだけ使う？"}});
+    for(const [slug,entry] of Object.entries(approvedColumnFeedback))articleNames[slug]=entry.title;
     const articleHref=(slug)=>{
       const s=String(slug??'');
       if(Object.hasOwn(approvedEnglishFeedback,s))return approvedEnglishFeedback[s].path;
+      if(s.startsWith('column-'))return Object.hasOwn(approvedColumnFeedback,s)?approvedColumnFeedback[s].path:'';
       // The shared English vote card saves en-{filename}; don't fall through to Japanese.
       if(s.startsWith('en-')){
         const articleSlug=s.slice(3);

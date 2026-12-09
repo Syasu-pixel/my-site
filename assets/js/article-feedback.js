@@ -1,14 +1,156 @@
 (() => {
-  const pathMatch = location.pathname.replace(/\/+$/, '').match(/^\/articles\/([a-z0-9][a-z0-9-]*)(?:\.html)?$/i);
-  if (!pathMatch) return;
+  const englishFeedbackPaths = new Set([
+    '/en/articles/din-rail-basic.html',
+    '/en/articles/power-signal-wiring-separation-basic.html',
+    '/en/articles/terminal-block-basic.html',
+    '/en/articles/wire-number-marker-basic.html',
+    '/en/articles/wiring-duct-basic.html',
+    '/en/articles/analog-output-basic.html',
+    '/en/articles/float-switch-basic.html',
+    '/en/articles/flow-switch-basic.html',
+    '/en/articles/pressure-switch-vs-gauge-basic.html',
+    '/en/articles/temperature-sensor-basic.html',
+    '/en/articles/air-regulator-basic.html',
+    '/en/articles/air-tube-fitting-basic.html',
+    '/en/articles/pneumatic-silencer-basic.html',
+    '/en/articles/solenoid-valve-manual-override-basic.html',
+    '/en/articles/vacuum-switch-basic.html',
+    '/en/articles/air-cylinder-basic.html',
+    '/en/articles/air-filter-regulator-lubricator-basic.html',
+    '/en/articles/air-valve-basic.html',
+    '/en/articles/speed-controller-basic.html',
+    '/en/articles/vacuum-ejector-basic.html',
+    '/en/articles/circuit-protector-basic.html',
+    '/en/articles/control-transformer-basic.html',
+    '/en/articles/current-transformer-basic.html',
+    '/en/articles/earth-leakage-breaker-basic.html',
+    '/en/articles/no-fuse-breaker-basic.html',
+    '/en/articles/control-panel-cooling-fan-basic.html',
+    '/en/articles/encoder-basic.html',
+    '/en/articles/interlock-basic.html',
+    '/en/articles/pressure-switch-basic.html',
+    '/en/articles/star-delta-start-basic.html',
+    '/en/articles/forward-reverse-circuit-basic.html',
+    '/en/articles/gxw3-timer-ton-toff-retentive.html',
+    '/en/articles/pressure-gauge-basic.html',
+    '/en/articles/reed-switch-basic.html',
+    '/en/articles/signal-tower-light-basic.html',
+    '/en/articles/pilot-lamp-basic.html',
+    '/en/articles/push-button-switch-basic.html',
+    '/en/articles/selector-switch-basic.html',
+    '/en/articles/self-hold-circuit.html',
+    '/en/articles/terminal-block-jumper-basic.html',
+    '/en/articles/electromagnetic-contactor-vs-switch.html',
+    '/en/articles/relay-basic.html',
+    '/en/articles/relay-socket-basic.html',
+    '/en/articles/thermal-relay-basic.html',
+    '/en/articles/timer-relay-basic.html',
+    '/en/articles/analog-input-basic.html',
+    '/en/articles/dc24v-power-supply-basic.html',
+    '/en/articles/limit-switch-basic.html',
+    '/en/articles/limit-switch-troubleshooting-basic.html',
+    '/en/articles/no-nc-basic.html',
+    '/en/articles/input-output-basic.html',
+    '/en/articles/npn-pnp-basic.html',
+    '/en/articles/photoelectric-sensor-basic.html',
+    '/en/articles/plc-input-troubleshooting-basic.html',
+    '/en/articles/proximity-sensor-basic.html',
+    '/en/articles/a-contact-b-contact-basic.html',
+    '/en/articles/air-breaker-basic.html',
+    '/en/articles/alarm-hold-circuit-basic.html',
+    '/en/articles/alternate-operation-circuit-basic.html',
+    '/en/articles/area-sensor-basic.html',
+    '/en/articles/buzzer-circuit-basic.html',
+    '/en/articles/control-panel-grounding-basic.html',
+    '/en/articles/control-panel-label-basic.html',
+    '/en/articles/control-panel-light-basic.html',
+    '/en/articles/control-panel-outlet-basic.html',
+    '/en/articles/control-panel-wire-color-basic.html',
+    '/en/articles/counter-circuit-basic.html',
+    '/en/articles/dc-motor-control-basic.html',
+    '/en/articles/dc24v-power-troubleshooting-basic.html',
+    '/en/articles/delayed-start-circuit-basic.html',
+    '/en/articles/emergency-stop-switch-basic.html',
+    '/en/articles/flicker-circuit-basic.html',
+    '/en/articles/fuse-holder-basic.html',
+    '/en/articles/got-touch-panel-basic.html',
+    '/en/articles/gxw3-add-sub-instruction-basic.html',
+    '/en/articles/gxw3-comparison-instruction-basic.html',
+    '/en/articles/gxw3-counter-up-down-reset.html',
+    '/en/articles/gxw3-mov-instruction-basic.html',
+    '/en/articles/gxw3-mul-div-instruction-basic.html',
+    '/en/articles/gxw3-one-shot-rise-fall-detection.html',
+    '/en/articles/gxw3-out-set-rst-coil-usage.html',
+    '/en/articles/home-return-circuit-basic.html',
+    '/en/articles/iai-robocylinder-basic.html',
+    '/en/articles/inverter-basic.html',
+    '/en/articles/jog-operation-circuit-basic.html',
+    '/en/articles/ladder-reading.html',
+    '/en/articles/lamp-indicator-circuit-basic.html',
+    '/en/articles/light-curtain-basic.html',
+    '/en/articles/load-cell-basic.html',
+    '/en/articles/magnetic-switch-basic.html',
+    '/en/articles/manual-auto-selector-circuit-basic.html',
+    '/en/articles/motor-breaker-basic.html',
+    '/en/articles/noise-filter-basic.html',
+    '/en/articles/one-shot-circuit-basic.html',
+    '/en/articles/panel-heater-basic.html',
+    '/en/articles/plc-basic.html',
+    '/en/articles/plc-io-unit-basic.html',
+    '/en/articles/reset-circuit-basic.html',
+    '/en/articles/safety-door-switch-interlock-basic.html',
+    '/en/articles/safety-relay-control-basic.html',
+    '/en/articles/sensor-basic.html',
+    '/en/articles/servo-motor-basic.html',
+    '/en/articles/shielded-cable-basic.html',
+    '/en/articles/solenoid-valve-troubleshooting-basic.html',
+    '/en/articles/ssr-basic.html',
+    '/en/articles/start-stop-circuit-basic.html',
+    '/en/articles/sto-basic.html',
+    '/en/articles/surge-protection-basic.html',
+    '/en/articles/timer-circuit-basic.html',
+    '/en/articles/upper-lower-limit-circuit-basic.html',
+    '/en/articles/while-pressed-circuit-basic.html'
+  ]);
+  const path = location.pathname.replace(/\/+$/, '');
+  const columnFeedback = Object.freeze({"/columns/bird-on-power-line.html":"column-bird-on-power-line","/columns/electricity-from-power-plant.html":"column-electricity-from-power-plant","/columns/japan-50hz-60hz-history.html":"column-japan-50hz-60hz-history","/columns/phone-charger-ac-dc.html":"column-phone-charger-ac-dc","/columns/power-outage-at-home.html":"column-power-outage-at-home","/columns/watt-and-kwh.html":"column-watt-and-kwh"});
+  const column = Object.hasOwn(columnFeedback, path);
+  const english = path.startsWith('/en/');
+  const pathMatch = path.match(english
+    ? /^\/en\/articles\/([a-z0-9][a-z0-9-]*)\.html$/i
+    : /^\/articles\/([a-z0-9][a-z0-9-]*)(?:\.html)?$/i);
+  if (!pathMatch && !column) return;
+  if (column) {
+    const canonicals = document.querySelectorAll('link[rel="canonical"]');
+    if (location.origin !== 'https://denkicontrol.com' || document.documentElement.lang !== 'ja'
+      || canonicals.length !== 1 || canonicals[0].getAttribute('href') !== 'https://denkicontrol.com' + path) return;
+  }
+  if (english && (!englishFeedbackPaths.has(path)
+    || document.documentElement.lang !== 'en'
+    || document.querySelector('link[rel="canonical"]')?.getAttribute('href') !== 'https://denkicontrol.com' + path)) return;
 
-  const articleSlug = (document.body?.dataset?.articleSlug || pathMatch[1]).trim();
+  const articleSlug = (column ? columnFeedback[path] : english ? 'en-' + pathMatch[1] : (document.body?.dataset?.articleSlug || pathMatch[1])).trim();
   if (!/^[a-z0-9][a-z0-9-]{0,119}$/i.test(articleSlug)) return;
+  const message = english ? {
+    locked: 'You have already voted. Thank you!',
+    sending: 'Sending your feedback…',
+    accepted: 'Thank you. Your vote was recorded.',
+    failed: 'Could not send your vote. Please try again.'
+  } : {
+    locked: '投票済みです。ご協力ありがとうございます。',
+    sending: '送信しています…',
+    accepted: '回答ありがとうございます。投票済みです。',
+    failed: '送信できませんでした。もう一度お試しください。'
+  };
 
-  const mainColumn = document.querySelector('.main-column, .article-main, .main');
+  const mainColumn = document.querySelector(column ? 'main#main > article' : '.main-column, .article-main, .main');
   if (!mainColumn) return;
 
   let section = document.getElementById('articleFeedbackCard');
+
+  if (english && (!section || section.dataset.feedbackLanguage !== 'en')) return;
+  if (column && (!section || section.dataset.feedbackLanguage !== 'ja' || section.dataset.feedbackKind !== 'column'
+    || !mainColumn.contains(section))) return;
 
   if (!section) {
     const style = document.createElement('style');
@@ -114,7 +256,7 @@
     });
   };
 
-  const lockVote = (vote, message = '投票済みです。ご協力ありがとうございます。') => {
+  const lockVote = (vote, notice = message.locked) => {
     locked = true;
     storage.set(voteStorage, vote);
     renderSelection(vote);
@@ -122,7 +264,7 @@
       button.disabled = true;
       button.style.cursor = 'default';
     });
-    status.textContent = message;
+    status.textContent = notice;
   };
 
   buttons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
@@ -135,7 +277,7 @@
   const submitVote = async (vote) => {
     if (locked) return;
     buttons.forEach((button) => { button.disabled = true; });
-    status.textContent = '送信しています…';
+    status.textContent = message.sending;
 
     try {
       const response = await fetch(endpoint, {
@@ -160,10 +302,10 @@
         throw new Error(`feedback request failed: ${response.status}`);
       }
 
-      lockVote(vote, '回答ありがとうございます。投票済みです。');
+      lockVote(vote, message.accepted);
     } catch (error) {
       console.error('[article feedback]', error);
-      status.textContent = '送信できませんでした。もう一度お試しください。';
+      status.textContent = message.failed;
     } finally {
       if (!locked) buttons.forEach((button) => { button.disabled = false; });
     }

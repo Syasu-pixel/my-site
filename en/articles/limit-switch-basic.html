@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Limit Switch Basics: How Mechanical Position Detection Works | Denki Control Lab</title>
-  <meta name="description" content="Learn what a limit switch is and how it detects mechanical position. This beginner-friendly guide explains actuator movement, NO/NC contacts, PLC input signals, wiring checks, mounting points, differences from proximity sensors, and field troubleshooting.">
+  <title>How Does a Mechanical Limit Switch Work? NO and NC Contacts | Denki Control Lab</title>
+  <meta name="description" content="See how a cam or lever actuates the switch, what happens at the operating and release points, and how COM, NO and NC contacts change state.">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/limit-switch-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/limit-switch-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/limit-switch-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/limit-switch-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Limit Switch Basics: How Mechanical Position Detection Works">
-  <meta property="og:description" content="A practical beginner-friendly guide to limit switches, mechanical position detection, PLC inputs, NO/NC contacts, wiring checks, mounting points, and troubleshooting.">
+  <meta property="og:title" content="How Does a Mechanical Limit Switch Work? NO and NC Contacts">
+  <meta property="og:description" content="See how a cam or lever actuates the switch, what happens at the operating and release points, and how COM, NO and NC contacts change state.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/limit-switch-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/limit-switch-basic-en/limit-switch-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/limit-switch-basic-en/limit-switch-basic-ogp-en.webp">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Limit Switch Basics: How Mechanical Position Detection Works">
-  <meta name="twitter:description" content="Understand how limit switches detect mechanical position and send signals to PLC inputs.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/limit-switch-basic-en/limit-switch-basic-ogp-en.png">
+  <meta name="twitter:title" content="How Does a Mechanical Limit Switch Work? NO and NC Contacts">
+  <meta name="twitter:description" content="See how a cam or lever actuates the switch, what happens at the operating and release points, and how COM, NO and NC contacts change state.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/limit-switch-basic-en/limit-switch-basic-ogp-en.webp">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -479,7 +479,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.png") right center / auto 100% no-repeat;
+      background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.webp") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -1414,7 +1414,7 @@
       }
 
       .article-hero::before{
-        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;
+        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.webp") right -34px bottom -14px / 162% auto no-repeat;
         opacity:.20;
       }
 
@@ -1453,7 +1453,7 @@
       }
 
       .article-hero::before{
-        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.png") right center / auto 92% no-repeat;
+        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.webp") right center / auto 92% no-repeat;
         opacity:.24;
       }
 
@@ -1481,7 +1481,7 @@
 
     @media (max-width:640px){
       .article-hero::before{
-        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;
+        background:url("../../assets/images/limit-switch-basic-en/limit-switch-basic-hero-en.webp") right -46px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
 
@@ -1627,9 +1627,9 @@
     <section class="article-hero">
       <div class="article-hero-copy">
         <span class="hero-label">Control Basics</span>
-        <h1>What Is a Limit Switch?</h1>
+        <h1>How Does a Mechanical Limit Switch Work?</h1>
         <p class="hero-lead">
-          A limit switch detects mechanical position by being physically operated by a moving part. It is often used to tell the PLC that something has reached an end position, home position, or safe confirmation point.
+          A limit switch detects mechanical position by being physically operated by a moving part. It is often used to report an end position or a home position. A standard position switch is not evidence that a machine is safe.
         </p>
 
         <ul class="hero-points">
@@ -1701,11 +1701,11 @@
           </p>
 
           <p>
-            When the moving part touches the switch actuator, the internal contact changes state. The control panel or PLC reads that change as an input signal. In other words, the switch converts mechanical position into an electrical signal.
+            The internal contact changes state when the actuator reaches its operating position, not merely when the moving part touches it. The control panel or PLC reads that change as an input signal. In other words, the switch converts mechanical position into an electrical signal.
           </p>
 
           <p class="point-strip">
-            <strong>Short version:</strong> moving part touches actuator → contact changes → PLC input changes → program uses the position signal.
+            <strong>Short version:</strong> actuator reaches its operating position → contact changes → a correctly configured input can report that change.
           </p>
 
           <ul class="keyword-pills" aria-label="Main limit switch ideas">
@@ -1717,14 +1717,7 @@
             <li>End position</li>
           </ul>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-overview-en.png" alt="Limit switch basic operation overview" loading="lazy">
-            </div>
-            <figcaption>
-              A limit switch is useful when a machine position should be confirmed by physical contact.
-            </figcaption>
-          </figure>
+          
 
           <div class="key-highlight">
             <h3>The first question to ask</h3>
@@ -1736,7 +1729,7 @@
           <div class="talk-thread" aria-label="Conversation example">
             <div class="talk-row">
               <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
+                <img src="../../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt="Senior character">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name">Senior</span><br>A limit switch is a sensor, but it is a mechanical one. The machine must physically move the actuator.</p>
@@ -1745,7 +1738,7 @@
 
             <div class="talk-row is-reverse">
               <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character">
+                <img src="../../assets/images/guide-characters/dc-chibi-junior-20261130.webp" alt="Junior character">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name">Junior</span><br>So if the PLC input is off, the problem may be mechanical position, not just wiring?</p>
@@ -1754,7 +1747,7 @@
 
             <div class="talk-row">
               <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
+                <img src="../../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt="Senior character">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name">Senior</span><br>Exactly. Check the actuator movement before assuming the switch is broken.</p>
@@ -1765,103 +1758,22 @@
 
         <section class="section-card" id="structure">
           <h2>2. Main parts of a limit switch</h2>
-          <p class="section-intro-line">A limit switch is simple, but each part affects how reliably the signal changes.</p>
-
-          <p>
-            Most limit switch checks become easier if you separate the outside mechanism from the inside contact. The outside part is operated by the machine. The inside part changes the electrical contact state.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Part</th>
-                  <th>Role</th>
-                  <th>Field check point</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Actuator</td>
-                  <td>The moving part of the switch, such as a roller lever, plunger, or lever.</td>
-                  <td>Does the machine hit it smoothly and fully?</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Internal contact</td>
-                  <td>The electrical contact that opens or closes when the actuator moves.</td>
-                  <td>Does continuity change when the actuator is operated?</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Terminals</td>
-                  <td>Connection points for NO, NC, and common contacts.</td>
-                  <td>Are the wires connected to the intended contact terminals?</td>
-                </tr>
-                <tr>
-                  <td>Mounting bracket</td>
-                  <td>Holds the switch at the correct position and angle.</td>
-                  <td>Is it loose, bent, shifted, or installed too far away?</td>
-                </tr>
-                <tr>
-                  <td>Cable / connector</td>
-                  <td>Carries the signal to the panel or PLC input.</td>
-                  <td>Is there damage, oil, pulling force, or connector looseness?</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-structure-en.png" alt="Limit switch actuator contact and terminal structure" loading="lazy">
-            </div>
-            <figcaption>
-              The actuator movement and the internal contact change are both important. Do not check only one side.
-            </figcaption>
-          </figure>
-        </section>
+<p class="section-lead"><strong>A limit switch changes contact state at an operating position, not simply at the first touch.</strong></p>
+<p>Omron uses free position (FP), operating position (OP), releasing position (RP) and total travel position (TTP). Pretravel (PT) is the travel from FP to OP; overtravel (OT) is the travel from OP to TTP. The movement differential (MD) is the distance from OP to RP. The spacing in the figure is conceptual; use the exact model specifications.</p>
+<figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-cam-roller-direction-en-v1.webp" width="1586" height="992" alt="A cam approaches the roller, presses its rim around the center of its width, then backs away and the lever returns." loading="lazy"></div><figcaption>Follow the hardware: approach, press and return. Check the permitted actuation direction and travel for the actual switch.</figcaption></figure>
+<figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-op-rp-en-v1.webp" width="1586" height="992" alt="Pressing the lever changes the contacts at OP; releasing changes them back at RP. Between the two points, the same angle can have either contact state." loading="lazy"></div><figcaption>A conceptual travel graph, not a model setting. Between OP and RP, the contact state depends on the direction of travel.</figcaption></figure>
+</section>
 
         <section class="section-card" id="plc-input">
           <h2>3. How a limit switch appears to the PLC</h2>
-          <p class="section-intro-line">From the PLC side, a limit switch is usually read as an ON/OFF input signal.</p>
+<p class="section-lead"><strong>Check the mechanical position and PLC indication separately.</strong></p>
+<p>For example, Omron D4C-1220 is a roller lever model with no operation indicator. The switch’s mechanical position, contact state and PLC display are different observations. Compare the documented operating condition with existing machine records rather than relying on a lamp.</p>
 
-          <p>
-            The PLC does not directly know where the machine is. It only reads the input signal. The program gives that input a meaning, such as “home position,” “forward end,” “door closed,” “part present,” or “mechanism limit reached.”
-          </p>
-
-          <div class="flow-grid" aria-label="Limit switch to PLC input flow">
-            <div class="flow-card">
-              <h3>1. Machine moves</h3>
-              <p>A part, cam, door, or cylinder position reaches the switch.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Switch operates</h3>
-              <p>The actuator moves and the internal contact changes state.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. PLC input changes</h3>
-              <p>The input monitor turns ON or OFF and the program uses that condition.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-plc-input-en.png" alt="Limit switch signal to PLC input flow" loading="lazy">
-            </div>
-            <figcaption>
-              The PLC input monitor helps confirm whether the switch signal is actually reaching the PLC.
-            </figcaption>
-          </figure>
-
-          <div class="field-highlight">
-            <h3>Field-friendly view</h3>
-            <p>
-              If the mechanism touches the switch but the PLC input does not change, check the actuator stroke, contact terminal, wire, common wiring, and input monitor separately.
-            </p>
-          </div>
-        </section>
+</section>
 
         <section class="section-card" id="no-nc">
           <h2>4. NO and NC contacts in a limit switch</h2>
+<figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-contact-pairs-en-v1.webp" width="1774" height="887" alt="Illustrated changeover contact: COM touches NC at rest and touches NO after actuation." loading="lazy"></div><figcaption>Conceptual view of a changeover contact, not a terminal layout or a drawing of the plunger mechanism. Use the exact model’s terminal diagram.</figcaption></figure>
           <p class="section-intro-line">A limit switch may have NO and NC contacts, so the terminal choice changes the signal behavior.</p>
 
           <p>
@@ -1883,13 +1795,13 @@
                   <td class="cell-blue">NO contact</td>
                   <td>Open</td>
                   <td>Closes</td>
-                  <td>Signal turns ON when the switch is pressed.</td>
+                  <td>Can turn the input ON after the operating position is reached, depending on the input circuit.</td>
                 </tr>
                 <tr>
                   <td class="cell-green">NC contact</td>
                   <td>Closed</td>
                   <td>Opens</td>
-                  <td>Signal turns OFF when the switch is pressed.</td>
+                  <td>Can turn the input OFF after the operating position is reached, depending on the input circuit.</td>
                 </tr>
               </tbody>
             </table>
@@ -1945,14 +1857,7 @@
             </table>
           </div>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-vs-proximity-en.png" alt="Limit switch and proximity sensor comparison" loading="lazy">
-            </div>
-            <figcaption>
-              Limit switches are easy to understand physically, but mechanical adjustment and wear are important check points.
-            </figcaption>
-          </figure>
+          
         </section>
 
         <section class="section-card" id="mounting">
@@ -1992,47 +1897,9 @@
 
         <section class="section-card" id="wiring-checks">
           <h2>7. Practical wiring checks</h2>
-          <p class="section-intro-line">Separate the mechanical operation, contact state, wiring path, and PLC input monitor.</p>
-
-          <p>
-            A good limit switch check does not stop at “the lever moves.” You need to confirm that the correct contact changes state and that the signal reaches the PLC input terminal. A continuity check and PLC input monitor check are both useful.
-          </p>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>1. Operate the actuator</h3>
-              <p>Move the actuator by hand only when safe, or watch whether the machine operates it fully.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>2. Check contact state</h3>
-              <p>Use the drawing or terminal numbers to confirm whether the used contact is NO or NC.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>3. Check wiring continuity</h3>
-              <p>Check for broken wires, loose terminals, connector issues, or damaged cable near moving parts.</p>
-            </div>
-            <div class="check-item">
-              <h3>4. Check PLC input</h3>
-              <p>Compare the actual switch state with the PLC input monitor and program condition.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-wiring-check-en.png" alt="Limit switch wiring and PLC input check procedure" loading="lazy">
-            </div>
-            <figcaption>
-              A practical check order: actuator operation, contact state, wiring continuity, and PLC input monitor.
-            </figcaption>
-          </figure>
-
-          <div class="danger-box">
-            <h3>Be careful with moving machinery</h3>
-            <p>
-              A limit switch may be near moving parts. Follow site rules, lockout/tagout procedures, and safe measurement methods before touching or bypassing anything.
-            </p>
-          </div>
-        </section>
+<p class="section-lead"><strong>Read the exact model’s contact diagram before interpreting the PLC input.</strong></p>
+<p>Terminal conventions and cable variants are product-specific. Use the latest drawing and authorized records to identify the contact and input address; do not copy another model’s conductors or assume a ladder contact is the same as the physical contact.</p>
+</section>
 
         <section class="section-card" id="common-mistakes">
           <h2>8. Common beginner mistakes</h2>
@@ -2084,19 +1951,12 @@
             </div>
           </div>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/limit-switch-basic-en/limit-switch-basic-troubleshooting-en.png" alt="Limit switch troubleshooting checklist" loading="lazy">
-            </div>
-            <figcaption>
-              The most reliable check order is mechanical position, actuator movement, contact state, wiring path, and PLC input status.
-            </figcaption>
-          </figure>
+          
 
           <div class="talk-thread">
             <div class="talk-row is-reverse">
               <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character">
+                <img src="../../assets/images/guide-characters/dc-chibi-junior-20261130.webp" alt="Junior character">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name">Junior</span><br>The cylinder reaches the end, but the PLC input does not turn on. Should I replace the switch?</p>
@@ -2105,7 +1965,7 @@
 
             <div class="talk-row">
               <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
+                <img src="../../assets/images/guide-characters/dc-chibi-senior-20261130.webp" alt="Senior character">
               </div>
               <div class="talk-bubble">
                 <p><span class="talk-name">Senior</span><br>Check whether the actuator is pressed fully, then check the contact and the PLC input. The switch may not be the first problem.</p>
@@ -2116,26 +1976,10 @@
 
         <section class="section-card" id="safety-notes">
           <h2>10. Practical safety notes</h2>
-          <p class="section-intro-line">A limit switch can affect movement, interlocks, alarms, and stop conditions.</p>
-
-          <p>
-            Some limit switches are used only for position confirmation. Others may affect stop conditions, interlocks, home position checks, door confirmation, or abnormal travel detection. Always check the drawing and site rules before changing wiring, moving brackets, bypassing the switch, or forcing an input.
-          </p>
-
-          <div class="danger-box">
-            <h3>Do not bypass casually</h3>
-            <p>
-              Forcing a limit switch signal can make equipment move unexpectedly. Follow lockout/tagout rules and machine-specific procedures before testing.
-            </p>
-          </div>
-
-          <div class="note-box">
-            <h3>Keep learning in layers</h3>
-            <p>
-              Limit switch checks become easier when you understand sensors, PLC inputs, NO/NC contacts, self-holding circuits, and interlock circuits.
-            </p>
-          </div>
-        </section>
+<p class="section-lead"><strong>General position detection is not machine safety verification.</strong></p>
+<p>Use the plant’s isolation procedure and the equipment manual before access. Do not enter guarded areas, manually actuate running machinery, bypass switches or force an input to diagnose a missing signal.</p>
+<p>Manufacturer references: <a href="https://www.ia.omron.com/products/family/324/lineup.html">Omron: D4C variants and operation indicators</a>, <a href="https://www.ia.omron.com/data_pdf/guide/29/basic_switches_tg%28further_info%29.pdf">Omron: Basic Switches technical guide</a>.</p>
+</section>
 
         <section class="section-card" id="related">
           <h2>11. Related articles</h2>

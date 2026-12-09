@@ -282,3 +282,118 @@
 ## 2026-11-17 PLC・安全機器4コマ追従
 
 本人採用済み「PLCって、気が利く？」「安全機器があれば安心？」はPR #1948（merge `b64f8b35`）で本番公開。Pages run `44060919177`成功、本番33作品・両元記事リンク・配信WebPを確認し、四コマ追従完了。8種CIと個別8条件の通常/拡大表示・独立16枚目視合格。Instagramは12月7日・8日各10:00 JST予約済み（429844601 / 429855460、PENDING・draft:false）。予約重複作成なし。実投稿は未確認。本文・更新日・90日ガードは変更しない。詳細は各comic scriptを参照。
+
+- 四コマ追従 — articles/control-panel-cooling-fan-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月9日 10:00 JST予約済み。トップの公開・実表示の確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/forward-reverse-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月10日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/flicker-circuit-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月11日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/iai-robocylinder-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月12日 10:00 JST予約済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/encoder-basic.html。2026-12-02 修正版を正式採用・原本照合済み。トップ公開確認待ち。Instagram旧投稿は画像の置換不可。修正版の再投稿・旧版のアーカイブは本人確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/encoder-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/mega.html。2026-12-02 正式採用・原本照合済み。Instagram 12月13日 10:00 JST予約済み（450517557）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/mega-yonkoma-01.md。
+
+- 四コマ追従 — articles/motor-breaker-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月14日 10:00 JST予約済み（450557516）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/motor-breaker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/thermal-relay-basic.html。2026-12-02 正式採用・原本照合済み。Instagram 12月15日 10:00 JST予約済み（450620452）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/thermal-relay-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/tool-belt.html。2026-12-02 正式採用・原本照合済み。Instagram 12月16日 10:00 JST予約済み（450669370）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/tool-belt-yonkoma-01.md。
+
+- 四コマ追従 — articles/crimping-tips.html。2026-12-02 正式採用・原本照合済み。Instagram 12月18日 10:00 JST予約済み（451072285）。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-tips-yonkoma-01.md。
+
+- 四コマ追従 — articles/analog-output-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/analog-output-basic-yonkoma-01.md。
+- 四コマ追従 — articles/limit-switch-troubleshooting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/relay-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/relay-basic-yonkoma-01.md。
+- 四コマ追従 — articles/timer-circuit-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/timer-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/jog-operation-circuit-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/relay-socket-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/relay-socket-basic-yonkoma-01.md。
+- 四コマ追従 — articles/vacuum-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/dc24v-power-troubleshooting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-io-allocation-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md。
+- 四コマ追従 — articles/dc-motor-control-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/dc-motor-control-basic-yonkoma-01.md。
+- 四コマ追従 — articles/flow-switch-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/flow-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/air-tube-fitting-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/inverter-basic.html。2026-12-03 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/inverter-basic-yonkoma-01.md。
+- 四コマ追従 — articles/wiring-duct-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/wiring-duct-basic-yonkoma-01.md。
+- 四コマ追従 — articles/sensor-2wire-3wire-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md。
+- 四コマ追従 — articles/photoelectric-sensor-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/photoelectric-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/timer-relay-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/timer-relay-basic-yonkoma-01.md。
+- 四コマ追従 — articles/proximity-sensor-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/proximity-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/analog-input-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/analog-input-basic-yonkoma-01.md。
+- 四コマ追従 — articles/surge-protection-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/surge-protection-basic-yonkoma-01.md。
+- 四コマ追従 — articles/manual-auto-selector-circuit-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/limit-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/limit-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-output-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-input-troubleshooting-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-scan-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-scan-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pipe-wiring-tips.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pipe-wiring-tips-yonkoma-01.md。
+- 四コマ追従 — articles/float-switch-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/float-switch-basic-yonkoma-01.md。
+- 四コマ追従 — articles/fuse-holder-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/fuse-holder-basic-yonkoma-01.md。
+- 四コマ追従 — articles/panel-heater-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/panel-heater-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pneumatic-silencer-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pneumatic-silencer-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ssr-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ssr-basic-yonkoma-01.md。
+- 四コマ追従 — articles/vacuum-ejector-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/vacuum-ejector-basic-yonkoma-01.md。
+- 四コマ追従 — articles/circuit-protector-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/circuit-protector-basic-yonkoma-01.md。
+- 四コマ追従 — articles/air-filter-regulator-lubricator-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md。
+- 四コマ追従 — articles/buzzer-circuit-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/buzzer-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/current-transformer-basic.html。2026-12-04 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/current-transformer-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/upper-lower-limit-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pressure-gauge-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pressure-gauge-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pressure-switch-vs-gauge-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-cross-reference-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md。
+- 四コマ追従 — articles/electrician-knife.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/electrician-knife-yonkoma-01.md。
+- 四コマ追従 — articles/temperature-sensor-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/temperature-sensor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-outlet-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-outlet-basic-yonkoma-01.md。
+- 四コマ追従 — articles/wire-number-marker-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/wire-number-marker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/alarm-hold-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/bandsaw.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/bandsaw-yonkoma-01.md。
+- 四コマ追従 — articles/cable-cutter.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/cable-cutter-yonkoma-01.md。
+
+- 四コマ追従 — articles/air-pneumatic-troubleshooting-guide.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-label-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-label-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-timer-ton-toff-retentive.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md。
+
+- 四コマ追従 — articles/noise-filter-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/noise-filter-basic-yonkoma-01.md。
+- 四コマ追従 — articles/reset-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/reset-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/control-panel-light-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-light-basic-yonkoma-01.md。
+- 四コマ追従 — articles/delayed-start-circuit-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/delayed-start-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/got-touch-panel-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/got-touch-panel-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-reading.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-reading-yonkoma-01.md。
+- 四コマ追従 — articles/ratchet-wrench.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ratchet-wrench-yonkoma-01.md。
+- 四コマ追従 — articles/safety-door-switch-interlock-basic.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md。
+- 四コマ追従 — articles/crimping-hydraulic-vs-electric.html。2026-12-05 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md。
+
+- 四コマ追従 — articles/driver.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/driver-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-monitor-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-monitor-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-comparison-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-mul-div-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/safety-relay-control-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/solenoid-valve-manual-override-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-mov-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/charging-tools-accessories.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/charging-tools-accessories-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-work-platform.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-work-platform-yonkoma-01.md。
+- 四コマ追従 — articles/air-breaker-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/air-breaker-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/plc-error-lamp-troubleshooting-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md。
+- 四コマ追従 — articles/plc-tc-device-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/plc-tc-device-basic-yonkoma-01.md。
+- 四コマ追従 — articles/ac-dc-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ac-dc-basic-yonkoma-01.md。
+- 四コマ追従 — articles/electrical-drawing-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gx-works3-device-monitor-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md。
+
+- 四コマ追従 — articles/gxw3-add-sub-instruction-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md。
+- 四コマ追従 — articles/hydraulic-punch.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/hydraulic-punch-yonkoma-01.md。
+- 四コマ追従 — articles/ladder-and-or-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md。
+- 四コマ追従 — articles/lamp-indicator-circuit-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — articles/pliers.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pliers-yonkoma-01.md。
+
+- 四コマ追従 — articles/single-phase-three-phase-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/single-phase-three-phase-basic-yonkoma-01.md。
+- 四コマ追従 — articles/voltage-current-resistance-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/voltage-current-resistance-basic-yonkoma-01.md。
+- 四コマ追従 — articles/din-rail-cutter.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/din-rail-cutter-yonkoma-01.md。
+- 四コマ追従 — articles/sequence-diagram-reading-basic.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md。
+- 四コマ追従 — articles/gxw3-out-set-rst-coil-usage.html。2026-12-06 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md。

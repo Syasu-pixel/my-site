@@ -6,6 +6,7 @@
 
   <title>Encoder Basics: Wiring, Pulse Signals, and A/B/Z Phases Explained | Denki Control Lab</title>
   <meta name="description" content="Learn what an encoder does, how pulse signals work, the difference between incremental and absolute encoders, A/B/Z phase basics, PLC high-speed input wiring, and field checking points.">
+  <meta name="author" content="Denki Control Lab operator">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/encoder-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/encoder-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/encoder-basic.html">
@@ -15,13 +16,13 @@
   <meta property="og:title" content="Encoder Basics: Wiring, Pulse Signals, and A/B/Z Phases Explained">
   <meta property="og:description" content="A beginner-friendly field guide to encoders, pulse signals, A/B/Z phases, PLC high-speed inputs, and wiring checks.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/encoder-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/encoder-basic-en/encoder-basic-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/encoder-basic-en/encoder-basic-ogp-b06.webp">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Encoder Basics: Wiring, Pulse Signals, and A/B/Z Phases Explained">
   <meta name="twitter:description" content="Understand encoder pulse signals, A/B/Z phases, PLC high-speed input wiring, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/encoder-basic-en/encoder-basic-ogp.png">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/encoder-basic-en/encoder-basic-ogp-b06.webp">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -92,7 +93,7 @@
     .breadcrumb a{color:#1d4ed8}
 
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/encoder-basic-en/encoder-basic-hero.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/encoder-basic-en/encoder-basic-hero-b06.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
     .article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.20) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
     .article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}
     .hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}
@@ -322,9 +323,7 @@
         <div class="article-hero-copy">
           <span class="hero-label">Control Basics</span>
           <h1>Encoder Basics: Wiring, Pulse Signals, and A/B/Z Phases Explained</h1>
-          <p class="hero-lead">
-            An encoder converts rotation or movement into electrical signals. This guide explains pulse signals, A/B/Z phases, incremental and absolute types, and basic PLC input checks.
-          </p>
+          <p class="hero-lead">A rotary encoder turns shaft motion into position information. For an incremental encoder, separate the motion, A/B/Z signals, electrical interface and the controller’s counting function.</p>
           <ul class="hero-points">
             <li>Understand what an encoder tells a control system.</li>
             <li>Learn the meaning of A phase, B phase, and Z phase.</li>
@@ -381,6 +380,7 @@
         <article class="main-column">
           <section class="section-card" id="overview">
             <h2>What is an encoder?</h2>
+          <p class="article-byline">By <a href="https://denkicontrol.com/en/profile/" rel="author">the Denki Control Lab operator</a></p>
             <p class="section-intro-line">An encoder is a device that converts rotation, position, or movement into electrical signals.</p>
             <p>
               In factory automation, encoders are used when a controller needs to know <span class="marker-blue">how far something moved</span>, <span class="marker-blue">how fast it is rotating</span>, or <span class="marker-blue">where a shaft or mechanism is positioned</span>.
@@ -485,20 +485,14 @@
               <h3>Normal inputs may not be enough</h3>
               <p>Fast encoder pulses often require a high-speed counter input or dedicated module. A normal PLC input may miss pulses if the frequency is too high.</p>
             </div>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/encoder-basic-en/encoder-basic-edges-b06.png" alt="Pulse train shows three pulses; controller edge/counting mode determines interpreted count." width="1440" height="840" loading="lazy" decoding="async"></div><figcaption>Check encoder pulse specification and configured count mode, including edge multiplication. Do not change these online.</figcaption></figure>
           </section>
 
           <section class="section-card" id="abz">
             <h2>A phase, B phase, and Z phase</h2>
             <p class="section-intro-line">A/B phase is commonly used for direction and count. Z phase is often used as an origin or reference pulse.</p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/encoder-basic-en/encoder-basic-abz-phase.png" alt="A phase B phase and Z phase encoder signal explanation">
-              </div>
-              <figcaption>
-                A and B phases are shifted from each other. That phase difference helps determine direction. Z phase is usually a once-per-rotation reference pulse.
-              </figcaption>
-            </figure>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/encoder-basic-en/encoder-basic-abz-signals-b06.png" alt="A leads B in the shown direction. A and B repeat; a separate Z pulse indicates the index." width="1440" height="840" loading="lazy" decoding="async"></div><figcaption>Exact phasing and direction reference depend on the encoder data sheet. An index on its own is not absolute machine position.</figcaption></figure>
 
             <div class="check-grid">
               <div class="check-item check-item--important">
@@ -576,14 +570,7 @@
             <h2>Field checks when an encoder signal looks wrong</h2>
             <p class="section-intro-line">Do not start by replacing the encoder. Separate power, wiring, signal, input, and mechanical conditions.</p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/encoder-basic-en/encoder-basic-wiring-checks.png" alt="Field checklist for encoder wiring signal and PLC high-speed input troubleshooting">
-              </div>
-              <figcaption>
-                Check power, common, output type, input module, shield, and mechanical coupling before judging the encoder.
-              </figcaption>
-            </figure>
+            <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/encoder-basic-en/encoder-basic-counter-path-b06.png" alt="Separate the encoder output, receiver terminal and program counter assignment." width="1440" height="968" loading="lazy" decoding="async"></div><figcaption>Check actual device and acquisition specification. No connection or online parameter changes are shown.</figcaption></figure>
 
             <div class="check-grid">
               <div class="check-item check-item--important">
@@ -611,7 +598,12 @@
                 <p>Confirm coupling looseness, shaft slip, mounting gap, vibration, or mechanical damage.</p>
               </div>
             </div>
-          </section>
+          <h3>Field Q&amp;A: what to check next</h3>
+<h4>The count is good at low speed but goes wrong faster. What do I compare first?</h4><p>First confirm the exact encoder output, rated resolution and speed limits and the controller channel actually used. A high-speed capable terminal does not prove the project uses a high-speed counter or the expected counting mode. Compare the expected pulse frequency in the maker’s terminology with both devices’ rated limits. If raw recorded transitions are already missing, the signal path differs from a case where correct transitions arrive but the recorded count is wrong. Do not change filter or counter settings online to test that.</p>
+<h4>A and B are active, but the count direction is the opposite of the drawing. What does that prove?</h4><p>A and B are phase-shifted channels; which leads depends on direction and the maker’s reference viewing direction. Confirm that viewpoint, exact A/B labels and configured count direction from the drawings and existing trend. Z can identify a repeatable index on an incremental model, but it is not a machine home or retained absolute position by itself. Stop before swapping wires or commanding an unexpected move.</p>
+<h4>Can I substitute an encoder with the same body and pulse rating?</h4><p>Not without checking the electrical output and the receiver. Omron’s E6B2-C family includes CWZ6C NPN open collector, CWZ5B PNP open collector, and CWZ1X differential line driver examples. They require different receiving assumptions. Check exact voltage, reference and supported differential receiver or transistor interface; do not mix practices across models. Hand off any need to probe, rewire or command motion.</p>
+<p>Manufacturer references: <a href="https://www.ia.omron.com/products/family/487/specification.html">Omron E6B2-C exact variants, A/B/Z and output stages</a>.</p>
+</section>
 
           <section class="section-card" id="summary">
             <h2>Summary</h2>
@@ -645,24 +637,24 @@
                 <p>Review mechanical position detection, contact operation, and basic field checking points.</p>
               </a>
             </div>
+
           </section>
         </article>
 
         <aside class="side-rail" aria-label="Side navigation">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">Overview</a></li>
-              <li><a href="#types">Encoder types</a></li>
-              <li><a href="#pulse">Pulse signals</a></li>
-              <li><a href="#abz">A/B/Z phases</a></li>
-              <li><a href="#wiring">Wiring basics</a></li>
-              <li><a href="#checks">Field checks</a></li>
-              <li><a href="#summary">Summary</a></li>
+<section class="side-card">
+            <h3>Key ideas</h3>
+            <ul>
+              <li><a href="#abz">A/B phase order</a> can indicate direction; check the receiver’s convention.</li>
+              <li><a href="#abz">Z is an index pulse</a>, not a stored absolute position.</li>
+              <li><a href="#wiring">Match the output type</a> to the receiving input.</li>
             </ul>
           </section>
-
-          <section class="side-card support-card">
+<section class="side-card">
+            <h3>Quick reminder</h3>
+            <p>Signal activity alone does not confirm the program counts the correct input.</p>
+          </section>
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">
               If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.
@@ -672,7 +664,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>

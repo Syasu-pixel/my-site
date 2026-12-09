@@ -12,7 +12,49 @@ const file=(root,path)=>readFile(resolve(root,path),'utf8');
 const baseManifest=JSON.parse(await file(baseRoot,'.github/site-shells/additional/manifest.json'));
 const headManifest=JSON.parse(await file(headRoot,'.github/site-shells/additional/manifest.json'));
 const basePaths=baseManifest.pages.map(x=>x.path);
-assert.deepEqual(headManifest.pages.map(x=>x.path),basePaths,'Page inventory must remain unchanged');
+const headPaths=headManifest.pages.map(x=>x.path);
+const operatorPath='en/profile/index.html', japon='profile/index.html';
+const columnPaths=['columns/index.html','columns/electricity-from-power-plant.html','columns/japan-50hz-60hz-history.html','columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/watt-and-kwh.html','columns/power-outage-at-home.html'];
+const addingColumns=columnPaths.every(p=>!basePaths.includes(p)&&headPaths.includes(p));
+const columnRelease=headManifest.japaneseColumnRelease;
+if(addingColumns){
+  assert.deepEqual(columnRelease?.pages,columnPaths,'Unexpected column release scope');
+  assert.ok(/^Sentinel_[0-9a-f]+$/.test(columnRelease?.approval??''),'Missing column release authorization reference');
+  assert.deepEqual(Object.keys(columnRelease?.reviewedTransition??{}),['index.html',...columnPaths],'Exact homepage and seven-column proof required');
+}
+
+const addingOperator=!basePaths.includes(operatorPath)&&headPaths.includes(operatorPath);
+const englishWithOperator=headPaths.includes(operatorPath);
+const alternates='<link rel="alternate" hreflang="ja" href="https://denkicontrol.com/profile/">\n<link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/profile/">\n';
+const englishOperator=headManifest.englishOperatorProfile;
+if(addingOperator)assert.ok(englishOperator?.sourceSha256&&englishOperator?.candidateSha256,'Missing approved English operator profile proof');
+const englishService='en/services/gxworks2-online-support.html';
+const scopedEnglish=['en/index.html',englishService,'en/contact/index.html','en/privacy-policy/index.html'];
+const addingApprovedEnglishService=!basePaths.includes(englishService)&&headPaths.includes(englishService);
+const englishRelease=headManifest.englishRelease;
+const englishCategoryPaths=['en/categories/circuit-basics.html','en/categories/control-basics.html'];
+const englishCategoryRelease=headManifest.englishCategoryRelease;
+const reviewingEnglishCategories=JSON.stringify(baseManifest.englishCategoryRelease)!==JSON.stringify(englishCategoryRelease);
+if(reviewingEnglishCategories){
+  assert.ok(!addingApprovedEnglishService,'Category release must be separate from the four-page release');
+  assert.deepEqual(Object.keys(englishCategoryRelease?.reviewedTransition||{}),englishCategoryPaths,'Unexpected English category release scope');
+}
+if(addingApprovedEnglishService){
+  assert.deepEqual(headPaths.filter(p=>p!==englishService),basePaths,'Unexpected inventory change beyond the English consultation page');
+  assert.equal(headPaths.length,basePaths.length+1,'English consultation must be the only additional page');
+  assert.deepEqual(englishRelease?.pages,scopedEnglish,'English release scope is not approved');
+  assert.deepEqual(Object.keys(englishRelease?.reviewedTransition||{}),scopedEnglish,'English release lacks the exact reviewed transition');
+}else if(addingOperator){
+  assert.ok(!reviewingEnglishCategories,'Operator profile must be separate from category refresh');
+  assert.deepEqual(headPaths.filter(p=>p!==operatorPath),basePaths,'Only the English operator profile may be added');
+  assert.equal(headPaths.length,basePaths.length+1,'Duplicate operator profile');
+}else if(addingColumns){
+  assert.ok(!reviewingEnglishCategories,'Japanese columns must be separate from English category refresh');
+  assert.deepEqual(headPaths.filter(p=>!columnPaths.includes(p)),basePaths,'Existing page inventory changed');
+  assert.equal(headPaths.length,basePaths.length+columnPaths.length,'Only the seven column pages may be added');
+}else{
+  assert.deepEqual(headPaths,basePaths,'Page inventory must remain unchanged');
+}
 const homeCss='<style data-donation-hidden="home">.support-card{display:none!important}</style>';
 const categoryCss='\n/* Reversible donation-card visibility for category pages. */\n.support-card{display:none!important}\n';
 // Allow exactly one link target change in the paused GX Works2 page.
@@ -23,11 +65,61 @@ const previousLink="<a href=\"mailto:kds_kurata@hm.aitai.ne.jp\" style=\"color:#
 const updatedLink="<a href=\"/contact/\" style=\"color:#1d4ed8;font-weight:800;overflow-wrap:anywhere\">通常のお問い合わせ</a>";
 const gitBlob=text=>createHash('sha1').update('blob '+Buffer.byteLength(text)+'\0').update(text).digest('hex');
 const sha256=text=>createHash('sha256').update(text).digest('hex');
+// PR #2098: exact, owner-reviewed Japanese disclosure. No other privacy edits are permitted.
+const policyPath='privacy-policy/index.html';
+const policyBefore='9fcef9e369feed8477fbb81ba5ca342a1f0714b2ae253d8d226c8e26f6dc31f5', policyAfter='3bf986168c6a90052b331bd3953e424a8b97e5c173e2672d22a8a2dcc78e897e';
+const policySection="<section class=\"policy-card\" id=\"article-comments\"><h2>記事コメントの取り扱い</h2><p>日本語記事のコメント投稿には、会員登録やメールアドレスの入力は不要です。コメント本文、ニックネーム（未入力の場合は「匿名」）、投稿先の記事、投稿時刻などを、受付・掲載の判断・迷惑投稿の防止のために取り扱います。本文とニックネームは運営者が確認し、承認したものだけを該当記事に表示します。氏名、連絡先、勤務先やお客様、設備を特定できる情報は書かないでください。</p><p>投稿時に、同じブラウザーから自分の投稿を確認・編集できるよう、専用のCookieにランダムな識別子を保存します。有効期間は最大180日です。これはCookieの有効期間であり、コメントの保存期間ではありません。Cookieを削除すると、同じブラウザーでも自分の投稿を確認・編集できなくなります。</p><p>コメントと管理に必要な記録は、当サイトが利用するCloudflare D1に保存します。掲載内容の訂正や取り下げを希望する場合は、該当記事のURLと対象のコメントが分かる情報を添え、<a href=\"../contact/\">お問い合わせページ</a>からご連絡ください。確認のうえ対応します。</p></section>";
+const policyIndex="<li><a href=\"#article-comments\">記事コメントの取り扱い</a></li>";
+const policySectionAnchor='<section class="policy-card" id="ads">';
+const policyIndexAnchor='<li><a href="#personal">個人情報の利用目的</a></li>';
+function addReviewedPolicy(html){
+  assert.equal(html.split(policySectionAnchor).length,2,'Policy section anchor not unique');
+  assert.equal(html.split(policyIndexAnchor).length,2,'Policy index anchor not unique');
+  assert.ok(!html.includes('id="article-comments"')&&!html.includes('href="#article-comments"'),'Policy disclosure already present');
+  return html.replace(policySectionAnchor,policySection+policySectionAnchor).replace(policyIndexAnchor,policyIndexAnchor+policyIndex);
+}
 const firstElement=(html,tag)=>(html.match(new RegExp('<'+tag+'\\b[^>]*>[\\s\\S]*?<\\/'+tag+'>'))||[])[0]||'';
 const navigation=JSON.parse(await file(headRoot,'.github/site-shells/additional/reviewed-navigation-deltas.json'));
 assert.equal(navigation.version,1);
 let homes=0,categories=0,other=0,updatedServiceLinks=0,navigationChanges=0;
-for(const path of basePaths){
+for(const path of headPaths){
+  if(addingColumns&&columnPaths.includes(path)){
+    const proof=columnRelease.reviewedTransition[path];
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],[proof.headSource,proof.headGenerated],'Japanese column exact bytes differ: '+path);
+    const href=path==='columns/index.html'?'/columns/':'/'+path;
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com'+href+'">').length,2,'Missing/duplicate column canonical: '+path);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'Expected one shared column header: '+path);
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'Expected one shared column Instagram footer: '+path);
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/,'Unapproved controls or preview markup in generated columns');
+    continue;
+  }
+  if(addingApprovedEnglishService&&scopedEnglish.includes(path)){
+    const pair=englishRelease.reviewedTransition[path];
+    const source=await file(headRoot,path);
+    const rendered=await file(resolve(headOut,'candidate'),path);
+    const previous=path===englishService?[null,null] : [sha256(await file(baseRoot,path)),sha256(await file(resolve(baseOut,'candidate'),path))];
+    assert.deepEqual([pair.baseSource,pair.baseGenerated],previous,'English release baseline differs: '+path);
+    assert.deepEqual([sha256(source),sha256(rendered)],[pair.headSource,pair.headGenerated],'English release differs from approved generated bytes: '+path);
+    if(path==='en/index.html'){
+      assert.equal(rendered.split(homeCss).length,2,'English home donation CSS must remain exactly once');
+      homes++;
+    }else other++;
+    assert.equal((rendered.match(/class="dc-footer-profile-link"/g)||[]).length,1,'Expected one English profile footer link: '+path);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'Expected one shared English header: '+path);
+    if(path===englishService){
+      assert.match(rendered,/id="consultation-paused-title"/,'English pause notice absent');
+      assert.match(rendered,/<main>[\s\S]*?<a href="\/en\/contact\//,'English consultation must link to English Contact');
+      assert.doesNotMatch(rendered,/id="(?:generalConsultationForm|consultationForm|zip-input)"/,'English service must not expose an intake form');
+    }
+    continue;
+  }
+  if(addingOperator&&path===operatorPath){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],[englishOperator.sourceSha256,englishOperator.candidateSha256],'Operator profile differs from approved exact version');
+    assert.match(rendered,/<a href="\/en\/profile\/">About the operator &amp; editorial policy<\/a>/);
+    continue;
+  }
   const before=await file(resolve(baseOut,'candidate'),path);
   const after=await file(resolve(headOut,'candidate'),path);
   const beforeSource=await file(baseRoot,path);
@@ -39,12 +131,76 @@ for(const path of basePaths){
   if(!home&&!category)other++;
   assert.equal(after.includes(homeCss),before.includes(homeCss),'Home donation visibility changed: '+path);
   assert.equal(after.includes(categoryCss),before.includes(categoryCss),'Category donation visibility changed: '+path);
-  const profileLink='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'">\n    <a href="/profile/">'+(path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針')+'</a>\n  </nav>\n  ';
+  const profileLink='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'">\n    <a href="'+(englishWithOperator&&path.startsWith('en/')?'/en/profile/':'/profile/')+'">'+(path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針')+'</a>\n  </nav>\n  ';
   assert.equal(after.split(profileLink).length,2,'Expected exactly one profile footer link: '+path);
+  if(addingOperator&&path.startsWith('en/')){
+    assert.equal(afterSource,beforeSource,'Existing English source changed: '+path);
+    assert.equal(after.replace(profileLink,profileLink.replace('href="/en/profile/"','href="/profile/"')),before,'Unexpected English change beyond the operator footer: '+path);
+    continue;
+  }
+  if(addingOperator&&path===japon){
+    assert.equal(afterSource,beforeSource.replace('<meta property="og:type"',alternates+'<meta property="og:type"'),'Unexpected Japanese profile source change');
+    const alternative='<a class="dc-alternative" href="/en/profile/" lang="en" hreflang="en"><span>English</span><span aria-hidden="true">→</span></a>';
+    const beforeHeader=firstElement(before,'header'),afterHeader=firstElement(after,'header');
+    assert.equal(afterHeader.split(alternative).length,2,'Missing Japanese profile language switch');
+    assert.equal(afterHeader.replace(alternative,''),beforeHeader,'Unexpected Japanese profile header change');
+    assert.equal(after.replace(afterHeader,beforeHeader).replace(alternates,''),before,'Unexpected Japanese profile change');
+    continue;
+  }
+  if(reviewingEnglishCategories&&englishCategoryPaths.includes(path)){
+    const proof=englishCategoryRelease.reviewedTransition[path];
+    assert.deepEqual([proof.baseSource,proof.baseGenerated],[sha256(beforeSource),sha256(before)],'English category baseline differs: '+path);
+    assert.deepEqual([proof.headSource,proof.headGenerated],[sha256(afterSource),sha256(after)],'English category differs from approved bytes: '+path);
+    assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared category footer changed');
+    const consultation='<a class="dc-consult" href="/en/services/gxworks2-online-support.html"><span>GX Works2</span><strong>Online Consultation</strong></a>';
+    const header=firstElement(after,'header');
+    assert.equal(header.split(consultation).length,2,'Expected exactly one English consultation link: '+path);
+    assert.equal(header.replace(consultation,'').replace('class="dc-contact" href="/en/contact/"','class="dc-contact" href="/en/contact/index.html"'),firstElement(before,'header'),'Unexpected English category header change: '+path);
+    continue;
+  }
   assert.equal(firstElement(after,'header'),firstElement(before,'header'),'Shared header changed: '+path);
   assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared footer changed: '+path);
-  if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
+  if(addingColumns&&path==='index.html'){
+    const proof=columnRelease.reviewedTransition[path];
+    assert.deepEqual([sha256(beforeSource),sha256(before)],[proof.baseSource,proof.baseGenerated],'Japanese home baseline differs');
+    assert.deepEqual([sha256(afterSource),sha256(after)],[proof.headSource,proof.headGenerated],'Japanese home differs from reviewed column placement');
+    const css='  <link rel="stylesheet" href="/assets/columns/column-discovery.css">\n';
+    const block=/<!-- columns-home-preview --><section[\s\S]*?<\/section>\n          /;
+    for(const [a,b] of [[afterSource,beforeSource],[after,before]]){
+      assert.match(a,block,'Missing Japanese home column shelf');
+      assert.equal(a.replace(block,'').replace(css,''),b,'Bytes changed beyond named column shelf and CSS');
+    }
+    assert.equal((after.match(/class="electric-card" href="\/columns\//g)||[]).length,3,'Home must feature exactly three columns');
+    assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
+    navigationChanges++;
+  }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
+  }else if(beforeSource!==afterSource&&path===policyPath){
+    assert.equal(sha256(beforeSource),policyBefore,'Policy baseline differs from reviewed source');
+    assert.equal(sha256(afterSource),policyAfter,'Policy candidate differs from reviewed source');
+    assert.equal(afterSource,addReviewedPolicy(beforeSource),'Unexpected source bytes beyond reviewed policy');
+    assert.equal(after,addReviewedPolicy(before),'Unexpected generated bytes beyond reviewed policy');
+  }else if(beforeSource!==afterSource&&path==='en/privacy-policy/index.html'&&sha256(beforeSource)==='7fbf57cd250954150c0ae0b271045b4dcea06d4d3d9344bb596ba4e50003a3cc'){
+    // PR #2124: exact reviewed public English comment disclosure. Keep the prior selected-English transition below.
+    const prior="Comments are available on Japanese-language articles and selected English-language articles.";
+    const updated="Comments are available on Japanese-language articles and on public English-language articles that display a comment form.";
+    assert.equal(beforeSource.split(prior).length,2,'Expected unique selected-English comment notice source');
+    assert.equal(before.split(prior).length,2,'Expected unique selected-English comment notice output');
+    assert.equal(sha256(before),'4a99d9e00f540f2f6e9eebc452110beba794a5985eeaee2fa9e8831d6d0ea26a','Public English comment notice generated baseline differs');
+    assert.equal(afterSource,beforeSource.replace(prior,updated),'Unapproved public English policy source delta');
+    assert.equal(after,before.replace(prior,updated),'Unapproved generated public English policy delta');
+    assert.equal(sha256(afterSource),'983d354276879ace07a7cd5b5df9b402a6e282f9a5eedd5c8a14c6d23c6c0f8b','Public English comment notice source differs from pinned bytes');
+    assert.equal(sha256(after),'085f2c02aee19a2951e81c4bb9c59ef8a83f5cfb5d433fefefc4bc32f99848e0','Public English comment notice output differs from pinned bytes');
+  }else if(beforeSource!==afterSource&&path==='en/privacy-policy/index.html'){
+    const prior='Comments are available on Japanese-language articles.';
+    const updated='Comments are available on Japanese-language articles and selected English-language articles.';
+    assert.equal(beforeSource.split(prior).length,2,'Expected unique prior English comment notice');
+    assert.equal(before.split(prior).length,2,'Expected unique generated English comment notice');
+    assert.equal(sha256(beforeSource),'f4fda23cf915e492fed02c3e2d85884afabb0aee2eaf06174e6cdb2115feff73','English comment notice baseline differs');
+    assert.equal(afterSource,beforeSource.replace(prior,updated),'Unapproved English policy source delta');
+    assert.equal(after,before.replace(prior,updated),'Unapproved generated English policy delta');
+    assert.equal(sha256(afterSource),'7fbf57cd250954150c0ae0b271045b4dcea06d4d3d9344bb596ba4e50003a3cc','English comment notice source differs from pinned bytes');
+    assert.equal(sha256(after),'4a99d9e00f540f2f6e9eebc452110beba794a5985eeaee2fa9e8831d6d0ea26a','English comment notice candidate differs from pinned bytes');
   }else if(beforeSource!==afterSource){
     assert.equal(path,'services/gxworks2-online-support.html','Unapproved source change: '+path);
     assert.equal(gitBlob(afterSource),approvedServiceSourceBlob,'GX Works2 source differs from reviewed link change');
@@ -70,4 +226,4 @@ assert.equal(afterArticle,beforeArticle,'Article donation visibility CSS must re
 const beforeCategory=await file(baseRoot,'.github/site-shells/additional/category.css');
 const afterCategory=await file(headRoot,'.github/site-shells/additional/category.css');
 assert.equal(afterCategory,beforeCategory,'Category donation visibility CSS must remain unchanged');
-console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX transition only; donation and shared shell preserved',pages:basePaths.length,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));
+console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX/Japanese policy transitions only; donation and shared shell preserved',pages:headPaths.length,reviewedEnglishTransition:addingApprovedEnglishService,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));

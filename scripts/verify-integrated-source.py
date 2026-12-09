@@ -1,13 +1,47 @@
-import json,re,sys,hashlib,collections,csv
+import json,re,sys,hashlib,collections,csv,xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent;PKG=ROOT/'.github/article-components'
 sys.path.insert(0,str(PKG/'sidebar'));from html_spans import Parser,text
 def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+def reverse_column_reader_additions(source, kind):
+ pairs=json.loads((__import__("pathlib").Path(__file__).resolve().parent.parent/'.github/article-components/column-reader-controls-reversible.json').read_text(encoding='utf-8'))[kind]
+ for old,new in reversed(pairs):
+  if source.count(new)!=1:raise ValueError('Unexpected approved column reader additions: '+kind)
+  source=source.replace(new,old,1)
+ return source
+
 def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
+ # Normalize the exact inbox menu and loader. Restore every original byte before hashing below.
+ inbox_loader=b'<script type="module" src="./inquiries.mjs"></script>'
+ inbox_link='<a href="./inquiries.html">お問い合わせ受信</a>'.encode('utf-8')
+ if inbox_loader in source or inbox_link in source:
+  if source.count(inbox_loader)!=1 or source.count(inbox_link)!=2 or inbox_loader+b'</body>' not in source:
+   raise ValueError('Inquiry inbox menu or final loader missing or repeated: '+page)
+  source=source.replace(inbox_loader+b'</body>',b'</body>',1)
+  if page=='admin/cases.html':
+   source=source.replace(inbox_link,'<a class="active" href="./cases.html">案件管理</a>'.encode('utf-8'),1)
+   source=source.replace(inbox_link,'<a class="active" aria-current="page" href="./cases.html">案件管理</a>'.encode('utf-8'),1)
+  else:
+   source=source.replace(inbox_link,'<a href="./cases.html">案件管理</a>'.encode('utf-8'),2)
  # The sixth tab appears on both desktop and mobile.
  pages={'admin/index.html':'./','admin/cases.html':'./cases.html'}
+ # PR #2118 adopted one versioned Comments badge loader, only after the health loader.
+ # Normalize that exact final addition; still require the original Git blob below.
+ badge=b'<script src="./comments-pending-badge.js?v=20261203" defer></script>'
+ health=b'<script src="./health-unread.js" defer></script>'
+ closing=b'</body>\n</html>'+(b'\n' if page=='admin/index.html' else b'')
+ if source.count(badge)==1 and source.endswith(health+badge+closing):
+  source=source[:-len(badge+closing)]+closing
+ if page=='admin/index.html':
+  approved=b'const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};\n    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;\n    const articleHref=(slug)=>{const s=String(slug??\'\');return Object.hasOwn(approvedEnglishFeedback,s)?approvedEnglishFeedback[s].path:/^[a-z0-9-]+$/.test(s)&&s!==\'tester\'?(\'../articles/\'+s+\'.html\'):\'\';};'
+  # PR #2153 adopts this exact route correction, with no change to the immutable baseline.
+  corrected=b"const articleHref=(slug)=>{\n      const s=String(slug??'');\n      if(Object.hasOwn(approvedEnglishFeedback,s))return approvedEnglishFeedback[s].path;\n      // The shared English vote card saves en-{filename}; don't fall through to Japanese.\n      if(s.startsWith('en-')){\n        const articleSlug=s.slice(3);\n        return /^[a-z0-9][a-z0-9-]{0,116}$/.test(articleSlug)?('/en/articles/'+articleSlug+'.html'):'';\n      }\n      return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';\n    };"
+  previous=b"const articleHref=(slug)=>{const s=String(slug??'');return Object.hasOwn(approvedEnglishFeedback,s)?approvedEnglishFeedback[s].path:/^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};"
+  if source.count(corrected)==1:source=source.replace(corrected,previous,1)
+  if source.count(approved)!=1:raise ValueError('Approved English feedback links missing or repeated')
+  source=source.replace(approved,b"const articleHref=(slug)=>{const s=String(slug??'');return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};",1)
  active=pages[page]
  links=(('./','記事評価'),('./cases.html','案件管理'),('./search.html','検索分析'),('./articles.html','記事管理'),('./health.html','サイト異常'),('./comments.html','コメント管理'))
  def nav(entries,current_attrs):
@@ -30,7 +64,7 @@ def outer_content(s):
  for n in nodes:
   if n.tag=='header' or n.tag=='aside' or end_grid(n) or n.attrs.get('id')=='articleFeedbackCard':ranges.append((n.start,n.end))
   elif n.tag=='style' and n.attrs.get('data-ui-proposal')=='header':ranges.append((n.start,n.end))
-  elif n.tag=='script' and (n.attrs.get('data-ui-proposal')=='header' or n.attrs.get('id')=='dc-toc-data' or n.attrs.get('data-integration-added')=='search' or n.attrs.get('data-site-analytics')=='metricool' or n.attrs.get('src') in ['/assets/js/article-toc-v2.js','/assets/js/article-integration-compat.js']):ranges.append((n.start,n.end))
+  elif n.tag=='script' and (n.attrs.get('data-ui-proposal')=='header' or n.attrs.get('id')=='dc-toc-data' or n.attrs.get('data-integration-added') in ['search','english-feedback'] or n.attrs.get('data-site-analytics')=='metricool' or n.attrs.get('src') in ['/assets/js/article-toc-v2.js','/assets/js/article-integration-compat.js']):ranges.append((n.start,n.end))
   elif n.tag=='link' and n.attrs.get('href') in ['/assets/css/article-toc-v2.css','/assets/css/article-end-related.css','/assets/css/article-end-feedback.css','/assets/css/article-integration-compat.css']:ranges.append((n.start,n.end))
  ranges=[r for r in ranges if not any(q[0]<=r[0] and q[1]>=r[1] and q!=r for q in ranges)]
  for a,b in sorted(ranges,reverse=True):s=s[:a]+s[b:]
@@ -49,17 +83,68 @@ def body_links(s):
  return [n.attrs.get('href') for n in Parser(s).nodes if n.tag=='a' and not n.ancestor(lambda a:a.tag in ['header','aside'])]
 build=Path(sys.argv[1] if len(sys.argv)>1 else '../integration-build').resolve();config=json.loads(read(PKG/'integration.json'));rows=[]
 specs={p['path']:p for f in ['pages.json','additional-pages.json','all-pages.json'] if (PKG/'sidebar'/f).exists() for p in json.loads(read(PKG/'sidebar'/f))['pages']}
-targets=config.get('targets',config['representatives'])
+targets=config.get('targets',config['representatives']);english_feedback=set(config['englishFeedbackRoutes'])
+
+# Keep the publication copy byte-identical to the reviewed candidate. This
+# verifier independently removes only the exact inert component once, when
+# both the sitemap and published-shell inventories explicitly allow it.
+comment_scope={e.text.strip().removeprefix('https://denkicontrol.com/') for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc') if e.text and re.fullmatch(r'https://denkicontrol\.com/articles/[a-z0-9-]+\.html',e.text.strip())}
+comment_registered={p['output'] for p in json.loads(read(ROOT/'.github/site-shells/manifest.json'))['pages']}
+comment_offline={p['path'] for p in json.loads(read(ROOT/'assets/data/site-health-unpublished.json'))['unpublished']}
+if not comment_scope or comment_scope-comment_registered or comment_scope-set(targets) or comment_scope&comment_offline:
+ raise ValueError('Unsafe independent comment scope')
+english_scope=json.loads(read(PKG/'comment-english-scope.json'))
+all_live_paths={e.text.strip().removeprefix('https://denkicontrol.com/') for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc') if e.text}
+if not isinstance(english_scope,list) or len(english_scope)!=10 or english_scope!=sorted(set(english_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_scope) or set(english_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_scope)&comment_offline:
+ raise ValueError('Unsafe approved English comment scope')
+english_public_scope=json.loads(read(PKG/'comment-english-public-scope.json'))
+if not isinstance(english_public_scope,list) or len(english_public_scope)!=101 or english_public_scope!=sorted(set(english_public_scope)) or any(not re.fullmatch(r'en/articles/[a-z0-9-]{1,120}\.html',path) for path in english_public_scope) or set(english_public_scope)-(all_live_paths & comment_registered & set(targets)) or set(english_public_scope)&(comment_offline|set(english_scope)):
+ raise ValueError('Unsafe approved public English comment scope')
+comment_scope|=set(english_scope)|set(english_public_scope)
+comment_templates={}
+comment_marker=re.compile(r'data-(?:dc-article-comments-off|article-comments-slot|article-comments-template)|/assets/article-comments/',re.I)
+comment_allowed_tags={'aside','template','section','input','button','h2','h3','div','p','label','textarea','form','a','header','span','small'}
+comment_allowed_attrs={'class','data-article-comments-slot','data-article-comments-template','data-comments','id','aria-labelledby','aria-describedby','hidden','type','maxlength','name','required','role','data-public','data-pending','data-mode','data-cancel','method','href'}
+comment_presentation_attrs={'span':{'data-comment-count','data-comment-length','aria-hidden'},'section':{'data-own-section'},'label':{'for'},'input':{'placeholder'},'textarea':{'rows','placeholder'}}
+for language,suffix,policy in [('ja','','/privacy-policy/#article-comments'),('en','-en','/en/privacy-policy/#article-comments')]:
+ comment_markup=read(PKG/('end/comments-readiness'+suffix+'.html'))
+ comment_templates[language]=comment_markup+'<link rel="stylesheet" href="/assets/article-comments/comments.css">\n<script type="module" src="/assets/article-comments/entry'+suffix+'.mjs"></script>\n'
+ comment_nodes=Parser(comment_markup).nodes
+ if (not comment_markup.startswith('<aside hidden data-article-comments-slot><template data-article-comments-template>')
+     or not comment_markup.endswith('</section></template></aside>\n')
+     or sum(n.tag=='form' and n.attrs.get('method')=='post' and bool(n.ancestor(lambda a:a.tag=='template')) for n in comment_nodes)!=1
+     or any(n.tag not in comment_allowed_tags or set(n.attrs)-comment_allowed_attrs-comment_presentation_attrs.get(n.tag,set()) for n in comment_nodes)
+     or any(n.tag in {'form','input','textarea','button'} and not n.ancestor(lambda a:a.tag=='template') for n in comment_nodes)
+     or [n.attrs.get('href') for n in comment_nodes if n.tag=='a']!=[policy]):
+  raise ValueError('Comment controls must remain in a hidden template with only the reviewed policy link')
+def strip_checked_comments(page, old, new):
+ if comment_marker.search(old):raise ValueError('Unexpected comment component in source: '+page)
+ if page not in comment_scope:
+  if comment_marker.search(new):raise ValueError('Comment component escaped eligible article scope: '+page)
+  return new
+ comment_template=comment_templates['en' if page.startswith('en/') else 'ja']
+ if page in english_public_scope:
+  legacy='src="/assets/article-comments/entry-en.mjs"'; public='src="/assets/article-comments/entry-en-public.mjs"'
+  if comment_template.count(legacy)!=1:raise ValueError('Unexpected English mount loader')
+  comment_template=comment_template.replace(legacy,public)
+ if new.count(comment_template)!=1:raise ValueError('Missing or duplicate exact comment component: '+page)
+ i=new.index(comment_template)
+ if not re.match(r'<footer\b[^>]*\bclass=["\x27][^"\x27]*\bsite-footer\b',new[i+len(comment_template):],re.I):
+  raise ValueError('Unexpected comment component position: '+page)
+ clean=new[:i]+new[i+len(comment_template):]
+ if comment_marker.search(clean):raise ValueError('Unexpected extra comment component: '+page)
+ return clean
+
 for page in targets:
- old=read(ROOT/page);new=read(build/'candidate'/page);a=Parser(old).nodes;b=Parser(new).nodes;spec=specs[page]
+ old=read(ROOT/page);candidate_html=read(build/'candidate'/page);new=strip_checked_comments(page,old,candidate_html);a=Parser(old).nodes;b=Parser(new).nodes;spec=specs[page]
  oldscripts=scripts(old);newscripts=scripts(new)
  asideold=[n for n in a if n.tag=='aside'];asidenew=[n for n in b if n.tag=='aside']
  retained=[raw(old,asideold[0].children[i]) for i in spec['retainedCardOrder']] if asideold else []
  actual=[raw(new,n) for n in asidenew[0].children] if asidenew else []
- row={'path':page,'outsideComponentsEquivalent':outer_content(old)==outer_content(new),'seoExact':seo(old)==seo(new),'bodyAndFooterHrefOrderExact':body_links(old)==body_links(new),'originalScriptsExact':all(x in newscripts for x in oldscripts),'retainedSidebarCardsExact':retained==actual,'sidebarCountPreserved':len(asideold)==len(asidenew),'footerExact':[raw(old,n) for n in a if n.tag=='footer']==[raw(new,n) for n in b if n.tag=='footer'],'feedbackCount':sum(n.attrs.get('id')=='articleFeedbackCard' for n in b),'sourceSha256':digest(old),'candidateSha256':digest(new)}
+ row={'path':page,'outsideComponentsEquivalent':outer_content(old)==outer_content(new),'seoExact':seo(old)==seo(new),'bodyAndFooterHrefOrderExact':body_links(old)==body_links(new),'originalScriptsExact':all(x in newscripts for x in oldscripts),'retainedSidebarCardsExact':retained==actual,'sidebarCountPreserved':len(asideold)==len(asidenew),'footerExact':[raw(old,n) for n in a if n.tag=='footer']==[raw(new,n) for n in b if n.tag=='footer'],'feedbackCount':sum(n.attrs.get('id')=='articleFeedbackCard' for n in b),'sourceSha256':digest(old),'candidateSha256':digest(candidate_html)}
  for key in ['outsideComponentsEquivalent','seoExact','bodyAndFooterHrefOrderExact','originalScriptsExact','retainedSidebarCardsExact','sidebarCountPreserved','footerExact']:
   if not row[key]:raise ValueError(page+': '+key)
- if row['feedbackCount']!=(0 if page.startswith('en/') else 1):raise ValueError('Feedback language/count')
+ if row['feedbackCount']!=int(not page.startswith('en/') or page in english_feedback):raise ValueError('Feedback language/count')
  if 'plc-drilling-line-design-project-' in page and len(asidenew)!=0:raise ValueError('Design series must not acquire sidebar')
  rows.append(row)
 service='services/gxworks2-online-support.html';serviceold=read(ROOT/service);servicenew=read(build/'candidate'/service)
@@ -68,6 +153,10 @@ service_nodes=Parser(serviceold).nodes
 service_result={'path':service,'state':'excluded-service-exception-preserved','byteIdentical':True,'formCount':sum(n.tag=='form' for n in service_nodes),'formControlCount':sum(n.tag in ['input','select','textarea','button'] for n in service_nodes),'scriptsExact':True,'liveSubmissionTested':False}
 (build/'preservation.json').write_text(json.dumps({'articles':rows,'serviceException':service_result},ensure_ascii=False,indent=2),encoding='utf-8')
 # Reconcile the whole Git tree, including fixed pages. An untested page never becomes "done" by inference.
+approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html','en/categories/circuit-basics.html','en/categories/control-basics.html'}
+english_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))['pages']
+approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
+if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
@@ -77,8 +166,25 @@ for item in inventory:
   # Keep the historical inventory immutable. For articles only, verify that
   # removing one exact footer-only profile link restores the recorded Git blob.
   if not article:
-   if page in ('admin/index.html','admin/cases.html'):
+   if page=='index.html' and (column_release:=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json')).get('japaneseColumnRelease')):
+    proof=column_release.get('reviewedTransition',{}).get('index.html',{})
+    if not re.fullmatch(r'Sentinel_[0-9a-f]+',column_release.get('approval','')) or digest(source_bytes.decode('utf-8'))!=proof.get('headSource'):
+     raise ValueError('Japanese column home source differs from the exact reviewed scope')
+   elif page=='profile/index.html':
+    profile_source=source_bytes.decode('utf-8')
+    alternates='<link rel="alternate" hreflang="ja" href="https://denkicontrol.com/profile/">\n<link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/profile/">\n'
+    prior=profile_source.replace(alternates,'',1).encode('utf-8')
+    if profile_source.count(alternates)!=1 or hashlib.sha1(b'blob '+str(len(prior)).encode()+b'\0'+prior).hexdigest()!=item['gitBlob']:
+     raise ValueError('Unapproved Japanese profile source change: '+page)
+   elif page in ('admin/index.html','admin/cases.html'):
+    if page=='admin/index.html':source_bytes=reverse_column_reader_additions(source_bytes.decode('utf-8'),'adminPairs').encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
+   elif page in approved_english_shells:
+    if page=='en/privacy-policy/index.html':
+     approved_clause=b'Comments are available on Japanese-language articles and on public English-language articles that display a comment form.'
+     if source_bytes.count(approved_clause)!=1:raise ValueError('English comment policy scope must match the released scope')
+    if hashlib.sha256(source_bytes).hexdigest()!=approved_english_sources[page]:
+     raise ValueError('Approved English source hash differs: '+page)
    elif page=='contact/index.html':
     html=source_bytes.decode('utf-8')
     if 'id="generalConsultationForm"' not in html or 'contact-confidentiality-notice' not in html or 'id="zip-input"' in html or 'id="consultation-paused-title"' in html:

@@ -60,7 +60,7 @@ jobs:
           node scripts/report-article-impact.mjs "$BASE_SHA" "$ARTICLE_HEAD_SHA" "$RUNNER_TEMP/article-impact.json"
           node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/article-impact.json")); const shards=r.scope==="selected"?[0]:[0,1,2,3,4,5]; fs.appendFileSync(process.env.GITHUB_OUTPUT,"shards="+JSON.stringify(shards)+"\nshard_count="+shards.length+"\n");'
       - name: Test integration scope and evidence rules
-        run: node --test tests/integration-review-scope.test.mjs tests/article-impact.test.mjs
+        run: node --test tests/integration-review-scope.test.mjs tests/article-impact.test.mjs tests/integration-column-comments.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'

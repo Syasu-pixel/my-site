@@ -9,6 +9,8 @@
 - 追加対象ページのフッター外枠は `.github/site-shells/additional/footer.njk`、枠のCSSは `.github/site-shells/additional/frame.css`、ヘッダー高との調整は `.github/site-shells/additional/offset.js`。問い合わせページだけに必要なダーク補正は `.github/site-shells/additional/contact.css` とし、生成時に日英の問い合わせページだけへ重ねる。プライバシーポリシー固有のダーク補正は `.github/site-shells/additional/privacy.css` とし、生成時に日英のプライバシーページだけへ重ねる。カテゴリートップ共通のダーク時文字コントラスト補正は `.github/site-shells/additional/category.css` とし、`categories/` と `en/categories/` の登録ページだけに重ねる。記事側の登録済みfooter variantsを無断で変更しない。
 - ヒーロー・人気/新着・カテゴリ棚・キャリア導線・フォーム・料金・同意・検証・元のスクリプト・送信先・フッター内の文言とリンクは元HTMLの正本に残す。サービス提供者名、英語トップの日本語トップリンク、キャリアの著作権も保持。相談の共通検索に必要な既存共通loaderだけを追加する。記事用目次・評価・関連記事を追加しない。一般オンライン相談 `contact/index.html` のフォーム、送信先、Turnstile、受付確認処理も本文側の正本として保持し、共通シェル化で変更しない。
 
+2026-12-02 英語版の限定更新：英語トップ、GX Works2オンライン相談、お問い合わせ、プライバシーポリシーの4ページだけに、日本語版と同じ相談入口を英語で表示する。その他の英語カテゴリ・記事の共通ヘッダーは変えない。英語の相談ページは受付休止中のお知らせ、通常お問い合わせへの案内のみ。お問い合わせは既存の通常窓口の通信仕様を利用し、英語記事のコメント受付はこの変更に含めない。
+
 ## 生成・検査・公開
 
 `scripts/build-additional-shells.mjs` は既存Eleventy依存に固定されたNunjucksを使い、共通ヘッダーと追加枠を生成する。原文から共通枠と追加読込だけを置換し、逆置換で全バイト一致を検査する。出力はソース外のcandidateと、noindex・通信/送信隔離付きreviewに分ける。公開HTMLを手修正しない。

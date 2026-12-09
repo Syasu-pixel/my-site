@@ -6,6 +6,7 @@
 
   <title>What Is an Interlock Circuit? Preventing Unsafe Simultaneous Operation | Denki Control Lab</title>
   <meta name="description" content="Learn what an interlock circuit is and how it prevents unsafe simultaneous operation. This beginner-friendly guide explains electrical interlocks, PLC interlock logic, forward/reverse examples, ladder logic, and troubleshooting checks.">
+  <meta name="author" content="Denki Control Lab operator">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/interlock-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/interlock-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/interlock-basic.html">
@@ -15,13 +16,13 @@
   <meta property="og:title" content="What Is an Interlock Circuit? Preventing Unsafe Simultaneous Operation">
   <meta property="og:description" content="A practical beginner-friendly guide to interlock circuits, PLC interlock logic, forward/reverse control, and troubleshooting checks.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/interlock-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/interlock-basic-en/interlock-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/interlock-basic-en/interlock-basic-ogp-b06.webp">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="What Is an Interlock Circuit? Preventing Unsafe Simultaneous Operation">
   <meta name="twitter:description" content="Understand how interlock circuits prevent two conflicting outputs from turning on at the same time.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/interlock-basic-en/interlock-basic-ogp-en.png">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/interlock-basic-en/interlock-basic-ogp-b06.webp">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -66,7 +67,7 @@
 
     .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 14px;color:var(--muted);font-size:12px;font-weight:800}
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-en.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-b06.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
     .article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 38%,rgba(255,255,255,.24) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
     .article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}
     .hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;font-size:12px;font-weight:900;margin-bottom:16px}
@@ -96,9 +97,9 @@
     .site-footer{max-width:var(--container);margin:28px auto 0;padding:24px 14px 34px;border-top:1px solid #dbe7f3;text-align:center;color:#64748b;font-size:12px;font-weight:500}.footer-copy{margin:0}.footer-links{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.footer-links a{color:#334155;font-weight:700}.footer-separator{color:#cbd5e1}
 
     @media (max-width:1100px){.language-menu-current{display:none}.language-menu-button{width:38px;min-width:38px;padding:0}.language-menu-panel{right:0;width:210px}.page-layout{grid-template-columns:minmax(0,1fr)}.side-rail{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.flow-grid{grid-template-columns:1fr}.flow-card::after{display:none}}
-    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.site-header-inner{gap:8px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-height:40px}.container{width:min(100%,calc(100% - 20px))}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:34ch}.top-summary,.side-rail,.related-grid,.check-grid{grid-template-columns:1fr}.section-card{padding:22px}}
-    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.hero-lead{max-width:38ch;font-size:14px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
-    @media (max-width:640px){.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14}h1{font-size:28px}.hero-actions,.btn{width:100%}.section-card h2{font-size:20px}.section-card p{font-size:14px}.talk-avatar{width:58px;flex:0 0 58px}.talk-avatar img{width:58px}.talk-bubble{padding:12px 14px}}
+    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.site-header-inner{gap:8px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-height:40px}.container{width:min(100%,calc(100% - 20px))}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-b06.webp") right -34px bottom -14px / 162% auto no-repeat;opacity:.20}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.hero-lead{font-size:14px;max-width:34ch}.top-summary,.side-rail,.related-grid,.check-grid{grid-template-columns:1fr}.section-card{padding:22px}}
+    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-b06.webp") right center / auto 92% no-repeat;opacity:.24}.article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center}h1{font-size:34px}.hero-lead{max-width:38ch;font-size:14px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+    @media (max-width:640px){.article-hero::before{background:url("../../assets/images/interlock-basic-en/interlock-basic-hero-b06.webp") right -46px bottom -20px / 178% auto no-repeat;opacity:.14}h1{font-size:28px}.hero-actions,.btn{width:100%}.section-card h2{font-size:20px}.section-card p{font-size:14px}.talk-avatar{width:58px;flex:0 0 58px}.talk-avatar img{width:58px}.talk-bubble{padding:12px 14px}}
     @media (max-width:480px){:root{--header-h:72px}.site-header{padding:5px 6px}.brand{gap:8px}.brand-logo{height:32px}.brand-title{font-size:14px}.header-search{flex:1 1 auto;min-height:34px}.search-box-input{font-size:11px}.section-card{padding:18px;border-radius:22px}.summary-card{padding:18px;border-radius:20px}.mini-toc a{width:100%}}
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
@@ -164,7 +165,7 @@
       <div class="article-hero-copy">
         <span class="hero-label">Circuit Basics</span>
         <h1>What Is an Interlock Circuit?</h1>
-        <p class="hero-lead">An interlock circuit is used to prevent <span class="marker-red">conflicting operations</span> from turning on at the same time. In practical control work, it is one of the most important ideas for preventing unsafe or impossible machine actions.</p>
+        <p class="hero-lead">An interlock prevents an action when its required conditions are not met. Distinguish the command, its permitted conditions and actual feedback; a standard PLC interlock is not a personnel safety function.</p>
         <ul class="hero-points">
           <li>Understand why interlocks are used in relay circuits and PLC logic.</li>
           <li>Learn the common forward/reverse example without getting lost in details.</li>
@@ -191,6 +192,7 @@
       <article class="main-column">
         <section class="section-card" id="basic-idea">
           <h2>1. The basic idea: do not allow conflicting operations</h2>
+          <p class="article-byline">By <a href="https://denkicontrol.com/en/profile/" rel="author">the Denki Control Lab operator</a></p>
           <p class="section-intro-line">An interlock is a condition that prevents an output from turning on when another operation should take priority or must not happen at the same time.</p>
           <p>In control circuits, some operations cannot safely happen together. For example, a motor should not be commanded forward and reverse at the same time. A clamp should not open and close at the same time. Two contactors that would short a circuit must not energize together.</p>
           <p class="point-strip"><strong>Short version:</strong> an interlock is a blocking condition that prevents an unsafe or conflicting command.</p>
@@ -241,7 +243,7 @@
             <div class="ladder-row"><div class="ladder-label">Rung 2</div><div class="ladder-line">[ Reverse command ] -- [ NOT Forward active ] ---- ( Reverse output )</div></div>
           </div>
           <p>This is a simplified learning example. In real PLC programs, interlocks may be combined with mode selection, permissive conditions, alarms, safety circuits, reset logic, self-holding circuits, and manual operation conditions.</p>
-          <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/interlock-basic-en/interlock-basic-ladder-en.png" alt="Basic interlock ladder logic example" loading="lazy"></div><figcaption>In ladder logic, look for the condition that blocks the output. That condition is often the key to understanding the interlock.</figcaption></figure>
+          <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/interlock-basic-en/interlock-basic-internal-ladder-b06.png" alt="An examine-ON request and permissive are in series with a normal internal M0 coil. No physical output is shown." width="1440" height="840" loading="lazy" decoding="async"></div><figcaption>Ordinary control illustration only. Guard switching, safety architecture, reset, and verification require application-specific design.</figcaption></figure>
         </section>
 
         <section class="section-card" id="mistakes">
@@ -266,12 +268,17 @@
             <div class="check-item check-item--field"><h3>3. Check output status</h3><p>If the command is present and the interlock is clear, does the PLC output or relay coil energize?</p></div>
             <div class="check-item"><h3>4. Check the field device</h3><p>If the output turns on, confirm the contactor, valve, lamp, actuator, or load-side circuit is actually working.</p></div>
           </div>
-          <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/interlock-basic-en/interlock-basic-troubleshooting-en.png" alt="Interlock circuit troubleshooting checklist" loading="lazy"></div><figcaption>A practical troubleshooting order: command present, interlock clear, output on, field device working.</figcaption></figure>
+          <figure class="article-figure"><div class="article-figure-inner"><img src="../../assets/images/interlock-basic-en/interlock-basic-inhibit-b06.png" alt="If a required permissive is absent, an output remaining off can be correct. If present, inspect timing and mode without bypassing." width="1440" height="968" loading="lazy" decoding="async"></div><figcaption>Machine-specific normal control logic only. Routine permissives never prove access is safe.</figcaption></figure>
           <div class="talk-thread">
             <div class="talk-row is-reverse"><div class="talk-avatar"><img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character"></div><div class="talk-bubble"><p><span class="talk-name">Junior</span><br>The start button turns on, but the output does not. Does that mean the output is bad?</p></div></div>
             <div class="talk-row"><div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character"></div><div class="talk-bubble"><p><span class="talk-name">Senior</span><br>Not yet. First check whether an interlock is blocking the output. The circuit may be doing exactly what it was designed to do.</p></div></div>
           </div>
-        </section>
+        <h3>Field Q&amp;A: what to check next</h3>
+<h4>A request is present but the output stays off. Is the interlock faulty?</h4><p>Read the matched request and permissive states from the drawing and existing records. If a specified permissive is not satisfied, refusal can be the correct result. If all documented states look true but no command follows, hand off the exact rung, timing and mode; a single monitor snapshot may miss a transition. Do not bypass the permissive to prove the fault.</p>
+<h4>Is a gate switch the same as an ordinary program permissive?</h4><p>No. An ordinary control permissive may protect a sequence or prevent conflicting directions. A guard-related interlocking device is part of a machine safety function; Pilz describes relevant standards and safe-function purpose, which depend on the application and risk assessment. A normal PLC flag, lamp or stop indication is not grounds to enter a hazardous area or substitute for an approved safety system.</p>
+<h4>The gate is closed again. Does the machine automatically restart?</h4><p>Do not assume it does or does not. A permitted condition, a reset, and a new start request are distinct design elements; actual restart behavior depends on the safety/control design. Remain outside the hazardous area and use the approved procedure. Unexpected movement, contradictory status or any uncertain guard behavior warrants stopping and escalating rather than trying another cycle.</p>
+<p>Manufacturer references: <a href="https://www.pilz.com/en-GB/support/law-standards-norms/iso-standards/choosing-guards/movable">Pilz: moveable guards, interlocking purpose, and relevant EN ISO 14119</a>.</p>
+</section>
 
         <section class="section-card" id="safety-notes">
           <h2>7. Practical safety notes</h2>
@@ -288,16 +295,27 @@
             <a href="./timer-circuit-basic.html" class="related-card"><h3>What Is a Timer Circuit?</h3><p>Learn how timing conditions can be added to relay and PLC control logic.</p></a>
             <a href="../categories/circuit-basics.html" class="related-card"><h3>Circuit Basics</h3><p>Return to relay circuits, self-holding patterns, timers, and ladder-style thinking.</p></a>
           </div>
-          <div class="article-footer-nav"><a href="../categories/circuit-basics.html" class="btn btn-primary">Back to Circuit Basics</a><a href="../" class="btn btn-secondary">Back to English Home</a></div>
+
+          <div class="article-footer-nav"><a href="https://denkicontrol.com/en/categories/circuit-basics.html" class="btn btn-primary">Back to Circuit Basics</a><a href="https://denkicontrol.com/en/" class="btn btn-secondary">Back to English Home</a></div>
         </section>
       </article>
 
       <aside class="side-rail" aria-label="Article sidebar">
-        <section class="side-card"><h3>On this page</h3><ul><li><a href="#basic-idea">Basic idea</a></li><li><a href="#why-needed">Why it is needed</a></li><li><a href="#forward-reverse">Forward/reverse example</a></li><li><a href="#ladder">Ladder view</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></section>
-        <section class="side-card"><h3>Quick reminder</h3><p class="side-note">A self-holding circuit keeps an output on. An interlock circuit prevents a conflicting output from turning on.</p></section>
-        <section class="side-card support-card" aria-label="Support this site"><h3 class="support-card-title">Support this site</h3><p class="support-card-text">Your support helps me continue creating practical guides and improving Denki Control Lab.</p><div class="support-card-actions"><a class="support-link support-link--coffee" href="https://buymeacoffee.com/denkicontrol" target="_blank" rel="noopener noreferrer">Support on Buy Me a Coffee</a><a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a></div></section>
-        <section class="side-card"><h3>Category links</h3><ul class="side-link-list"><li><a href="../categories/circuit-basics.html">Circuit Basics</a></li><li><a href="../categories/control-basics.html">Control Basics</a></li><li><a href="../">English home</a></li></ul></section>
-      </aside>
+<section class="side-card">
+            <h3>Key ideas</h3>
+            <ul>
+              <li><a href="#forward-reverse">Keep opposing commands separate</a> when following the circuit.</li>
+              <li><a href="#ladder">Read the blocking condition</a> as well as the command.</li>
+              <li><a href="#safety-notes">Separate logic from safety</a> before drawing conclusions.</li>
+            </ul>
+          </section>
+<section class="side-card">
+            <h3>Quick reminder</h3>
+            <p>An ordinary control interlock is not a substitute for a validated safety function.</p>
+          </section>
+<section class="side-card"><h3>Category links</h3><ul class="side-link-list"><li><a href="https://denkicontrol.com/en/categories/circuit-basics.html">Circuit Basics</a></li><li><a href="https://denkicontrol.com/en/categories/control-basics.html">Control Basics</a></li><li><a href="https://denkicontrol.com/en/">English home</a></li></ul></section>
+<section class="side-card support-card" aria-label="Support this site"><h3 class="support-card-title">Support this site</h3><p class="support-card-text">Your support helps me continue creating practical guides and improving Denki Control Lab.</p><div class="support-card-actions"><a class="support-link support-link--coffee" href="https://buymeacoffee.com/denkicontrol" target="_blank" rel="noopener noreferrer">Support on Buy Me a Coffee</a><a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a></div></section>
+</aside>
     </div>
   </main>
 

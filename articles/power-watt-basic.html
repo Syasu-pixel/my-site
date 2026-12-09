@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>電力（W）とは？電圧・電流・消費電力の基本</title>
-<meta content="電力（W）とは何かを初心者向けに解説。電圧V・電流A・電力Wの違い、W＝V×Aの基本、消費電力とWhの違い、交流で電力を見るときの注意点まで整理します。" name="description"/>
+<meta content="電力（W）とは何かを初心者向けに解説。電力W・VA・Whの違い、直流の計算、単相交流の力率、電源仕様の入力と定格出力の見分け方を解説します。" name="description"/>
 <link href="https://denkicontrol.com/articles/power-watt-basic.html" rel="canonical"/>
 <link href="https://denkicontrol.com/articles/power-watt-basic.html" hreflang="ja" rel="alternate"/>
 <link href="https://denkicontrol.com/articles/power-watt-basic.html" hreflang="x-default" rel="alternate"/>
@@ -12,11 +12,11 @@
 <meta content="電力（W）とは？電圧・電流・消費電力の基本" property="og:title"/>
 <meta content="V・A・Wの違いから、電力の基本式、消費電力、Whとの違いまで初心者向けに整理します。" property="og:description"/>
 <meta content="https://denkicontrol.com/articles/power-watt-basic.html" property="og:url"/>
-<meta content="https://denkicontrol.com/assets/images/power-watt-basic/power-watt-basic-ogp.png" property="og:image"/>
+<meta content="https://denkicontrol.com/assets/images/power-watt-basic/power-watt-basic-ogp-20261201-chibi-r2.webp" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="電力（W）とは？電圧・電流・消費電力の基本" name="twitter:title"/>
 <meta content="電圧V・電流A・電力Wの違いと、消費電力の基本を初心者向けに整理します。" name="twitter:description"/>
-<meta content="https://denkicontrol.com/assets/images/power-watt-basic/power-watt-basic-ogp.png" name="twitter:image"/>
+<meta content="https://denkicontrol.com/assets/images/power-watt-basic/power-watt-basic-ogp-20261201-chibi-r2.webp" name="twitter:image"/>
 <meta content="#f8fbff" name="theme-color"/>
 <link href="../assets/images/common/site-logo-dcl-16.png" rel="icon" sizes="16x16" type="image/png"/>
 <link href="../assets/images/common/site-logo-dcl-32.png" rel="icon" sizes="32x32" type="image/png"/>
@@ -283,7 +283,7 @@
     }
     .article-hero::before{
       content:"";position:absolute;inset:0;
-      background:url("../assets/images/power-watt-basic/power-watt-basic-hero.png") right center / auto 100% no-repeat;
+      background:url("../assets/images/power-watt-basic/power-watt-basic-hero-20261201-chibi-r2.webp") right center / auto 100% no-repeat;
       opacity:.34;pointer-events:none;z-index:0;
     }
     .article-hero::after{
@@ -519,7 +519,7 @@
         background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;
       }
       .article-hero::before{
-        background:url("../assets/images/power-watt-basic/power-watt-basic-hero.png") right -28px bottom -14px / 162% auto no-repeat;
+        background:url("../assets/images/power-watt-basic/power-watt-basic-hero-20261201-chibi-r2.webp") right -28px bottom -14px / 162% auto no-repeat;
         opacity:.2;
       }
       .article-hero::after{
@@ -566,7 +566,7 @@
       .header-search-icon{width:14px;height:14px}
       .search-box-panel{right:-48px;width:min(340px,94vw)}
       .article-hero::before{
-        background:url("../assets/images/power-watt-basic/power-watt-basic-hero.png") right -40px bottom -20px / 178% auto no-repeat;
+        background:url("../assets/images/power-watt-basic/power-watt-basic-hero-20261201-chibi-r2.webp") right -40px bottom -20px / 178% auto no-repeat;
         opacity:.14;
       }
       .article-hero::after{
@@ -585,7 +585,7 @@
       .talk-avatar img{width:60px}
     }
   </style>
-</head>
+<style id="dc-local-toc-rail-clearance">/* Keep the desktop article TOC control clear of its own sticky sidebar. */@media(min-width:1101px){aside.side-rail{top:136px}}</style><style id="dc-local-dark-summary-spacing">html[data-dc-theme=dark] #summary.top-summary{background:transparent!important}</style></head>
 <body>
 <header class="site-header">
 <div class="site-header-inner">
@@ -621,7 +621,7 @@
 <div class="article-hero-copy">
 <span class="hero-label">初心者向け｜V・A・Wの基礎</span>
 <h1>電力（W）とは？<br>電圧・電流・消費電力の基本</h1>
-<p class="hero-lead">電圧V・電流A・電力Wは何が違うのか。「W＝V×A」の基本から、消費電力、Whとの違い、交流で電力を見るときの注意点まで、初めて学ぶ人向けに順番に整理します。</p>
+<p class="hero-lead">電力は電気エネルギーを使う速さです。直流の計算から、交流のW・VA、時間を含むWh、電源装置の入力と定格出力の違いまで整理します。</p>
 <div class="hero-actions"><a class="btn btn-primary" href="#formula">基本式から見る</a><a class="btn btn-secondary" href="#summary">先に要点を見る</a></div>
 </div>
 </section>
@@ -629,7 +629,7 @@
 <section aria-label="この記事の要点" class="top-summary" id="summary">
 <div class="summary-card summary-card--fit"><h2>向いている人</h2><ul><li>V・A・Wの違いを整理したい</li><li>消費電力の意味を知りたい</li><li>WとWhの違いが分からない</li></ul></div>
 <div class="summary-card summary-card--notyet"><h2>この記事の範囲</h2><ul><li>電力Wの基本的な意味</li><li>直流での P＝V×I の関係</li><li>消費電力・電力量・交流の注意点</li></ul></div>
-<div class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>V・A・Wは別の量</li><li>Wは電力の単位</li><li>Whは時間を含む電力量の単位</li></ul></div>
+<div class="summary-card summary-card--conclusion"><h2>先に結論</h2><ul><li>Wは電力を表す</li><li>単相交流ではVAとWを分ける</li><li>Whは時間を含む電力量</li></ul></div>
 </section>
 
 <section aria-label="記事内メニュー" class="mini-toc-card"><h2>この記事でわかること</h2><div class="mini-toc">
@@ -639,31 +639,23 @@
 <div class="page-layout"><article class="main-column">
 
 <section class="section-card" id="what"><h2>電力（W）は何を表す？</h2>
-<p><strong>電力</strong>は、電気エネルギーがどれくらいの速さで使われたり、別の形へ変換されたりするかを表す量です。単位には<strong>ワット（W）</strong>を使います。</p>
-<p>初心者の段階では、「その瞬間に、どれくらいのペースで電気エネルギーをやり取りしているかを見る量」と考えると整理しやすくなります。</p>
-<div class="note-box"><h3>図の記号について</h3><p>冒頭のイメージ図にあるV・A・W間の「×」は、3つをすべて掛けるという意味ではありません。正しい基本関係は、このあと説明する<strong>P［W］＝V［V］×I［A］</strong>で、Wは計算結果である電力の単位です。</p></div>
-<figure class="article-figure"><img alt="電圧V、電流A、電力Wの役割を分けて示す初心者向け概念図" src="../assets/images/power-watt-basic/power-watt-basic-overview.png"><figcaption>まずはV・A・Wを同じものとして扱わず、それぞれ別の量として整理します。</figcaption></figure>
-
-<div class="talk-thread">
-<div class="talk-row talk-row--right"><div class="talk-avatar"><img alt="質問する後輩キャラクター" src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png"/></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span>100Vの機器なら、100Wという意味ですか？</p></div></div>
-<div class="talk-row"><div class="talk-avatar"><img alt="説明する先輩キャラクター" src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png"/></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span>そこは別です。Vは電圧、Aは電流、Wは電力。それぞれ意味が違うので、まず単位ごとに分けて考えましょう。</p></div></div>
-</div>
-
-<div class="check-grid"><div class="check-item check-item--blue"><h3>V（ボルト）</h3><p>電圧を表す単位です。</p></div><div class="check-item check-item--green"><h3>A（アンペア）</h3><p>電流を表す単位です。</p></div><div class="check-item check-item--important"><h3>W（ワット）</h3><p>電力を表す単位です。</p></div></div>
+<p><strong>電力Wは、電気エネルギーをやり取りする速さです。</strong> 電圧Vと電流Aとは別の量なので、100 Vという表示だけでは何Wか分かりません。</p>
+<p class="article-updated">最終内容更新：<time datetime="2026-12-01">2026年12月1日</time></p>
+<figure class="article-figure" data-no-amazon-link><img alt="Wは有効電力、VAは皮相電力、Whは時間を含めた電力量" src="../assets/images/power-watt-basic/power-watt-basic-unit-compare-20261201.svg" width="600" height="523" loading="lazy" decoding="async"><figcaption>WとVAは電力の指標、Whは時間を含めた電力量です。</figcaption></figure><div class="talk-thread" data-no-amazon-link><div class="talk-row talk-row--right"><div class="talk-avatar"><img alt="後輩キャラクター" src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png"></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span>100 Vの機器なら、100 Wという意味ですか？</p></div></div><div class="talk-row"><div class="talk-avatar"><img alt="先輩キャラクター" src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png"></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span>Vは電圧、Wは電力です。まず単位を見て、次に入力側か出力側かを確かめます。</p></div></div></div>
 </section>
 
 <section class="section-card" id="vaw"><h2>V・A・Wの違いを整理する</h2>
 <p>電圧・電流・電力は互いに関係しますが、同じ量ではありません。数字だけを見るのではなく、<strong>何を表す数字なのか</strong>と<strong>単位</strong>をセットで見ることが大切です。</p>
-<figure class="article-figure"><img alt="V、A、Wの違いを比較して整理する概念図" src="../assets/images/power-watt-basic/power-watt-basic-vaw.png"><figcaption>「100V」「2A」「200W」のような表示は、それぞれ別の意味を持っています。</figcaption></figure>
+
 <div class="check-grid"><div class="check-item check-item--blue"><h3>電圧 V</h3><p>2点間の電位差を表します。</p></div><div class="check-item check-item--green"><h3>電流 A</h3><p>電荷の流れを時間あたりで表します。</p></div><div class="check-item check-item--important"><h3>電力 W</h3><p>エネルギーをやり取りする速さを表します。</p></div></div>
 <p>電圧と電流の基本から確認したい場合は、先に<a href="voltage-current-resistance-basic.html">「電圧・電流・抵抗とは？」</a>を読むとつながりが分かりやすくなります。</p>
 </section>
 
 <section class="section-card" id="formula"><h2>基本式「P＝V×I」を理解する</h2>
-<p>直流回路などの基本では、電力P・電圧V・電流Iの関係を次の式で表せます。</p>
+<p>一定の直流負荷では、入力電力Pは、負荷の両端の電圧Vと、そこを流れる電流Iの積です。</p>
 <div class="field-highlight"><h3>電力の基本式</h3><p><strong>P ＝ V × I</strong><br>P：電力［W］、V：電圧［V］、I：電流［A］</p></div>
-<p>たとえば、24Vの直流負荷に2Aが流れているという条件なら、基本式では<strong>24V × 2A ＝ 48W</strong>と整理できます。</p>
-<figure class="article-figure"><img alt="電力Pは電圧Vと電流Iの積という基本関係を示す図" src="../assets/images/power-watt-basic/power-watt-basic-formula.png"><figcaption>まずは直流の基本関係から、V・A・Wがどうつながるかを理解します。</figcaption></figure>
+<p>たとえば、24Vの直流負荷に2Aが流れているという条件なら、基本式では<strong>24 V × 2 A ＝ 48 W</strong>と整理できます。</p>
+<figure class="article-figure" data-no-amazon-link><img alt="一定の直流24 Vと2 Aの積は負荷の入力電力48 W" src="../assets/images/power-watt-basic/power-watt-basic-dc-example-20261201.svg" width="600" height="337" loading="lazy" decoding="async"><figcaption>一定の直流負荷の計算例。機器の定格・電源容量を決める図ではありません。</figcaption></figure>
 <div class="note-box"><h3>オームの法則ともつながる</h3><p>電圧・電流・抵抗の関係を表すオームの法則を理解していると、電力の式も整理しやすくなります。基礎計算は<a href="ohms-law-basic.html">「オームの法則とは？」</a>で確認できます。</p></div>
 </section>
 
@@ -675,39 +667,36 @@
 
 <section class="section-card" id="wh"><h2>WとWhは何が違う？</h2>
 <p><strong>W（ワット）</strong>は電力を表します。一方、<strong>Wh（ワット時）</strong>は時間を含めた<strong>電力量</strong>を表します。</p>
-<p>単純化した例では、100Wの電力を1時間使うと100Wh、2時間使うと200Whです。</p>
-<div class="field-highlight"><h3>電力量の基本的な関係</h3><p><strong>電力量［Wh］＝ 電力［W］× 時間［h］</strong></p></div>
-<figure class="article-figure"><img alt="電力Wと電力量Whの違いを時間の考え方で示す概念図" src="../assets/images/power-watt-basic/power-watt-basic-wh.png"><figcaption>「Wは電力」「Whは時間を含めた電力量」と分けると混同しにくくなります。</figcaption></figure>
+<p>100 Wが一定なら、30分（0.5 h）で50 Wh、1時間で100 Whです。電力が変動する機器では、定格Wに時間を掛けても実際の電力量は分かりません。</p>
+<div class="field-highlight"><h3>電力量の基本的な関係</h3><p><strong>電力量［Wh］＝ 平均電力［W］× 時間［h］</strong></p></div>
+<figure class="article-figure" data-no-amazon-link><img alt="100 Wが一定なら30分で50 Wh、1時間で100 Wh" src="../assets/images/power-watt-basic/power-watt-basic-energy-duration-20261201.svg" width="600" height="401" loading="lazy" decoding="async"><figcaption>電力は同じでも、使う時間が2倍なら電力量も2倍です。</figcaption></figure>
 <div class="check-grid"><div class="check-item check-item--blue"><h3>W</h3><p>その時点の電力を表します。</p></div><div class="check-item check-item--green"><h3>Wh</h3><p>一定時間にわたる電力量を表します。</p></div><div class="check-item check-item--important"><h3>時間</h3><p>Whでは「何時間使ったか」が関係します。</p></div></div>
 </section>
 
 <section class="section-card" id="ac"><h2>交流では「V×A＝W」と決めつけない</h2>
-<p>直流の基本では P＝V×I が重要ですが、交流では<strong>力率</strong>や<strong>単相・三相</strong>などの条件が関係します。そのため、交流機器の電力を扱うときは、どの条件で何の電力を見ているのかを確認する必要があります。</p>
-<p>特にモーターなどでは、電圧と電流の数字を掛けただけの値を、そのまま有効電力や機械出力と考えないことが大切です。</p>
-<figure class="article-figure"><img alt="直流の基本式と交流で追加条件があることを比較する概念図" src="../assets/images/power-watt-basic/power-watt-basic-ac.png"><figcaption>基本式を土台にしつつ、交流では力率や相数などの条件を確認します。</figcaption></figure>
-<div class="note-box"><h3>交流の図は単相の基本例</h3><p>図の <strong>P＝V×I×cosφ</strong> は、正弦波交流で実効値を用いる単相負荷の基本例です。このときV×Iは皮相電力［VA］、cosφは力率で、有効電力［W］とは区別します。平衡三相交流を線間電圧・線電流で表す基本式は <strong>P＝√3×V×I×cosφ</strong> です。波形ひずみを含む機器などでは、これらの単純な式だけで扱えない場合もあるため、メーカー仕様を確認します。</p></div>
-<div class="talk-thread">
-<div class="talk-row talk-row--right"><div class="talk-avatar"><img alt="確認する後輩キャラクター" src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png"/></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span>交流なら、VとAを掛ければいつでもWになるわけではないんですね。</p></div></div>
-<div class="talk-row"><div class="talk-avatar"><img alt="説明する先輩キャラクター" src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png"/></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span>そうです。基本式は大切ですが、交流では条件も一緒に見ます。まず「何の電力を求めたいのか」を確認するのがポイントです。</p></div></div>
-</div>
+<p><strong>単相交流で電圧と電流の実効値を掛けると、皮相電力S（VA）になります。</strong> 有効電力P（W）を求めるには、同じ条件での力率PFも必要です。VAだけではWを決められません。</p>
+<div class="field-highlight"><h3>単相交流でのVAとW</h3><p><strong>S［VA］＝ 電圧実効値［V］× 電流実効値［A］<br>P［W］＝ S［VA］× 力率PF</strong></p><p>力率PFは有効電力Pと皮相電力Sの比です。<a href="https://manual.hioki.com/ja/PW4001/PW4001/specifications/basic_measurement_items_equations.html">日置電機「PW4001 基本測定項目の演算式」</a>を参照。</p></div>
+<p>電圧と電流がどちらも正弦波なら、単相の力率は位相差φのcosφで表せます。波形がひずむ機器では位相差のcosφをそのまま総合力率として使いません。三相の合計も、単相の式を線間電圧・線電流にそのまま当てはめず、結線や負荷の条件を確認します。</p>
 <p>交流と直流の違いは<a href="ac-dc-basic.html">「交流（AC）と直流（DC）の違いとは？」</a>、単相と三相は<a href="single-phase-three-phase-basic.html">「単相と三相の違いとは？」</a>で整理しています。</p>
 </section>
 
 <section class="section-card" id="spec"><h2>銘板・仕様表では「何のWか」を見る</h2>
-<p>実際の機器では、WやkWという単位だけを見て判断せず、<strong>その数値の項目名</strong>を確認します。「消費電力」「入力」「定格出力」などでは、同じW・kW表記でも意味が異なる場合があります。</p>
-<div class="check-grid"><div class="check-item check-item--blue"><h3>消費電力</h3><p>機器が使用する電力として示される項目です。</p></div><div class="check-item check-item--green"><h3>定格出力</h3><p>機器が出力側へ与える能力として示される場合があります。</p></div><div class="check-item check-item--important"><h3>メーカー仕様</h3><p>数値の意味・条件・許容範囲は正式な資料で確認します。</p></div></div>
-<div class="note-box"><h3>モーターのkWは入力とは限らない</h3><p>モーター銘板の「定格出力kW」は、一般に軸から取り出せる定格機械出力を示し、モーターが電源から受け取る入力電力（消費電力）そのものではありません。損失があるため入力電力と軸出力は一致せず、入力を見積もるには効率などの条件も必要です。銘板・カタログで項目の定義を確認してください。</p></div>
-<p>モーターの銘板については、初心者完成シリーズの<strong>「モーター銘板の見方｜kW・V・A・Hz・極数・回転数」</strong>で独立して整理します。</p>
-<div class="danger-box"><h3>実機では仕様書と正式資料を優先する</h3><p>この記事は電力の概念を理解するための基礎解説です。実設備の配線変更、通電、測定などの作業手順を示すものではありません。実際の設備では、メーカー資料、正式図面、設備仕様、安全ルールを優先してください。</p></div>
+<p><strong>電源装置の「定格出力60 W」は、入力の消費電力60 Wという意味ではありません。</strong> 項目名に加え、AC入力とDC出力のどちらの欄かを確認します。</p>
+<figure class="article-figure" data-no-amazon-link><img alt="S8VK-G06024の参考試験でAC入力120 VAと約70 W。DC側の定格出力は60 W" src="../assets/images/power-watt-basic/power-watt-basic-ac-input-output-20261201.svg" width="600" height="495" loading="lazy" decoding="async"><figcaption>同じ電源装置のAC入力とDC出力。100 VAC・負荷100%の参考試験とDC定格を分けます。配線図ではありません。</figcaption></figure>
+<div class="field-highlight"><h3>オムロン S8VK-G06024の例</h3><ol><li><strong>条件：</strong>単相100 VAC入力、負荷100%（出力2.5 A）のメーカー参考試験。</li><li><strong>AC入力：</strong>入力電流1.20 A、PF 0.58。皮相電力は100 × 1.20 ＝ <strong>120 VA</strong>、有効電力は120 × 0.58 ＝ 69.6 W（<strong>約70 W</strong>）。</li><li><strong>DC出力：</strong>定格電圧24 V、定格電流2.5 Aで<strong>定格出力60 W</strong>。上の有効入力とは別の値。</li></ol><p>出典：<a href="https://www.fa.omron.co.jp/data_pdf/tech_data/S8VK-G06024_TD_DC-130647-B.pdf#page=2">オムロン「S8VK-G06024 テクニカルデータ」p.2（参考試験）</a>、<a href="https://www.fa.omron.co.jp/product/item/S8VK-G06024/">S8VK-G06024 形式仕様（定格出力）</a>。</p></div>
+<div class="talk-thread" data-no-amazon-link><div class="talk-row talk-row--right"><div class="talk-avatar"><img alt="後輩キャラクター" src="../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png"></div><div class="talk-bubble"><p><span class="talk-name talk-name--kouhai">後輩</span>120 VAも約70 WもAC入力側で、60 WはDC出力側なんですね。</p></div></div><div class="talk-row"><div class="talk-avatar"><img alt="先輩キャラクター" src="../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png"></div><div class="talk-bubble"><p><span class="talk-name talk-name--senpai">先輩</span>そうです。60 Wは出力の定格です。入力の値は電源や負荷の条件が変われば変わります。</p></div></div></div>
+<div class="note-box"><h3>モーターの定格出力も、入力とは別</h3><p>モーター銘板の定格出力kWは一般に軸の機械出力です。電源から受け取る有効入力電力とは区別します。</p></div>
+<div class="danger-box"><h3>この例は電源や遮断器の選定値ではない</h3><p>オムロンの値はこの条件での参考試験結果です。現場測定値や保証値ではありません。丸めた数値からの効率逆算、突入電流・遮断器の選定には使いません。この記事は配線・通電・測定手順を扱いません。実設備では型式・条件、メーカー資料、現場の安全ルールを優先してください。</p></div>
+<p class="source-checked-date">公式資料確認：<time datetime="2026-12-01">2026年12月1日</time></p>
 </section>
 
 <section class="section-card" id="mistakes"><h2>初心者が混同しやすいポイント</h2>
 <div class="check-grid"><div class="check-item check-item--blue"><h3>100V＝100Wではない</h3><p>Vは電圧、Wは電力で、別の量です。</p></div><div class="check-item check-item--green"><h3>WとWhは別</h3><p>Wは電力、Whは時間を含む電力量です。</p></div><div class="check-item check-item--important"><h3>kWの意味は項目で確認</h3><p>消費電力・入力・出力など、何を表すかを確認します。</p></div></div>
-<p>また、交流では力率や相数などが関係するため、「V×Aだけ見ればすべて分かる」と考えないことも重要です。</p>
+<p>単相交流で「100 V・1.20 A」の実効値しか分からなければ、計算できるのは120 VAまでです。Wを知りたいときは同じ条件の力率か、有効入力電力の記載を探します。</p>
 </section>
 
 <section class="section-card"><h2>まとめ：V・A・Wを分けると電力が見えてくる</h2>
-<p>電力Wは、電気エネルギーがどれくらいの速さで使われたり変換されたりするかを表す量です。電圧V・電流Aとは別の量ですが、直流の基本では<strong>P＝V×I</strong>という関係でつながっています。</p>
+<p><strong>読みたい項目を先に決めます。</strong> 一定の直流負荷の電力はV×A、単相交流の有効電力WはVA×力率、使用時間まで含めた電力量はWhです。同じWでも入力と定格出力を取り違えないようにします。</p>
 <div class="note-box"><h3>No.1 → No.2 → No.9へつなげる</h3><p>「電圧・電流・抵抗」でVとAの意味を学び、「オームの法則」でV・A・Ωの関係を整理し、この記事でWへ広げる流れです。ここまで理解すると、機器の仕様表や銘板を見るための基礎がつながります。</p></div>
 </section>
 

@@ -242,6 +242,21 @@
 | [docs/reference-notes/cutting-tools.md](../reference-notes/cutting-tools.md) — cutting-tools 公式参照メモ | 既存記事「cutting-tools」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/gxw3-counter-up-down-reset.md](../reference-notes/gxw3-counter-up-down-reset.md) — gxw3-counter-up-down-reset 公式参照メモ | 既存記事「gxw3-counter-up-down-reset」のメーカー公式資料と適用条件を確認する。 |
 | [docs/reference-notes/tajima-sef-boxes.md](../reference-notes/tajima-sef-boxes.md) — tajima-sef-boxes 公式参照メモ | 既存記事「tajima-sef-boxes」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/gx-works3-force-on-off-basic.md](../reference-notes/gx-works3-force-on-off-basic.md) — GX Works3 強制ON／OFF：公式資料と編集根拠 | 既存記事「gx-works3-force-on-off-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/motor-nameplate-basic.md](../reference-notes/motor-nameplate-basic.md) — motor-nameplate-basic 公式資料メモ（2026-12-01 JST） | 既存記事「motor-nameplate-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/power-watt-basic.md](../reference-notes/power-watt-basic.md) — 電力（W）・VA・Wh 公式参照メモ | 既存記事「power-watt-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/short-ground-leakage-basic.md](../reference-notes/short-ground-leakage-basic.md) — short-ground-leakage-basic 公式参照メモ | 既存記事「short-ground-leakage-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/three-phase-induction-motor-basic.md](../reference-notes/three-phase-induction-motor-basic.md) — 三相誘導電動機記事／メーカー資料と編集記録 | 既存記事「three-phase-induction-motor-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/control-panel-noise-troubleshooting-guide.md](../reference-notes/control-panel-noise-troubleshooting-guide.md) — 制御盤のノイズ対策 公式参照メモ | 既存記事「control-panel-noise-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/equipment-maintenance-career.md](../reference-notes/equipment-maintenance-career.md) — equipment-maintenance-career 公式参照メモ | 既存記事「equipment-maintenance-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-beginner-career.md](../reference-notes/fa-engineer-beginner-career.md) — fa-engineer-beginner-career 公式参照メモ | 既存記事「fa-engineer-beginner-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-career-service-comparison.md](../reference-notes/fa-engineer-career-service-comparison.md) — FA転職サービス比較（2026-12-01候補） | 既存記事「fa-engineer-career-service-comparison」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/fa-engineer-skill-map-career.md](../reference-notes/fa-engineer-skill-map-career.md) — 電気・FAエンジニアの資格・スキルマップ 公式参照メモ | 既存記事「fa-engineer-skill-map-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/plc-control-engineer-career.md](../reference-notes/plc-control-engineer-career.md) — PLC・制御設計の仕事内容（12月1日編集候補） | 既存記事「plc-control-engineer-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/production-engineering-career.md](../reference-notes/production-engineering-career.md) — 生産技術の仕事内容：公式資料確認メモ | 既存記事「production-engineering-career」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/ohms-law-basic.md](../reference-notes/ohms-law-basic.md) — オームの法則 公式参照メモ | 既存記事「ohms-law-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/pe-fg-sg-difference-basic.md](../reference-notes/pe-fg-sg-difference-basic.md) — PE・FG・SGの違い（2026-12-01候補） | 既存記事「pe-fg-sg-difference-basic」のメーカー公式資料と適用条件を確認する。 |
+| [docs/reference-notes/plc-io-troubleshooting-guide.md](../reference-notes/plc-io-troubleshooting-guide.md) — PLC入出力トラブルシューティング総合：12/1編集記録 | 既存記事「plc-io-troubleshooting-guide」のメーカー公式資料と適用条件を確認する。 |
 
 ## 履歴・参考
 
@@ -284,7 +299,7 @@
 | [docs/reference-notes/field-knowledge-round17-2026-11-08.md](../reference-notes/field-knowledge-round17-2026-11-08.md) — 現場知識調査 第17回 — 世界の故障事例・暗黙知・旧Bの再検証 | 第17回の原典本文・故障経緯・工具適合・A/B/CとJP判定・旧Bの追補・記事別採否を参照する。掲載承認や実機実証ではない。 |
 | [docs/reference-notes/field-knowledge-round18-2026-11-08.md](../reference-notes/field-knowledge-round18-2026-11-08.md) — 現場知識調査 第18回 — 空圧・油圧・搬送同期・低速軸受と再発防止 | 第18回の原典本文・診断過程・測定条件・A/B/CとJP判定・旧B再検証・記事別採否を参照する。掲載承認・実機実証・監視設定ではない。 |
 | [docs/reference-notes/field-knowledge-round19-2026-11-08.md](../reference-notes/field-knowledge-round19-2026-11-08.md) — 第19回：B判定再検証・国内メーカー型式別条件 | FK10〜FK18の現行B集計・優先度・型式別条件・再検証履歴を参照する。原典原因の実証や掲載承認とは区別する。 |
-| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 |
+| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 第5週のFK12-001・FK16-007とPLC出力保持・インバータ漏電の新着追補を参照する。 |
 | [docs/reference-notes/interlock-basic.md](../reference-notes/interlock-basic.md) — インターロック回路 記事刷新の根拠ノート | インターロック回路記事の技術根拠・画像・安全機能との区別を確認する。 |
 | [docs/reference-notes/mega.md](../reference-notes/mega.md) — mega 公式参照メモ | メガー記事の根拠・安全条件・機種差・画像の採否を確認する。 |
 | [docs/reference-notes/alternate-operation-circuit-basic.md](../reference-notes/alternate-operation-circuit-basic.md) — 交互運転回路の技術参照メモ | 交互運転回路の記事更新・技術根拠・画像説明を確認する。 |
@@ -311,6 +326,100 @@
 | [docs/comic-scripts/plc-basic-yonkoma-01.md](../comic-scripts/plc-basic-yonkoma-01.md) — PLCって、気が利く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/safety-control-basic-yonkoma-01.md](../comic-scripts/safety-control-basic-yonkoma-01.md) — 安全機器があれば安心？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/reference-notes/iai-robocylinder-basic.md](../reference-notes/iai-robocylinder-basic.md) — iai-robocylinder-basic 公式参照メモ | IAIロボシリンダー記事の一次資料、機種別適用範囲、画像採用、変更前基準を確認するとき。公開完了や全ルール読了の証明には使用しない。 |
+| [docs/comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md](../comic-scripts/control-panel-cooling-fan-basic-yonkoma-01.md) — ファンが回ってるのに、暑い？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/flicker-circuit-basic-yonkoma-01.md](../comic-scripts/flicker-circuit-basic-yonkoma-01.md) — 消えたら、異常解除？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md](../comic-scripts/forward-reverse-circuit-basic-yonkoma-01.md) — 正転と逆転、同時に入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/iai-robocylinder-basic-yonkoma-01.md](../comic-scripts/iai-robocylinder-basic-yonkoma-01.md) — ロボシリンダーの位置No. 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/encoder-basic-yonkoma-01.md](../comic-scripts/encoder-basic-yonkoma-01.md) — 1回転なのに、400？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/mega-yonkoma-01.md](../comic-scripts/mega-yonkoma-01.md) — テスターで代用できる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/motor-breaker-basic-yonkoma-01.md](../comic-scripts/motor-breaker-basic-yonkoma-01.md) — 止める理由が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/thermal-relay-basic-yonkoma-01.md](../comic-scripts/thermal-relay-basic-yonkoma-01.md) — サーマル、すぐ戻らない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/tool-belt-yonkoma-01.md](../comic-scripts/tool-belt-yonkoma-01.md) — 腰袋、全部入れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/crimping-tips-yonkoma-01.md](../comic-scripts/crimping-tips-yonkoma-01.md) — 圧着、入れば合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/analog-output-basic-yonkoma-01.md](../comic-scripts/analog-output-basic-yonkoma-01.md) — 指令が出たら、動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md](../comic-scripts/limit-switch-troubleshooting-basic-yonkoma-01.md) — 当たったのに、反応なし？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/relay-basic-yonkoma-01.md](../comic-scripts/relay-basic-yonkoma-01.md) — リレーが光れば、接点も動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/timer-circuit-basic-yonkoma-01.md](../comic-scripts/timer-circuit-basic-yonkoma-01.md) — 待った時間は残る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/jog-operation-circuit-basic-yonkoma-01.md](../comic-scripts/jog-operation-circuit-basic-yonkoma-01.md) — 指令が切れたら、止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/relay-socket-basic-yonkoma-01.md](../comic-scripts/relay-socket-basic-yonkoma-01.md) — 形が似てれば、使える？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/vacuum-switch-basic-yonkoma-01.md](../comic-scripts/vacuum-switch-basic-yonkoma-01.md) — ONとOFF、境目が違う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md](../comic-scripts/dc24v-power-troubleshooting-basic-yonkoma-01.md) — 全部？ それとも一部？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-io-allocation-basic-yonkoma-01.md](../comic-scripts/plc-io-allocation-basic-yonkoma-01.md) — 端子番号が、PLCの住所？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/dc-motor-control-basic-yonkoma-01.md](../comic-scripts/dc-motor-control-basic-yonkoma-01.md) — PLCがモーターを回す？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/flow-switch-basic-yonkoma-01.md](../comic-scripts/flow-switch-basic-yonkoma-01.md) — 流量が見えたら、出力もON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-tube-fitting-basic-yonkoma-01.md](../comic-scripts/air-tube-fitting-basic-yonkoma-01.md) — チューブが合えば、継手も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/inverter-basic-yonkoma-01.md](../comic-scripts/inverter-basic-yonkoma-01.md) — 運転指令だけで、速さも決まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/wiring-duct-basic-yonkoma-01.md](../comic-scripts/wiring-duct-basic-yonkoma-01.md) — フタが閉まれば、余裕あり？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md](../comic-scripts/sensor-2wire-3wire-basic-yonkoma-01.md) — 2線式、OFFなら電流はゼロ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/photoelectric-sensor-basic-yonkoma-01.md](../comic-scripts/photoelectric-sensor-basic-yonkoma-01.md) — 光を遮ったら、出力はON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/timer-relay-basic-yonkoma-01.md](../comic-scripts/timer-relay-basic-yonkoma-01.md) — 同じ時間、いつON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/proximity-sensor-basic-yonkoma-01.md](../comic-scripts/proximity-sensor-basic-yonkoma-01.md) — 金属なら、同じ距離？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/analog-input-basic-yonkoma-01.md](../comic-scripts/analog-input-basic-yonkoma-01.md) — 0 MPaなら、0 mA？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/surge-protection-basic-yonkoma-01.md](../comic-scripts/surge-protection-basic-yonkoma-01.md) — サージ対策、ひとつで十分？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md](../comic-scripts/manual-auto-selector-circuit-basic-yonkoma-01.md) — 自動を選ぶと、すぐ動く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/limit-switch-basic-yonkoma-01.md](../comic-scripts/limit-switch-basic-yonkoma-01.md) — 押すときも、戻るときも同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-output-troubleshooting-basic-yonkoma-01.md) — 出力LEDが点いたら、動いた？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-input-troubleshooting-basic-yonkoma-01.md) — その入力、同じ番号？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-scan-basic-yonkoma-01.md](../comic-scripts/plc-scan-basic-yonkoma-01.md) — Mの結果、次まで待つ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pipe-wiring-tips-yonkoma-01.md](../comic-scripts/pipe-wiring-tips-yonkoma-01.md) — 呼び線が通れば、電線も？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/float-switch-basic-yonkoma-01.md](../comic-scripts/float-switch-basic-yonkoma-01.md) — フロートで高さがわかる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fuse-holder-basic-yonkoma-01.md](../comic-scripts/fuse-holder-basic-yonkoma-01.md) — 回路を守るのはどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/panel-heater-basic-yonkoma-01.md](../comic-scripts/panel-heater-basic-yonkoma-01.md) — 盤の中に、なぜ水滴？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pneumatic-silencer-basic-yonkoma-01.md](../comic-scripts/pneumatic-silencer-basic-yonkoma-01.md) — 静かなら、正常？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ssr-basic-yonkoma-01.md](../comic-scripts/ssr-basic-yonkoma-01.md) — SSR、接点なしでも熱い？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/vacuum-ejector-basic-yonkoma-01.md](../comic-scripts/vacuum-ejector-basic-yonkoma-01.md) — エアを吹くのに、吸う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/circuit-protector-basic-yonkoma-01.md](../comic-scripts/circuit-protector-basic-yonkoma-01.md) — 定格を超えたら、すぐ切れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md](../comic-scripts/air-filter-regulator-lubricator-basic-yonkoma-01.md) — 止まってる時は正常なのに？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/buzzer-circuit-basic-yonkoma-01.md](../comic-scripts/buzzer-circuit-basic-yonkoma-01.md) — 指令はON、でも無音？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/current-transformer-basic-yonkoma-01.md](../comic-scripts/current-transformer-basic-yonkoma-01.md) — 100/5 Aって、いつも5 A？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md](../comic-scripts/upper-lower-limit-circuit-basic-yonkoma-01.md) — 上限に来たら、下に戻る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pressure-gauge-basic-yonkoma-01.md](../comic-scripts/pressure-gauge-basic-yonkoma-01.md) — 止まってるときだけでいい？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md](../comic-scripts/pressure-switch-vs-gauge-basic-yonkoma-01.md) — 数字と合図は同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md](../comic-scripts/gx-works3-cross-reference-basic-yonkoma-01.md) — どこで使ってる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/electrician-knife-yonkoma-01.md](../comic-scripts/electrician-knife-yonkoma-01.md) — どっちの被覆？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/temperature-sensor-basic-yonkoma-01.md](../comic-scripts/temperature-sensor-basic-yonkoma-01.md) — 同じ温度なら、同じ入力？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-outlet-basic-yonkoma-01.md](../comic-scripts/control-panel-outlet-basic-yonkoma-01.md) — 機械が止まれば、電源も切れる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/wire-number-marker-basic-yonkoma-01.md](../comic-scripts/wire-number-marker-basic-yonkoma-01.md) — 同じ線番なら、同じ回路？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md](../comic-scripts/alarm-hold-circuit-basic-yonkoma-01.md) — 信号が戻っても、なぜ残る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/bandsaw-yonkoma-01.md](../comic-scripts/bandsaw-yonkoma-01.md) — 替刃は、山数だけで選べる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/cable-cutter-yonkoma-01.md](../comic-scripts/cable-cutter-yonkoma-01.md) — 口に入れば、切っていい？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md](../comic-scripts/air-pneumatic-troubleshooting-guide-yonkoma-01.md) — まず、どこが止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-label-basic-yonkoma-01.md](../comic-scripts/control-panel-label-basic-yonkoma-01.md) — ラベルは読める。でもどっち？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md](../comic-scripts/gxw3-timer-ton-toff-retentive-yonkoma-01.md) — 消える前に、信号が戻ったら？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/noise-filter-basic-yonkoma-01.md](../comic-scripts/noise-filter-basic-yonkoma-01.md) — フィルタで全部止まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/reset-circuit-basic-yonkoma-01.md](../comic-scripts/reset-circuit-basic-yonkoma-01.md) — リセットしたら、再始動？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-light-basic-yonkoma-01.md](../comic-scripts/control-panel-light-basic-yonkoma-01.md) — 点いてるのに、読めない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/delayed-start-circuit-basic-yonkoma-01.md](../comic-scripts/delayed-start-circuit-basic-yonkoma-01.md) — あと1秒で点く？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/got-touch-panel-basic-yonkoma-01.md](../comic-scripts/got-touch-panel-basic-yonkoma-01.md) — 画面の数字、止まった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-reading-yonkoma-01.md](../comic-scripts/ladder-reading-yonkoma-01.md) — 枝が通っても、なぜOFF？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ratchet-wrench-yonkoma-01.md](../comic-scripts/ratchet-wrench-yonkoma-01.md) — 入るのに、振れない？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md](../comic-scripts/safety-door-switch-interlock-basic-yonkoma-01.md) — 閉まった＝ロックした？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md](../comic-scripts/crimping-hydraulic-vs-electric-yonkoma-01.md) — 圧着工具、どう選ぶ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/driver-yonkoma-01.md](../comic-scripts/driver-yonkoma-01.md) — 100 mmは、どこの長さ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-monitor-basic-yonkoma-01.md](../comic-scripts/gx-works3-monitor-basic-yonkoma-01.md) — 10がAに。値も変わった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-comparison-instruction-basic-yonkoma-01.md) — 100ちょうどで、ON？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-mul-div-instruction-basic-yonkoma-01.md) — 割り算の余り、どこに入る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/safety-relay-control-basic-yonkoma-01.md](../comic-scripts/safety-relay-control-basic-yonkoma-01.md) — 入力がそろえば、出力も戻る？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md](../comic-scripts/solenoid-valve-manual-override-basic-yonkoma-01.md) — 手動で動いた。電気も正常？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-mov-instruction-basic-yonkoma-01.md) — MOVとMOVP、いつコピー？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/charging-tools-accessories-yonkoma-01.md](../comic-scripts/charging-tools-accessories-yonkoma-01.md) — 充電できれば、工具にも？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-work-platform-yonkoma-01.md](../comic-scripts/ladder-work-platform-yonkoma-01.md) — 天板の高さまで、立てる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-breaker-basic-yonkoma-01.md](../comic-scripts/air-breaker-basic-yonkoma-01.md) — エアブレーカーの「エア」って？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md](../comic-scripts/plc-error-lamp-troubleshooting-basic-yonkoma-01.md) — どのランプが、いつ変わった？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-tc-device-basic-yonkoma-01.md](../comic-scripts/plc-tc-device-basic-yonkoma-01.md) — K20なら、20秒？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ac-dc-basic-yonkoma-01.md](../comic-scripts/ac-dc-basic-yonkoma-01.md) — 電圧が揺れたら、交流？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/electrical-drawing-basic-yonkoma-01.md](../comic-scripts/electrical-drawing-basic-yonkoma-01.md) — 図の右にあるから、盤でも右？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md](../comic-scripts/gx-works3-device-monitor-basic-yonkoma-01.md) — モニタの「100」は、何の100？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md](../comic-scripts/gxw3-add-sub-instruction-basic-yonkoma-01.md) — 残数は0で止まる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/hydraulic-punch-yonkoma-01.md](../comic-scripts/hydraulic-punch-yonkoma-01.md) — この穴、どっちの寸法？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ladder-and-or-basic-yonkoma-01.md](../comic-scripts/ladder-and-or-basic-yonkoma-01.md) — OR、両方でも成立？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md](../comic-scripts/lamp-indicator-circuit-basic-yonkoma-01.md) — 「運転」が点いたら、動いてる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pliers-yonkoma-01.md](../comic-scripts/pliers-yonkoma-01.md) — ネジ頭、見えればつかめる？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/single-phase-three-phase-basic-yonkoma-01.md](../comic-scripts/single-phase-three-phase-basic-yonkoma-01.md) — 三相の山は同時？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/voltage-current-resistance-basic-yonkoma-01.md](../comic-scripts/voltage-current-resistance-basic-yonkoma-01.md) — 同じ24 V、電流も同じ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/din-rail-cutter-yonkoma-01.md](../comic-scripts/din-rail-cutter-yonkoma-01.md) — 同じ35 mmなら、刃も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md](../comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md) — この接点、どのページ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md](../comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md) — 条件が切れたら、どっちもOFF？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 
 ## 実装・設定の参照先
 

@@ -38,3 +38,32 @@ for(const variant of ['unchanged','reviewed navigation','missing approval','wron
  if(variant==='inventory change')await put(roots[2],'.github/site-shells/additional/manifest.json',JSON.stringify({pages:paths.slice(0,2).map(path=>({path}))}));
  const r=spawnSync(process.execPath,[script,...roots],{encoding:'utf8'});assert.equal(r.status,['unchanged','reviewed navigation','gx positive'].includes(variant)?0:1,r.stdout+r.stderr);if(r.status===0)assert.equal(JSON.parse(r.stdout).updatedServiceLinks,variant==='gx positive'?1:0);await rm(dir,{recursive:true});
 });
+
+for(const variant of ['exact policy','extra source','extra candidate','changed footer','wrong policy baseline','reversed edit'])test('real CLI '+variant,async()=>{
+ const policy='privacy-policy/index.html';
+ const head=await readFile(policy,'utf8');
+ const part=head.match(/<section class="policy-card" id="article-comments">[\s\S]*?<\/section>/g);
+ assert.equal(part?.length,1,'Reviewed policy section must be present for these transition fixtures');
+ const index='<li><a href="#article-comments">記事コメントの取り扱い</a></li>';
+ assert.equal(head.split(index).length,2);
+ const base=head.replace(part[0],'').replace(index,'');
+ const dir=await mkdtemp(resolve(tmpdir(),'policy-check-')), roots=['base','base-out','head','head-out'].map(x=>resolve(dir,x));
+ const put=async(root,p,s)=>{await mkdir(dirname(resolve(root,p)),{recursive:true});await writeFile(resolve(root,p),s);};
+ const fakeHeader='<header>generated header</header>';
+ try {
+  for(const [i,r] of roots.entries()){
+   const out=i%2===1, revised=i>=2;
+   let html=revised?head:base;
+   if(variant==='reversed edit')html=revised?base:head;
+   if(variant==='wrong policy baseline'&&!revised)html+='unexpected';
+   if(variant==='extra source'&&revised&&!out)html+='unexpected';
+   if(variant==='extra candidate'&&revised&&out)html+='unexpected';
+   if(out)html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/,fakeHeader).replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/,footer);
+   if(variant==='changed footer'&&revised&&out)html=html.replace('</footer>','changed</footer>');
+   if(!out){await put(r,'.github/site-shells/additional/manifest.json',JSON.stringify({pages:[{path:policy}]}));await put(r,'.github/site-shells/additional/reviewed-navigation-deltas.json','{"version":1,"changes":[]}');await put(r,'.github/article-components/integration-compat.css','stable article donation');await put(r,'.github/site-shells/additional/category.css',categoryCss);}
+   await put(r,(out?'candidate/':'')+policy,html);
+  }
+  const result=spawnSync(process.execPath,[script,...roots],{encoding:'utf8'});
+  assert.equal(result.status,variant==='exact policy'?0:1,result.stdout+result.stderr);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

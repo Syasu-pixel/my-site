@@ -68,7 +68,7 @@
       </a>
       <nav class="nav" aria-label="管理メニュー">
         <a class="active" href="./">概要・記事評価</a>
-        <a href="./cases.html">案件管理</a>
+        <a href="./inquiries.html">お問い合わせ受信</a>
         <a href="./search.html">検索分析</a>
         <a href="./articles.html">記事管理</a>
         <a href="./health.html">サイト異常</a><a href="./comments.html">コメント管理</a>
@@ -86,7 +86,7 @@
         <button id="refreshButton" type="button">更新</button>
         <button id="logoutButton" type="button">ログアウト</button>
       </header>
-      <nav class="mobile-admin-nav" aria-label="スマホ管理メニュー"><a class="active" aria-current="page" href="./">記事評価</a><a href="./cases.html">案件管理</a><a href="./search.html">検索分析</a><a href="./articles.html">記事管理</a><a href="./health.html">サイト異常</a><a href="./comments.html">コメント管理</a></nav>
+      <nav class="mobile-admin-nav" aria-label="スマホ管理メニュー"><a class="active" aria-current="page" href="./">記事評価</a><a href="./inquiries.html">お問い合わせ受信</a><a href="./search.html">検索分析</a><a href="./articles.html">記事管理</a><a href="./health.html">サイト異常</a><a href="./comments.html">コメント管理</a></nav>
 
       <main class="content">
         <div class="intro">
@@ -158,7 +158,21 @@
 
     const fmtDate=(value)=>value?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(value)):'—';
     const esc=(value)=>String(value??'').replace(/[&<>'"]/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-    const articleHref=(slug)=>{const s=String(slug??'');return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';};
+    const approvedEnglishFeedback={"en-input-output-basic":{"path":"/en/articles/input-output-basic.html","title":"PLC Inputs and Outputs: What Is the Difference?"},"en-npn-pnp-basic":{"path":"/en/articles/npn-pnp-basic.html","title":"PNP vs NPN Sensor Outputs"},"en-photoelectric-sensor-basic":{"path":"/en/articles/photoelectric-sensor-basic.html","title":"Photoelectric Sensors: Types, Modes and Field Checks"},"en-plc-input-troubleshooting-basic":{"path":"/en/articles/plc-input-troubleshooting-basic.html","title":"PLC Input Troubleshooting: From the Sensor to the Monitor"},"en-proximity-sensor-basic":{"path":"/en/articles/proximity-sensor-basic.html","title":"Inductive Proximity Sensors: Targets, Mounting and PLC Signals"}};
+    for(const [slug,entry] of Object.entries(approvedEnglishFeedback))articleNames[slug]=entry.title;
+    const approvedColumnFeedback=Object.freeze({"column-bird-on-power-line":{"path":"/columns/bird-on-power-line.html","title":"電線にとまる鳥は、なぜ感電しにくい？"},"column-electricity-from-power-plant":{"path":"/columns/electricity-from-power-plant.html","title":"コンセントの電気はどこから来る？"},"column-japan-50hz-60hz-history":{"path":"/columns/japan-50hz-60hz-history.html","title":"なぜ日本には50Hzと60Hzがある？"},"column-phone-charger-ac-dc":{"path":"/columns/phone-charger-ac-dc.html","title":"スマホの充電器は、コンセントの電気をどう変える？"},"column-power-outage-at-home":{"path":"/columns/power-outage-at-home.html","title":"停電したのは家だけ？ 近所も？"},"column-watt-and-kwh":{"path":"/columns/watt-and-kwh.html","title":"1,000Wの家電を30分使うと、電気はどれだけ使う？"}});
+    for(const [slug,entry] of Object.entries(approvedColumnFeedback))articleNames[slug]=entry.title;
+    const articleHref=(slug)=>{
+      const s=String(slug??'');
+      if(Object.hasOwn(approvedEnglishFeedback,s))return approvedEnglishFeedback[s].path;
+      if(s.startsWith('column-'))return Object.hasOwn(approvedColumnFeedback,s)?approvedColumnFeedback[s].path:'';
+      // The shared English vote card saves en-{filename}; don't fall through to Japanese.
+      if(s.startsWith('en-')){
+        const articleSlug=s.slice(3);
+        return /^[a-z0-9][a-z0-9-]{0,116}$/.test(articleSlug)?('/en/articles/'+articleSlug+'.html'):'';
+      }
+      return /^[a-z0-9-]+$/.test(s)&&s!=='tester'?('../articles/'+s+'.html'):'';
+    };
     const articleLink=(slug,label,className)=>{const href=articleHref(slug),safeLabel=esc(label);return href?`<a class="${className}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${safeLabel}を新しいタブで開く">${safeLabel}</a>`:`<span class="${className}">${safeLabel}</span>`;};
     const errorBanner=document.getElementById('errorBanner');
 
@@ -253,5 +267,5 @@
     document.getElementById('logoutButton').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./login.html');});
     loadDashboard();
   </script>
-<script src="./health-unread.js" defer></script></body>
+<script src="./health-unread.js" defer></script><script src="./comments-pending-badge.js?v=20261203" defer></script><script type="module" src="./inquiries.mjs"></script></body>
 </html>

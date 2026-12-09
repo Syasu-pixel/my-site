@@ -20,6 +20,7 @@ def transform(original,spec):
    target='dc-section-'+str(len(toc)+1)
    if target in ids:raise ValueError('Anchor collision: '+target)
    ids.add(target);edits.append((n.open_end-1,n.open_end-1,' id="'+target+'"'))
+  if spec.get('aboveRightRail'):label=re.sub(r'^\d+\.\s+', '', label)
   toc.append({'id':target,'label':label})
  if toc!=spec['tocReference']:raise ValueError('Current headings changed: refresh data from current source; never copy stale body')
  if not toc or len({i['id'] for i in toc})!=len(toc):raise ValueError('Empty or duplicate TOC targets')
@@ -39,7 +40,7 @@ def transform(original,spec):
   n=next(n for n in Parser(s).nodes if n.tag=='main');v=s[n.start:n.end]
   return re.sub(r' id="dc-section-\d+"','',re.sub(r'<aside\b[\s\S]*?</aside>','',v))
  if body(original)!=body(output):raise ValueError('Unexpected main/body change')
- data=json.dumps({'lang':'en' if spec['path'].startswith('en/') else 'ja','toc':toc,'compactMaxWidth':spec['compactMaxWidth'],'kind':spec['kind']},ensure_ascii=False).replace('</','<\\/')
+ data=json.dumps({'lang':'en' if spec['path'].startswith('en/') else 'ja','toc':toc,'compactMaxWidth':spec['compactMaxWidth'],'kind':spec['kind'],**({'placement':'above-right-rail'} if spec.get('aboveRightRail') else {})},ensure_ascii=False).replace('</','<\\/')
  if output.count('</head>')!=1 or output.count('</body>')!=1:raise ValueError('Ambiguous document boundary')
  output=output.replace('</head>',f'<link rel="stylesheet" href="{CSS}"></head>').replace('</body>',f'<script type="application/json" id="dc-toc-data">{data}</script><script src="{JS}" defer></script></body>')
  return output

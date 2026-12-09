@@ -1,5 +1,6 @@
 // Capture the immutable base first, then compare the candidate in the same browser.
 import pixelmatch from 'pixelmatch';
+import { inspectReviewedB13 } from './site-shell-reviewed-b13.mjs';
 import { PNG } from 'pngjs';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises';
@@ -241,11 +242,12 @@ if(phase==='baseline') {
     readInputs:()=>approvedFullPageGitInputs({cwd:process.cwd(),baseSha,headSha:common.headSha})});
   const reviewedFooterRaster=inspectReviewedFooterRaster({cohort,common,baseline,results,contractDifferences,interactionChanged,newErrors});
   const reviewedPhaseTransition=inspectReviewedFooterPhaseTransition({cohort,common,baseline,results,rawResults,contractDifferences,interactionChanged,newErrors});
-  const report={...common,reviewedPhaseTransition,results,rawResults,contractDifferences,differences:differences.length,interactionChanged,newErrors,approvedFullPage,reviewedFooterRaster,
-    approvedChange:approvedProfileFooterChange?'sitewide-profile-footer-link':approvedFullPage.accepted?'reviewed-acb-full-page':reviewedFooterRaster.accepted?'reviewed-subpixel-footer-raster':reviewedPhaseTransition.accepted?'exact-reviewed-footer-phase-transition':null};
+  const reviewedB13=inspectReviewedB13({cohort,scope,common,baseline,results,rawResults,contractDifferences,interactionChanged,newErrors,cwd:process.cwd()});
+  const report={...common,reviewedB13,reviewedPhaseTransition,results,rawResults,contractDifferences,differences:differences.length,interactionChanged,newErrors,approvedFullPage,reviewedFooterRaster,
+    approvedChange:approvedProfileFooterChange?'sitewide-profile-footer-link':approvedFullPage.accepted?'reviewed-acb-full-page':reviewedFooterRaster.accepted?'reviewed-subpixel-footer-raster':reviewedPhaseTransition.accepted?'exact-reviewed-footer-phase-transition':reviewedB13.accepted?'exact-reviewed-en-b13':null};
   await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   await writeFile(resolve(out,'index.html'),`<!doctype html><meta charset="utf-8"><title>Header/footer comparison</title><style>body{font:16px sans-serif;margin:24px}section{border-top:1px solid #999;padding:20px 0}figure{display:inline-block;width:30%;vertical-align:top;margin:1%}img{width:100%}summary{cursor:pointer}</style><h1>Header/footer comparison</h1><p>Base ${esc(baseSha)} / Head ${esc(common.headSha)}</p><p>${targets.length} pages; ${images.length} captures; ${differences.length} image differences. Before/after: same Chromium ${esc(environment.browser)}.</p><p>External requests are blocked identically; inspect report.json for existing console errors and excluded external resources. Do not treat this as a complete content/form/backend audit.</p>${[...results,...rawResults.map(r=>({...r,region:r.region+' (raw diagnostic)'}))].map(r=>`<section><details ${r.pixels?'open':''}><summary>${esc(r.target)} — ${r.device} / ${r.region} — ${r.pixels} changed pixels</summary>${['before','after','diff'].map(k=>`<figure><figcaption>${k}</figcaption><a href="${r[k]}"><img loading="lazy" src="${r[k]}"></a></figure>`).join('')}</details></section>`).join('')}`);
   console.log(JSON.stringify({pages:targets.length,images:images.length,differences:differences.length,interactionChanged,newErrors:newErrors.length,differenceDetails:differences.map(({target,device,region,pixels,exactPixels,width,height})=>({target,device,region,pixels,exactPixels,width,height}))}));
-  if((differences.length||contractDifferences.length||interactionChanged||newErrors.length)&&!approvedProfileFooterChange&&!approvedFullPage.accepted&&!reviewedFooterRaster.accepted&&!reviewedPhaseTransition.accepted)process.exitCode=1;
+  if((differences.length||contractDifferences.length||interactionChanged||newErrors.length)&&!approvedProfileFooterChange&&!approvedFullPage.accepted&&!reviewedFooterRaster.accepted&&!reviewedPhaseTransition.accepted&&!reviewedB13.accepted)process.exitCode=1;
 }

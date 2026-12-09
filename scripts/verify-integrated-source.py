@@ -4,12 +4,55 @@ ROOT=Path(__file__).resolve().parent.parent;PKG=ROOT/'.github/article-components
 sys.path.insert(0,str(PKG/'sidebar'));from html_spans import Parser,text
 def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
-def reverse_column_reader_additions(source, kind):
- pairs=json.loads((__import__("pathlib").Path(__file__).resolve().parent.parent/'.github/article-components/column-reader-controls-reversible.json').read_text(encoding='utf-8'))[kind]
+def column_reader_pairs(kind):
+ return json.loads(read(PKG/'column-reader-controls-reversible.json'))[kind]
+
+def apply_column_reader_reversal(source, kind, pairs):
  for old,new in reversed(pairs):
   if source.count(new)!=1:raise ValueError('Unexpected approved column reader additions: '+kind)
   source=source.replace(new,old,1)
  return source
+
+def reverse_column_reader_additions(source, kind):
+ return apply_column_reader_reversal(source,kind,column_reader_pairs(kind))
+
+def b02_admin_mapping_pair(pairs):
+ # #2169 adds five routes to one prior reviewed six-route map; neither
+ # the independent mobile vote proof nor the older six-route proof is relaxed.
+ if len(pairs)!=2:raise ValueError('Unexpected column admin reversal pair count')
+ prior,current=pairs[0]
+ if digest(current)!='24ee2e06e857254a0e78d9fc19986a3ad2feab64d86ffdb2d3349d8cdcaec841':
+  raise ValueError('B02 column admin map differs from approved mapping')
+ prefix='    const approvedColumnFeedback=Object.freeze('
+ lines=current.splitlines(keepends=True)
+ anchors=[i for i,line in enumerate(lines) if line.startswith(prefix)]
+ if len(anchors)!=1:raise ValueError('Expected one B02 column admin map')
+ i=anchors[0];line=lines[i]
+ if not line.endswith(');\n'):raise ValueError('Unexpected B02 column admin map framing')
+ entries=json.loads(line[len(prefix):-3])
+ added=('column-why-bundled-extension-cord-heats','column-why-doorknob-static-in-winter',
+        'column-why-led-bulbs-use-fewer-watts','column-why-outlet-slots-differ','column-why-washing-machine-needs-earth')
+ if len(entries)!=11 or tuple(entries)[-5:]!=added:raise ValueError('B02 admin paths differ from exact approved group')
+ for slug in added:del entries[slug]
+ lines[i]=prefix+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+');\n'
+ previous=''.join(lines)
+ if digest(previous)!='bdc568eeb2c50f077f1d9674ea3370d98862e110a278e918569350e81a4fdfc5':
+  raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
+ return previous,current
+
+def reverse_column_admin_with_b02(source):
+ pairs=column_reader_pairs('adminPairs')
+ older,latest=b02_admin_mapping_pair(pairs)
+ # With or without B02, enforce the prior whole-page mobile SHA before
+ # removing the mobile markup. A B02 source must match both whole-page hashes.
+ if latest in source:
+  if source.count(latest)!=1 or digest(source)!='afd30e49a4a362dee3187f39c311db3f7388a12a6292f7ca119e64be971b47be':
+   raise ValueError('B02 admin vote source differs from reviewed mapping-only change')
+  source=source.replace(latest,older,1)
+  if digest(source)!='41b33e855d5c858332df90fb68ad4408443a04d3c4b14115241d9095362cee2a':
+   raise ValueError('B02 admin reversal does not restore prior mobile vote source')
+ source=reverse_admin_latest_vote(source)
+ return apply_column_reader_reversal(source,'adminPairs',[(pairs[0][0],older),pairs[1]])
 
 def reverse_admin_latest_vote(source):
  # #2165 is a display-only transition. Validate exact reviewed bytes in both
@@ -193,8 +236,7 @@ for item in inventory:
    elif page in ('admin/index.html','admin/cases.html'):
     if page=='admin/index.html':
      admin_source=source_bytes.decode('utf-8')
-     if 'id="latestFeedback"' in admin_source:admin_source=reverse_admin_latest_vote(admin_source)
-     source_bytes=reverse_column_reader_additions(admin_source,'adminPairs').encode('utf-8')
+     source_bytes=reverse_column_admin_with_b02(admin_source).encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':

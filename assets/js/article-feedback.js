@@ -113,7 +113,7 @@
     '/en/articles/while-pressed-circuit-basic.html'
   ]);
   const path = location.pathname.replace(/\/+$/, '');
-  const columnFeedback = Object.freeze({"/columns/bird-on-power-line.html":"column-bird-on-power-line","/columns/electricity-from-power-plant.html":"column-electricity-from-power-plant","/columns/japan-50hz-60hz-history.html":"column-japan-50hz-60hz-history","/columns/phone-charger-ac-dc.html":"column-phone-charger-ac-dc","/columns/power-outage-at-home.html":"column-power-outage-at-home","/columns/watt-and-kwh.html":"column-watt-and-kwh"});
+  const columnFeedback = Object.freeze({"/columns/bird-on-power-line.html":"column-bird-on-power-line","/columns/electricity-from-power-plant.html":"column-electricity-from-power-plant","/columns/japan-50hz-60hz-history.html":"column-japan-50hz-60hz-history","/columns/phone-charger-ac-dc.html":"column-phone-charger-ac-dc","/columns/power-outage-at-home.html":"column-power-outage-at-home","/columns/watt-and-kwh.html":"column-watt-and-kwh","/columns/why-bundled-extension-cord-heats.html":"column-why-bundled-extension-cord-heats","/columns/why-doorknob-static-in-winter.html":"column-why-doorknob-static-in-winter","/columns/why-led-bulbs-use-fewer-watts.html":"column-why-led-bulbs-use-fewer-watts","/columns/why-outlet-slots-differ.html":"column-why-outlet-slots-differ","/columns/why-washing-machine-needs-earth.html":"column-why-washing-machine-needs-earth"});
   const column = Object.hasOwn(columnFeedback, path);
   const english = path.startsWith('/en/');
   const pathMatch = path.match(english

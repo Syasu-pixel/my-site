@@ -2,7 +2,7 @@ import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {root} from './build-site-shells.mjs';
-import {COLUMN_COMMENT_PATHS} from '../assets/article-comments/column-scope.mjs';
+import {ALL_COLUMN_COMMENT_PATHS} from '../assets/article-comments/column-scope.mjs';
 const out=resolve(process.argv[2]||'../integration-build'),site=out+'-publication-fixture',ledger=JSON.parse(await readFile(resolve(out,'coverage-ledger.json'),'utf8'));
 const generated=spawnSync(process.execPath,['scripts/build-additional-shells.mjs',resolve(out,'additional-shells')],{cwd:root,encoding:'utf8'});if(generated.status!==0)throw Error(generated.stderr);
 for(const path of [...ledger.pages.map(p=>p.path),'assets/js/article-feedback.js']){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
@@ -17,8 +17,8 @@ const expectedArticle=async path=>{
  return Buffer.from(s.replace(old,old.replace('href="/profile/"','href="/en/profile/"')));
 };
 const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/additional/manifest.json'),'utf8')).pages.map(p=>p.path);
-const columnPaths=new Set(COLUMN_COMMENT_PATHS.map(p=>p.slice(1)));
-if(columnPaths.size!==6||[...columnPaths].some(p=>!additional.includes(p)))throw Error('Invalid six-column scope');
+const columnPaths=new Set(ALL_COLUMN_COMMENT_PATHS.map(p=>p.slice(1)));
+if(columnPaths.size!==11||[...columnPaths].some(p=>!additional.includes(p)))throw Error('Invalid eleven-column scope');
 const expectedAdditional=async path=>{
  const reviewed=await readFile(resolve(out,'additional-shells/candidate',path),'utf8');
  if(!columnPaths.has(path))return Buffer.from(reviewed);

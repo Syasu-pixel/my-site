@@ -55,6 +55,23 @@
 
 
     html[data-dc-theme=dark] .stat.rate .value{color:#9dc8ff}
+    .latest-feedback{display:none}
+    .vote-badge{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:4px 8px;border-radius:8px;white-space:normal;line-height:1.4;font-size:.8rem;font-weight:800;background:#e9eef5;color:#334155}
+    .vote-badge.vote-good{background:#e9f7ee;color:#145637}
+    .vote-badge.vote-bad{background:#fff0ee;color:#9b251c}
+    html[data-dc-theme=dark] .vote-badge{background:#273a4d;color:#e7edf4}
+    html[data-dc-theme=dark] .vote-badge.vote-good{background:#163a2b;color:#acf0c6}
+    html[data-dc-theme=dark] .vote-badge.vote-bad{background:#482925;color:#ffd0cb}
+    @media(max-width:900px){
+      .latest-feedback:not([hidden]){display:grid;gap:6px;padding:12px 13px;margin:0 0 12px}
+      .latest-feedback h3,.latest-feedback p{margin:0}
+      .latest-feedback-meta{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+      .latest-feedback-article{min-width:0;font-weight:800;overflow-wrap:anywhere}
+      .latest-feedback-time,.mobile-latest time{color:var(--muted);font-size:.75rem}
+    }
+    @media(max-width:620px){
+      .mobile-latest{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin-top:9px;font-size:.8rem}
+    }
   </style>
   <link rel="stylesheet" href="./admin-shell.css">
 </head>
@@ -96,6 +113,10 @@
 
         <div id="errorBanner" class="error-banner" role="status" aria-live="polite"></div>
 
+        <section class="panel latest-feedback" id="latestFeedback" aria-labelledby="latestFeedbackTitle" hidden>
+          <h3 id="latestFeedbackTitle">最新の投票</h3>
+          <div id="latestFeedbackBody"></div>
+        </section>
         <section class="stats" aria-label="記事評価サマリー">
           <div class="stat"><div class="label">総投票数</div><div class="value" id="totalVotes">0</div><div class="sub">全記事合計</div></div>
           <div class="stat good"><div class="label">👍 役に立った</div><div class="value" id="helpfulVotes">0</div><div class="sub">肯定評価</div></div>
@@ -155,6 +176,47 @@
       'plc-drilling-line-design-project-01':'PLCで設備を1から設計する｜穴あけ加工ライン 第1回'
     };
     let articleData=[];
+    let recentByArticle=new Map();
+    const voteBadge=vote=>vote==='helpful'
+      ?'<span class="vote-badge vote-good">👍 グッド</span>'
+      :vote==='not_helpful'
+        ?'<span class="vote-badge vote-bad">👎 バッド</span>'
+        :'<span class="vote-badge">評価の種類は不明</span>';
+    const timeKey=value=>typeof value==='string'&&value&&Number.isFinite(Date.parse(value))?value:'';
+    function indexRecentVotes(votes){
+      const index=new Map();
+      for(const row of votes){
+        const time=timeKey(row?.updated_at);
+        if(!time||typeof row.article_slug!=='string'||!row.article_slug)continue;
+        const key=JSON.stringify([row.article_slug,time]);
+        const vote=row.vote;
+        if(!index.has(key))index.set(key,vote);
+        else if(index.get(key)!==vote)index.set(key,null);
+      }
+      return index;
+    }
+    function mobileLatest(article){
+      const time=timeKey(article.last_vote_at);
+      if(!time)return '<div class="mobile-article-date">最終投票 —</div>';
+      const key=JSON.stringify([article.article_slug,time]);
+      const badge=recentByArticle.has(key)?voteBadge(recentByArticle.get(key)):'';
+      return `<div class="mobile-latest"><span>最終投票</span>${badge}<time datetime="${esc(time)}">${esc(fmtDate(time))}</time></div>`;
+    }
+    function renderLatestVote(votes,summary){
+      const panel=document.getElementById('latestFeedback');
+      const body=document.getElementById('latestFeedbackBody');
+      const stamp=timeKey(summary.last_vote_at);
+      const latest=votes.filter(v=>v&&timeKey(v.updated_at)===stamp&&stamp);
+      if(latest.length===1){
+        const v=latest[0];
+        body.innerHTML=`<p class="latest-feedback-meta">${voteBadge(v.vote)} <time class="latest-feedback-time" datetime="${esc(stamp)}">${esc(fmtDate(stamp))}</time></p><p class="latest-feedback-article">${articleLink(v.article_slug,articleNames[v.article_slug]||v.article_slug,'recent-article-link')}</p>`;
+      }else if(latest.length>1){
+        body.innerHTML='<p>同じ時刻に複数の票があります。「最近の投票」で内訳を表示しています。</p>';
+      }else{
+        body.textContent=Number(summary.total_votes||0)>0?'最新の投票の種類を確認できません。':'まだ投票はありません。';
+      }
+      panel.hidden=false;
+    }
 
     const fmtDate=(value)=>value?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(value)):'—';
     const esc=(value)=>String(value??'').replace(/[&<>'"]/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
@@ -238,7 +300,7 @@
         return;
       }
       rows.innerHTML=articles.map((a)=>`<tr><td>${articleLink(a.article_slug,articleNames[a.article_slug]||a.article_slug,'article-title article-link')}<span class="slug">${esc(a.article_slug)}</span></td><td>${a.total_votes??0}</td><td>${a.helpful??0}</td><td>${a.not_helpful??0}</td><td><span class="rate-pill">${Number(a.helpful_rate||0).toFixed(1).replace('.0','')}%</span></td><td>${esc(fmtDate(a.last_vote_at))}</td></tr>`).join('');
-      mobile.innerHTML=articles.map((a)=>`<article class="mobile-article">${articleLink(a.article_slug,articleNames[a.article_slug]||a.article_slug,'mobile-article-title article-link')}<div class="mobile-article-slug">${esc(a.article_slug)}</div><div class="mobile-article-score"><span class="mobile-rate">${Number(a.helpful_rate||0).toFixed(1).replace('.0','')}%</span><span class="mobile-votes">投票 ${a.total_votes??0}件</span></div><div class="mobile-vote-grid"><div><small>👍 役に立った</small><strong class="good">${a.helpful??0}</strong></div><div><small>👎 役に立たなかった</small><strong class="bad">${a.not_helpful??0}</strong></div></div><div class="mobile-article-date">最終投票 ${esc(fmtDate(a.last_vote_at))}</div></article>`).join('');
+      mobile.innerHTML=articles.map((a)=>`<article class="mobile-article">${articleLink(a.article_slug,articleNames[a.article_slug]||a.article_slug,'mobile-article-title article-link')}<div class="mobile-article-slug">${esc(a.article_slug)}</div><div class="mobile-article-score"><span class="mobile-rate">${Number(a.helpful_rate||0).toFixed(1).replace('.0','')}%</span><span class="mobile-votes">投票 ${a.total_votes??0}件</span></div><div class="mobile-vote-grid"><div><small>👍 役に立った</small><strong class="good">${a.helpful??0}</strong></div><div><small>👎 役に立たなかった</small><strong class="bad">${a.not_helpful??0}</strong></div></div>${mobileLatest(a)}</article>`).join('');
     }
 
     function render(data){
@@ -250,14 +312,16 @@
       document.getElementById('periodVotes').textContent=`直近7日 ${s.last_7_days??0}件 / 30日 ${s.last_30_days??0}件`;
       document.getElementById('updatedAt').textContent=`更新：${fmtDate(new Date())}`;
 
+      const votes=Array.isArray(data.recent)?data.recent.filter(v=>v&&typeof v.article_slug==='string'):[];
+      recentByArticle=indexRecentVotes(votes);
       articleData=Array.isArray(data.articles)?data.articles:[];
+      renderLatestVote(votes,s);
       renderArticleRows();
 
       const recent=document.getElementById('recentVotes');
-      const votes=Array.isArray(data.recent)?data.recent:[];
       if(!votes.length){recent.innerHTML='<div class="empty">まだ投票はありません。</div>';}
       else{
-        recent.innerHTML=votes.map((v)=>`<div class="recent-item"><div class="recent-main">${articleLink(v.article_slug,articleNames[v.article_slug]||v.article_slug,'recent-article-link')}<span class="${v.vote==='helpful'?'vote-good':'vote-bad'}">${v.vote==='helpful'?'👍 役に立った':'👎 役に立たなかった'}</span></div><div class="recent-time">${esc(fmtDate(v.updated_at))}</div></div>`).join('');
+        recent.innerHTML=votes.map((v)=>`<div class="recent-item"><div class="recent-main">${articleLink(v.article_slug,articleNames[v.article_slug]||v.article_slug,'recent-article-link')}${v.vote==='helpful'?'<span class="vote-good">👍 役に立った</span>':v.vote==='not_helpful'?'<span class="vote-bad">👎 役に立たなかった</span>':'<span>評価の種類は不明</span>'}</div><div class="recent-time">${esc(fmtDate(v.updated_at))}</div></div>`).join('');
       }
     }
 

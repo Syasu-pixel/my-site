@@ -1405,3 +1405,15 @@
 - [fuse-holder-basic](../en/articles/fuse-holder-basic.html)
 - [motor-breaker-basic](../en/articles/motor-breaker-basic.html)
 - [ssr-basic](../en/articles/ssr-basic.html)
+
+
+## 2026-12-07 — 英語記事刷新 第10弾（5本）の本番公開
+
+- [PR #2149](https://github.com/Syasu-pixel/my-site/pull/2149) は 2026-12-07 01:06 JST にマージ。本番コミット `305db2019533808c0a910a7b365d773097dbad8c` の [Pages run 47670975925](https://github.com/Syasu-pixel/my-site/actions/runs/47670975925) は配信成功。以下5件のサイトマップ更新日を日本時間の公開日へ補正する。
+- この記録は日付の補正のみ。Google Search Console の個別依頼や検索結果への反映確認とは別。
+
+- [analog-output-basic](../en/articles/analog-output-basic.html)
+- [float-switch-basic](../en/articles/float-switch-basic.html)
+- [flow-switch-basic](../en/articles/flow-switch-basic.html)
+- [pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
+- [temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)

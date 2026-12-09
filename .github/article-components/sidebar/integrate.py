@@ -14,6 +14,7 @@ def transform(original,spec):
   if n.ancestor(lambda x:x.tag=='aside' or x.has('summary-card') or x.has('mini-toc-card') or x.has('article-hero') or x.has('article-feedback')):continue
   label=text(original[n.open_end:original.rfind('</h2',n.start,n.end)])
   if any(s in label for s in ['あわせて読みたい','関連記事','この記事は役に','Related articles','Was this article','キャリアを考える前後']):continue
+  if spec.get('skipRelatedEnglish') and label=='Related English articles' and n.ancestor(lambda x:x.tag=='section' and x.attrs.get('id')=='related'):continue
   target=n.attrs.get('id');parent=n.ancestor(lambda x:x.tag=='section' and bool(x.attrs.get('id')))
   if not target and parent:target=parent.attrs['id']
   if not target:

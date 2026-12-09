@@ -1371,3 +1371,37 @@
 - [Wire Numbers and Marker Tubes](../en/articles/wire-number-marker-basic.html)
 - [Wiring Duct Basics](../en/articles/wiring-duct-basic.html)
 - [Power and Signal Wiring](../en/articles/power-signal-wiring-separation-basic.html)
+
+
+## 2026-12-05 — 英語記事刷新 第8弾（5本）の本番公開
+
+- [PR #2139](https://github.com/Syasu-pixel/my-site/pull/2139) の公開コミット `2d1fa6528336e61a86fb96adbb8b78df1ac625ed`。本番確認日 2026-12-05（JST）。
+- 既存の英語公開URLのサイトマップ更新日を、本文刷新の実績に合わせて記録。Googleへの個別申請・検索結果への反映とは別の記録。日本語記事の件数は変更しない。
+
+- [air-cylinder-basic](../en/articles/air-cylinder-basic.html)
+- [air-filter-regulator-lubricator-basic](../en/articles/air-filter-regulator-lubricator-basic.html)
+- [air-valve-basic](../en/articles/air-valve-basic.html)
+- [speed-controller-basic](../en/articles/speed-controller-basic.html)
+- [vacuum-ejector-basic](../en/articles/vacuum-ejector-basic.html)
+
+## 2026-12-09 — 英語記事刷新 第12弾（5本）の本番公開
+
+- [PR #2159](https://github.com/Syasu-pixel/my-site/pull/2159) の公開コミット `422a54dbadec065329ad2f2b17f2ff67e8650ef1`。本番確認日 2026-12-09（JST）。配信記録：[Pages run 48093457191](https://github.com/Syasu-pixel/my-site/actions/runs/48093457191)。
+- 既存の英語公開URLのサイトマップ更新日を、本文刷新の実績に合わせて記録。Googleへの個別申請・検索結果への反映とは別の記録。日本語記事の件数は変更しない。
+
+- [control-panel-grounding-basic](../en/articles/control-panel-grounding-basic.html)
+- [noise-filter-basic](../en/articles/noise-filter-basic.html)
+- [panel-heater-basic](../en/articles/panel-heater-basic.html)
+- [shielded-cable-basic](../en/articles/shielded-cable-basic.html)
+- [surge-protection-basic](../en/articles/surge-protection-basic.html)
+
+## 2026-12-09 — 英語記事刷新 第13弾（5本）の本番公開
+
+- [PR #2168](https://github.com/Syasu-pixel/my-site/pull/2168) の公開コミット `1220fd0e4492ede43601b2ad1c970cf3d649cb19`。本番確認日 2026-12-09（JST）。配信記録：[Pages run 48325310213](https://github.com/Syasu-pixel/my-site/actions/runs/48325310213)。
+- 既存の英語公開URLのサイトマップ更新日を、本文刷新の実績に合わせて記録。Googleへの個別申請・検索結果への反映とは別の記録。日本語記事の件数は変更しない。
+
+- [air-breaker-basic](../en/articles/air-breaker-basic.html)
+- [dc24v-power-troubleshooting-basic](../en/articles/dc24v-power-troubleshooting-basic.html)
+- [fuse-holder-basic](../en/articles/fuse-holder-basic.html)
+- [motor-breaker-basic](../en/articles/motor-breaker-basic.html)
+- [ssr-basic](../en/articles/ssr-basic.html)

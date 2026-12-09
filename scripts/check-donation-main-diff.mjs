@@ -27,24 +27,24 @@ if(addingColumns){
 const b02Index='columns/index.html';
 const b02Pages=Object.freeze({
   "columns/why-bundled-extension-cord-heats.html": [
-    "56cc557e60e9ce83c2c1b2cdd0bc53500d5b9e254e3c100ccf80dddc2bb5890a",
-    "c527dda2409d5cc767eea7734c1d9ec46052f3f417c5af31d05559d8bf230826"
+    "93bf93650858714771d32590b6906b66a2756615fed3e5a1d1aeed2f47e10d67",
+    "db26a28498e3f1bd8e26115f334a06658bad1f826a58a3a193d3127e0a2d0af3"
   ],
   "columns/why-doorknob-static-in-winter.html": [
-    "9f62166900ce99a65b524667c7094d0e39074ebb3b794a276b7aa1a01828b1b0",
-    "e2fe1b5d7052979f9c31b9a7487391689f461a2cf0fbbd02d28b0cdf7d6e828c"
+    "90987e74399cdd8ef3493f425bbd66179e3c7fc6740cc75406b14d2e5bf99442",
+    "4864b53a74c4be01c517c43f044706962623e42d6a07ac586300a9e3148e20a8"
   ],
   "columns/why-led-bulbs-use-fewer-watts.html": [
-    "1ef05f6f7dab801c89049168e6c5c051dde2c5bd73d43188b8bd6506e1a96ccf",
-    "6c3b515f3b4adf75b6421fa67e1a772f4f2ee37bfb5d689e566dca2da8994caf"
+    "d405a5fe155efd5f8d2376d93b7ffb5b0ebecb3ec0e6e85cc18f79fa76777a2a",
+    "38667bfef54d35eb111bc863e3469a4566da31a261f9938dcd014c71d8e18d38"
   ],
   "columns/why-outlet-slots-differ.html": [
-    "2d5ef1e40b61a53e4e45e70d8a8485d5de5c2b53ecc2365e24a4a2f7cefd475b",
-    "3edf37ba7efc33a1f234ab2358519b3e91d9beee3c0abcfe9e3b3cdc8e320f38"
+    "a8998eaeda349659be1c7d39812a9a185346a1f37e704bc6b8d441ad9b7bcbf1",
+    "7db9d7c1b1a949b1c8763d66f98121e4fa45ad189b569b97b92ee81ca8518d99"
   ],
   "columns/why-washing-machine-needs-earth.html": [
-    "416dbf3ac720a0f4a1ed027a0ef6e7a143c64e8e7fcd719c00495aac03c53cb4",
-    "32fefa12f3c50b542b006d1aebdf5c6f253e773023c016d696089a0592ed4188"
+    "90290e25c5af6397a81e0591b8177052741465ad8122821f400503b58db7bca1",
+    "f77178cc40684a64a3a7583a4efe3c619552be6546048d2e71798a56edc76a67"
   ]
 });
 const b02Paths=Object.keys(b02Pages);
@@ -213,7 +213,7 @@ for(const path of headPaths){
     assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
     navigationChanges++;
   }else if(addingB02&&path===b02Index){
-    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),["7f35a120ed28410a432022be6c71b2125ef9c530d25f282d9bca69eaa5129825", "3ffbcc81211caf4278610f2c6a62c61650b73b8f6158665c66dc79cdb4f2dfde", "d2b2f2c283d1e2a4859fe303be9da3c14e8bc2f812d3d683477b3af74eeb49eb", "b1c4ff7136b89730b994fc86ff67e60dee8e962f5a01d1e222c6a7b5b3daf83d"],'B02 category input/output differs from planned transition');
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),["7f35a120ed28410a432022be6c71b2125ef9c530d25f282d9bca69eaa5129825", "3ffbcc81211caf4278610f2c6a62c61650b73b8f6158665c66dc79cdb4f2dfde", "bca9d7c7fedd6faa48ee2f28a6e13ff41aebc6111816dedd8dbdc187fe77be44", "6f4f407662a19d68b814ccae5740571770e84c2ac279da0efa067432de6e0f67"],'B02 category input/output differs from planned transition');
     for(const [asset,digest] of Object.entries({
   "assets/images/columns/why-bundled-extension-cord-heats-hero.webp": "75be7297fd708e87ff61336aeb769ef6257d4116b92c004a42c0877e69eab476",
   "assets/images/columns/why-bundled-extension-cord-heats-ogp.jpg": "def8205e88899624af830398493be5f041e04eed14f45dfe5085c9bc0a4203ec",

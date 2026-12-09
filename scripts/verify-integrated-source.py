@@ -11,6 +11,20 @@ def reverse_column_reader_additions(source, kind):
   source=source.replace(new,old,1)
  return source
 
+def reverse_admin_latest_vote(source):
+ # #2165 is a display-only transition. Validate exact reviewed bytes in both
+ # directions, then still require the older independent inventory below.
+ proof=json.loads(read(PKG/'admin-latest-vote-reversible.json'))
+ if proof['path']!='admin/index.html' or digest(source)!=proof['headSha256']:
+  raise ValueError('Latest admin vote source differs from the reviewed change')
+ for old,new in reversed(proof['pairs']):
+  if not new or source.count(new)!=1:
+   raise ValueError('Unexpected latest admin vote markup')
+  source=source.replace(new,old,1)
+ if digest(source)!=proof['baseSha256']:
+  raise ValueError('Latest admin vote reversal does not restore the prior source')
+ return source
+
 def verify_admin_mobile_navigation(page, source, prior_blob):
  # Restore only the exact adopted admin links for the immutable page check.
  # Normalize the exact inbox menu and loader. Restore every original byte before hashing below.
@@ -177,7 +191,10 @@ for item in inventory:
     if profile_source.count(alternates)!=1 or hashlib.sha1(b'blob '+str(len(prior)).encode()+b'\0'+prior).hexdigest()!=item['gitBlob']:
      raise ValueError('Unapproved Japanese profile source change: '+page)
    elif page in ('admin/index.html','admin/cases.html'):
-    if page=='admin/index.html':source_bytes=reverse_column_reader_additions(source_bytes.decode('utf-8'),'adminPairs').encode('utf-8')
+    if page=='admin/index.html':
+     admin_source=source_bytes.decode('utf-8')
+     if 'id="latestFeedback"' in admin_source:admin_source=reverse_admin_latest_vote(admin_source)
+     source_bytes=reverse_column_reader_additions(admin_source,'adminPairs').encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':

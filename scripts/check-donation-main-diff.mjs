@@ -173,6 +173,25 @@ for(const path of headPaths){
     assert.equal((after.match(/class="electric-card" href="\/columns\//g)||[]).length,3,'Home must feature exactly three columns');
     assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
     navigationChanges++;
+  }else if(beforeSource!==afterSource&&path==='columns/index.html'){
+    // Owner approval Sentinel_0725c54f77788191977d0f1c0bb5d811: exact index-only artwork.
+    const actual=[beforeSource,before,afterSource,after].map(sha256);
+    const approved=[
+      '5801e0ce743b863f480996310180bbf3fe363568c6edc7baadd072fc58f88833',
+      '42c4bb620ef19a005cf40152943b15e6d83fb82076997db6084ab36e0cdd0715',
+      '7f35a120ed28410a432022be6c71b2125ef9c530d25f282d9bca69eaa5129825',
+      '3ffbcc81211caf4278610f2c6a62c61650b73b8f6158665c66dc79cdb4f2dfde',
+    ];
+    assert.deepEqual(actual,approved,'Column category artwork transition differs from the four reviewed hashes');
+    for(const [asset,digest] of [
+      ['assets/columns/column-category-hero.css','1514fba3b986ff0bc19eaeef3c5383922068ed5c518bad6c06abe65bf3a9ea88'],
+      ['assets/images/columns/denki-columns-hero.webp','b337c454b24d239711c482afc3006d68e7559ebee23f2929de3884d28dd5fd60'],
+      ['assets/images/columns/denki-columns-ogp.jpg','a3e1cfd37053de38c886a2ec9e8eb769e5c2049e8ced67b324a7c18ba46c1cc2'],
+    ]) {
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected pre-existing category artwork: '+asset);
+      assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Category artwork or scoped CSS differs: '+asset);
+    }
+    // Main-vs-PR checks above already enforce untouched common shell and donation visibility.
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
   }else if(beforeSource!==afterSource&&path===policyPath){

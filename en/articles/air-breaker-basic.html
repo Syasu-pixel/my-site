@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Air Circuit Breaker Basics: Large-Capacity Circuit Protection | Denki Control Lab</title>
+  <title>Air Circuit Breakers (ACBs) | Denki Control Lab</title>
   <meta name="description" content="Learn the basics of air circuit breakers, large-capacity circuit protection, trip units, arc extinguishing, ACB and MCCB differences, and field checks.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/air-breaker-basic.html">
@@ -314,6 +314,50 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+
+<style data-b13-editorial>
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+.b13-anchor{display:block;scroll-margin-top:6rem}
+.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -369,20 +413,17 @@
 
       <section class="article-hero" id="top">
         <div class="article-hero-copy">
-          <span class="hero-label">Control Basics</span>
-          <h1>Air Circuit Breaker Basics: Large-Capacity Circuit Protection</h1>
-          <p class="hero-lead">An air circuit breaker, often called an ACB, is used for large-capacity low-voltage circuits. This guide explains the basic role of an ACB, how it differs from smaller breakers, and what to check around main distribution panels.</p>
-          <ul class="hero-points">
-            <li>Understand where air circuit breakers are used</li>
-            <li>See the difference between ACBs and smaller molded-case breakers</li>
-            <li>Check trip status, handles, alarms, wiring, and safety points in the field</li>
-          </ul>
+          <span class="hero-label">Control panel guide</span>
+          <h1>Air Circuit Breakers (ACBs)</h1>
+          <p class="hero-lead">Find the breaker in the one-line diagram before reading its ratings or trip indications.</p>
+          <ul class="hero-points"><li>Follow the distribution hierarchy: main and branch protection have different scopes.</li><li>Rated current, fault interruption capacity and trip behavior answer different questions.</li></ul>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#what-is-air-breaker">Start with the basics</a>
-            <a class="btn btn-secondary" href="#field-checks">Field checkpoints</a>
+            <a class="btn btn-secondary" href="#b13-field-faq">Field checkpoints</a>
           </div>
         </div>
       </section>
+<p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
 
       <section class="top-summary" aria-label="Article summary">
         <article class="summary-card summary-card--fit">
@@ -403,219 +444,24 @@
         </article>
         <article class="summary-card summary-card--conclusion">
           <h2>Main point</h2>
-          <ul>
-            <li>An ACB protects large circuits by opening the circuit during abnormal current.</li>
-            <li>It is commonly used near the main power side of low-voltage distribution.</li>
-            <li>Status, trip cause, reset conditions, and safety procedure matter.</li>
-          </ul>
+          <ul><li>Follow the distribution hierarchy: main and branch protection have different scopes.</li><li>Rated current, fault interruption capacity and trip behavior answer different questions.</li></ul>
         </article>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>What this guide covers</h2>
-        <div class="mini-toc">
-          <a href="#what-is-air-breaker">What it is</a>
-          <a href="#where-used">Where it is used</a>
-          <a href="#acb-vs-mccb">ACB vs MCCB</a>
-          <a href="#trip-flow">Trip flow</a>
-          <a href="#conversation">Senpai / kouhai</a>
-          <a href="#field-checks">Field checks</a>
-          <a href="#related">Related articles</a>
-        </div>
+        <div class="mini-toc"><a href="#what-is-air-breaker">The main breaker protects a different part of the system than a branch breaker</a><a href="#trip-flow">The contacts separate; the arc chamber helps extinguish the arc</a><a href="#field-checks">Rated current, breaking capacity and trip timing answer different questions</a><a href="#b13-field-faq">Field troubleshooting Q&amp;A</a><a href="#summary">What to remember</a><a href="#b13-manufacturer-references">Manufacturer references</a></div>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="what-is-air-breaker">
-            <h2>1. What is an air circuit breaker?</h2>
-            <p class="section-intro-line">An air circuit breaker protects a large electrical circuit by opening it when abnormal current is detected.</p>
-            <p>An <span class="marker-blue">air circuit breaker</span>, or ACB, is a low-voltage breaker often used for large-capacity circuits such as main distribution panels. When a serious overcurrent or short-circuit condition occurs, the breaker opens the circuit to help protect equipment and wiring.</p>
-            <p>The word “air” refers to the way the breaker interrupts the arc in air. In practical field work, you will often see ACBs as large main breakers with trip units, status indicators, manual handles, and sometimes alarm or auxiliary contacts.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/air-breaker-basic-en/air-breaker-basic-overview-en.png" alt="Basic overview of an air circuit breaker protecting a large low-voltage distribution panel">
-              </div>
-              <figcaption>An ACB is often placed near the main incoming power side of a low-voltage distribution system.</figcaption>
-            </figure>
-
-            <div class="key-highlight">
-              <h3>Beginner-friendly idea</h3>
-              <p>A small breaker protects a small branch circuit. An ACB is usually used where the current capacity and fault level are much larger.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="where-used">
-            <h2>2. Where air circuit breakers are used</h2>
-            <p class="section-intro-line">ACBs are commonly used in main distribution panels and large equipment power sections.</p>
-            <p>You may see an ACB at the incoming side of a control power distribution board, factory distribution panel, large machine panel, or main low-voltage switchboard. It is usually not used for every small load, because smaller breakers are more suitable for branch circuits.</p>
-
-            <div class="flow-grid" aria-label="Typical places where air circuit breakers are used">
-              <div class="flow-card">
-                <h3>Main incoming side</h3>
-                <p>Protects the main low-voltage feeder or distribution board input.</p>
-              </div>
-              <div class="flow-card">
-                <h3>Large machine panel</h3>
-                <p>Protects large-capacity equipment where the incoming current is high.</p>
-              </div>
-              <div class="flow-card">
-                <h3>Distribution section</h3>
-                <p>Works with downstream breakers to separate main and branch protection.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/air-breaker-basic-en/air-breaker-basic-where-used-en.png" alt="Typical installation locations of air circuit breakers in main distribution panels and large equipment panels">
-              </div>
-              <figcaption>ACBs are usually found closer to the main power side than small branch breakers.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="acb-vs-mccb">
-            <h2>3. ACB and MCCB: what is the difference?</h2>
-            <p class="section-intro-line">Both are circuit breakers, but they are usually used at different scales and positions.</p>
-            <p>A molded-case circuit breaker, or MCCB, is commonly used for branch circuits, machine feeders, and many general protection points. An ACB is generally larger and is used for higher-capacity main circuits.</p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>ACB</th>
-                    <th>MCCB</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Typical position</td>
-                    <td>Main incoming side or large distribution section</td>
-                    <td>Branch circuit, machine feeder, or smaller distribution section</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Size and capacity</td>
-                    <td>Usually larger and intended for large currents</td>
-                    <td>Usually smaller and used across many panel circuits</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Field viewpoint</td>
-                    <td>Trip cause and reset procedure may affect a large area</td>
-                    <td>Often protects a smaller load or branch circuit</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/air-breaker-basic-en/air-breaker-basic-acb-vs-mccb-en.png" alt="Comparison between air circuit breaker ACB and molded case circuit breaker MCCB">
-              </div>
-              <figcaption>Do not judge only by the word “breaker.” Position, capacity, and trip function matter.</figcaption>
-            </figure>
-
-            <div class="danger-box">
-              <h3>Do not reset blindly</h3>
-              <p>If a large main breaker has tripped, the cause may affect a wide area. Always follow the site procedure and confirm the cause before resetting.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="trip-flow">
-            <h2>4. Basic trip flow during an abnormal current</h2>
-            <p class="section-intro-line">A breaker trip is not just “the switch turned off.” It is a protection operation.</p>
-            <p>When the trip unit detects abnormal current, the breaker mechanism opens the contacts. During opening, an arc may occur between contacts, and the breaker is designed to interrupt it safely within its rating.</p>
-            <p>After a trip, the breaker state, trip indicator, alarm contact, and downstream equipment condition should be checked. The important point is to understand what caused the trip before returning power.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/air-breaker-basic-en/air-breaker-basic-trip-flow-en.png" alt="Basic trip flow of an air circuit breaker from abnormal current detection to contact opening">
-              </div>
-              <figcaption>The trip unit, mechanical mechanism, contacts, and arc interruption process work together.</figcaption>
-            </figure>
-
-            <div class="field-highlight">
-              <h3>Field viewpoint</h3>
-              <p>When an ACB trips, record the indication and situation before resetting. This helps identify whether the cause was overload, short circuit, downstream fault, or another condition.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="conversation">
-            <h2>5. Senpai / kouhai conversation: what should I check first?</h2>
-            <p class="section-intro-line">A short conversation helps avoid treating a large breaker like a simple switch.</p>
-
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
-                  <p>If an ACB has tripped, do not reset it immediately. First check the trip indication, alarm history, downstream circuit, and whether there was an abnormal load or short circuit.</p>
-                </div>
-              </div>
-
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Kouhai</span>
-                  <p>So a large breaker trip can be a sign of a serious problem, not just something to switch back on?</p>
-                </div>
-              </div>
-
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
-                  <p>Exactly. The larger the breaker, the more important it is to follow the correct reset and investigation procedure.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="field-checks">
-            <h2>6. Field checkpoints around air circuit breakers</h2>
-            <p class="section-intro-line">Most practical checks are about breaker status, trip indication, surrounding circuits, and safe work procedure.</p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>1. What is the breaker status?</h3>
-                <p>Check ON/OFF/TRIP indication, handle position, charging state, alarm contact, and panel display.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>2. What caused the trip?</h3>
-                <p>Check overload, short circuit, downstream fault, motor starting condition, and recent equipment changes.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>3. Are terminals and busbars normal?</h3>
-                <p>Check discoloration, overheating, loose connections, abnormal smell, dust, and signs of arcing.</p>
-              </div>
-              <div class="check-item">
-                <h3>4. Is reset allowed?</h3>
-                <p>Follow site procedures, confirm safety, communicate with affected areas, and avoid blind re-energizing.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/air-breaker-basic-en/air-breaker-basic-field-check-en.png" alt="Field checklist for air circuit breakers including status, trip cause, terminals, and reset permission">
-              </div>
-              <figcaption>Large breaker checks should be done with the site safety procedure and proper authority.</figcaption>
-            </figure>
-
-            <div class="note-box">
-              <h3>Practical note</h3>
-              <p>ACB operation, inspection, testing, and maintenance depend on the model. Always use the manufacturer manual and the site electrical safety rules.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="related">
-            <h2>7. Related articles</h2>
-            <p class="section-intro-line">These articles help connect breaker protection with other control panel basics.</p>
-            <div class="related-grid">
+<section class="section-card" id="what-is-air-breaker"><span class="b13-anchor" id="acb-vs-mccb" aria-hidden="true"></span><span class="b13-anchor" id="where-used" aria-hidden="true"></span><h2>The main breaker protects a different part of the system than a branch breaker</h2><p class="b13-scan-point"><strong>A main breaker and a branch breaker protect different scopes.</strong></p><p><strong>An air circuit breaker (ACB) uses air in its interruption system and is often found on a low-voltage main or large feeder.</strong> The main may protect the supply to many branches; a downstream breaker serves a narrower circuit. An open ACB is not automatic proof that every conductor downstream is safe.</p><p> Alternative supplies, ties, and stored energy still matter.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/air-breaker-basic-en/acb-hierarchy-v2.webp" alt="Main and branch distribution" loading="lazy"></div><figcaption><strong>Main and branch distribution</strong><br>The ACB is upstream of these example branches; an actual one-line diagram is needed to identify alternate feeds.</figcaption></figure><h3>Why have an ACB and molded-case circuit breakers in the same panel?</h3><p>The device type by itself does not tell you the protected area, fault rating, or available trip functions. ACBs are common at large distribution points where serviceability and coordination are important.</p><p> Molded-case circuit breakers (MCCBs) also interrupt faults and are used on many feeders and branches. Use the one-line drawing and the actual ratings rather than assuming the larger enclosure always means it is the main.</p><h3>Fixed and drawout describe construction, not fault duty</h3><p>A fixed breaker is installed as a connected unit. A drawout version separates the breaker body from a receiving cradle, a distinction that matters when identifying the installed assembly or planning authorized service.</p><p> The same family can offer both, so a model name or a large front handle is not enough to identify the version. Capture the breaker and trip-unit designations, number of poles, and assembly type from available records. <u class="b13-condition">Drawout construction does not mean the switchboard, cradle, or line terminals are de-energized.</u></p><h3>What each functional block does</h3><p>The main contacts carry load current and interrupt the main circuit when the mechanism opens them. In an electronic-trip design, current sensors feed the trip unit, and the <span class="b13-prose-blue">trip unit commands the mechanism</span> to open when its protection criteria are met.</p><p>The arc chamber then helps extinguish the arc formed at the separating contacts. A position indicator or auxiliary contact reports a state; it is not a substitute for the protection or for verification of isolation.</p><p>This separation is useful in a fault report: “the trip unit recorded an event” and “the main contacts were reported open” are different observations.</p></section>
+<section class="section-card" id="trip-flow"><h2>The contacts separate; the arc chamber helps extinguish the arc</h2><p class="b13-scan-point"><strong>Contacts open; the arc chamber helps extinguish the arc.</strong></p><p>The applicable protection initiates a trip. The main contacts separate, and an arc may form.</p><p> The arc chute helps extinguish the arc by lengthening its path, dividing it and drawing heat away. <u>This is a concept diagram for one pole, not equipment internals or a service diagram.</u> Contact and arc-chute arrangements vary, and only authorized personnel should access them.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/air-breaker-basic-en/acb-arc-v2.webp" alt="The interruption sequence" loading="lazy"></div><figcaption><strong>The interruption sequence</strong><br>Contacts separate, an arc may form and the interruption system extinguishes it. One-pole functional sequence only.</figcaption></figure></section>
+<section class="section-card" id="field-checks"><h2>Rated current, breaking capacity and trip timing answer different questions</h2><p class="b13-scan-point"><strong>Read A, kA and time separately.</strong></p><p>Rated current in <strong>A</strong> and short-circuit breaking capacity in <strong>kA</strong> are different quantities. In IEC catalog terminology, Icu is the ultimate short-circuit breaking capacity; Ics is the service short-circuit breaking capacity under its stated test sequence.</p><p> Read both at the relevant operating voltage. The time–current behavior comes from the specified trip unit and settings; neither A nor kA by itself describes when the device opens.</p><p class="b13-figure-guide">In the figure: <strong class="cue-blue">rated current</strong> on the left, <strong class="cue-amber">breaking capacity</strong> in the middle, and <strong class="cue-teal">trip behavior</strong> on the right.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/air-breaker-basic-en/acb-ratings-v2.webp" alt="Current, breaking ratings and time–current data" loading="lazy"></div><figcaption><strong>Current, breaking ratings and time–current data</strong><br>A is rated current. Icu and Ics are breaking ratings in kA at specified voltage. The illustration uses Mitsubishi’s AE1600-SW general-protection drawout four-pole model: 1,600 A rated current and 65 kA Icu and Ics at 440 V AC. The axes are a symbol, not the manufacturer’s trip curve.</figcaption></figure><h3>Four ratings to keep separate</h3><div class="b13-compare" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Catalog field</th><th scope="col">What it describes</th><th scope="col">What it does not tell you</th></tr></thead><tbody><tr><th scope="row">In, rated current (A)</th><td>The stated current rating under the catalog conditions. Where Ir is adjustable, read its documented setting separately.</td><td>The current at which every form of protection picks up.</td></tr><tr><th scope="row">Icu, ultimate breaking capacity (kA rms)</th><td>The short-circuit current the breaker can interrupt under the stated ultimate test sequence and operating voltage.</td><td>A promise that it can immediately return to normal service after a real fault.</td></tr><tr><th scope="row">Ics, service breaking capacity (kA rms or a percentage of Icu)</th><td>The short-circuit breaking rating under the service test sequence and its associated performance checks.</td><td>Permission to reclose without assessment, even when Ics equals Icu.</td></tr><tr><th scope="row">Icw, short-time withstand current (kA rms and duration)</th><td>The current the breaker is rated to withstand, while closed, for a stated interval such as one second.</td><td>A breaking capacity, trip threshold, or field authorization to delay protection.</td></tr></tbody></table></div><p>Time–current behavior is a fifth question, answered by the curve <u class="b13-condition">for the actual trip unit and settings</u>. For example, a short delay can allow a downstream device to clear a fault before a main breaker opens, but selectivity must be verified for the actual device pair and conditions.</p><p> A kA value printed in a catalog does not show which breaker will operate first.</p><p>Mitsubishi Electric's World Super AE catalog lists AE1600-SW among the models and separates configuration from rating columns. Use the row for the exact poles, fixed or drawout construction, voltage, and application in the catalog.</p><p> A value in a fixed or three-pole listing is not a shortcut for an installed four-pole drawout version. Record the installed model and trip unit before applying a table.</p><h3>One catalog example: 1,600 A and 65 kA are not competing answers</h3><p>For Mitsubishi’s AE1600-SW general-protection, drawout, four-pole example, the Japanese individual specification lists a rated current of <strong><span class="b13-prose-blue">1,600 A</span></strong>, and Icu and Ics of <strong><span class="b13-prose-amber">65 kA at AC 440 V</span></strong>. The 65 kA value describes breaking capacity under that catalog condition, not continuous current or a trip setting.</p><p> The adjustable Ir field is separate. Read the example as a table exercise; do not carry its ratings over to a different enclosure or breaker.</p><h3>When a trip code identifies the protection family</h3><div class="b13-compare" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Protection function</th><th scope="col">What it responds to</th><th scope="col">How to read the event</th></tr></thead><tbody><tr><th scope="row">Long-time (L)</th><td>Sustained overcurrent, with time behavior intended for overload protection.</td><td>Compare the reported duration and load history; the code does not identify the overloaded branch.</td></tr><tr><th scope="row">Short-time (S)</th><td>Higher overcurrent, with a short controlled delay on applicable units.</td><td>Correlate with downstream trips and their timestamps before assuming which device opened first.</td></tr><tr><th scope="row">Instantaneous (I)</th><td>High overcurrent with no intentional delay in that protection function.</td><td>A fast trip is a clue; the code alone is not the location or root cause of a fault.</td></tr><tr><th scope="row">Ground fault (G), where fitted</th><td>A ground-fault current condition as defined by the sensor arrangement and trip unit.</td><td>Record the exact displayed identifier; ground-fault protection is not automatically the same thing as personal shock protection.</td></tr></tbody></table></div><p>Schneider Electric’s MasterPact MTZ MicroLogic X family is one example of how these functions are identified; available functions depend on the control unit. If the installed model offers event history, preserve the original code and the time before it is cleared, alongside what operators actually observed.</p><p> Record “ground-fault indication,” for example, rather than “the motor cable shorted” unless an investigation established that location. <span class="b13-prose-amber">Do not change settings to see whether it trips again.</span></p><div class="b13-caution b13-scan-caution" aria-label="Safety note" role="note"><strong>Do not reclose a main breaker because it looks normal.</strong> Preserve the trip indication and leave fault clearance, isolation, and switching to authorized personnel under the site procedure.</div></section>
+<section class="section-card b13-scan-faq" id="b13-field-faq"><span class="b13-anchor" id="conversation" aria-hidden="true"></span><h2>Field troubleshooting Q&amp;A</h2><h3 class="b13-scan-question">The whole lineup went dark. Where should I start?</h3><p>Illustrative example: several branch indicators went off and the main displayed a trip. Record the time, source and main/branch indications available from a safe location, and any load action immediately before the event.</p><p>Distinguish an observed main trip from loss of upstream supply. Follow the safe escalation route rather than opening the enclosure or resetting it.</p><h3 class="b13-scan-question">Only one branch stopped. Does that rule out the main?</h3><p>It indicates that some loads still had power. Check the one-line drawing for alternate supplies and identify which branch events were logged. Preserve any trip history or indications for maintenance; do not infer the isolation state from indicator lamps.</p></section>
+<section class="section-card" id="summary"><h2>What to remember</h2><ul><li>Follow the distribution hierarchy: main and branch protection have different scopes.</li><li>Rated current, fault interruption capacity and trip behavior answer different questions.</li></ul></section>
+<section class="section-card b13-sources" id="b13-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://dl.mitsubishielectric.com/dl/fa/document/catalog/lvcb/yn-c-0622/y0622l2209.pdf#page=12" rel="noopener noreferrer">Mitsubishi Electric｜World Super AE catalog</a></strong><p>Read the product family’s construction and Icu/Ics columns at their specified operating voltage.</p></li><li><strong><a href="https://www.mitsubishielectric.co.jp/fa/products/faspec/detail.page?category=ex&amp;formNm=ACB_S_DRAWOUT_AE1600-SW_5262&amp;id=spec&amp;kisyu=%2Flvcb" rel="noopener noreferrer">Mitsubishi Electric｜AE1600-SW general-protection drawout, 4-pole specification (Japan)</a></strong><p>The specific Japanese product example and AC 440 V Icu/Ics row; compare with English catalog terminology.</p></li><li><strong><a href="https://productinfo.se.com/masterpactmtz1userguide/doca0100-mtz1-user-guide/English/BM_MasterPact%20MTZ1_b5effd44_T001603818.xml/%24/TPC_FindingCauseOfAlarmOrTrip_b5effd44_T001604182" rel="noopener noreferrer">Schneider Electric｜MasterPacT MTZ1 trip and alarm indications</a></strong><p>Model-specific examples of information available to qualified personnel, not generic reclose instructions.</p></li><li><a href="https://productinfo.se.com/micrologicxuserguide/doca0102-micrologic-x/English/BM_MasterPact%20MTZ%20MicroLogic%20X_b5effd44_T001599214.xml/%24/TPC_Protection_b5effd44_T001599619">Schneider Electric | MicroLogic X protection menu</a><p>L/S/I/G functions and trip-unit variants.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related English articles</h2><div class="related-grid">
               <a class="related-card" href="./surge-protection-basic.html">
                 <h3>Surge Protection Basics</h3>
                 <p>Learn another protection topic used around electrical panels.</p>
@@ -628,13 +474,11 @@
                 <h3>What Is a PLC?</h3>
                 <p>Review the control devices that may be powered downstream.</p>
               </a>
-            </div>
-            <div class="article-footer-nav">
+            </div><div class="article-footer-nav">
               <a class="btn btn-secondary" href="../categories/control-basics.html">Back to Control Basics</a>
-              <a class="btn btn-primary" href="./air-breaker-basic.html">Review surge protection</a>
-            </div>
-          </section>
-        </article>
+              <a class="btn btn-primary" href="./surge-protection-basic.html">Review surge protection</a>
+            </div></section>
+</article>
 
         <aside class="side-rail" aria-label="Sidebar">
           <section class="side-card">

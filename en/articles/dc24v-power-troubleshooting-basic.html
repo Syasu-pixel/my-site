@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>DC 24V Power Troubleshooting Basics: What to Check When 24V Drops | Denki Control Lab</title>
+  <title>24 V DC Power Troubleshooting | Denki Control Lab</title>
   <meta name="description" content="Learn how to troubleshoot DC 24V power problems in control panels. This beginner-friendly guide explains what to check when 24V drops, disappears, or falls when loads are connected, including short circuits, overloads, voltage drop, fuses, terminals, PLCs, and sensors.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/dc24v-power-troubleshooting-basic.html">
@@ -457,6 +457,50 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+
+<style data-b13-editorial>
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+.b13-anchor{display:block;scroll-margin-top:6rem}
+.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+
+</style>
 </head>
 
 <body>
@@ -519,22 +563,17 @@
 
       <section class="article-hero">
         <div class="article-hero-copy">
-          <span class="hero-label">Troubleshooting</span>
-          <h1>DC 24V Power Troubleshooting Basics: What to Check When 24V Drops</h1>
-          <p class="hero-lead">
-            When 24V DC disappears, drops under load, or becomes unstable, checking randomly can waste time. This guide explains a practical check order for control panels.
-          </p>
-          <ul class="hero-points">
-            <li>Check AC input, power supply output, fuses, wiring, and loads in order.</li>
-            <li>Understand short circuits, overloads, and voltage drop.</li>
-            <li>Learn why both +24V and 0V must be checked.</li>
-          </ul>
+          <span class="hero-label">Control panel guide</span>
+          <h1>24 V DC Power Troubleshooting</h1>
+          <p class="hero-lead">Follow the supply and its return, then compare what went dark and when.</p>
+          <ul class="hero-points"><li>Start with the affected area, not the part you expect to replace.</li><li>A supply status light does not verify voltage at the load.</li></ul>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#check-flow">Start with the check flow</a>
-            <a class="btn btn-secondary" href="#short-overload">Short circuit vs overload</a>
+            <a class="btn btn-primary" href="#overview">Start with the check flow</a>
+            <a class="btn btn-secondary" href="#b13-field-faq">Short circuit vs overload</a>
           </div>
         </div>
       </section>
+<p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
 
       <section class="top-summary" aria-label="Article summary">
         <div class="summary-card summary-card--fit">
@@ -555,362 +594,24 @@
         </div>
         <div class="summary-card summary-card--conclusion">
           <h2>Quick conclusion</h2>
-          <ul>
-            <li>First check whether AC input is present.</li>
-            <li>Then measure 24V DC between +24V and 0V.</li>
-            <li>If voltage drops under load, suspect overload, short, wiring, or voltage drop.</li>
-          </ul>
+          <ul><li>Start with the affected area, not the part you expect to replace.</li><li>A supply status light does not verify voltage at the load.</li></ul>
         </div>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>Contents</h2>
-        <div class="mini-toc">
-          <a href="#overview">Overview</a>
-          <a href="#check-flow">Check flow</a>
-          <a href="#measure">How to measure</a>
-          <a href="#short-overload">Short / overload</a>
-          <a href="#voltage-drop">Voltage drop</a>
-          <a href="#common-mistakes">Common mistakes</a>
-          <a href="#safety">Safety notes</a>
-        </div>
+        <div class="mini-toc"><a href="#overview">Start with the devices that lost power, not the part you suspect</a><a href="#measure">A supply reading does not tell you what voltage reached the load</a><a href="#check-flow">Record what stopped, when it stopped, and what recovered</a><a href="#b13-field-faq">Field troubleshooting Q&amp;A</a><a href="#summary">What to remember</a><a href="#b13-manufacturer-references">Manufacturer references</a></div>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="overview">
-            <h2>What does “24V power drops” mean?</h2>
-            <p class="section-intro-line">
-              In the field, “24V drops” can mean several different situations. Separate them before troubleshooting.
-            </p>
-            <p>
-              A DC 24V control power problem is not always a broken power supply. The voltage may be completely missing, low only when a load is connected, unstable for a moment, or missing only at a remote device.
-            </p>
-            <p>
-              The important point is to avoid guessing. Start by separating the problem into <span class="marker-blue">input power</span>, <span class="marker-green">power supply output</span>, <span class="marker-orange">distribution wiring</span>, and <span class="marker-red">connected loads</span>.
-            </p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Symptom</th>
-                    <th>What it may mean</th>
-                    <th>First check</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-red">No 24V output</td>
-                    <td>The power supply may have no AC input, failed output, blown fuse, or protection state.</td>
-                    <td>Measure AC input and DC output at the power supply terminals.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">24V drops when load is connected</td>
-                    <td>The load may be too large, shorted, or wired incorrectly.</td>
-                    <td>Check load side current, wiring, and short circuit possibility.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-blue">24V is OK at supply but low at device</td>
-                    <td>Voltage drop, loose terminal, broken wire, or bad common line may exist.</td>
-                    <td>Measure voltage at both the power supply and the device side.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Intermittent 24V problem</td>
-                    <td>Loose terminals, damaged cable, vibration, or unstable load may be involved.</td>
-                    <td>Check terminals, cable movement, and when the voltage changes.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="key-highlight">
-              <h3>Do not replace the power supply too early</h3>
-              <p>
-                A power supply can shut down to protect itself when a short circuit or overload exists. Replacing it without finding the cause may not solve the problem.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="check-flow">
-            <h2>Basic check flow for DC 24V power problems</h2>
-            <p class="section-intro-line">
-              A simple check order prevents you from jumping back and forth between devices.
-            </p>
-
-            <div class="flow-grid">
-              <div class="flow-card">
-                <h3>1. AC input</h3>
-                <p>Confirm that the power supply receives the correct input voltage.</p>
-              </div>
-              <div class="flow-card">
-                <h3>2. 24V output</h3>
-                <p>Measure between +24V and 0V at the power supply output.</p>
-              </div>
-              <div class="flow-card">
-                <h3>3. Fuse / breaker</h3>
-                <p>Check protection devices and branch circuits on the 24V side.</p>
-              </div>
-              <div class="flow-card">
-                <h3>4. Load side</h3>
-                <p>Check whether a connected device or branch makes the voltage drop.</p>
-              </div>
-              <div class="flow-card">
-                <h3>5. Wiring / terminals</h3>
-                <p>Check loose terminals, damaged cables, and 0V common wiring.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc24v-power-troubleshooting-basic-en/dc24v-power-troubleshooting-basic-check-flow-en.png" alt="DC 24V troubleshooting check flow from AC input to output, fuse, load side, wiring, and terminals" loading="lazy">
-              </div>
-              <figcaption>
-                A practical troubleshooting order: AC input → 24V output → fuse or protection → load side → wiring and terminals.
-              </figcaption>
-            </figure>
-
-            <div class="talk-thread" aria-label="Conversation">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character" loading="lazy">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>When 24V is missing, do not start by replacing sensors. First find where the voltage disappears.</p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character" loading="lazy">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>So I should compare the voltage at the power supply and at the device side?</p>
-                </div>
-              </div>
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character" loading="lazy">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>Exactly. That comparison tells you whether the problem is at the source or somewhere in the wiring path.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="measure">
-            <h2>How to measure 24V DC correctly</h2>
-            <p class="section-intro-line">
-              Most basic checks start by measuring between +24V and 0V with the meter set to DC voltage.
-            </p>
-            <p>
-              To check the output of a DC 24V power supply, measure between the positive output terminal and the 0V terminal. Measuring only one side, or measuring against the wrong reference point, can lead to confusing results.
-            </p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Set the meter to DC voltage</h3>
-                <p>Make sure the meter is not set to AC voltage, resistance, or current measurement by mistake.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Measure between +24V and 0V</h3>
-                <p>Use the correct reference. Many 24V checks are unclear because 0V is not checked properly.</p>
-              </div>
-              <div class="check-item">
-                <h3>Compare source and device side</h3>
-                <p>Measure at the power supply output and again at the device terminals.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Watch for voltage under load</h3>
-                <p>Voltage may look normal with no load but drop when the device or branch is connected.</p>
-              </div>
-            </div>
-
-            <div class="note-box">
-              <h3>Helpful field habit</h3>
-              <p>
-                Write down the measured voltage and location: for example, “24.1V at power supply, 18.5V at sensor terminal.” This makes the problem easier to explain and trace.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="short-overload">
-            <h2>Short circuit and overload: why 24V may collapse</h2>
-            <p class="section-intro-line">
-              If 24V drops when a branch or device is connected, the load side may be pulling too much current.
-            </p>
-            <p>
-              A short circuit creates an abnormal current path. An overload means the connected load is more than the power supply or branch circuit can handle. In both cases, the power supply may reduce output, shut down, or cycle on and off depending on its protection behavior.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc24v-power-troubleshooting-basic-en/dc24v-power-troubleshooting-basic-short-overload-en.png" alt="Diagram explaining how a short circuit or overload can make a DC 24V power supply drop or shut down" loading="lazy">
-              </div>
-              <figcaption>
-                When 24V drops after connecting a load, suspect a short circuit, overload, incorrect wiring, or a faulty device on that branch.
-              </figcaption>
-            </figure>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Problem</th>
-                    <th>Typical behavior</th>
-                    <th>What to check</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-red">Short circuit</td>
-                    <td>Voltage drops suddenly, fuse may blow, or power supply protection may activate.</td>
-                    <td>Check damaged cables, wrong wiring, crushed wires, and device terminals.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Overload</td>
-                    <td>Voltage becomes low or unstable when several loads are connected.</td>
-                    <td>Check total load current and power supply rated output current.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-blue">Incorrect device wiring</td>
-                    <td>A newly connected sensor or actuator causes the 24V line to drop.</td>
-                    <td>Check +24V, 0V, output wire, and manufacturer wiring diagram.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="danger-box">
-              <h3>Do not keep resetting protection without finding the cause</h3>
-              <p>
-                If protection repeatedly trips or the voltage repeatedly collapses, continuing to reset the circuit may damage devices or wiring. Find the abnormal branch first.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="voltage-drop">
-            <h2>Voltage drop: when 24V is OK at the supply but low at the device</h2>
-            <p class="section-intro-line">
-              Voltage can be normal at the power supply and still be too low at the device side.
-            </p>
-            <p>
-              Voltage drop can happen because of long wiring, high current, loose terminals, poor crimping, damaged cables, or a weak 0V common path. In this case, the power supply itself may look normal, but the sensor, relay, or PLC input may not receive enough voltage.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc24v-power-troubleshooting-basic-en/dc24v-power-troubleshooting-basic-voltage-drop-en.png" alt="Diagram explaining voltage drop between a DC 24V power supply and a remote device through wiring and terminals" loading="lazy">
-              </div>
-              <figcaption>
-                Compare voltage at the power supply and at the device. A large difference points to wiring, terminal, or load-side problems.
-              </figcaption>
-            </figure>
-
-            <div class="field-highlight">
-              <h3>Field-friendly check</h3>
-              <p>
-                If the power supply output is around 24V but the device side is much lower, move your measurement point step by step along the terminal blocks and wiring path.
-              </p>
-            </div>
-
-            <div class="check-grid">
-              <div class="check-item check-item--field">
-                <h3>Loose terminal</h3>
-                <p>A loose screw or poor connection can create unstable voltage only when current flows.</p>
-              </div>
-              <div class="check-item">
-                <h3>Long cable</h3>
-                <p>Long cable length and small wire size can increase voltage drop under load.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Shared 0V line</h3>
-                <p>A weak or disconnected 0V common can make several devices behave strangely.</p>
-              </div>
-              <div class="check-item check-item--important">
-                <h3>Load current</h3>
-                <p>The voltage may be fine with no load but drop when the load actually turns on.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="common-mistakes">
-            <h2>Common mistakes when checking DC 24V problems</h2>
-            <p class="section-intro-line">
-              Many troubleshooting mistakes come from checking only one point or assuming one device is bad too early.
-            </p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mistake</th>
-                    <th>Why it causes confusion</th>
-                    <th>Better approach</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-red">Checking only +24V</td>
-                    <td>The 0V side or common wiring may be the real problem.</td>
-                    <td>Always measure between +24V and 0V at the point you are checking.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Replacing sensors first</td>
-                    <td>Several sensors may stop because the shared 24V supply is missing.</td>
-                    <td>Check the shared power supply and distribution before replacing devices.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-blue">Measuring only with no load</td>
-                    <td>The voltage may look normal until a load is connected.</td>
-                    <td>Check what happens when the device or branch is actually connected.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Ignoring terminals</td>
-                    <td>Loose terminal blocks and poor crimps can cause intermittent faults.</td>
-                    <td>Check terminal tightness, wire condition, and the actual wiring path.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="key-highlight">
-              <h3>Best beginner rule</h3>
-              <p>
-                Do not ask “which part is broken?” first. Ask “where does 24V disappear?” The second question leads to a much better troubleshooting path.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="safety">
-            <h2>Safety notes before troubleshooting</h2>
-            <p class="section-intro-line">
-              A 24V circuit may look simple, but it is still inside a control panel that can contain dangerous voltages.
-            </p>
-            <p>
-              The input side of a DC 24V power supply may be AC100V, AC200V, or another power voltage. Even if the output side is 24V DC, short circuits and incorrect work can damage equipment or cause unexpected machine behavior.
-            </p>
-            <p>
-              Follow the site rules, use proper lockout or isolation procedures when required, and only perform live measurements if you are qualified and permitted to do so.
-            </p>
-
-            <div class="danger-box">
-              <h3>Do not short terminals with meter probes</h3>
-              <p>
-                When measuring in a control panel, be careful not to bridge adjacent terminals with the probe tips. Use appropriate test probes and work slowly.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="related">
-            <h2>Related articles</h2>
-            <p class="section-intro-line">
-              These articles connect naturally to DC 24V troubleshooting, PLC inputs, sensors, and control panel power distribution.
-            </p>
-            <div class="related-grid">
+<section class="section-card" id="overview"><h2>Start with the devices that lost power, not the part you suspect</h2><p class="b13-scan-point"><strong>Start with what stopped, not what you would replace.</strong></p><p><strong>A loss of control power is not proof that the power supply failed.</strong> A single 24 V DC supply can feed a PLC, sensors, valve coils, and signaling devices through separate protected branches. A problem upstream may affect everything; a problem on one branch may leave the rest running.</p><p> Identify the affected equipment on the approved drawing before deciding which device to suspect.</p><p class="b13-figure-guide">Read the figure left to right: <strong class="cue-blue">AC input</strong>, <strong class="cue-blue">24 V DC supply</strong>, then loads. The drawing identifies groups, not terminals.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/dc24v-power-troubleshooting-basic-en/dc-topology-v2.webp" alt="AC input, DC supply and loads" loading="lazy"></div><figcaption><strong>AC input, DC supply and loads</strong><br>The supply can feed more than one branch. Check the drawing for the +24 V path and the corresponding 0 V return; the arrows do not show wiring terminals.</figcaption></figure><p>Follow <u class="b13-condition">the documented supply path and its return</u>. <u><span class="b13-prose-blue">The 0 V conductor</span> is part of the circuit, not a synonym for protective earth.</u> A poor return connection can affect a group of loads while an output indication at the supply still looks normal. Some systems have more than one supply, separately switched segments, or intentional bonds; read the drawing rather than assuming all terminals labeled 0 V are interchangeable.</p><h3>Map the symptom to the source, branch, or load</h3><div class="b13-compare" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Location in the drawing</th><th scope="col">What to look for in reports or existing logs</th><th scope="col">What to keep distinct</th></tr></thead><tbody><tr><th scope="row">Supply input and 24 V DC output</th><td>Several groups on the same supply disappeared at about the same time; a separate supply or panel may have stayed on.</td><td>Loss of input, a supply response to load, and a supply failure can look alike at the machine.</td></tr><tr><th scope="row">Branch protection, distribution, and return</th><td>Several devices in one group went offline together while other groups kept working.</td><td>The branch may share a protector, a connector, a positive feed, a return, or several of these. A good +24 V path alone is not a complete circuit.</td></tr><tr><th scope="row">Individual load or connections serving it</th><td>One load lost its power indication while peers on the documented branch remained on.</td><td>Loss of power at that load and a power-present device that did not receive a command are different symptoms. Record which you actually saw.</td></tr></tbody></table></div><p>Start with the group of devices that lost power, then check what they share on the approved drawing. A PLC remaining on does not rule out a problem on a branch supplied from the same source.</p><p> Conversely, a name such as “station 3” does not prove that all of its loads use a single branch. The drawing is what lets an operator’s description become a useful scope statement.</p></section>
+<section class="section-card" id="measure"><span class="b13-anchor" id="voltage-drop" aria-hidden="true"></span><span class="b13-anchor" id="short-overload" aria-hidden="true"></span><h2>A supply reading does not tell you what voltage reached the load</h2><p class="b13-scan-point"><strong>A supply reading and a load reading are different clues.</strong></p><p><strong>Where it happens and when it happens are different clues.</strong> An entire panel dropping out points your attention to a shared point. One station going dark points toward that branch or its return.</p><p> A drop that appears only when a group of valves starts can point to a transient demand, a shared connection, a protection response, or another event at the same time. None of those observations proves a specific cause.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/dc24v-power-troubleshooting-basic-en/dc-scope-v2.webp" alt="What stopped and when it stopped" loading="lazy"></div><figcaption><strong>What stopped and when it stopped</strong><br>The upper panels compare which loads appeared to lose power; they do not identify the failed component. The lower waveform is an illustrative dip during an operation, not a measurement.</figcaption></figure><h3>Why source voltage and load voltage are not the same observation</h3><p>There are two distinct reports: “<span class="b13-prose-blue">the supply output fell</span>” and “the load stopped seeing its normal voltage.” The second can occur with the first or without it. A supply indicator applies to the supply, not to every device connected to it.</p><p> For example, OMRON specifies that the S8VK-WB DC OK indicator lights above 90% of nominal output; that does not establish that a PLC or a valve at the end of a branch received its required voltage throughout the event. Indicators on another family may work differently. An unlit DC OK indicator does not establish that the output is de-energized.</p><h3>A supply light does not locate a voltage drop</h3><p>If a connection has added resistance, the voltage drop across it can increase <u class="b13-condition">when several loads draw current at once</u>. The voltage across a downstream load can then fall even if the supply itself maintains its output.</p><p>The extra resistance can be in the feed <strong>or in the return</strong>.</p><p>A second possibility is that the supply itself responds to abnormal demand: OMRON’s S8VK-WB documentation describes model-specific overload protection and a drop in output voltage during operation of that protection.</p><p>Neither mechanism can be diagnosed from a single light after the machine has recovered. Report the scope, time, and available indications rather than treating them as a component test.</p><h3>The timeline often matters more than “24 V was low”</h3><div class="b13-compare" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">Reported pattern</th><th scope="col">Add this to the handover</th><th scope="col">What not to infer</th></tr></thead><tbody><tr><th scope="row">Never came on after startup or a change</th><td>First failure time; whether this was first startup after a documented change; which groups never came back.</td><td>The last modified component must be at fault.</td></tr><tr><th scope="row">Dropped out only during an action</th><td>Motion, valve bank, or cycle step in progress; the first logged device to drop out; location of peers that stayed on.</td><td>The device that moved last caused the event.</td></tr><tr><th scope="row">Dropped out intermittently and recovered</th><td>Duration if known; whether recovery was spontaneous; available history before and after.</td><td>A now-normal display proves the event is fixed.</td></tr></tbody></table></div><p>Illustrative handover: “At the recorded cycle step, two valve channels changed state, the sensor bank disappeared from the HMI for several seconds, and the PLC and opposite bank stayed on. The alarm cleared without a reset.</p><p>This was the first shift after a documented sensor replacement.” This gives maintenance a branch, a time window, and relevant change history without blaming either the valves or the replaced sensor.</p><p>Use the original timestamps and label unknowns. <span class="b13-prose-amber">Do not run the machine or force signals</span> to fill a gap in the record.</p><p>If a device was recently added or a cable route changed, include the part numbers, branch assignment, and drawing revision where known. Related changes may explain why a symptom first appeared; they may also be coincidental.</p><p> Keep the safe handover boundary: observations, drawing review, and available logs are not permission to open an energized panel or perform live checks.</p></section>
+<section class="section-card" id="check-flow"><span class="b13-anchor" id="safety" aria-hidden="true"></span><span class="b13-anchor" id="common-mistakes" aria-hidden="true"></span><h2>Record what stopped, when it stopped, and what recovered</h2><p class="b13-scan-point"><strong>Record the failure in order: what stopped, when, and what came back.</strong></p><ol role="list" class="b13-prose-steps"><li><span aria-hidden="true" class="b13-step-index">1.</span>Identify what stopped and what kept running.  List device indications or event-log entries you observed from an authorized position.</li><li><span aria-hidden="true" class="b13-step-index">2.</span>Write down the event time and what started, stopped, or changed just before it. Note if a disturbance clears by itself. Do not force a repeat.</li><li><span aria-hidden="true" class="b13-step-index">3.</span>Record the exact supply and protection models from available documentation. Add the drawing revision, branch designation, and wire identifiers where they can be read safely.</li><li><span aria-hidden="true" class="b13-step-index">4.</span>Hand this to qualified maintenance. Their procedure determines whether and how to verify the source and load-end conditions. Keep observed indications separate from conclusions.</li></ol><div class="b13-caution b13-scan-caution" aria-label="Safety note" role="note"><strong>Do not use a photo, an output light, or a recovered display as proof of a safe panel.</strong> Internal electrical checks and isolation are for qualified personnel following the site's procedure. Repeated resets can erase diagnostic information and re-energize equipment unexpectedly.</div></section>
+<section class="section-card b13-scan-faq" id="b13-field-faq"><h2>Field troubleshooting Q&amp;A</h2><h3 class="b13-scan-question">The PLC and all sensors went dark together. Is that the supply?</h3><p>Illustrative example: the PLC, several sensors, and a signaling device lost their indications at the same timestamp. Start with the common path in the drawing and note whether any independent supplies remained on.</p><p>A shared input supply, branch, protective device, or output problem can look similar. Hand off the exact sequence instead of replacing the power supply based on one light.</p><h3 class="b13-scan-question">Only one sensor bank dropped out while the PLC stayed on. What changes?</h3><p>Start with that bank's documented branch and return; record which nearby devices still worked. The observation does not rule out a shared supply, but it makes a localized cause worth checking first.</p><p>If it happened during motion, record the motion and its timing without attempting to reproduce the event yourself.</p><h3 class="b13-scan-question">The output indicator is back on. What should the handover say?</h3><p>Say what recovered, at what time, and under which conditions. A status light now does not show what happened during the transient or establish that the load-end issue is gone.</p></section>
+<section class="section-card" id="summary"><h2>What to remember</h2><ul><li>Start with the affected area, not the part you expect to replace.</li><li>A supply status light does not verify voltage at the load.</li></ul></section>
+<section class="section-card b13-sources" id="b13-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://www.ia.omron.com/products/family/3821/specification.html" rel="noopener noreferrer">OMRON｜S8VK-WB specifications</a></strong><p>DC OK threshold, output specifications and model-specific peak-current conditions.</p></li><li><strong><a href="https://www.ia.omron.com/data_pdf/cat/power_supply_selection_guide_t244-e1_1_1_csm1133601.pdf?id=3753#page=11" rel="noopener noreferrer">OMRON｜Power Supply Selection Guide</a></strong><p>Supply families and model-specific status/update indicators.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related English articles</h2><div class="related-grid">
               <a class="related-card" href="./dc24v-power-supply-basic.html">
                 <h3>DC 24V Power Supply Basics</h3>
                 <p>Review how a DC 24V power supply converts AC input into 24V DC for control devices.</p>
@@ -935,14 +636,11 @@
                 <h3>Relay Basics</h3>
                 <p>Review relay coils and contacts that may depend on the DC 24V control supply.</p>
               </a>
-            </div>
-
-            <div class="article-footer-nav">
+            </div><div class="article-footer-nav">
               <a class="btn btn-secondary" href="../categories/control-basics.html">Back to Control Basics</a>
               <a class="btn btn-primary" href="../index.html">Back to English Home</a>
-            </div>
-          </section>
-        </article>
+            </div></section>
+</article>
 
         <aside class="side-rail" aria-label="Side navigation">
           <section class="side-card">

@@ -7,7 +7,18 @@ export const COLUMN_COMMENT_PATHS=Object.freeze([
  '/columns/watt-and-kwh.html',
 ]);
 export const COLUMN_COMMENT_RELEASE='a61efd345050979a3753a914ded217147719fad492b5274e88a9a7860113d268';
-export const columnCommentReleaseGroups=Object.freeze([Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE})]);
-export const ALL_COLUMN_COMMENT_PATHS=COLUMN_COMMENT_PATHS;
+export const B02_COLUMN_COMMENT_PATHS=Object.freeze([
+ '/columns/why-bundled-extension-cord-heats.html',
+ '/columns/why-doorknob-static-in-winter.html',
+ '/columns/why-led-bulbs-use-fewer-watts.html',
+ '/columns/why-outlet-slots-differ.html',
+ '/columns/why-washing-machine-needs-earth.html',
+]);
+export const B02_COLUMN_COMMENT_RELEASE='e4e20c1f2831349c249df2a407f698b06b6ea6bae7bc2fcc7cce7c56b7d63238';
+export const columnCommentReleaseGroups=Object.freeze([
+ Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE}),
+ Object.freeze({paths:B02_COLUMN_COMMENT_PATHS,release:B02_COLUMN_COMMENT_RELEASE}),
+]);
+export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS]);
 export const isColumnCommentPath=path=>ALL_COLUMN_COMMENT_PATHS.includes(path);
-export const isColumnCommentRelease=(path,release)=>isColumnCommentPath(path)&&release===COLUMN_COMMENT_RELEASE;
+export const isColumnCommentRelease=(path,release)=>columnCommentReleaseGroups.some(group=>group.release===release&&group.paths.includes(path));

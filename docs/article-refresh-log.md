@@ -1417,3 +1417,22 @@
 - [flow-switch-basic](../en/articles/flow-switch-basic.html)
 - [pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
 - [temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)
+
+
+## 2026-12-10 — 英語記事のGoogle再クロール受付（11本）
+
+Google Search Console の URL 検査で、下記の 11 本が優先クロールのキューに入った表示を確認（日本時間、時刻は確認時の分）。Google によるクロール完了や検索結果への反映は未確認。IndexNow とは別の記録。
+
+- 08:19 JST：[air-regulator-basic](../en/articles/air-regulator-basic.html)
+- 08:33 JST：[pneumatic-silencer-basic](../en/articles/pneumatic-silencer-basic.html)
+- 08:33 JST：[vacuum-switch-basic](../en/articles/vacuum-switch-basic.html)
+- 08:34 JST：[solenoid-valve-manual-override-basic](../en/articles/solenoid-valve-manual-override-basic.html)
+- 08:34 JST：[pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
+- 08:35 JST：[flow-switch-basic](../en/articles/flow-switch-basic.html)
+- 08:35 JST：[float-switch-basic](../en/articles/float-switch-basic.html)
+- 08:36 JST：[temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)
+- 08:36 JST：[analog-output-basic](../en/articles/analog-output-basic.html)
+- 08:37 JST：[din-rail-basic](../en/articles/din-rail-basic.html)
+- 08:37 JST：[terminal-block-basic](../en/articles/terminal-block-basic.html)
+
+チューブ継手は受付画面を確認できなかったため 11 本に含めない。08:38 JST、配線マーカーの記事で「1 日の割り当て量を超えた」と表示され、受付されず停止。同日の再送なし。

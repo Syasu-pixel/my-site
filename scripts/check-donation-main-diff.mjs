@@ -17,6 +17,50 @@ const operatorPath='en/profile/index.html', japon='profile/index.html';
 const columnPaths=['columns/index.html','columns/electricity-from-power-plant.html','columns/japan-50hz-60hz-history.html','columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/watt-and-kwh.html','columns/power-outage-at-home.html'];
 const addingColumns=columnPaths.every(p=>!basePaths.includes(p)&&headPaths.includes(p));
 const columnRelease=headManifest.japaneseColumnRelease;
+const approvedColumnMetaTransition=Object.freeze({
+  "columns/why-outlet-slots-differ.html": [
+    "a8998eaeda349659be1c7d39812a9a185346a1f37e704bc6b8d441ad9b7bcbf1",
+    "7db9d7c1b1a949b1c8763d66f98121e4fa45ad189b569b97b92ee81ca8518d99",
+    "e151da197964d43c03bf560a75d9d14c5ce4a613d3d6fbe9c9a019dae5310c46",
+    "3ebc71f645dc4608c1b7dd0afcaa7a37eeab1fc1d367a8773f5e64aa3a25c9f0"
+  ],
+  "columns/bird-on-power-line.html": [
+    "151d113fa563555690eb1eff2490bc31ac5623cf86dea78fa50e75e23185b562",
+    "bd88bcac8ff6db61040f274e5f5a40bb73da64564858561d085da5b6eda14059",
+    "d16a2b851e0bdec672be8ad376d0411a37863f7865b7d8a4cc9ed0f1d0b55e72",
+    "7a52c43334404e0304b178a2478e331d56cd66441b539dbbe84d1205b094f272"
+  ],
+  "columns/phone-charger-ac-dc.html": [
+    "38261100a8b955a20a9186327c3e23eb95cc76e5da7053eea35c04358edf7df1",
+    "6cf84a97c8de747eac58428e307c50ac079dd1ce54886e34b84ea54db486b9c5",
+    "e2c58cebfaa482fb942883f404bc5f159761f379f7216d62f73c2c296de48b88",
+    "7ab6eaa8e2310c1bd4976c0fcacebe96f52a6bd69d6841cd3e73f297e5dcc998"
+  ],
+  "columns/watt-and-kwh.html": [
+    "949b1f90c705ccc08a87cae1bc0fe86fb03626f17ecbec6541422a988085e2e3",
+    "94ce960baf71b9f4dc119525b725011ad9059ffb85f1d3f675cda5eed06596e6",
+    "2f14c2dcdce517f4b3ac881ce3322a812eaf08634552f31ea9ea188a4303a0ec",
+    "35d1522e50e2698d990f7d9f4a97e4a504e4a24631d5b6cbb1470ed138d99176"
+  ],
+  "columns/power-outage-at-home.html": [
+    "a0af943d2f985a9ea60871068e7a47decc99aabec6f2819f16e2ee8252f9b23e",
+    "6b8721c562072a4150a540d5926d5d9464ffb8ae4ebb64202546feccce04da87",
+    "cdea12e697c19948aac4f78aee5cd0c3d1b413eaf4e1c2357f1fbe569f406f9d",
+    "beb8c667eed54ef7370642052326642379c64c8f2395c7e27d8554639b6bede0"
+  ]
+});
+const columnMetaRelease=headManifest.metaDescriptionRelease20261211;
+const columnMetaTransition=columnMetaRelease?.reviewedTransition??{};
+if(columnMetaRelease){
+  assert.equal(columnMetaRelease.approval,'owner-approved-2026-12-11','Missing exact column metadata approval');
+  assert.deepEqual(Object.keys(columnMetaTransition).sort(),[
+    'columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/power-outage-at-home.html',
+    'columns/watt-and-kwh.html','columns/why-outlet-slots-differ.html',
+  ],'Unexpected column metadata scope');
+  assert.deepEqual(columnMetaTransition,approvedColumnMetaTransition,'Unapproved column metadata fingerprints');
+  for(const row of Object.values(columnMetaTransition))assert.ok(Array.isArray(row)&&row.length===4&&row.every(v=>/^[0-9a-f]{64}$/.test(v)),'Missing exact column metadata fingerprints');
+}
+
 if(addingColumns){
   assert.deepEqual(columnRelease?.pages,columnPaths,'Unexpected column release scope');
   assert.ok(/^Sentinel_[0-9a-f]+$/.test(columnRelease?.approval??''),'Missing column release authorization reference');
@@ -235,6 +279,16 @@ for(const path of headPaths){
       await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected pre-existing B02 artwork: '+asset);
       assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Exact B02 artwork or scoped CSS differs: '+asset);
     }
+  }else if(beforeSource!==afterSource&&Object.hasOwn(columnMetaTransition,path)){
+    // This release authorizes precisely one existing search-description value per listed column.
+    const mask=value=>{
+      const re=/(<meta name="description" content=")[^"]+(">)/g;
+      assert.equal([...value.matchAll(re)].length,1,'Expected exactly one search description: '+path);
+      return value.replace(re,'$1[SEARCH_DESCRIPTION]$2');
+    };
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),columnMetaTransition[path],'Column meta transition differs from approved bytes: '+path);
+    assert.equal(mask(afterSource),mask(beforeSource),'Column source changed outside description: '+path);
+    assert.equal(mask(after),mask(before),'Generated column changed outside description: '+path);
   }else if(beforeSource!==afterSource&&path==='columns/index.html'){
     // Owner approval Sentinel_0725c54f77788191977d0f1c0bb5d811: exact index-only artwork.
     const actual=[beforeSource,before,afterSource,after].map(sha256);

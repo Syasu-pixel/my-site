@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>One-Shot Circuit Basics: Output a Signal for One PLC Scan | Denki Control Lab</title>
+  <title>One-Shot Circuit Basics: Edge Detection in PLC Logic | Denki Control Lab</title>
   <meta name="description" content="A PLC one-shot turns a sampled rising edge into a one-scan logic flag, not a fixed physical pulse. See the timing chart for a held input and a one-scan flag.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/one-shot-circuit-basic.html">
@@ -13,17 +13,17 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/one-shot-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="One-Shot Circuit Basics: Output a Signal for One PLC Scan">
-  <meta property="og:description" content="Understand one-shot circuits, rising-edge detection, PLC scan timing, pulse signals, and practical ladder logic checks.">
+  <meta property="og:title" content="One-Shot Circuit Basics: Edge Detection in PLC Logic">
+  <meta property="og:description" content="A PLC one-shot flags a sampled edge for one execution. Timing charts show rising and falling edges and why the flag is not a physical output pulse.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/one-shot-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b15/one-shot-circuit-basic-approved-share-b15.png">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="One-Shot Circuit Basics: Output a Signal for One PLC Scan">
-  <meta name="twitter:description" content="A beginner-friendly guide to one-shot circuits, rising-edge detection, PLC scan timing, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="One-Shot Circuit Basics: Edge Detection in PLC Logic">
+  <meta name="twitter:description" content="A PLC one-shot flags a sampled edge for one execution. Timing charts show rising and falling edges and why the flag is not a physical output pulse.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b15/one-shot-circuit-basic-approved-share-b15.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -153,7 +153,7 @@
     }
     .article-hero::before{
       content:"";position:absolute;inset:0;
-      background:url("../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-hero-en.png") right center / auto 100% no-repeat;
+      background:url("/assets/images/en-b15/one-shot-circuit-basic-approved-hero-b15.png") right center / auto 100% no-repeat;
       opacity:.34;pointer-events:none;z-index:0;
     }
     .article-hero::after{
@@ -324,7 +324,7 @@
       .header-search{flex:1 1 auto;min-height:40px;}
       .container{width:min(100%,calc(100% - 20px));}
       .article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
+      .article-hero::before{background:url("/assets/images/en-b15/one-shot-circuit-basic-approved-hero-b15.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
       .article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start;}
       h1{font-size:30px;}
       .hero-lead{font-size:14px;max-width:34ch;}
@@ -334,7 +334,7 @@
 
     @media (min-width:744px) and (max-width:1100px){
       .article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.24;}
+      .article-hero::before{background:url("/assets/images/en-b15/one-shot-circuit-basic-approved-hero-b15.png") right center / auto 92% no-repeat;opacity:.24;}
       .article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center;}
       h1{font-size:34px;}
       .hero-lead{max-width:38ch;font-size:14px;}
@@ -342,7 +342,7 @@
     }
 
     @media (max-width:640px){
-      .article-hero::before{background:url("../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
+      .article-hero::before{background:url("/assets/images/en-b15/one-shot-circuit-basic-approved-hero-b15.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
       h1{font-size:28px;}
       .hero-actions,.btn{width:100%;}
       .section-card h2{font-size:20px;}
@@ -353,6 +353,96 @@
       .table-wrap table{min-width:640px;}
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
+</style><style data-b15-reading="">
+
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+
+
+.b13-anchor{display:block;scroll-margin-top:6rem}.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+@media(max-width:340px){body{min-width:0}}
+/* Article prose only. Keep shared header, contents and image zoom unchanged. */
+.main-column .section-card>p:not(.b13-scan-point){max-inline-size:63ch;line-height:1.72;margin-block:.15em .9em}
+.main-column .section-card>h2:first-of-type{margin-block-end:.65rem;text-wrap:pretty}
+.main-column .section-card>h3{margin-block:1.05em .4em}
+.main-column .section-card>ol>li+li,.main-column .section-card>ul>li+li{margin-block-start:.42em}
+.main-column .b14-exchange{margin:1.15rem 0;display:grid;gap:.75rem;max-inline-size:64ch}
+.main-column .b14-voice{display:grid;align-items:start;grid-template-columns:clamp(2.45rem,7vw,3.25rem) minmax(0,1fr);gap:.65rem;--voice-edge:#236d9e;--voice-ink:#195276}
+.main-column .b14-voice--junior{grid-template-columns:minmax(0,1fr) clamp(2.45rem,7vw,3.25rem);--voice-edge:#a75f1f;--voice-ink:#77400d}
+.main-column .b14-voice img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:.65rem;background:#eaf2f8}
+.main-column .b14-voice--junior img{grid-column:2;grid-row:1}
+.main-column .b14-voice>div{border-inline-start:3px solid var(--voice-edge);padding-inline:.6rem 0}
+.main-column .b14-voice--junior>div{grid-column:1;grid-row:1;border-inline-start:0;border-inline-end:3px solid var(--voice-edge);padding-inline:0 .6rem}
+.main-column .b14-speaker{font-weight:800;color:var(--voice-ink);font-size:.84rem}
+.main-column .b14-voice p{margin:.04rem 0 0;line-height:1.55}
+html[data-dc-theme=dark] .main-column .b14-voice{--voice-edge:#79c9f9;--voice-ink:#b3deff}
+html[data-dc-theme=dark] .main-column .b14-voice--junior{--voice-edge:#ffc674;--voice-ink:#ffd18d}
+html[data-dc-theme=dark] .main-column .b14-voice img{background:#203446}
+@media(max-width:480px){.main-column .b14-exchange{gap:.62rem}.main-column .b14-voice{gap:.45rem}}
+
+
+
+
+</style>
+<style id="b15-v5-figure-dialogue">
+.b15-figure-notes{display:grid;gap:.58rem;margin:.85rem .15rem .1rem;padding-top:.7rem;border-top:1px solid #9aadc64a;line-height:1.55;text-align:left}
+.b15-figure-voice{display:flex;align-items:center;gap:.62rem;width:fit-content;max-width:min(90%,36rem);min-width:0;margin:0!important;--voice:#136093}
+.b15-figure-voice--junior{justify-self:end;flex-direction:row-reverse;--voice:#865010}
+.b15-figure-voice strong{display:block;font-size:.83rem;line-height:1.2;color:var(--voice);margin-bottom:.2rem}
+.b15-figure-voice-text{min-width:0;overflow-wrap:break-word}
+.b15-figure-avatar{display:block;flex:0 0 clamp(2rem,8vw,3.25rem);aspect-ratio:1;background-position:center;background-size:contain;background-repeat:no-repeat}
+.b15-figure-voice--senior .b15-figure-avatar{background-image:url('/assets/columns/dc-chibi-senior-20261130.webp')}
+.b15-figure-voice--junior .b15-figure-avatar{background-image:url('/assets/columns/dc-chibi-junior-20261130.webp')}
+html[data-dc-theme=dark] .b15-figure-voice{--voice:#99d6ff}
+html[data-dc-theme=dark] .b15-figure-voice--junior{--voice:#ffd391}
+</style>
+<style id="b15-reading-width">
+.main-column .section-card > p:not(.b13-scan-point), .main-column .b13-prose-steps{max-inline-size:none}
+.b15-figure-notes.b15-figure-transcript{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block}
+</style>
+<style id="b15-responsive-cover">
+@media(max-width:767px){
+.article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+.article-hero::before{display:none!important}
+.article-hero::after{content:"";display:block!important;position:relative;inset:auto;order:2;width:100%;aspect-ratio:1500/675;background:url("/assets/images/en-b15/one-shot-circuit-basic-approved-hero-b15.png") center/contain no-repeat;flex:none}
+.article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+}
 </style>
 </head>
 
@@ -415,13 +505,11 @@
     <section class="article-hero">
       <div class="article-hero-copy">
         <span class="hero-label">Circuit Basics</span>
-        <h1>One-Shot Circuit Basics: Output a Signal for One PLC Scan</h1>
-        <p class="hero-lead">
-          A one-shot circuit outputs a signal only for a very short moment, usually one PLC scan. It is useful when you want to trigger an action once, even if the push button or input stays ON.
-        </p>
+        <h1>One-Shot Circuit Basics: Edge Detection in PLC Logic</h1>
+        <p class="hero-lead">A PLC one-shot flags a sampled change for one execution in the examples below, even when the input stays ON. The timing charts show exactly when the flag appears.</p>
         <ul class="hero-points">
           <li>Understand what a one-shot signal means in ladder logic</li>
-          <li>Learn how rising-edge detection creates a short pulse</li>
+          <li>Compare rising-edge and falling-edge flags on timing charts</li>
           <li>Check scan timing, input state, output behavior, and field conditions</li>
         </ul>
         <div class="hero-actions">
@@ -475,26 +563,17 @@
         <section class="section-card" id="what-is">
           <h2>What is a one-shot circuit?</h2>
           <p class="section-intro-line">
-            A one-shot circuit creates a short pulse signal when an input changes state.
+            <strong class="b13-prose-blue">In these ladder examples, a one-shot sets an internal flag for one execution when the PLC detects a selected edge.</strong>
           </p>
           <p>
             In PLC control, a one-shot signal is often used when you want an action to happen only once. For example, you may want to count one product, start one step, reset one value, or trigger one internal bit only at the moment a button turns ON.
           </p>
           <p>
-            The important point is that a one-shot is different from a normal input contact. A normal input may stay ON as long as the button is pressed, but a <span class="marker-blue">one-shot signal turns ON only for one scan or one short timing</span>.
+            The important point is that a one-shot is different from a normal input contact. A normal input may stay ON as long as the button is pressed, but a <span class="marker-blue">one-shot flag is set for one execution in this example</span>.
           </p>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-overview-en.png" alt="Overview of a one-shot circuit that outputs a short pulse">
-            </div>
-            <figcaption>
-              A one-shot circuit changes a continuous input into a short pulse signal used for one-time actions.
-            </figcaption>
-          </figure>
-
-          <div class="point-strip">
-            <strong>Simple idea:</strong> Input turns ON → rising edge is detected → one-shot pulse turns ON briefly → pulse turns OFF again.
+          <figure class="article-figure b13-figure b15-context-scene"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-workbench-v9.webp" alt="A blue momentary pushbutton next to a compact PLC on a training fixture." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Will holding the button keep the flag ON?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>No. Compare the held input and the one-execution flag in the timing chart.</span></p></div><figcaption>A button can stay pressed after the PLC has already seen the rising edge. The timing chart below tracks the internal one-shot bit, not a pulse at an output terminal.</figcaption></figure><figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-what-is-v9.webp" alt="The held input stays true after the rising one-shot event is over." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>The input is still ON at step 3. Why is the flag OFF?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>The rising edge was sampled at step 2. Holding ON does not create another edge.</span></p></div><figcaption>These are logical states, not a fixed-pulse electrical signal.</figcaption></figure><div class="point-strip">
+            <strong>Simple idea:</strong> Sampled input changes from OFF to ON → rising edge is detected → internal flag is true for that execution.
           </div>
         </section>
 
@@ -507,22 +586,13 @@
             The word “one-shot” is closely related to the PLC scan. In many ladder programs, a one-shot bit becomes ON for only one program scan. This is why it can trigger an action once and then return OFF automatically.
           </p>
           <p>
-            The exact instruction name depends on the PLC manufacturer, but the practical concept is the same: detect a change and create a short pulse.
+            Instruction names vary by manufacturer. The common idea is to detect a sampled change and make it available as one program event.
           </p>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-plc-scan-en.png" alt="PLC scan cycle and one-shot pulse timing">
-            </div>
-            <figcaption>
-              A one-shot signal is often ON for one PLC scan, so it can trigger logic without staying ON continuously.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
+          <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-plc-scan-v9.webp" alt="Three drawings show sample, execution and internal event use." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Is one execution a pulse at the terminals?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>No. This chart shows an internal flag; it does not specify a physical pulse width.</span></p></div><figcaption>This sequence does not specify the electrical output pulse width.</figcaption></figure><div class="key-highlight">
             <h3>One scan does not mean one second</h3>
             <p>
-              A PLC scan is usually much shorter than one second. A one-shot pulse may be too fast to see on a lamp, but it is enough for the PLC program to use internally.
+              A scan is not a fixed time unit. The flag can trigger logic during that execution even when the monitor does not visibly refresh while it is true.
             </p>
           </div>
         </section>
@@ -533,7 +603,7 @@
             A common one-shot pattern is created when an input changes from OFF to ON.
           </p>
           <p>
-            The rising edge is the moment an input changes from OFF to ON. A one-shot circuit detects this change and turns ON a pulse bit only at that moment.
+            The rising edge is the moment an input changes from OFF to ON. A one-shot circuit detects this change and sets an internal flag when that transition is sampled.
           </p>
           <p>
             This is useful because the machine can react once when the button is pressed, instead of repeating the action for as long as the button stays pressed.
@@ -549,46 +619,29 @@
               <p>The PLC detects the change from OFF to ON.</p>
             </div>
             <div class="flow-card">
-              <h3>3. Pulse turns ON</h3>
-              <p>A one-shot signal is created for a short timing.</p>
+              <h3>3. Internal flag is set</h3>
+              <p>The one-shot flag is true for this execution.</p>
             </div>
           </div>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-rising-edge-en.png" alt="Rising edge detection creates a one-shot pulse">
-            </div>
-            <figcaption>
-              Rising-edge detection looks for the moment an input changes from OFF to ON.
-            </figcaption>
-          </figure>
-        </section>
+          <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-rising-edge-v9.webp" alt="OFF on the previous execution followed by ON makes a single rising event." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Which two states make a rising edge?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>An OFF sample followed by an ON sample. Compare the first two boxes.</span></p></div><figcaption>A signal can change between samples without being recognized by the task.</figcaption></figure></section>
 
         <section class="section-card" id="timing">
           <h2>One-shot timing chart</h2>
           <p class="section-intro-line">
-            A timing chart makes the difference between a normal input and a one-shot pulse easier to see.
+            The timing chart compares the sampled input state with the internal one-shot flag.
           </p>
           <p>
-            When a push button is pressed and held, the input may stay ON for several scans. The one-shot output turns ON only at the beginning, then turns OFF even while the input remains ON.
+            When a push button is pressed and held, the input may stay ON for several scans. The internal flag becomes true on the execution that detects the edge. It is false on the following executions while the sampled input remains ON.
           </p>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-timing-chart-en.png" alt="Timing chart showing input signal and one-shot pulse signal">
-            </div>
-            <figcaption>
-              The input can stay ON, but the one-shot pulse appears only at the rising edge.
-            </figcaption>
-          </figure>
-
-          <div class="note-box">
+          <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-timing-v9.webp" alt="Rising events occur on scans 2 and 7, and the falling event occurs on scan 5." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Where is the falling edge?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>At scan 5: the sampled input drops and the falling flag is set for that execution.</span></p></div><figcaption>The flags illustrate internal logic, not any guaranteed physical pulse width.</figcaption></figure><div class="note-box">
             <h3>Do not use a one-shot when you need continuous output</h3>
             <p>
               If the load must stay ON while a button is pressed, a one-shot is not the right pattern. Use a normal contact or a press-and-hold circuit instead.
             </p>
           </div>
-        </section>
+        <p class="b13-scan-point"><strong>A rising-edge one-shot makes an internal event, not a pulse of fixed electrical duration.</strong></p><p>If the sampled state was OFF and is now ON, the example emits an event on that execution. A continuously ON state does not repeat the rising event. The program must see OFF again before another rising edge can be recognized. The falling-edge example responds to the opposite change. Compare scan positions in the figure rather than assuming one scan is a certain number of milliseconds.</p></section>
 
         <section class="section-card" id="comparison">
           <h2>One-shot, self-holding, and press-and-hold</h2>
@@ -596,19 +649,10 @@
             These circuit patterns look similar at first, but their behavior is different.
           </p>
           <p>
-            A press-and-hold circuit turns ON while the input is ON. A self-holding circuit keeps the output ON after the start input is released. A one-shot circuit creates only a short pulse.
+            A press-and-hold circuit turns ON while the input is ON. A self-holding circuit keeps the output ON after the start input is released. The one-shot example produces an internal event, not a defined electrical output pulse.
           </p>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-comparison-en.png" alt="Comparison of one-shot self-holding and press-and-hold circuits">
-            </div>
-            <figcaption>
-              Use the circuit pattern that matches the desired behavior: momentary, latched, or one-pulse operation.
-            </figcaption>
-          </figure>
-
-          <div class="table-wrap">
+          <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-comparison-v9.webp" alt="Press-and-hold follows the input, one-shot marks an event, and self-holding persists." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Which signal can stay ON after release?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>The self-hold. The one-shot marks one execution, and while-pressed follows the input.</span></p></div><figcaption>The three lines are examples of logical states, not wiring instructions.</figcaption></figure><div class="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -630,7 +674,7 @@
                 </tr>
                 <tr>
                   <td class="cell-orange">One-shot</td>
-                  <td>Output turns ON only for one short timing.</td>
+                  <td>An internal flag is true for one execution in this example.</td>
                   <td>Counting, trigger signals, step transitions, reset pulses.</td>
                 </tr>
               </tbody>
@@ -665,7 +709,7 @@
               <p>Start one internal process, data capture, or command request at a specific timing.</p>
             </div>
           </div>
-        </section>
+        <p>Use the internal event to start a step or accept a counter event. Use a separate state or permission to decide whether the step can continue. Sampling, filters, task execution, remote updates and the output device can each matter. A physical pulse can be missed, and a one-execution flag is not a guarantee that a relay or another PLC will see a usable pulse.</p><p>If one button press produces two counts, check for a second recorded transition or another rung or task that can count the same event.</p></section>
 
         <section class="section-card" id="field-check">
           <h2>Field check points</h2>
@@ -673,93 +717,43 @@
             One-shot problems are often timing problems, not wiring problems.
           </p>
           <p>
-            In the field, the input lamp may turn ON normally, but the one-shot pulse may be too short to see. Use the PLC monitor, device monitor, or ladder status carefully.
+            A steady input lamp does not show whether the task sampled both states or whether edge logic ran. Use the PLC’s diagnostic tools and check the task that executes the instruction.
           </p>
 
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/one-shot-circuit-basic-en/one-shot-circuit-basic-field-check-en.png" alt="Field check points for one-shot circuit troubleshooting">
-            </div>
-            <figcaption>
-              Check the input state, previous-state memory, one-shot bit, target output, and whether the action repeats unexpectedly.
-            </figcaption>
-          </figure>
-
-          <div class="field-highlight">
+          <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/one-shot-field-check-v9.webp" alt="The input, task, flag and dependent action have separate checks." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Where can a trigger disappear?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>Trace the sampled input, then the task and flag, before checking the action.</span></p></div><figcaption>Use time-aligned records to distinguish multiple sampled edges from multiple actions.</figcaption></figure><div class="field-highlight">
             <h3>Practical check order</h3>
             <p>
-              First confirm the input turns ON. Then check whether the rising edge is detected, whether the one-shot bit turns ON for one scan, and whether the target logic uses that pulse correctly.
+              First confirm the input turns ON. Then check whether the rising edge is detected, whether the internal flag is true for one execution, and whether the intended logic uses that flag.
             </p>
           </div>
 
           <ul>
             <li>Confirm the actual push button or sensor input turns ON.</li>
             <li>Check whether the one-shot instruction or edge detection is placed in the correct rung.</li>
-            <li>Check whether the pulse is used by the intended counter, reset, step, or internal relay.</li>
-            <li>Check whether the same pulse is accidentally used in multiple places.</li>
-            <li>Remember that a one-shot pulse may be too fast to judge from a physical lamp.</li>
+            <li>Check whether the flag reaches the intended counter, reset, step, or internal relay.</li>
+            <li>Check whether the same event is unintentionally used in multiple places.</li>
+            <li>Use an available trend or diagnostic counter to confirm a one-execution event. Do not infer the terminal pulse width from a lamp.</li>
           </ul>
-        </section>
+        <p>OMRON CP1E uses DIFU and DIFD for differentiation. Mitsubishi FX5 documentation gives internal one-scan PLS/PLF examples, with context-dependent caveats. Rockwell Logix ONS detects a false-to-true rung transition. Siemens S7-1200 R_TRIG detects a positive edge; F_TRIG detects a negative edge. Together they show how different platforms handle edges. The instructions are not interchangeable. Verify the exact model, startup and task behavior before porting code.</p><h3 class="b13-scan-question">The flag never appears in the monitor. What should I check?</h3><p>Check whether the relevant task sampled OFF and then ON, whether the instruction executed, and whether later logic overwrote its destination. Start with existing logs or an authorized trace, not output forcing.</p></section>
 
         <section class="section-card" id="conversation">
           <h2>Short conversation</h2>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>A one-shot circuit is used when you want the PLC to react only once at the moment an input turns ON.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>So even if I keep pressing the button, the pulse does not stay ON?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Right. The normal input can stay ON, but the one-shot bit turns ON only for a short timing.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>That means it is useful for counters and step transitions?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Exactly. It prevents repeated execution while the input remains ON.</p>
-              </div>
-            </div>
-          </div>
+
         </section>
 
-        <section class="section-card" id="summary">
+<section class="section-card" id="summary">
           <h2>Summary</h2>
           <p>
-            A one-shot circuit creates a short pulse signal, often for one PLC scan. It is commonly used to trigger an action once when an input changes from OFF to ON.
+            An edge-triggered one-shot marks a sampled change once in the program. A rising edge is OFF to ON; a falling edge is ON to OFF. The internal flag does not define the width of a physical output pulse.
           </p>
           <p>
-            When checking a one-shot circuit, separate the normal input state, rising-edge detection, one-shot pulse, and target logic. The pulse may be too fast to see with a lamp, so PLC monitoring is important.
+            When checking a one-shot circuit, separate the sampled input, edge detection, internal flag, and target logic. The flag may not be visible in the normal PLC monitor refresh; use a trace or diagnostic counter if supported.
           </p>
+
+        </section>
+      <section class="section-card b13-sources" id="b15-references"><h2>Manufacturer and safety references</h2><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/38-01/contents-ditamap/instruction-set/bit-instructions1/one-shot--ons-1.html">Rockwell Automation · Studio 5000 ONS</a><p>See rising-rung detection, storage-bit behavior and prescan.</p></li><li><a href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/basic-instructions/bit-logic-operations/positive-and-negative-edge-instructions">Siemens · S7-1200, positive and negative edge instructions</a><p>Compare the R_TRIG and F_TRIG instructions and their first-execution behavior.</p></li><li><a href="https://assets.omron.com/m/5192831b7c68f638/original/CP1E-CPU-Unit-Manual.pdf">OMRON · CP1E Instructions Reference Manual (W483)</a><p>See DIFU and DIFD and the execution-context notes.</p></li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55701/jy997d55701m.pdf#page=90">Mitsubishi Electric · FX5 Program Design Manual, p. 90</a><p>Internal pulse instructions and scan behavior; not a physical pulse-width guarantee.</p></li></ul></section>
+        <section class="section-card" id="related" aria-labelledby="one-shot-related-title">
+          <h2 id="one-shot-related-title">Related articles</h2>
           <div class="related-grid">
             <a class="related-card" href="./while-pressed-circuit-basic.html">
               <h3>Press-and-Hold Circuit Basics</h3>
@@ -775,11 +769,10 @@
             </a>
           </div>
           <div class="article-footer-nav">
-            <a class="btn btn-secondary" href="../categories/circuit-basics.html">Back to Circuit Basics</a>
-            <a class="btn btn-primary" href="../index.html">Back to English top</a>
+            <a class="btn btn-secondary" href="https://denkicontrol.com/en/categories/circuit-basics.html">Back to Circuit Basics</a>
+            <a class="btn btn-primary" href="https://denkicontrol.com/en/index.html">Back to English top</a>
           </div>
-        </section>
-      </article>
+        </section></article>
 
       <aside class="side-rail" aria-label="Side navigation">
         <section class="side-card">

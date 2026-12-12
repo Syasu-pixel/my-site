@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const button = document.querySelector('.dc-toc-button');
   const dialog = document.querySelector('#dc-toc-dialog');
   if (!rail || !button || !dialog) return;
-  const wide = matchMedia('(min-width: 901px)');
+  const wide = matchMedia('(min-width: 1181px)');
   function alignContents() {
     if (dialog.open) return;
     const parent = wide.matches ? rail : document.body;

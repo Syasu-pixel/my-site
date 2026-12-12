@@ -23,11 +23,14 @@ export const B03_COLUMN_COMMENT_PATHS=Object.freeze([
  '/columns/why-usb-c-charging-speeds-differ.html',
 ]);
 export const B03_COLUMN_COMMENT_RELEASE='f938f0d9994e32aa48cc35335f94c87536c8ee53e73686ecff2a42da92d37876';
+export const B04_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/why-electric-kettle-stops-boiling.html","/columns/why-infrared-remotes-need-aiming.html","/columns/why-microwave-door-has-mesh.html","/columns/why-refrigerator-sides-are-warm.html","/columns/why-staircase-lights-switch-from-either-end.html"]);
+export const B04_COLUMN_COMMENT_RELEASE="ac924d4432586ce0b677f46b6012381ecb027b05338b4fc728e8b878de8493b5";
 export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B02_COLUMN_COMMENT_PATHS,release:B02_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B03_COLUMN_COMMENT_PATHS,release:B03_COLUMN_COMMENT_RELEASE}),
+ Object.freeze({paths:B04_COLUMN_COMMENT_PATHS,release:B04_COLUMN_COMMENT_RELEASE}),
 ]);
-export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS]);
+export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS]);
 export const isColumnCommentPath=path=>ALL_COLUMN_COMMENT_PATHS.includes(path);
 export const isColumnCommentRelease=(path,release)=>columnCommentReleaseGroups.some(group=>group.release===release&&group.paths.includes(path));

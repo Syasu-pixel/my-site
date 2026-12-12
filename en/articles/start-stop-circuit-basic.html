@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Start/Stop Circuit Basics: How Pushbutton Control Works | Denki Control Lab</title>
-  <meta name="description" content="Learn the basic start/stop circuit used in electrical control. This beginner-friendly guide explains the stop button, start button, self-holding contact, output coil, ladder logic flow, and practical field checks.">
+  <title>PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks | Denki Control Lab</title>
+  <meta name="description" content="A start press begins the ordinary run request, a seal-in path holds it, and Stop clears it. The physical NC stop contact and the PLC instruction that tests the input are not the same thing.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/start-stop-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/start-stop-circuit-basic.html">
@@ -13,17 +13,17 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/start-stop-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Start/Stop Circuit Basics: How Pushbutton Control Works">
-  <meta property="og:description" content="Understand how a basic start/stop circuit works, why the stop button is normally closed, how self-holding keeps the output on, and what to check in the field.">
+  <meta property="og:title" content="PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks">
+  <meta property="og:description" content="A start press begins the ordinary run request, a seal-in path holds it, and Stop clears it. The physical NC stop contact and the PLC instruction that tests the input are not the same thing.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/start-stop-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b16/start-stop-ogp-v3.png">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Start/Stop Circuit Basics: How Pushbutton Control Works">
-  <meta name="twitter:description" content="A beginner-friendly guide to stop buttons, start buttons, self-holding contacts, output coils, and field checks in a basic start/stop circuit.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks">
+  <meta name="twitter:description" content="A start press begins the ordinary run request, a seal-in path holds it, and Stop clears it. The physical NC stop contact and the PLC instruction that tests the input are not the same thing.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b16/start-stop-ogp-v3.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -359,6 +359,127 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<style data-b16-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero::before,.article-hero::after{display:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:1;max-width:56%!important}
+.article-hero::after{display:block;position:absolute;inset:0 0 0 auto;height:100%;width:44%;max-width:none;object-fit:contain;object-position:center;background:#bbd0df;z-index:0;border-radius:0}
+
+.main-column .section-card > p,.main-column .section-card > ul,.main-column .section-card > ol{max-width:none;max-inline-size:none;overflow-wrap:anywhere}
+.main-column .section-card strong{color:#19466e}
+.main-column .b16-diagram{background:#d8e5ed;color:#142c45;border:1px solid #7596aa;border-radius:14px;padding:clamp(9px,2vw,22px);margin:1rem 0;max-inline-size:100%;min-inline-size:0}
+.main-column .b16-diagram figcaption{background:none;color:#142c45;text-align:left;font-weight:760;font-size:clamp(1rem,2.4vw,1.25rem);margin:0;padding:0}
+.main-column .b16-diagram figcaption span{display:block;font-size:.76rem;font-weight:780;letter-spacing:.06em;color:#35566c;margin:0 0 .35em}
+.main-column .b16-diagram p{font-size:.88rem;line-height:1.5;margin:.5em 0 .75em;color:#274459;text-align:left}
+.main-column .b16-diagram table{border-collapse:collapse;width:100%;max-width:100%;min-width:0!important;table-layout:fixed;background:#e9eff2}
+.main-column .b16-diagram th,.main-column .b16-diagram td{font-size:clamp(.74rem,1.75vw,.96rem);overflow-wrap:anywhere;white-space:normal!important;text-align:left;border:1px solid #a8bfcd;padding:clamp(5px,1.45vw,13px);color:#142c45}
+.main-column .b16-diagram thead th{background:#294d67;color:#f0f6f9}
+.main-column .b16-diagram tbody th{font-weight:760}
+.main-column .b16-diagram tbody tr:nth-child(even){background:#dfebf0}
+html[data-dc-theme=dark] .main-column .section-card strong{color:#acdfff}
+html[data-dc-theme=dark] .main-column .b16-diagram{background:#263e53;border-color:#7195aa}
+html[data-dc-theme=dark] .main-column .b16-diagram figcaption,html[data-dc-theme=dark] .main-column .b16-diagram figcaption span,html[data-dc-theme=dark] .main-column .b16-diagram p{color:#e5f0f7}
+html[data-dc-theme=dark] .main-column .b16-diagram table,html[data-dc-theme=dark] .main-column .b16-diagram tbody tr:nth-child(even){background:#1d354c}
+html[data-dc-theme=dark] .main-column .b16-diagram th,html[data-dc-theme=dark] .main-column .b16-diagram td{color:#e6f1f6;border-color:#56788e}
+html[data-dc-theme=dark] .main-column .b16-diagram thead th{background:#3b647b}
+.b16-author{border-left:3px solid #7294ad;padding-left:12px}
+@media(max-width:900px){
+ main.container{max-width:calc(100% - 20px)!important;min-width:0}
+ main .breadcrumb,main .section-card,main .section-card *{overflow-wrap:anywhere}
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::after{display:block;position:relative;inset:auto;width:100%;height:auto;max-width:100%;object-fit:contain;flex:none}
+}
+
+.article-hero::after{width:100%;object-fit:contain;object-position:right center;background:#e9f1f9}
+.article-hero .article-hero-copy{max-width:52%!important}
+.article-hero::before{display:block!important;content:"";inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#f6f9fdfa 0%,#f6f9fdf5 31%,#f6f9fdb8 43%,transparent 62%);pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)}
+.article-hero .article-hero-copy{z-index:2}
+.main-column .b16-visual{margin:1.25rem 0;max-width:100%;min-width:0}
+.main-column .b16-visual img{display:block;width:100%;height:auto;max-width:100%;border-radius:10px}
+.main-column .b16-visual figcaption{display:block;text-align:left;color:inherit;background:none;padding:.65rem 0;line-height:1.55;white-space:normal}
+.main-column .b16-visual summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.main-column .b16-visual details{margin-top:.15rem}
+.main-column .b16-visual small{display:block;font-size:.84rem;margin:.2rem 0 0}
+.main-column .section-card > :is(p,ul,ol,h3),.main-column .b16-author{width:auto;max-width:none;max-inline-size:none;text-wrap:wrap}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero::before{display:none!important}
+ .article-hero .article-hero-copy{max-width:none!important;gap:10px!important}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+ .article-hero .hero-lead{font-size:1rem!important;line-height:1.5!important;margin:0!important}
+ .article-hero .hero-points{margin:0!important}
+ .article-hero .hero-label{margin-bottom:0}
+ .article-hero .hero-actions{margin:5px 0 0!important}
+ .article-hero::after{object-fit:contain;object-position:center;background:#eaf2fb}
+}
+
+
+.article-hero::after{background:#f2f9ff}
+html[data-dc-theme="light"] .article-hero::before{background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important}
+.main-column .section-card h2{padding-inline-start:.65em;border-inline-start:4px solid #477faf}
+.main-column .b16-key,.main-column .b16-caution{padding:.8em 1em;border-radius:9px;border-inline-start:4px solid;line-height:1.6;margin:1rem 0!important;color:#163d62;background:#e9f4fe;border-color:#3f86be}
+.main-column .b16-caution{color:#593314;background:#fff3dc;border-color:#c9872b}
+.main-column .b16-key strong,.main-column .b16-caution strong{color:inherit}
+.main-column .b16-exchange{padding:.8rem;margin:1.1rem 0;border:1px solid #9db9d2;background:#edf5fc;border-radius:10px}
+.main-column .b16-exchange p{display:grid;grid-template-columns:38px minmax(0,1fr);gap:.55rem;align-items:start;margin:.2rem 0!important;font-size:.94rem;max-width:none;color:inherit}
+.main-column .b16-exchange img{width:38px;height:38px;object-fit:cover;border-radius:50%}
+.main-column .b16-exchange p+p{margin-top:.65rem!important;padding-top:.5rem;border-top:1px solid #a8bfd4}
+.main-column .b16-visual .b16-diagram{font-size:inherit}
+.main-column .b16-visual .b16-diagram table th,.main-column .b16-visual .b16-diagram table td{vertical-align:top}
+.main-column .b16-visual button:focus-visible{outline:3px solid #4079a8;outline-offset:3px}
+html[data-dc-theme="dark"] .main-column .b16-key{background:#183852;color:#d7edff;border-color:#63b6ed}
+html[data-dc-theme="dark"] .main-column .b16-caution{background:#463620;color:#ffedc7;border-color:#e6a64d}
+html[data-dc-theme="dark"] .main-column .b16-exchange{background:#21384e;color:#e3eff7;border-color:#7196b6}
+@media(max-width:500px){.main-column .b16-exchange p{grid-template-columns:32px minmax(0,1fr)}.main-column .b16-exchange img{width:32px;height:32px}}
+
+
+.main-column .b16-action img{border:1px solid #a8bdc9;border-radius:.65rem}
+.main-column .sketch-labels{margin:.35rem 0 .65rem!important;padding:0!important;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;counter-reset:sketch;max-width:none}
+.main-column .sketch-labels li{display:block;counter-increment:sketch;margin:0!important;min-width:0;padding:.45rem .3rem;text-align:center;background:#e9f4fc;border:1px solid #a8c5de;border-radius:.35rem;font-size:.85rem;line-height:1.35;font-weight:700;color:#164263;overflow-wrap:anywhere}
+.main-column .sketch-labels li::before{content:counter(sketch) " · ";color:inherit}
+html[data-dc-theme="dark"] .main-column .sketch-labels li{background:#1e3b50;border-color:#6288a5;color:#d9effe}
+@media(max-width:420px){.main-column .sketch-labels li{font-size:.73rem}}
+
+
+@media(min-width:1101px){
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .side-rail>.dc-toc-button{
+  position:static!important;inset:auto!important;justify-self:end;align-self:start;width:max-content;max-width:100%;min-height:44px;margin:0;
+ }
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .page-layout > .side-rail{
+  position:sticky!important;top:var(--dc-article-rail-top,100px)!important;align-self:start;display:grid;gap:14px;min-width:0;
+ }
+}
+@media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)!important}.page-layout>.side-rail{position:static!important}}
+.main-column .b16-exchange>.b16-voice-senior{grid-template-columns:42px minmax(0,1fr);margin-inline-end:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior{grid-template-columns:minmax(0,1fr) 42px;margin-inline-start:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior>img{grid-column:2;grid-row:1;justify-self:end}
+.main-column .b16-exchange>.b16-voice-junior>span{grid-column:1;grid-row:1}
+.main-column .b16-exchange :is(.b16-voice-junior,.b16-voice-senior)>span{border-radius:10px;padding:.5rem .65rem}
+.main-column .b16-exchange>.b16-voice-senior>span{background:#dceefc;border-inline-start:3px solid #377db0}
+.main-column .b16-exchange>.b16-voice-junior>span{background:#fff2d9;border-inline-end:3px solid #ab762f}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior>span{background:#173951;border-color:#6cb5e8}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior>span{background:#4b3826;border-color:#e6ae65}
+.main-column .b16-exchange>.b16-voice-senior strong{color:#124976}
+.main-column .b16-exchange>.b16-voice-junior strong{color:#754511}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior strong{color:#a3dbff}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior strong{color:#ffd199}
+.main-column .section-card strong.b16-marker{padding:0 .16em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.main-column .section-card strong.b16-blue{background:#dceffe;color:#143d61!important}
+.main-column .section-card strong.b16-green{background:#dff4e9;color:#174f3b!important}
+.main-column .section-card strong.b16-amber{background:#fff0d4;color:#653b14!important}
+.main-column .section-card strong.b16-red{background:#fbe3e4;color:#761f31!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-blue{background:#214963;color:#c5e9ff!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-green{background:#205140;color:#cef4e1!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-amber{background:#614422;color:#ffecbe!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:#5d3340;color:#ffdae2!important}
+
+
+.article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b16/start-stop-hero-v2.webp") right center / contain no-repeat!important}
+@media(max-width:900px){.article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b16/start-stop-hero-v2.webp") center center / contain no-repeat!important;flex:none}}
+</style>
 </head>
 
 <body>
@@ -405,27 +526,21 @@
 
   <main class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="../index.html">English top</a>
+      <a href="https://denkicontrol.com/en/index.html">English top</a>
       <span>›</span>
-      <a href="../categories/circuit-basics.html">Circuit Basics</a>
+      <a href="https://denkicontrol.com/en/categories/circuit-basics.html">Circuit Basics</a>
       <span>›</span>
-      <span>Start/Stop Circuit Basics</span>
+      <span>PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks</span>
     </nav>
 
     <section class="article-hero">
       <div class="article-hero-copy">
         <span class="hero-label">Circuit Basics</span>
-        <h1>Start/Stop Circuit Basics: How Pushbutton Control Works</h1>
-        <p class="hero-lead">
-          A start/stop circuit is one of the most common basic control circuits. It uses a stop button, a start button, and a self-holding contact so a motor, lamp, relay, or PLC output can keep running after the start button is released.
-        </p>
-        <ul class="hero-points">
-          <li>Stop button first: normally closed for safe interruption</li>
-          <li>Start button next: normally open command to begin operation</li>
-          <li>Self-holding contact: keeps the output on after release</li>
-        </ul>
+        <h1>PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks</h1>
+        <p class="hero-lead">A start press begins the ordinary run request, a seal-in path holds it, and Stop clears it. The physical NC stop contact and the PLC instruction that tests the input are not the same thing.</p>
+        <ul class="hero-points"><li>Read Stop permission, Start request, hold state and actual equipment feedback separately.</li></ul>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#basic-flow">See the basic flow</a>
+          <a class="btn btn-primary" href="#what-it-does">See the basic flow</a>
           <a class="btn btn-secondary" href="#field-check">Field check points</a>
         </div>
       </div>
@@ -434,424 +549,56 @@
     <section class="top-summary" aria-label="Article summary">
       <div class="summary-card summary-card--fit">
         <h2>Good fit for</h2>
-        <ul>
-          <li>Beginners learning relay or PLC ladder logic</li>
-          <li>People who want to understand start and stop pushbutton circuits</li>
-          <li>Field workers checking why a machine does not keep running</li>
-        </ul>
+        <ul><li>Readers learning the sequence from input to ordinary control logic and feedback.</li></ul>
       </div>
       <div class="summary-card summary-card--notyet">
         <h2>Not the focus here</h2>
-        <ul>
-          <li>Detailed motor protection design</li>
-          <li>Full safety circuit design</li>
-          <li>Manufacturer-specific PLC programming rules</li>
-        </ul>
+        <ul><li>Not a wiring, commissioning or safety-function design procedure.</li></ul>
       </div>
       <div class="summary-card summary-card--conclusion">
         <h2>Key conclusion</h2>
-        <ul>
-          <li>The stop button is usually NC and placed before the start command</li>
-          <li>The start button gives a momentary ON command</li>
-          <li>The self-holding contact keeps the circuit energized until stop opens the path</li>
-        </ul>
+        <ul><li>Read Stop permission, Start request, hold state and actual equipment feedback separately.</li></ul>
       </div>
     </section>
 
     <section class="mini-toc-card" aria-label="Mini table of contents">
       <h2>Mini table of contents</h2>
-      <div class="mini-toc">
-        <a href="#what-it-does">What it does</a>
-        <a href="#main-parts">Main parts</a>
-        <a href="#stop-nc">Stop button NC</a>
-        <a href="#self-hold">Self-holding</a>
-        <a href="#basic-flow">Basic ladder flow</a>
-        <a href="#field-check">Field checks</a>
-      </div>
+      <div class="mini-toc"><a href="#what-it-does">What a start/stop circuit does</a><a href="#main-parts">Three-wire hardware and PLC logic</a><a href="#self-hold">Read the seal-in without bypassing Stop</a><a href="#field-check">If it starts but will not stay on</a><a href="#common-mistakes">Ordinary Stop is not an emergency stop</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
     </section>
 
     <div class="page-layout">
       <article class="main-column">
-        <section class="section-card" id="what-it-does">
-          <h2>What a start/stop circuit does</h2>
-          <p class="section-intro-line">
-            The job of a start/stop circuit is simple: start an output with a momentary command, then keep it on until a stop command breaks the path.
-          </p>
-          <p>
-            In a basic control panel, the operator often presses a <span class="marker-blue">start button</span> only for a moment. If the circuit only depended on that button, the output would turn off as soon as the button was released.
-          </p>
-          <p>
-            A start/stop circuit solves this by using a <span class="marker-green">self-holding contact</span>. After the output turns on, an auxiliary contact creates another path that keeps the output energized.
-          </p>
-          <p>
-            This idea appears in motor start/stop operation, conveyor commands, lamp circuits, relay control, PLC internal logic, and many basic machine-control sequences.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-overview-en.png" alt="Overview of a basic start stop circuit with stop button, start button, self holding contact, and output coil">
-            </div>
-            <figcaption>
-              A basic start/stop circuit separates the stop path, start command, holding path, and output coil so the operation can be checked step by step.
-            </figcaption>
-          </figure>
-
-          <div class="point-strip">
-            <strong>Practical point:</strong> When troubleshooting, do not look only at the output coil. First separate the stop path, start button, holding contact, and output device.
-          </div>
-        </section>
-
-        <section class="section-card" id="main-parts">
-          <h2>Main parts of the circuit</h2>
-          <p class="section-intro-line">
-            The basic circuit is easier to understand when each part has a clear role.
-          </p>
-          <ul class="keyword-pills">
-            <li>Stop button</li>
-            <li>Start button</li>
-            <li>Output coil</li>
-            <li>Self-holding contact</li>
-          </ul>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Part</th>
-                  <th>Usual contact type</th>
-                  <th>Role in the circuit</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-orange">Stop pushbutton</td>
-                  <td>NC contact</td>
-                  <td>Normally closed during normal operation. Pressing stop opens the path and turns the output off.</td>
-                </tr>
-                <tr>
-                  <td class="cell-blue">Start pushbutton</td>
-                  <td>NO contact</td>
-                  <td>Normally open. Pressing start closes the path and gives the first ON command.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Output coil</td>
-                  <td>Relay, contactor, PLC internal relay, or output command</td>
-                  <td>Turns on when the circuit path is complete.</td>
-                </tr>
-                <tr>
-                  <td>Self-holding auxiliary contact</td>
-                  <td>Usually NO auxiliary contact linked to the output</td>
-                  <td>Closes after the output turns on and keeps the circuit energized after the start button is released.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section-card" id="stop-nc">
-          <h2>Why the stop button is normally closed</h2>
-          <p class="section-intro-line">
-            In many basic control circuits, the stop button is placed before the start command and is normally closed.
-          </p>
-          <p>
-            When everything is normal, the stop path is already closed. That means the circuit is ready to receive a start command. When the operator presses stop, the NC contact opens and the output drops out.
-          </p>
-          <p>
-            This also makes certain open-circuit problems easier to notice. For example, if a wire in the stop path is broken, the circuit may fail to start or may drop out instead of silently ignoring the stop path.
-          </p>
-          <div class="note-box">
-            <h3>Important note</h3>
-            <p>
-              A normally closed stop button is a basic control-circuit idea. It does not, by itself, make a machine safe. Safety circuits, emergency stops, risk assessment, and standards must be designed separately.
-            </p>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-pushbutton-flow-en.png" alt="Stop button and start button flow in a basic start stop control circuit">
-            </div>
-            <figcaption>
-              The stop contact is usually checked first because it must stay closed before the start command can energize the output.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="self-hold">
-          <h2>How self-holding works</h2>
-          <p class="section-intro-line">
-            Self-holding is the part that keeps the output on after the start button is released.
-          </p>
-          <p>
-            The start button closes only while it is being pressed. Once the output coil turns on, an auxiliary contact linked to that output also closes. This auxiliary contact is placed in parallel with the start button.
-          </p>
-          <p>
-            After that, releasing the start button does not stop the circuit. Current or logic continuity can still pass through the self-holding contact. The output stays on until the stop button opens the path.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-self-hold-en.png" alt="Self holding contact keeping a start stop circuit energized after the start button is released">
-            </div>
-            <figcaption>
-              The holding contact is the key part that changes a momentary start command into a maintained output state.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
-            <h3>Simple way to remember</h3>
-            <p>
-              The start button turns the output on once. The self-holding contact keeps it on. The stop button breaks the path and turns it off.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="basic-flow">
-          <h2>Basic ladder flow</h2>
-          <p class="section-intro-line">
-            The same idea can be followed as a simple ladder-logic flow without depending on a specific PLC brand.
-          </p>
-          <div class="flow-grid">
-            <div class="flow-card">
-              <h3>1. Ready state</h3>
-              <p>The stop contact is closed, but the start button is still open.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Start command</h3>
-              <p>Pressing start closes the command path and turns the output on.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. Holding state</h3>
-              <p>The auxiliary contact closes and keeps the output energized.</p>
-            </div>
-          </div>
-
-          <div class="ladder-box" aria-label="Conceptual start stop ladder flow">
-            <div class="ladder-row">
-              <div class="ladder-label">Step 1</div>
-              <div class="ladder-line">STOP contact closed</div>
-            </div>
-            <div class="ladder-row">
-              <div class="ladder-label">Step 2</div>
-              <div class="ladder-line">START button pressed</div>
-            </div>
-            <div class="ladder-row">
-              <div class="ladder-label">Step 3</div>
-              <div class="ladder-line">Output coil turns ON</div>
-            </div>
-            <div class="ladder-row">
-              <div class="ladder-label">Step 4</div>
-              <div class="ladder-line">Output auxiliary contact closes</div>
-            </div>
-            <div class="ladder-row">
-              <div class="ladder-label">Step 5</div>
-              <div class="ladder-line">START button released, output remains ON through self-holding</div>
-            </div>
-            <div class="ladder-row">
-              <div class="ladder-label">Step 6</div>
-              <div class="ladder-line">STOP button pressed, output turns OFF</div>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-ladder-flow-en.png" alt="Conceptual ladder flow of a start stop circuit from start command to self holding and stop command">
-            </div>
-            <figcaption>
-              In the ladder flow, the output can remain on only if the holding path closes after the first start command.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="where-used">
-          <h2>Common places this circuit appears</h2>
-          <p class="section-intro-line">
-            Start/stop logic is a basic pattern that appears in many practical control panels and PLC programs.
-          </p>
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Motor start/stop operation</h3>
-              <p>Often used before driving a contactor or motor command, together with protection and interlocks.</p>
-            </div>
-            <div class="check-item">
-              <h3>Conveyor start/stop command</h3>
-              <p>A start button begins operation, while stop or interlock conditions remove the run command.</p>
-            </div>
-            <div class="check-item">
-              <h3>Control panel pushbuttons</h3>
-              <p>Operator panels commonly use separate start and stop buttons for clear manual control.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>PLC internal logic</h3>
-              <p>The same structure can be used as internal logic before turning on a real PLC output.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="field-check">
-          <h2>Field check points</h2>
-          <p class="section-intro-line">
-            When a start/stop circuit does not work, check the path in order instead of guessing from the output side only.
-          </p>
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/start-stop-circuit-basic-en/start-stop-circuit-basic-field-check-en.png" alt="Field check points for troubleshooting a start stop circuit">
-            </div>
-            <figcaption>
-              A practical check starts from the stop path, then moves through the start button, output coil, and self-holding contact.
-            </figcaption>
-          </figure>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Stop button contact</h3>
-              <p>Confirm the NC contact is wired correctly and closes during normal operation.</p>
-            </div>
-            <div class="check-item">
-              <h3>Start button contact</h3>
-              <p>Confirm the NO contact closes only while the start button is pressed.</p>
-            </div>
-            <div class="check-item">
-              <h3>Output behavior</h3>
-              <p>Check whether the output energizes only while pressing start, or remains on after release.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Holding contact</h3>
-              <p>Confirm the auxiliary or internal holding contact closes after the output turns on.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Stop operation</h3>
-              <p>Press stop and verify the output reliably drops out.</p>
-            </div>
-            <div class="check-item">
-              <h3>Interlock conditions</h3>
-              <p>Check whether an emergency stop, guard, overload, or interlock is preventing operation.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="common-mistakes">
-          <h2>Common beginner mistakes</h2>
-          <p class="section-intro-line">
-            Most start/stop circuit mistakes come from mixing up contact type, contact position, or the meaning of PLC input status.
-          </p>
-          <ul>
-            <li>Using an NO contact for the stop button by mistake.</li>
-            <li>Forgetting the self-holding contact, so the output turns off when the start button is released.</li>
-            <li>Placing the self-holding contact in the wrong position.</li>
-            <li>Confusing a physical NC contact with how the signal appears in the PLC monitor.</li>
-            <li>Assuming the output coil is bad without checking the stop and start path first.</li>
-          </ul>
-          <div class="danger-box">
-            <h3>Do not bypass stop or safety-related circuits casually</h3>
-            <p>
-              For troubleshooting, always follow your site rules. Do not temporarily bypass stop, emergency stop, or interlock wiring unless the work is properly controlled and authorized.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="conversation">
-          <h2>Short conversation</h2>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>If the motor stops as soon as you release the start button, the first thing I would check is the holding path.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Kouhai</span>
-                <p>So the start button itself is not supposed to keep the motor running?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>Right. The start button only gives the first command. After the output turns on, the self-holding contact keeps the command path closed.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Kouhai</span>
-                <p>And the stop button is normally closed because the circuit should open when we press stop?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>Exactly. During normal operation the stop path is closed. Pressing stop opens that path and drops the output.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="summary">
-          <h2>Summary</h2>
-          <p>
-            A start/stop circuit is a basic but important control pattern. The start button gives the initial command, the stop button breaks the command path, and the self-holding contact keeps the output on after the start button is released.
-          </p>
-          <p>
-            In the field, troubleshooting becomes much easier when you separate the circuit into four parts: the stop path, the start path, the output coil, and the holding contact.
-          </p>
-          <div class="related-grid">
-            <a class="related-card" href="./self-hold-circuit.html">
-              <h3>Self-Holding Circuit Basics</h3>
-              <p>Learn the holding contact idea that keeps an output on after a momentary command.</p>
-            </a>
-            <a class="related-card" href="./relay-basic.html">
-              <h3>Relay Basics</h3>
-              <p>Review how relay coils and contacts work before reading more circuit examples.</p>
-            </a>
-            <a class="related-card" href="./timer-circuit-basic.html">
-              <h3>Timer Circuit Basics</h3>
-              <p>See how delay timing is added after basic relay and start/stop logic.</p>
-            </a>
-          </div>
-          <div class="article-footer-nav">
-            <a class="btn btn-secondary" href="../categories/circuit-basics.html">Back to Circuit Basics</a>
-            <a class="btn btn-primary" href="../index.html">Back to English top</a>
-          </div>
-        </section>
-      </article>
+<p class="b16-author">By <a href="https://denkicontrol.com/en/profile/">the Denki Control Lab operator</a></p>
+<section id="what-it-does" class="section-card"><h2>What a start/stop circuit does</h2><p class="b16-key"><strong>Key point:</strong> Watch the Stop permission when the request drops.</p><figure class="article-figure b16-visual b16-action" aria-labelledby="start-stop-seen-action"><img src="/assets/images/en-b16/start-stop-sketch-v5.webp" alt="1. Press Start. 2. Release Start. 3. Press Stop." width="1420" height="799" decoding="async" loading="lazy"><ol class="sketch-labels" aria-label="Stages left to right"><li>Press Start</li><li>Release Start</li><li>Press Stop</li></ol><figcaption id="start-stop-seen-action"><strong>Start, hold, then stop.</strong> The amber practice lamp represents the ordinary run request. It stays on when Start is released and goes out when Stop cancels the request.<small>Colored-pencil illustration.</small></figcaption></figure><p><strong class="b16-marker b16-blue">A momentary Start becomes a maintained ordinary run request.</strong> Consider a bench indicator: pressing Start makes a request, releasing Start leaves it active, and pressing Stop cancels it. Three-wire motor starter controls can use a contactor’s own auxiliary contact to hold its coil. The equivalent PLC exercise holds an internal logical state rather than feeding coil current through the program. The examples teach signal order, not how to wire a starter or safety circuit.</p><p>Separate three observations: the operator command, the program’s maintained state and confirmation that a device has actually changed state. A run bit can be ON while a disconnected load remains stationary. An indication with the word RUN is not necessarily measured rotation.</p></section>
+<section id="main-parts" class="section-card"><h2>Three-wire hardware and PLC logic</h2><p>In the hardware example <strong class="b16-marker b16-red">Stop is a normally closed contact</strong>, Start is normally open, and the NO seal-in contact is parallel with Start. Both branches still go through the Stop path. In a PLC, a commonly used input mapping instead gives an ordinary <code>STOP_OK</code> bit that is true while the physical NC stop path is closed. It can therefore be tested with a normally open logical instruction. The ladder symbol describes a test of the input bit, not which physical part is installed.</p><p>If an open connection interrupts this example’s stop chain, the input can read OFF and inhibit the run request. This does not detect every wiring fault and is not proof of a fail-safe design. Check the actual schematic and logged released/pressed values; never infer polarity from the symbol alone.</p><h3>Read the field contact and the PLC instruction separately</h3><p>At rest, the normally closed field Stop contact can make the assigned input ON in the illustrated design. A PLC instruction testing that ON bit then evaluates true. Pressing Stop opens the field contact and the bit becomes OFF, so that same instruction evaluates false. The hardware contact and the instruction do not have to look alike on their two drawings. <strong class="b16-marker b16-blue">Write down the raw input state and what the program calls it</strong> before deciding whether the rung is inverted.</p></section>
+<section id="self-hold" class="section-card"><h2>Read the seal-in without bypassing Stop</h2><p>The classroom relation is <strong class="b16-marker b16-green">NextRun = STOP_OK AND (Start OR PreviousRun)</strong>. Start and the held state are alternatives inside the same parenthesis; neither overrides Stop. Start lights a bench indicator, its release leaves PreviousRun true, and a false STOP_OK drops the indication. When the Stop chain recovers with Start already released, PreviousRun is no longer true and the lamp stays off.</p><p><strong class="b16-marker b16-amber">This basic example does not independently reject a stuck or already held Start.</strong> If Start remains true when an ordinary permission returns, the example can request run again. Real equipment needs its own validated restart, initial-state and fault/recovery design. Do not assume every controller restores internal bits or energizes an output the same way after a restart.</p><figure class="article-figure b16-visual" aria-labelledby="b16-seal-in"><img src="/assets/images/en-b16/start-stop-figure-1-v2.svg" alt="" width="800" height="470" loading="lazy" decoding="async"><figcaption id="b16-seal-in"><strong>The hold branch goes around Start only</strong> Stop permission is evaluated before the two parallel branches. Both Start and the held request depend on Stop being OK.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>Truth table showing Stop permission in series with the parallel Start and hold conditions. A lost Stop permission clears the illustrated ordinary run request.</p><table aria-labelledby="b16-seal-in"><thead><tr><th scope="col">STOP_OK</th><th scope="col">Start or held</th><th scope="col">Ordinary run request</th></tr></thead><tbody><tr><th scope="row">OFF</th><td>Any state</td><td>OFF</td></tr><tr><th scope="row">ON</th><td>New Start</td><td>ON</td></tr><tr><th scope="row">ON</th><td>Start released; already held</td><td>ON</td></tr><tr><th scope="row">ON</th><td>No Start; not held</td><td>OFF</td></tr></tbody></table></div></figure><h3>Walk the run request through four observations</h3><ol><li><strong>Ready:</strong> Stop permission is true but neither Start nor the previous request is true.</li><li><strong>Start sampled:</strong> the Start branch becomes true and requests the ordinary run state.</li><li><strong class="b16-marker b16-green">Start released:</strong> only the parallel hold branch remains true. Stop permission is still required.</li><li><strong class="b16-marker b16-red">Stop opened:</strong> both branches lose their upstream permission. Reclosing Stop alone does not restore a cleared request in this example if Start is no longer asserted.</li></ol><p>That last condition matters. A maintained Start signal can be accepted again when permission returns in this simple logic. If a fresh command is required, the actual controller must implement and verify restart behavior separately.</p></section>
+<section id="field-check" class="section-card"><h2>If it starts but will not stay on</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> If Start and the hold state look right, what do I check next?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> Check the command and the equipment feedback separately. The bit can be ON even if the device never picked up.</span></p></div><p>Use existing monitor captures from one attempt. Start at <strong>Stop permission</strong> and confirm it stays true. Then follow the <strong>Start request</strong> into the ordinary rung and see whether the intended hold condition is true when Start is released. If the hold is present but the output command drops, look for another rung or permission clearing it. If the command stays on and the device does not, compare the recorded output indication and independent feedback before blaming the start button.</p><p>A Stop signal that appears to be inverted is often easier to understand from the drawing and two observations (button released, button pressed) than from the ladder icons alone. Do not force an output or jumper a stop path to prove a theory. Any equipment-side examination is for qualified people under the site’s procedure.</p><div class="b16-visual b16-inline-table" role="group" aria-labelledby="b16-trace"><h3 id="b16-trace">Follow the request all the way to feedback</h3><div class="b16-diagram"><p>Trace Stop input, Start and held state, then compare the ordinary command to independent equipment feedback.</p><table aria-labelledby="b16-trace"><thead><tr><th scope="col">Check</th><th scope="col">Evidence</th><th scope="col">What it does not prove</th></tr></thead><tbody><tr><th scope="row">Stop input</th><td>Released / pressed sample</td><td>That a safety stop is available</td></tr><tr><th scope="row">Start and hold</th><td>Request and state at release</td><td>That the contactor picked up</td></tr><tr><th scope="row">Device side</th><td>Independent command / feedback</td><td>That hazardous energy is absent</td></tr></tbody></table></div></div><h3>Separate a lost request from a downstream refusal</h3><p>If the internal request stays true after Start is released but the motor does not run, the seal-in has done what this example asks of it. Read the documented permissive, mapped output and device status next. If the request falls the instant Start falls even though Stop remains healthy, read the hold feedback or parallel path first. Use an existing recording or an approved offline simulation; do not bridge Stop or force an output on a running machine.</p></section>
+<section id="common-mistakes" class="section-card"><h2>Ordinary Stop is not an emergency stop</h2><p>An ordinary stop request is not proof of a safety function or energy isolation. An emergency-stop reset must not automatically start the machine. Guards, emergency stopping and prevention of unexpected restart require the machine’s safety design and validation. Keep them out of the relay or PLC bench exercise.</p></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> Ordinary Stop is not an emergency stop or isolation.</p><p><strong>Start requests; the seal-in holds; Stop cancels.</strong> Read the physical contact and the program’s Boolean test as two separate layers, and confirm actual equipment status independently.</p></section>
+<section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Why did the Stop contact look normally closed in the cabinet drawing but not in the ladder?</h3><p>The two drawings describe different things. First identify what the field contact does; then read the instruction as a test of the mapped PLC bit.</p><h3>Does this circuit prevent every unexpected restart?</h3><p>No. It describes ordinary run retention. A Start that is already true, controller initialization and external commands must be addressed by the machine design separately.</p></section>
+<section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://www.se.com/us/en/faqs/FA368993/">Schneider Electric US · ATV340 three-wire control example</a><p>Shows model-specific normally closed momentary Stop and normally open momentary Start; the separate Mitsubishi guide shows the hold branch.</p></li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d22101/jy997d22101e.pdf#page=18">Mitsubishi Electric · Your First PLC, About self-hold circuits</a><p>Compares a seal-in rung to the separate SET/RST alternative.</p></li><li><a href="https://www.pilz.com/en-US/support/faq/standards/articles/180045">Pilz · Resetting a machine emergency stop</a><p>Explains why resetting the device must not restart the machine.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/self-hold-circuit.html"><h3>Self-Holding Circuit Basics</h3><p>Learn the holding contact idea that keeps an output on after a momentary command.</p></a>
+<a class="related-card" href="/en/articles/relay-basic.html"><h3>Relay Basics</h3><p>Review how relay coils and contacts work before reading more circuit examples.</p></a>
+<a class="related-card" href="/en/articles/timer-circuit-basic.html"><h3>Timer Circuit Basics</h3><p>See how delay timing is added after basic relay and start/stop logic.</p></a></div></section>
+</article>
 
       <aside class="side-rail" aria-label="Side navigation">
-        <section class="side-card">
-          <h3>On this page</h3>
-          <ul class="side-link-list">
-            <li><a href="#what-it-does">What it does</a></li>
-            <li><a href="#main-parts">Main parts</a></li>
-            <li><a href="#stop-nc">Stop button NC</a></li>
-            <li><a href="#self-hold">Self-holding</a></li>
-            <li><a href="#basic-flow">Basic ladder flow</a></li>
-            <li><a href="#field-check">Field checks</a></li>
-          </ul>
-        </section>
-
-        <section class="side-card">
+<section class="side-card">
           <h3>Key points</h3>
-          <ul>
-            <li>Stop is usually NC.</li>
-            <li>Start is usually NO.</li>
-            <li>The holding contact keeps the output on.</li>
-            <li>Stop breaks the path and turns the output off.</li>
-          </ul>
+          <ul><li>Read Stop permission, Start request, hold state and actual equipment feedback separately.</li></ul>
         </section>
-
-        <section class="side-card support-card">
+<section class="side-card">
+          <h3>Related basics</h3>
+          <ul>
+            <li><a href="https://denkicontrol.com/en/articles/self-hold-circuit.html">Self-holding circuit</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/relay-basic.html">Relay basics</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/timer-circuit-basic.html">Timer circuit basics</a></li>
+          </ul>
+          <p class="side-note">
+            Start/stop logic becomes much easier once you understand self-holding and relay contacts.
+          </p>
+        </section>
+<section class="side-card support-card">
           <h3 class="support-card-title">Support Denki Control Lab</h3>
           <p class="support-card-text">
             If this guide helped you, a small support helps keep practical control articles coming.
@@ -861,19 +608,7 @@
             <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
           </div>
         </section>
-
-        <section class="side-card">
-          <h3>Related basics</h3>
-          <ul>
-            <li><a href="./self-hold-circuit.html">Self-holding circuit</a></li>
-            <li><a href="./relay-basic.html">Relay basics</a></li>
-            <li><a href="./timer-circuit-basic.html">Timer circuit basics</a></li>
-          </ul>
-          <p class="side-note">
-            Start/stop logic becomes much easier once you understand self-holding and relay contacts.
-          </p>
-        </section>
-      </aside>
+</aside>
     </div>
   </main>
 

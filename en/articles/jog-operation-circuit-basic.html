@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Jog Operation Circuit Basics: Move Only While the Button Is Pressed | Denki Control Lab</title>
-  <meta name="description" content="Learn what a jog operation circuit is, how it moves a machine only while the button is pressed, why self-holding is not used, and what to check in ladder logic and field troubleshooting.">
+  <title>PLC Jog Operation: Hold-to-Run Command vs. Actual Stop | Denki Control Lab</title>
+  <meta name="description" content="A momentary jog requests travel while the control is held. Releasing it removes the request in this example; the drive and machine may take time or distance to stop.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/jog-operation-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/jog-operation-circuit-basic.html">
@@ -13,17 +13,17 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/jog-operation-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Jog Operation Circuit Basics: Move Only While the Button Is Pressed">
-  <meta property="og:description" content="Understand jog operation circuits, momentary movement, press-and-hold behavior, no self-holding, basic ladder logic, and practical field checks.">
+  <meta property="og:title" content="PLC Jog Operation: Hold-to-Run Command vs. Actual Stop">
+  <meta property="og:description" content="A momentary jog requests travel while the control is held. Releasing it removes the request in this example; the drive and machine may take time or distance to stop.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/jog-operation-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b16/jog-operation-ogp-v3.png">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jog Operation Circuit Basics: Move Only While the Button Is Pressed">
-  <meta name="twitter:description" content="A beginner-friendly guide to jog operation circuits, momentary movement, ladder logic, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="PLC Jog Operation: Hold-to-Run Command vs. Actual Stop">
+  <meta name="twitter:description" content="A momentary jog requests travel while the control is held. Releasing it removes the request in this example; the drive and machine may take time or distance to stop.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b16/jog-operation-ogp-v3.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -349,6 +349,127 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<style data-b16-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero::before,.article-hero::after{display:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:1;max-width:56%!important}
+.article-hero::after{display:block;position:absolute;inset:0 0 0 auto;height:100%;width:44%;max-width:none;object-fit:contain;object-position:center;background:#bbd0df;z-index:0;border-radius:0}
+
+.main-column .section-card > p,.main-column .section-card > ul,.main-column .section-card > ol{max-width:none;max-inline-size:none;overflow-wrap:anywhere}
+.main-column .section-card strong{color:#19466e}
+.main-column .b16-diagram{background:#d8e5ed;color:#142c45;border:1px solid #7596aa;border-radius:14px;padding:clamp(9px,2vw,22px);margin:1rem 0;max-inline-size:100%;min-inline-size:0}
+.main-column .b16-diagram figcaption{background:none;color:#142c45;text-align:left;font-weight:760;font-size:clamp(1rem,2.4vw,1.25rem);margin:0;padding:0}
+.main-column .b16-diagram figcaption span{display:block;font-size:.76rem;font-weight:780;letter-spacing:.06em;color:#35566c;margin:0 0 .35em}
+.main-column .b16-diagram p{font-size:.88rem;line-height:1.5;margin:.5em 0 .75em;color:#274459;text-align:left}
+.main-column .b16-diagram table{border-collapse:collapse;width:100%;max-width:100%;min-width:0!important;table-layout:fixed;background:#e9eff2}
+.main-column .b16-diagram th,.main-column .b16-diagram td{font-size:clamp(.74rem,1.75vw,.96rem);overflow-wrap:anywhere;white-space:normal!important;text-align:left;border:1px solid #a8bfcd;padding:clamp(5px,1.45vw,13px);color:#142c45}
+.main-column .b16-diagram thead th{background:#294d67;color:#f0f6f9}
+.main-column .b16-diagram tbody th{font-weight:760}
+.main-column .b16-diagram tbody tr:nth-child(even){background:#dfebf0}
+html[data-dc-theme=dark] .main-column .section-card strong{color:#acdfff}
+html[data-dc-theme=dark] .main-column .b16-diagram{background:#263e53;border-color:#7195aa}
+html[data-dc-theme=dark] .main-column .b16-diagram figcaption,html[data-dc-theme=dark] .main-column .b16-diagram figcaption span,html[data-dc-theme=dark] .main-column .b16-diagram p{color:#e5f0f7}
+html[data-dc-theme=dark] .main-column .b16-diagram table,html[data-dc-theme=dark] .main-column .b16-diagram tbody tr:nth-child(even){background:#1d354c}
+html[data-dc-theme=dark] .main-column .b16-diagram th,html[data-dc-theme=dark] .main-column .b16-diagram td{color:#e6f1f6;border-color:#56788e}
+html[data-dc-theme=dark] .main-column .b16-diagram thead th{background:#3b647b}
+.b16-author{border-left:3px solid #7294ad;padding-left:12px}
+@media(max-width:900px){
+ main.container{max-width:calc(100% - 20px)!important;min-width:0}
+ main .breadcrumb,main .section-card,main .section-card *{overflow-wrap:anywhere}
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::after{display:block;position:relative;inset:auto;width:100%;height:auto;max-width:100%;object-fit:contain;flex:none}
+}
+
+.article-hero::after{width:100%;object-fit:contain;object-position:right center;background:#e9f1f9}
+.article-hero .article-hero-copy{max-width:52%!important}
+.article-hero::before{display:block!important;content:"";inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#f6f9fdfa 0%,#f6f9fdf5 31%,#f6f9fdb8 43%,transparent 62%);pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)}
+.article-hero .article-hero-copy{z-index:2}
+.main-column .b16-visual{margin:1.25rem 0;max-width:100%;min-width:0}
+.main-column .b16-visual img{display:block;width:100%;height:auto;max-width:100%;border-radius:10px}
+.main-column .b16-visual figcaption{display:block;text-align:left;color:inherit;background:none;padding:.65rem 0;line-height:1.55;white-space:normal}
+.main-column .b16-visual summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.main-column .b16-visual details{margin-top:.15rem}
+.main-column .b16-visual small{display:block;font-size:.84rem;margin:.2rem 0 0}
+.main-column .section-card > :is(p,ul,ol,h3),.main-column .b16-author{width:auto;max-width:none;max-inline-size:none;text-wrap:wrap}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero::before{display:none!important}
+ .article-hero .article-hero-copy{max-width:none!important;gap:10px!important}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+ .article-hero .hero-lead{font-size:1rem!important;line-height:1.5!important;margin:0!important}
+ .article-hero .hero-points{margin:0!important}
+ .article-hero .hero-label{margin-bottom:0}
+ .article-hero .hero-actions{margin:5px 0 0!important}
+ .article-hero::after{object-fit:contain;object-position:center;background:#eaf2fb}
+}
+
+
+.article-hero::after{background:#f2f9ff}
+html[data-dc-theme="light"] .article-hero::before{background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important}
+.main-column .section-card h2{padding-inline-start:.65em;border-inline-start:4px solid #477faf}
+.main-column .b16-key,.main-column .b16-caution{padding:.8em 1em;border-radius:9px;border-inline-start:4px solid;line-height:1.6;margin:1rem 0!important;color:#163d62;background:#e9f4fe;border-color:#3f86be}
+.main-column .b16-caution{color:#593314;background:#fff3dc;border-color:#c9872b}
+.main-column .b16-key strong,.main-column .b16-caution strong{color:inherit}
+.main-column .b16-exchange{padding:.8rem;margin:1.1rem 0;border:1px solid #9db9d2;background:#edf5fc;border-radius:10px}
+.main-column .b16-exchange p{display:grid;grid-template-columns:38px minmax(0,1fr);gap:.55rem;align-items:start;margin:.2rem 0!important;font-size:.94rem;max-width:none;color:inherit}
+.main-column .b16-exchange img{width:38px;height:38px;object-fit:cover;border-radius:50%}
+.main-column .b16-exchange p+p{margin-top:.65rem!important;padding-top:.5rem;border-top:1px solid #a8bfd4}
+.main-column .b16-visual .b16-diagram{font-size:inherit}
+.main-column .b16-visual .b16-diagram table th,.main-column .b16-visual .b16-diagram table td{vertical-align:top}
+.main-column .b16-visual button:focus-visible{outline:3px solid #4079a8;outline-offset:3px}
+html[data-dc-theme="dark"] .main-column .b16-key{background:#183852;color:#d7edff;border-color:#63b6ed}
+html[data-dc-theme="dark"] .main-column .b16-caution{background:#463620;color:#ffedc7;border-color:#e6a64d}
+html[data-dc-theme="dark"] .main-column .b16-exchange{background:#21384e;color:#e3eff7;border-color:#7196b6}
+@media(max-width:500px){.main-column .b16-exchange p{grid-template-columns:32px minmax(0,1fr)}.main-column .b16-exchange img{width:32px;height:32px}}
+
+
+.main-column .b16-action img{border:1px solid #a8bdc9;border-radius:.65rem}
+.main-column .sketch-labels{margin:.35rem 0 .65rem!important;padding:0!important;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;counter-reset:sketch;max-width:none}
+.main-column .sketch-labels li{display:block;counter-increment:sketch;margin:0!important;min-width:0;padding:.45rem .3rem;text-align:center;background:#e9f4fc;border:1px solid #a8c5de;border-radius:.35rem;font-size:.85rem;line-height:1.35;font-weight:700;color:#164263;overflow-wrap:anywhere}
+.main-column .sketch-labels li::before{content:counter(sketch) " · ";color:inherit}
+html[data-dc-theme="dark"] .main-column .sketch-labels li{background:#1e3b50;border-color:#6288a5;color:#d9effe}
+@media(max-width:420px){.main-column .sketch-labels li{font-size:.73rem}}
+
+
+@media(min-width:1101px){
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .side-rail>.dc-toc-button{
+  position:static!important;inset:auto!important;justify-self:end;align-self:start;width:max-content;max-width:100%;min-height:44px;margin:0;
+ }
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .page-layout > .side-rail{
+  position:sticky!important;top:var(--dc-article-rail-top,100px)!important;align-self:start;display:grid;gap:14px;min-width:0;
+ }
+}
+@media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)!important}.page-layout>.side-rail{position:static!important}}
+.main-column .b16-exchange>.b16-voice-senior{grid-template-columns:42px minmax(0,1fr);margin-inline-end:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior{grid-template-columns:minmax(0,1fr) 42px;margin-inline-start:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior>img{grid-column:2;grid-row:1;justify-self:end}
+.main-column .b16-exchange>.b16-voice-junior>span{grid-column:1;grid-row:1}
+.main-column .b16-exchange :is(.b16-voice-junior,.b16-voice-senior)>span{border-radius:10px;padding:.5rem .65rem}
+.main-column .b16-exchange>.b16-voice-senior>span{background:#dceefc;border-inline-start:3px solid #377db0}
+.main-column .b16-exchange>.b16-voice-junior>span{background:#fff2d9;border-inline-end:3px solid #ab762f}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior>span{background:#173951;border-color:#6cb5e8}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior>span{background:#4b3826;border-color:#e6ae65}
+.main-column .b16-exchange>.b16-voice-senior strong{color:#124976}
+.main-column .b16-exchange>.b16-voice-junior strong{color:#754511}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior strong{color:#a3dbff}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior strong{color:#ffd199}
+.main-column .section-card strong.b16-marker{padding:0 .16em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.main-column .section-card strong.b16-blue{background:#dceffe;color:#143d61!important}
+.main-column .section-card strong.b16-green{background:#dff4e9;color:#174f3b!important}
+.main-column .section-card strong.b16-amber{background:#fff0d4;color:#653b14!important}
+.main-column .section-card strong.b16-red{background:#fbe3e4;color:#761f31!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-blue{background:#214963;color:#c5e9ff!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-green{background:#205140;color:#cef4e1!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-amber{background:#614422;color:#ffecbe!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:#5d3340;color:#ffdae2!important}
+
+
+.article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b16/jog-operation-hero-v2.webp") right center / contain no-repeat!important}
+@media(max-width:900px){.article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b16/jog-operation-hero-v2.webp") center center / contain no-repeat!important;flex:none}}
+</style>
 </head>
 
 <body>
@@ -395,25 +516,19 @@
 
   <main class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="../index.html">English top</a>
+      <a href="https://denkicontrol.com/en/index.html">English top</a>
       <span>›</span>
-      <a href="../categories/circuit-basics.html">Circuit Basics</a>
+      <a href="https://denkicontrol.com/en/categories/circuit-basics.html">Circuit Basics</a>
       <span>›</span>
-      <span>Jog Operation Circuit Basics</span>
+      <span>PLC Jog Operation: Hold-to-Run Command vs. Actual Stop</span>
     </nav>
 
     <section class="article-hero">
       <div class="article-hero-copy">
         <span class="hero-label">Circuit Basics</span>
-        <h1>Jog Operation Circuit Basics: Move Only While the Button Is Pressed</h1>
-        <p class="hero-lead">
-          A jog operation circuit moves a machine only while the button is being pressed. It is used for small manual movements, positioning adjustments, and safe setup work.
-        </p>
-        <ul class="hero-points">
-          <li>Understand jog operation as momentary movement</li>
-          <li>Learn why self-holding is usually not used for jog</li>
-          <li>Check button input, output, interlocks, and movement direction separately</li>
-        </ul>
+        <h1>PLC Jog Operation: Hold-to-Run Command vs. Actual Stop</h1>
+        <p class="hero-lead">A momentary jog requests travel while the control is held. Releasing it removes the request in this example; the drive and machine may take time or distance to stop.</p>
+        <ul class="hero-points"><li>Separate button, ordinary permission, command, and actual motion. The training rung does not prevent restart.</li></ul>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#what-is">Understand the basics</a>
           <a class="btn btn-secondary" href="#field-check">Field check points</a>
@@ -424,393 +539,52 @@
     <section class="top-summary" aria-label="Article summary">
       <div class="summary-card summary-card--fit">
         <h2>Good fit for</h2>
-        <ul>
-          <li>Beginners learning manual operation circuits</li>
-          <li>People who want to understand jog and inching movement</li>
-          <li>Field workers checking why a machine moves only while pressed</li>
-        </ul>
+        <ul><li>Readers learning the sequence from input to ordinary control logic and feedback.</li></ul>
       </div>
       <div class="summary-card summary-card--notyet">
         <h2>Not the focus here</h2>
-        <ul>
-          <li>Detailed servo jog parameter settings</li>
-          <li>Manufacturer-specific PLC instructions</li>
-          <li>Full automatic sequence design</li>
-        </ul>
+        <ul><li>Not a wiring, commissioning or safety-function design procedure.</li></ul>
       </div>
       <div class="summary-card summary-card--conclusion">
         <h2>Key conclusion</h2>
-        <ul>
-          <li>Jog operation is usually press-and-hold movement</li>
-          <li>Self-holding is avoided because the movement should stop when released</li>
-          <li>Safety interlocks and direction conditions are important</li>
-        </ul>
+        <ul><li>Separate button, ordinary permission, command, and actual motion. The training rung does not prevent restart.</li></ul>
       </div>
     </section>
 
     <section class="mini-toc-card" aria-label="Mini table of contents">
       <h2>Mini table of contents</h2>
-      <div class="mini-toc">
-        <a href="#what-is">What it is</a>
-        <a href="#operation-flow">Operation flow</a>
-        <a href="#no-self-hold">No self-holding</a>
-        <a href="#ladder">Basic ladder idea</a>
-        <a href="#safety">Safety points</a>
-        <a href="#field-check">Field checks</a>
-      </div>
+      <div class="mini-toc"><a href="#what-is">What jog or inching means in this example</a><a href="#operation-flow">Separate the signal chain from the mechanical response</a><a href="#no-self-hold">A jog request is not a latch or a one-shot</a><a href="#ladder">Practice with an indicator, not a machine</a><a href="#field-check">When jog does not move, or motion seems to persist</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
     </section>
 
     <div class="page-layout">
       <article class="main-column">
-        <section class="section-card" id="what-is">
-          <h2>What is a jog operation circuit?</h2>
-          <p class="section-intro-line">
-            Jog operation means moving a machine little by little while an operator holds a button.
-          </p>
-          <p>
-            In factory equipment, jog operation is used when an operator needs to move a conveyor, cylinder, motor, table, or axis by a small amount. It is often used during setup, adjustment, maintenance, and manual positioning.
-          </p>
-          <p>
-            The key idea is simple: <span class="marker-blue">the machine moves while the jog button is pressed, and stops when the button is released</span>.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-overview-en.png" alt="Overview of a jog operation circuit">
-            </div>
-            <figcaption>
-              Jog operation is a momentary manual movement used to move a machine only while the operator is pressing the button.
-            </figcaption>
-          </figure>
-
-          <div class="point-strip">
-            <strong>Simple idea:</strong> Press jog button → output turns ON → machine moves → release button → output turns OFF → machine stops.
-          </div>
-        </section>
-
-        <section class="section-card" id="operation-flow">
-          <h2>Basic operation flow</h2>
-          <p class="section-intro-line">
-            A jog circuit is usually easier to understand as a direct flow from button input to movement output.
-          </p>
-          <p>
-            When the jog button input turns ON, the PLC program turns ON the output for the motor, solenoid valve, or command relay. When the button input turns OFF, the output also turns OFF.
-          </p>
-
-          <div class="flow-grid">
-            <div class="flow-card">
-              <h3>1. Press button</h3>
-              <p>The operator presses and holds the jog button.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Output ON</h3>
-              <p>The PLC turns ON the output only while the condition is true.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. Release to stop</h3>
-              <p>When the button is released, the output turns OFF.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-operation-flow-en.png" alt="Jog operation flow from button press to machine movement">
-            </div>
-            <figcaption>
-              Jog operation is based on press-and-hold behavior: movement starts when pressed and stops when released.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="no-self-hold">
-          <h2>Why self-holding is usually not used</h2>
-          <p class="section-intro-line">
-            Jog operation should normally stop as soon as the operator releases the button.
-          </p>
-          <p>
-            A self-holding circuit keeps an output ON after the start button is released. That behavior is useful for normal run/stop control, but it is usually not suitable for jog operation.
-          </p>
-          <p>
-            In jog operation, the operator often needs fine control. If self-holding is added by mistake, the machine may continue moving after the operator releases the button.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-no-self-hold-en.png" alt="Difference between jog operation and self-holding operation">
-            </div>
-            <figcaption>
-              Jog operation stops when the button is released. Self-holding operation continues until a stop condition turns it OFF.
-            </figcaption>
-          </figure>
-
-          <div class="danger-box">
-            <h3>Do not confuse jog with normal run operation</h3>
-            <p>
-              If a jog circuit accidentally behaves like a self-holding circuit, the machine may keep moving when the operator expects it to stop.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="ladder">
-          <h2>Basic ladder logic idea</h2>
-          <p class="section-intro-line">
-            The simplest jog logic is close to a press-and-hold circuit, but with safety and direction conditions added.
-          </p>
-          <p>
-            In a basic example, the jog button, manual mode condition, safety condition, and direction interlock are placed in series before the output coil. When all conditions are true, the output turns ON.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-ladder-basic-en.png" alt="Basic ladder logic idea for jog operation">
-            </div>
-            <figcaption>
-              A jog output usually depends on the jog button, manual mode, safety conditions, and interlocks.
-            </figcaption>
-          </figure>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Condition</th>
-                  <th>Role</th>
-                  <th>Typical check</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Jog button</td>
-                  <td>Operator command for momentary movement.</td>
-                  <td>Check the PLC input turns ON while the button is pressed.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Manual mode</td>
-                  <td>Allows jog only during manual or setup operation.</td>
-                  <td>Check mode selector, HMI mode, or internal mode bit.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Interlock / safety</td>
-                  <td>Prevents movement when unsafe or conflicting conditions exist.</td>
-                  <td>Check door, limit, emergency stop, reverse command, and other permissive conditions.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section-card" id="safety">
-          <h2>Safety and interlock points</h2>
-          <p class="section-intro-line">
-            Jog operation is manual, but it still needs proper interlocks.
-          </p>
-          <p>
-            Because jog operation moves the machine by operator command, it should be allowed only when the machine is in the correct mode and the movement is safe. For example, a forward jog and reverse jog should not be ON at the same time.
-          </p>
-          <p>
-            Limit switches, area sensors, guards, emergency stop circuits, and mechanical end positions may also affect whether jog movement is allowed.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-safety-interlock-en.png" alt="Safety and interlock points for jog operation">
-            </div>
-            <figcaption>
-              Jog operation should include mode conditions, direction interlocks, limit checks, and safety-related permissive conditions.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
-            <h3>Jog is not the same as bypassing safety</h3>
-            <p>
-              Jog operation is often used during setup, but it should still follow the machine’s safety concept. Do not remove necessary interlocks just because the operation is manual.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="comparison">
-          <h2>Jog, press-and-hold, and self-holding</h2>
-          <p class="section-intro-line">
-            Jog operation is close to press-and-hold, but the purpose is machine movement adjustment.
-          </p>
-          <p>
-            Press-and-hold describes the behavior. Jog operation describes the machine operation purpose. Self-holding is different because it keeps the output ON after the button is released.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pattern</th>
-                  <th>Behavior</th>
-                  <th>Typical use</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Press-and-hold</td>
-                  <td>Output is ON while the button is pressed.</td>
-                  <td>Momentary operation, simple manual control.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Jog operation</td>
-                  <td>Machine moves only while the jog command is held.</td>
-                  <td>Small movement, setup, adjustment, positioning.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Self-holding</td>
-                  <td>Output stays ON after the start button is released.</td>
-                  <td>Normal run/stop operation, holding a machine state.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="note-box">
-            <h3>Same-looking contacts can have different meaning</h3>
-            <p>
-              The ladder structure may look simple, but the operation purpose changes depending on mode, interlocks, and whether a holding contact is used.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="field-check">
-          <h2>Field check points</h2>
-          <p class="section-intro-line">
-            When jog operation does not work, check the command, mode, interlock, output, and actual machine movement separately.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/jog-operation-circuit-basic-en/jog-operation-circuit-basic-field-check-en.png" alt="Field check points for jog operation circuit troubleshooting">
-            </div>
-            <figcaption>
-              Check the jog button input, manual mode, safety conditions, direction interlock, output signal, and mechanical movement.
-            </figcaption>
-          </figure>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Jog button input</h3>
-              <p>Confirm the PLC input turns ON only while the button is pressed.</p>
-            </div>
-            <div class="check-item">
-              <h3>Manual mode condition</h3>
-              <p>Check whether the machine is actually in manual, setup, or jog-enabled mode.</p>
-            </div>
-            <div class="check-item">
-              <h3>Interlock condition</h3>
-              <p>Check limit switches, opposite direction commands, guards, and permissive signals.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Output and device</h3>
-              <p>Check the PLC output, relay, contactor, solenoid valve, motor driver, or servo command.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Stops when released</h3>
-              <p>Confirm the output turns OFF when the button is released.</p>
-            </div>
-            <div class="check-item">
-              <h3>Mechanical movement</h3>
-              <p>Check for binding, end position, abnormal load, air pressure, motor brake, or mechanical lock.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="conversation">
-          <h2>Short conversation</h2>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Jog operation is used when you want to move a machine little by little during manual operation.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>So it moves only while I keep pressing the button?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Exactly. When you release the jog button, the output should turn OFF and the movement should stop.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>Then I should not add self-holding to the jog output?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Right. For jog operation, stopping when released is usually the important behavior.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="summary">
-          <h2>Summary</h2>
-          <p>
-            A jog operation circuit moves a machine only while the jog button is pressed. It is useful for small manual movements, setup work, and position adjustment.
-          </p>
-          <p>
-            The key point is to avoid unintended holding behavior. Check the jog input, manual mode, interlocks, output, and actual machine movement separately.
-          </p>
-          <div class="related-grid">
-            <a class="related-card" href="./while-pressed-circuit-basic.html">
-              <h3>Press-and-Hold Circuit Basics</h3>
-              <p>Learn the circuit pattern where an output stays ON only while the button is pressed.</p>
-            </a>
-            <a class="related-card" href="./self-hold-circuit.html">
-              <h3>Self-Holding Circuit Basics</h3>
-              <p>Understand how holding circuits keep an output ON after a start signal is released.</p>
-            </a>
-            <a class="related-card" href="./forward-reverse-circuit-basic.html">
-              <h3>Forward and Reverse Circuit Basics</h3>
-              <p>Review direction control and interlock ideas used with motor movement circuits.</p>
-            </a>
-          </div>
-          <div class="article-footer-nav">
-            <a class="btn btn-secondary" href="../categories/circuit-basics.html">Back to Circuit Basics</a>
-            <a class="btn btn-primary" href="../index.html">Back to English top</a>
-          </div>
-        </section>
-      </article>
+<p class="b16-author">By <a href="https://denkicontrol.com/en/profile/">the Denki Control Lab operator</a></p>
+<section id="what-is" class="section-card"><h2>What jog or inching means in this example</h2><p class="b16-key"><strong>Key point:</strong> Read three separate events: release, command OFF and actual stop.</p><figure class="article-figure b16-visual b16-action" aria-labelledby="jog-operation-seen-action"><img src="/assets/images/en-b16/jog-operation-sketch-v4.webp" alt="1. Button held. 2. Command turns off. 3. Actual motion stops." width="1420" height="799" decoding="async" loading="lazy"><ol class="sketch-labels" aria-label="Stages left to right"><li>Button held</li><li>Command turns off</li><li>Actual motion stops</li></ol><figcaption id="jog-operation-seen-action"><strong>Compare the request with motion.</strong> The command and the observed mechanical response are different. The three views show order only, not a specified stop time or distance.<small>Colored-pencil illustration.</small></figcaption></figure><p><strong class="b16-marker b16-blue">Hold the control to request manual travel; release it to remove the request.</strong> This is useful vocabulary for manual positioning. Some product instructions distinguish jog and inching or define a fixed incremental mode, so check the manual before treating the labels as synonyms. The Mitsubishi MR-J4-A GOT sample requests jog while the related on-screen control is touched. It is one product-specific example, not a wiring plan.</p><p>Releasing a control does not guarantee immediate standstill. Deceleration, machine inertia, mechanical response and the configured stopping method can affect time and distance. In normal diagnostics, compare the request to independent actual motion feedback. Never infer safe access or energy isolation from an OFF command.</p></section>
+<section id="operation-flow" class="section-card"><h2>Separate the signal chain from the mechanical response</h2><p>Read <strong>button input → normal operating permissions → jog request → equipment response</strong>. A mode or direction permission can prevent a command while the button remains pressed. Conversely, a drive or mechanical problem can give a different response from what the PLC request shows. The intended direction and limit behavior belong to the specific machine drawing and data.</p><div class="b16-visual b16-inline-table" role="group" aria-labelledby="b16-stop-chain"><h3 id="b16-stop-chain">Command OFF is not the physical stop time</h3><div class="b16-diagram"><p>Release, sampled request OFF, and observed physical stop are separate observations with no specified time or distance between them.</p><table aria-labelledby="b16-stop-chain"><thead><tr><th scope="col">Observe</th><th scope="col">What changes</th><th scope="col">Do not infer</th></tr></thead><tbody><tr><th scope="row">Operator releases</th><td>Input may be sampled OFF</td><td>That terminal updates instantly</td></tr><tr><th scope="row">Logic rejects request</th><td>Jog command becomes false</td><td>That motion is already zero</td></tr><tr><th scope="row">Drive/device responds</th><td>Feedback follows actual response</td><td>That energy is isolated</td></tr></tbody></table></div></div><h3>Put release, command and feedback on different rows</h3><p>With a held manual command, the PLC first observes the button state, then evaluates the configured mode and permission. The driver or controller acts on the command, and the actual mechanism responds according to its design. When the operator releases the button, compare the monitored input, interpreted request and motion feedback rather than assigning them a common instant.</p></section>
+<section id="no-self-hold" class="section-card"><h2>A jog request is not a latch or a one-shot</h2><p>A seal-in holds a request after the operator releases a Start control. The ordinary jog request in this example does not use that behavior. A one-shot produces one program event at an edge and does not by itself stay true for the pressed interval. The pulse or state you see in a monitor must be identified before concluding that the drive should move.</p><h3>Three often-confused behaviors</h3><p>A maintained seal-in continues its request after release, whereas the level-dependent jog example does not. A one-shot makes a one-execution event; it is not how long the button remains pressed. Some products also provide an inching mode for a specified movement or a product-specific JOG test mode. <strong class="b16-marker b16-blue">Check the manufacturer’s definition</strong> before equating those names with this example.</p></section>
+<section id="ladder" class="section-card"><h2>Practice with an indicator, not a machine</h2><p>The exercise’s X0 represents the button, M10 is a simulated practice permission and Y0 is only a practice lamp. For the paper relation <strong class="b16-marker b16-green">Y0 = X0 AND M10</strong>, two true conditions light the lamp. Releasing X0 or making M10 false removes it. There is no motor, no drive, no safety channel and no physical wiring shown.</p><p><strong class="b16-marker b16-amber">If the permission returns while X0 remains held, the lamp lights again.</strong> The rung has no restart inhibit. Do not substitute a machine output for the training lamp. A real machine requires documented and validated behavior for power return, selection changes, alarm recovery, guard events and emergency stop recovery.</p><figure class="article-figure b16-visual" aria-labelledby="b16-jog-logic"><img src="/assets/images/en-b16/jog-operation-figure-2-v2.svg" alt="" width="800" height="488" loading="lazy" decoding="async"><figcaption id="b16-jog-logic"><strong>A practice lamp can relight if permission returns</strong> In the paper exercise, Y0 can light again when permission returns with X0 held. There is no restart prevention in this example.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>The paper lamp example follows X0 and M10. If permission returns while the button remains held, the lamp relights. This is not a machine restart design.</p><table aria-labelledby="b16-jog-logic"><thead><tr><th scope="col">X0 jog input</th><th scope="col">M10 bench permission</th><th scope="col">Y0 practice lamp</th></tr></thead><tbody><tr><th scope="row">OFF</th><td>ON</td><td>OFF</td></tr><tr><th scope="row">ON</th><td>ON</td><td>ON</td></tr><tr><th scope="row">ON (held)</th><td>OFF</td><td>OFF</td></tr><tr><th scope="row">ON (still held)</th><td>ON again</td><td>ON again — no restart inhibit</td></tr></tbody></table></div></figure></section>
+<section id="field-check" class="section-card"><h2>When jog does not move, or motion seems to persist</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> The command is off but the feedback still shows movement. Is the button the first thing to blame?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> Not from that alone. Compare the recorded input, command and drive feedback from the same interval.</span></p></div><p>Start with comparable timestamps. Does the input follow the button? Was the correct mode selected at that time? Did each ordinary permission allow the command? Did the command actually go OFF after release, and what does device feedback show? If the request persists, a latched or separate command path may be involved. If the request is OFF but motion continues, review recorded drive or machine status before assuming a logic fault.</p><p>Do not force a request, move the equipment to test a guess or defeat a protective function. Use records and the approved equipment procedure; any hazardous motion, access or energized work requires the responsible qualified personnel and their site controls.</p><h3>When the button was held across a mode change</h3><p>The classroom lamp example has no release-to-rearm memory. If ordinary permission becomes true while the input remains held, it can light again. That limitation is intentionally visible in the diagram; do not convert the example into machine motion logic. For a real machine, use the specified restart policy and record the button, mode, command and feedback in the same trace. If the mechanism moves unexpectedly, stop and have the responsible person investigate under the approved isolation procedure.</p></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> A practice lamp rung is not a real-machine restart design.</p><p><strong class="b16-marker b16-red">A momentary request and a stopped machine are different facts.</strong> Verify request, permissions and observed response separately. The classroom lamp explains signal logic; it does not implement machine safety.</p></section>
+<section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Does a jog button release mean the motor has already stopped?</h3><p>No. Release, the controller observing it, command OFF and actual stopping are separate observations. The figure does not specify time or distance.</p><h3>May I copy the classroom rung to a motion output?</h3><p>No. It drives a paper indicator and deliberately leaves out the machine-specific safeguarding and restart design.</p></section>
+<section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://www.mitsubishielectric.com/fa/document/others/got/conn_e002/MITSUBISHI_MR-J4-A_V_Ver3a_E.pdf#page=46">Mitsubishi Electric · GOT sample for MR-J4-A, Jog Operation screen</a><p>A product-specific example: the screen requests jog movement while a button is touched.</p></li><li><a href="https://www.pilz.com/en-US/support/faq/standards/articles/180045">Pilz · Resetting a machine emergency stop</a><p>Reset must not be used to restart the machine automatically.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/while-pressed-circuit-basic.html"><h3>Press-and-Hold Circuit Basics</h3><p>Learn the circuit pattern where an output stays ON only while the button is pressed.</p></a>
+<a class="related-card" href="/en/articles/self-hold-circuit.html"><h3>Self-Holding Circuit Basics</h3><p>Understand how holding circuits keep an output ON after a start signal is released.</p></a>
+<a class="related-card" href="/en/articles/forward-reverse-circuit-basic.html"><h3>Forward and Reverse Circuit Basics</h3><p>Review direction control and interlock ideas used with motor movement circuits.</p></a></div></section>
+</article>
 
       <aside class="side-rail" aria-label="Side navigation">
-        <section class="side-card">
-          <h3>On this page</h3>
-          <ul class="side-link-list">
-            <li><a href="#what-is">What it is</a></li>
-            <li><a href="#operation-flow">Operation flow</a></li>
-            <li><a href="#no-self-hold">No self-holding</a></li>
-            <li><a href="#ladder">Basic ladder idea</a></li>
-            <li><a href="#safety">Safety points</a></li>
-            <li><a href="#field-check">Field checks</a></li>
+<section class="side-card">
+          <h3>Related basics</h3>
+          <ul>
+            <li><a href="https://denkicontrol.com/en/articles/while-pressed-circuit-basic.html">Press-and-hold circuit basics</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/self-hold-circuit.html">Self-holding circuit basics</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/forward-reverse-circuit-basic.html">Forward and reverse circuit basics</a></li>
           </ul>
+          <p class="side-note">
+            Jog operation becomes easier to understand when you separate button input, manual mode, interlock, output, and actual movement.
+          </p>
         </section>
-
-        <section class="side-card support-card">
+<section class="side-card support-card">
           <h3 class="support-card-title">Support Denki Control Lab</h3>
           <p class="support-card-text">
             If this guide helped you, a small support helps keep practical control articles coming.
@@ -820,19 +594,7 @@
             <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
           </div>
         </section>
-
-        <section class="side-card">
-          <h3>Related basics</h3>
-          <ul>
-            <li><a href="./while-pressed-circuit-basic.html">Press-and-hold circuit basics</a></li>
-            <li><a href="./self-hold-circuit.html">Self-holding circuit basics</a></li>
-            <li><a href="./forward-reverse-circuit-basic.html">Forward and reverse circuit basics</a></li>
-          </ul>
-          <p class="side-note">
-            Jog operation becomes easier to understand when you separate button input, manual mode, interlock, output, and actual movement.
-          </p>
-        </section>
-      </aside>
+</aside>
     </div>
   </main>
 

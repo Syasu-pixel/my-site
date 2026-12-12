@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Counter Circuit Basics: How PLC Counting Works in Control Panels | Denki Control Lab</title>
-  <meta name="description" content="Learn the basics of counter circuits used in PLC control. This beginner-friendly guide explains input pulses, preset values, current values, counter outputs, reset signals, simple ladder logic, and field troubleshooting points.">
+  <title>PLC Counter Circuit: Count Three Pulses and Reset | Denki Control Lab</title>
+  <meta name="description" content="A PLC up-counter sees selected events. Follow a Mitsubishi FX-style example with preset 3, separate the accumulated count from the done state, and check when reset is accepted.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/counter-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/counter-circuit-basic.html">
@@ -13,16 +13,16 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/counter-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Counter Circuit Basics: How PLC Counting Works in Control Panels">
-  <meta property="og:description" content="Understand how PLC counter circuits count input pulses, compare the count with a preset value, turn ON an output, and reset safely.">
+  <meta property="og:title" content="PLC Counter Circuit: Count Three Pulses and Reset">
+  <meta property="og:description" content="A PLC up-counter sees selected events. Follow a Mitsubishi FX-style example with preset 3, separate the accumulated count from the done state, and check when reset is accepted.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/counter-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/counter-circuit-basic-en/counter-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b16/counter-ogp-v3.png">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Counter Circuit Basics: How PLC Counting Works in Control Panels">
-  <meta name="twitter:description" content="Learn the basic idea of PLC counter circuits, including count input, preset value, current value, output, reset, and practical field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/counter-circuit-basic-en/counter-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="PLC Counter Circuit: Count Three Pulses and Reset">
+  <meta name="twitter:description" content="A PLC up-counter sees selected events. Follow a Mitsubishi FX-style example with preset 3, separate the accumulated count from the done state, and check when reset is accepted.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b16/counter-ogp-v3.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -484,6 +484,127 @@
       .talk-bubble{max-width:100%;}
     }
   </style>
+<style data-b16-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero::before,.article-hero::after{display:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:1;max-width:56%!important}
+.article-hero::after{display:block;position:absolute;inset:0 0 0 auto;height:100%;width:44%;max-width:none;object-fit:contain;object-position:center;background:#bbd0df;z-index:0;border-radius:0}
+
+.main-column .section-card > p,.main-column .section-card > ul,.main-column .section-card > ol{max-width:none;max-inline-size:none;overflow-wrap:anywhere}
+.main-column .section-card strong{color:#19466e}
+.main-column .b16-diagram{background:#d8e5ed;color:#142c45;border:1px solid #7596aa;border-radius:14px;padding:clamp(9px,2vw,22px);margin:1rem 0;max-inline-size:100%;min-inline-size:0}
+.main-column .b16-diagram figcaption{background:none;color:#142c45;text-align:left;font-weight:760;font-size:clamp(1rem,2.4vw,1.25rem);margin:0;padding:0}
+.main-column .b16-diagram figcaption span{display:block;font-size:.76rem;font-weight:780;letter-spacing:.06em;color:#35566c;margin:0 0 .35em}
+.main-column .b16-diagram p{font-size:.88rem;line-height:1.5;margin:.5em 0 .75em;color:#274459;text-align:left}
+.main-column .b16-diagram table{border-collapse:collapse;width:100%;max-width:100%;min-width:0!important;table-layout:fixed;background:#e9eff2}
+.main-column .b16-diagram th,.main-column .b16-diagram td{font-size:clamp(.74rem,1.75vw,.96rem);overflow-wrap:anywhere;white-space:normal!important;text-align:left;border:1px solid #a8bfcd;padding:clamp(5px,1.45vw,13px);color:#142c45}
+.main-column .b16-diagram thead th{background:#294d67;color:#f0f6f9}
+.main-column .b16-diagram tbody th{font-weight:760}
+.main-column .b16-diagram tbody tr:nth-child(even){background:#dfebf0}
+html[data-dc-theme=dark] .main-column .section-card strong{color:#acdfff}
+html[data-dc-theme=dark] .main-column .b16-diagram{background:#263e53;border-color:#7195aa}
+html[data-dc-theme=dark] .main-column .b16-diagram figcaption,html[data-dc-theme=dark] .main-column .b16-diagram figcaption span,html[data-dc-theme=dark] .main-column .b16-diagram p{color:#e5f0f7}
+html[data-dc-theme=dark] .main-column .b16-diagram table,html[data-dc-theme=dark] .main-column .b16-diagram tbody tr:nth-child(even){background:#1d354c}
+html[data-dc-theme=dark] .main-column .b16-diagram th,html[data-dc-theme=dark] .main-column .b16-diagram td{color:#e6f1f6;border-color:#56788e}
+html[data-dc-theme=dark] .main-column .b16-diagram thead th{background:#3b647b}
+.b16-author{border-left:3px solid #7294ad;padding-left:12px}
+@media(max-width:900px){
+ main.container{max-width:calc(100% - 20px)!important;min-width:0}
+ main .breadcrumb,main .section-card,main .section-card *{overflow-wrap:anywhere}
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::after{display:block;position:relative;inset:auto;width:100%;height:auto;max-width:100%;object-fit:contain;flex:none}
+}
+
+.article-hero::after{width:100%;object-fit:contain;object-position:right center;background:#e9f1f9}
+.article-hero .article-hero-copy{max-width:52%!important}
+.article-hero::before{display:block!important;content:"";inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#f6f9fdfa 0%,#f6f9fdf5 31%,#f6f9fdb8 43%,transparent 62%);pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)}
+.article-hero .article-hero-copy{z-index:2}
+.main-column .b16-visual{margin:1.25rem 0;max-width:100%;min-width:0}
+.main-column .b16-visual img{display:block;width:100%;height:auto;max-width:100%;border-radius:10px}
+.main-column .b16-visual figcaption{display:block;text-align:left;color:inherit;background:none;padding:.65rem 0;line-height:1.55;white-space:normal}
+.main-column .b16-visual summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.main-column .b16-visual details{margin-top:.15rem}
+.main-column .b16-visual small{display:block;font-size:.84rem;margin:.2rem 0 0}
+.main-column .section-card > :is(p,ul,ol,h3),.main-column .b16-author{width:auto;max-width:none;max-inline-size:none;text-wrap:wrap}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero::before{display:none!important}
+ .article-hero .article-hero-copy{max-width:none!important;gap:10px!important}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+ .article-hero .hero-lead{font-size:1rem!important;line-height:1.5!important;margin:0!important}
+ .article-hero .hero-points{margin:0!important}
+ .article-hero .hero-label{margin-bottom:0}
+ .article-hero .hero-actions{margin:5px 0 0!important}
+ .article-hero::after{object-fit:contain;object-position:center;background:#eaf2fb}
+}
+
+
+.article-hero::after{background:#f2f9ff}
+html[data-dc-theme="light"] .article-hero::before{background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important}
+.main-column .section-card h2{padding-inline-start:.65em;border-inline-start:4px solid #477faf}
+.main-column .b16-key,.main-column .b16-caution{padding:.8em 1em;border-radius:9px;border-inline-start:4px solid;line-height:1.6;margin:1rem 0!important;color:#163d62;background:#e9f4fe;border-color:#3f86be}
+.main-column .b16-caution{color:#593314;background:#fff3dc;border-color:#c9872b}
+.main-column .b16-key strong,.main-column .b16-caution strong{color:inherit}
+.main-column .b16-exchange{padding:.8rem;margin:1.1rem 0;border:1px solid #9db9d2;background:#edf5fc;border-radius:10px}
+.main-column .b16-exchange p{display:grid;grid-template-columns:38px minmax(0,1fr);gap:.55rem;align-items:start;margin:.2rem 0!important;font-size:.94rem;max-width:none;color:inherit}
+.main-column .b16-exchange img{width:38px;height:38px;object-fit:cover;border-radius:50%}
+.main-column .b16-exchange p+p{margin-top:.65rem!important;padding-top:.5rem;border-top:1px solid #a8bfd4}
+.main-column .b16-visual .b16-diagram{font-size:inherit}
+.main-column .b16-visual .b16-diagram table th,.main-column .b16-visual .b16-diagram table td{vertical-align:top}
+.main-column .b16-visual button:focus-visible{outline:3px solid #4079a8;outline-offset:3px}
+html[data-dc-theme="dark"] .main-column .b16-key{background:#183852;color:#d7edff;border-color:#63b6ed}
+html[data-dc-theme="dark"] .main-column .b16-caution{background:#463620;color:#ffedc7;border-color:#e6a64d}
+html[data-dc-theme="dark"] .main-column .b16-exchange{background:#21384e;color:#e3eff7;border-color:#7196b6}
+@media(max-width:500px){.main-column .b16-exchange p{grid-template-columns:32px minmax(0,1fr)}.main-column .b16-exchange img{width:32px;height:32px}}
+
+
+.main-column .b16-action img{border:1px solid #a8bdc9;border-radius:.65rem}
+.main-column .sketch-labels{margin:.35rem 0 .65rem!important;padding:0!important;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;counter-reset:sketch;max-width:none}
+.main-column .sketch-labels li{display:block;counter-increment:sketch;margin:0!important;min-width:0;padding:.45rem .3rem;text-align:center;background:#e9f4fc;border:1px solid #a8c5de;border-radius:.35rem;font-size:.85rem;line-height:1.35;font-weight:700;color:#164263;overflow-wrap:anywhere}
+.main-column .sketch-labels li::before{content:counter(sketch) " · ";color:inherit}
+html[data-dc-theme="dark"] .main-column .sketch-labels li{background:#1e3b50;border-color:#6288a5;color:#d9effe}
+@media(max-width:420px){.main-column .sketch-labels li{font-size:.73rem}}
+
+
+@media(min-width:1101px){
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .side-rail>.dc-toc-button{
+  position:static!important;inset:auto!important;justify-self:end;align-self:start;width:max-content;max-width:100%;min-height:44px;margin:0;
+ }
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .page-layout > .side-rail{
+  position:sticky!important;top:var(--dc-article-rail-top,100px)!important;align-self:start;display:grid;gap:14px;min-width:0;
+ }
+}
+@media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)!important}.page-layout>.side-rail{position:static!important}}
+.main-column .b16-exchange>.b16-voice-senior{grid-template-columns:42px minmax(0,1fr);margin-inline-end:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior{grid-template-columns:minmax(0,1fr) 42px;margin-inline-start:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior>img{grid-column:2;grid-row:1;justify-self:end}
+.main-column .b16-exchange>.b16-voice-junior>span{grid-column:1;grid-row:1}
+.main-column .b16-exchange :is(.b16-voice-junior,.b16-voice-senior)>span{border-radius:10px;padding:.5rem .65rem}
+.main-column .b16-exchange>.b16-voice-senior>span{background:#dceefc;border-inline-start:3px solid #377db0}
+.main-column .b16-exchange>.b16-voice-junior>span{background:#fff2d9;border-inline-end:3px solid #ab762f}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior>span{background:#173951;border-color:#6cb5e8}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior>span{background:#4b3826;border-color:#e6ae65}
+.main-column .b16-exchange>.b16-voice-senior strong{color:#124976}
+.main-column .b16-exchange>.b16-voice-junior strong{color:#754511}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior strong{color:#a3dbff}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior strong{color:#ffd199}
+.main-column .section-card strong.b16-marker{padding:0 .16em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.main-column .section-card strong.b16-blue{background:#dceffe;color:#143d61!important}
+.main-column .section-card strong.b16-green{background:#dff4e9;color:#174f3b!important}
+.main-column .section-card strong.b16-amber{background:#fff0d4;color:#653b14!important}
+.main-column .section-card strong.b16-red{background:#fbe3e4;color:#761f31!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-blue{background:#214963;color:#c5e9ff!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-green{background:#205140;color:#cef4e1!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-amber{background:#614422;color:#ffecbe!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:#5d3340;color:#ffdae2!important}
+
+
+.article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b16/counter-hero-v2.webp") right center / contain no-repeat!important}
+@media(max-width:900px){.article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b16/counter-hero-v2.webp") center center / contain no-repeat!important;flex:none}}
+</style>
 </head>
 
 <body>
@@ -537,25 +658,19 @@
   <main>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../index.html">Home</a>
+        <a href="https://denkicontrol.com/en/index.html">Home</a>
         <span aria-hidden="true">›</span>
-        <a href="../categories/circuit-basics.html">Circuit Basics</a>
+        <a href="https://denkicontrol.com/en/categories/circuit-basics.html">Circuit Basics</a>
         <span aria-hidden="true">›</span>
-        <span>Counter Circuit Basics</span>
+        <span>PLC Counter Circuit: Count Three Pulses and Reset</span>
       </nav>
 
       <section class="article-hero" id="top">
         <div class="article-hero-copy">
           <span class="hero-label">PLC Circuit Basics</span>
-          <h1>Counter Circuit Basics: How PLC Counting Works in Control Panels</h1>
-          <p class="hero-lead">
-            A counter circuit counts input pulses and turns ON an output when the count reaches a set value. This guide explains the basic idea, simple ladder logic, reset timing, and field checks.
-          </p>
-          <ul class="hero-points">
-            <li>Understand count input, preset value, current value, output, and reset.</li>
-            <li>Learn why one clean pulse matters more than “just counting somehow.”</li>
-            <li>Use a simple example to read counter behavior in a PLC program.</li>
-          </ul>
+          <h1>PLC Counter Circuit: Count Three Pulses and Reset</h1>
+          <p class="hero-lead">A PLC up-counter sees selected events. Follow a Mitsubishi FX-style example with preset 3, separate the accumulated count from the done state, and check when reset is accepted.</p>
+          <ul class="hero-points"><li>Compare the sampled edge, accumulated value, preset, done state and reset; do not infer a physical output from done alone.</li></ul>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#overview">Start with the basics</a>
             <a class="btn btn-secondary" href="#checkpoints">Field check points</a>
@@ -566,358 +681,48 @@
       <section class="top-summary" aria-label="Article summary">
         <article class="summary-card summary-card--fit">
           <h2>Good fit for</h2>
-          <ul>
-            <li>Beginners learning PLC counter circuits.</li>
-            <li>People who want to understand pulse counting and reset signals.</li>
-            <li>Technicians checking why a counter does not count correctly.</li>
-          </ul>
+          <ul><li>Readers learning the sequence from input to ordinary control logic and feedback.</li></ul>
         </article>
 
         <article class="summary-card summary-card--notyet">
           <h2>Not the focus here</h2>
-          <ul>
-            <li>High-speed counter module settings.</li>
-            <li>Encoder position control.</li>
-            <li>Model-specific PLC instructions or special register details.</li>
-          </ul>
+          <ul><li>Not a wiring, commissioning or safety-function design procedure.</li></ul>
         </article>
 
         <article class="summary-card summary-card--conclusion">
           <h2>Main idea</h2>
-          <ul>
-            <li>A counter circuit counts pulses from an input condition.</li>
-            <li>When the current count reaches the preset value, the counter contact turns ON.</li>
-            <li>Reset logic is just as important as the counting condition.</li>
-          </ul>
+          <ul><li>Compare the sampled edge, accumulated value, preset, done state and reset; do not infer a physical output from done alone.</li></ul>
         </article>
       </section>
 
       <section class="mini-toc-card" aria-label="Mini table of contents">
         <h2>Quick navigation</h2>
-        <div class="mini-toc">
-          <a href="#overview">What it does</a>
-          <a href="#terms">PV and CV</a>
-          <a href="#ladder">Simple ladder idea</a>
-          <a href="#uses">Where it is used</a>
-          <a href="#checkpoints">Check points</a>
-          <a href="#summary">Summary</a>
-        </div>
+        <div class="mini-toc"><a href="#overview">What a PLC counter counts</a><a href="#terms">Preset 3: read the counter and its contact separately</a><a href="#ladder">Compare a short trace against the values</a><a href="#uses">A Rockwell Logix CTU is similar, not identical</a><a href="#checkpoints">When counts are missing or doubled</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="overview">
-            <h2>What is a counter circuit?</h2>
-            <p class="section-intro-line">A counter circuit is a basic PLC circuit that counts repeated input signals.</p>
-            <p>
-              In PLC control, a <span class="marker-blue">counter circuit</span> is used when you need to count how many times something happened. For example, it can count parts passing a sensor, machine cycles, push-button operations, or repeated pulses from a limit switch.
-            </p>
-            <p>
-              The basic idea is simple: each valid input pulse increases the count. When the count reaches the preset value, the counter output condition becomes true.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/counter-circuit-basic-en/counter-circuit-basic-overview-en.png" alt="Basic PLC counter circuit overview showing count input, counter value, preset value, and output">
-              </div>
-              <figcaption>
-                A counter circuit counts input pulses, compares the current count with the preset value, and turns ON an output condition when the target count is reached.
-              </figcaption>
-            </figure>
-
-            <div class="key-highlight">
-              <h3>Think of it as: count input pulses until the target is reached</h3>
-              <p>
-                A counter is not just an ON/OFF contact. It stores a count value, so you need to understand both the count input and the reset condition.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="terms">
-            <h2>Basic terms: count input, preset value, current value, and reset</h2>
-            <p class="section-intro-line">A counter becomes easier to read when you separate each role.</p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Term</th>
-                    <th>Meaning</th>
-                    <th>Field image</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Count input</td>
-                    <td>The condition or pulse that makes the counter add one count.</td>
-                    <td>A sensor detects one product passing.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Preset value</td>
-                    <td>The target count. The counter output turns ON when this value is reached.</td>
-                    <td>Stop or signal after 10 products.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Current value</td>
-                    <td>The count value currently stored in the counter.</td>
-                    <td>The PLC currently remembers 7 counts.</td>
-                  </tr>
-                  <tr>
-                    <td>Reset</td>
-                    <td>The condition that clears the current count back to zero.</td>
-                    <td>Clear the count after one batch is complete.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="note-box">
-              <h3>Preset names and instruction details depend on the PLC</h3>
-              <p>
-                Counter instruction names, data formats, and reset behavior differ by PLC manufacturer and model. Always check the official manual for the PLC you are using.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="ladder">
-            <h2>Simple ladder logic idea for an up counter</h2>
-            <p class="section-intro-line">For beginners, focus on the relationship between input pulse, counter, output, and reset.</p>
-            <p>
-              A simple up counter circuit usually has three important parts: the pulse condition that increments the counter, the contact that becomes true when the counter reaches the preset value, and the reset condition that clears the count.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/counter-circuit-basic-en/counter-circuit-basic-ladder-flow-en.png" alt="Simple ladder flow for a PLC up counter with count input, counter preset, output, and reset">
-              </div>
-              <figcaption>
-                A basic counter circuit can be understood as a flow: input pulse → count up → compare with preset value → output ON → reset when needed.
-              </figcaption>
-            </figure>
-
-            <div class="flow-grid" aria-label="Counter circuit operation flow">
-              <div class="flow-card">
-                <h3>1. Pulse comes in</h3>
-                <p>A sensor, button, or internal condition creates a count pulse.</p>
-              </div>
-              <div class="flow-card">
-                <h3>2. Counter adds one</h3>
-                <p>The current count increases when a valid pulse is detected.</p>
-              </div>
-              <div class="flow-card">
-                <h3>3. Target is reached</h3>
-                <p>When the current count reaches the preset value, the counter contact turns ON.</p>
-              </div>
-              <div class="flow-card">
-                <h3>4. Reset clears it</h3>
-                <p>The reset condition clears the count for the next operation.</p>
-              </div>
-            </div>
-
-            <div class="danger-box">
-              <h3>Be careful with continuous ON signals</h3>
-              <p>
-                A counter should normally count one pulse at a time. If the input stays ON, bounces, or repeats unexpectedly, the counter may count differently from what you expect. Edge detection or one-shot logic may be needed depending on the program.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="uses">
-            <h2>Where counter circuits are used</h2>
-            <p class="section-intro-line">Counter circuits are common in batch, cycle, and production counting applications.</p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Production counting</h3>
-                <p>Count products detected by a photoelectric sensor or proximity sensor.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Cycle counting</h3>
-                <p>Count how many times a cylinder, actuator, or machine cycle has operated.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Batch completion</h3>
-                <p>Turn ON a signal when a required number of parts or operations is reached.</p>
-              </div>
-              <div class="check-item">
-                <h3>Maintenance timing</h3>
-                <p>Use accumulated counts as a reference for inspection or replacement timing.</p>
-              </div>
-            </div>
-
-            <div class="field-highlight">
-              <h3>In the field, the counter is often correct but the input pulse is not</h3>
-              <p>
-                When a counter does not behave as expected, do not only check the counter instruction. Also check the input device, wiring, pulse width, sensor position, and reset timing.
-              </p>
-            </div>
-          </section>
-
-          <section class="section-card" id="mistakes">
-            <h2>Common mistakes when reading counter circuits</h2>
-            <p class="section-intro-line">Most counter problems come from misunderstanding the input or reset condition.</p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Symptom</th>
-                    <th>Likely point to check</th>
-                    <th>Basic idea</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Counter does not count</td>
-                    <td>Input condition, sensor signal, wiring, PLC input monitor</td>
-                    <td>Confirm that the PLC actually receives a clean count signal.</td>
-                  </tr>
-                  <tr>
-                    <td>Counter counts too many times</td>
-                    <td>Input bouncing, repeated pulses, unstable sensor detection</td>
-                    <td>Check if one real event is creating multiple PLC pulses.</td>
-                  </tr>
-                  <tr>
-                    <td>Output does not turn ON</td>
-                    <td>Preset value, current value, counter contact, output condition</td>
-                    <td>Confirm whether the current count has really reached the target.</td>
-                  </tr>
-                  <tr>
-                    <td>Count disappears unexpectedly</td>
-                    <td>Reset condition, power cycle behavior, program scan timing</td>
-                    <td>Check whether another rung is resetting the counter.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="section-card" id="checkpoints">
-            <h2>Field check points when a counter does not work</h2>
-            <p class="section-intro-line">Start from the physical signal, then check the PLC program.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/counter-circuit-basic-en/counter-circuit-basic-check-flow-en.png" alt="Field check flow for a PLC counter circuit that does not count correctly">
-              </div>
-              <figcaption>
-                When troubleshooting a counter circuit, check the input signal first, then the pulse condition, preset value, current value, output condition, and reset logic.
-              </figcaption>
-            </figure>
-
-            <ol>
-              <li>Check whether the sensor or switch is actually changing state.</li>
-              <li>Check whether the PLC input monitor changes when the device operates.</li>
-              <li>Check whether the program creates one clean count pulse.</li>
-              <li>Check the preset value and current value.</li>
-              <li>Check whether the counter output contact is used correctly.</li>
-              <li>Check whether the reset condition is clearing the count at the wrong time.</li>
-            </ol>
-
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>
-                    When a counter does not count, start with the real input. If the PLC input is not changing, the counter instruction cannot count anything.
-                  </p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>
-                    So I should not look only at the counter value. I should also check the sensor, input monitor, pulse condition, and reset rung.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="summary">
-            <h2>Summary</h2>
-            <p class="section-intro-line">A counter circuit is simple when you separate counting, reaching the target, and resetting.</p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Count input</h3>
-                <p>The pulse or condition that increases the count.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Preset value</h3>
-                <p>The target count that the counter compares against.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Counter output</h3>
-                <p>The condition that turns ON when the target count is reached.</p>
-              </div>
-              <div class="check-item">
-                <h3>Reset</h3>
-                <p>The condition that clears the current count for the next operation.</p>
-              </div>
-            </div>
-
-            <p>
-              If you can read these four parts, you can understand most basic PLC counter circuits. For real machines, always confirm the PLC model, instruction behavior, scan timing, and official manual before changing the program.
-            </p>
-
-            <div class="article-footer-nav">
-              <a class="btn btn-primary" href="#top">Back to top</a>
-              <a class="btn btn-secondary" href="../categories/circuit-basics.html">More circuit basics</a>
-            </div>
-          </section>
-
-          <section class="section-card" aria-label="Related articles">
-            <h2>Related articles</h2>
-            <div class="related-grid">
-              <a class="related-card" href="relay-basic.html">
-                <h3>Relay Basics</h3>
-                <p>Review relay contacts and coil behavior before reading PLC control circuits.</p>
-              </a>
-              <a class="related-card" href="a-contact-b-contact-basic.html">
-                <h3>A Contact and B Contact Basics</h3>
-                <p>Learn normally open and normally closed contacts, a key idea for ladder logic.</p>
-              </a>
-              <a class="related-card" href="start-stop-circuit-basic.html">
-                <h3>Start-Stop Circuit Basics</h3>
-                <p>Understand a common control circuit pattern used with buttons and relays.</p>
-              </a>
-              <a class="related-card" href="self-hold-circuit.html">
-                <h3>Self-Hold Circuit Basics</h3>
-                <p>Learn how a circuit keeps an output ON after the start input is released.</p>
-              </a>
-            </div>
-          </section>
-        </article>
+<p class="b16-author">By <a href="https://denkicontrol.com/en/profile/">the Denki Control Lab operator</a></p>
+<section id="overview" class="section-card"><h2>What a PLC counter counts</h2><p class="b16-key"><strong>Key point:</strong> Compare the input edge, count and reached state.</p><figure class="article-figure b16-visual b16-action" aria-labelledby="counter-seen-action"><img src="/assets/images/en-b16/counter-sketch-v6.webp" alt="The same two mounting screws are unchanged. A separate green indicator is off as the part approaches, on when detection begins, and still on at the next sample." width="1420" height="799" decoding="async" loading="lazy"><ol class="sketch-labels" aria-label="Stages left to right"><li>Part approaches</li><li>Detection starts</li><li>Same part still detected</li></ol><figcaption id="counter-seen-action"><strong>Follow the signal on the conveyor.</strong> A count rises once when the sampled signal changes from OFF to ON. The next sample of the same held signal does not add a count. The separate green indicator represents the sensor signal, not the counter output. The two mounting screws stay unchanged. The gap is illustrative, not a specified sensing distance.<small>Colored-pencil illustration.</small></figcaption></figure><p><strong class="b16-marker b16-blue">Count events, not how long the input stays true.</strong> A part sensor, completed cycle or pushbutton may provide the event. The PLC must sample the change. A held ON signal is not a stream of counts in the example below. A bouncing signal may produce multiple sampled changes; a pulse shorter than the input/task can see may be missed altogether.</p><p>Four separate values tell the story: <strong>count input, current value, preset and reached state</strong>. Reset is a separate event. A batch operation still needs its own decision about when to proceed, stop the count or reset for another lot.</p></section>
+<section id="terms" class="section-card"><h2>Preset 3: read the counter and its contact separately</h2><p>In this Mitsubishi FX-style paper example, X003 is the count input, X001 requests reset, C0 is the counter, K3 is its preset, and Y003 is a practice lamp request. The C0 instruction changes the value; a later contact with the same identifier reads the reached state. It does not energize actual equipment by itself.</p><p>Starting from zero, three separate OFF-to-ON edges reach 3; letting X003 fall does not clear the count. In this standard FX-style example, reached stays set and the counter holds at the preset until reset. The example deliberately does <strong>not</strong> combine a count edge and reset in one evaluation. Verify simultaneous conditions and retention on your exact CPU rather than assuming the rung order applies to another controller.</p><div class="b16-visual b16-inline-table" role="group" aria-labelledby="b16-count-map"><h3 id="b16-count-map">Read three distinct rungs</h3><div class="b16-diagram"><p>Read the reset rung, count rung with preset three, and reached indicator rung separately.</p><table aria-labelledby="b16-count-map"><thead><tr><th scope="col">Rung</th><th scope="col">Input or state</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">1</th><td>X001 reset</td><td>RST C0 → current 0; done OFF</td></tr><tr><th scope="row">2</th><td>Rising edge on X003</td><td>C0 K3 counts toward preset 3</td></tr><tr><th scope="row">3</th><td>C0 reached contact</td><td>Y003 is an indicator request</td></tr></tbody></table></div></div><h3>Current value, preset and reached state answer different questions</h3><p>The <strong class="b16-marker b16-green">current value</strong> reports what has been counted. The <strong class="b16-marker b16-blue">preset</strong> is the threshold the instruction uses. The <strong class="b16-marker b16-green">reached indication</strong> is a state the rest of the program can test. In the FX example, resetting C0 can clear both the current value and its reached contact; changing a preset is a different operation. Do not infer a physical output from the reached contact alone.</p></section>
+<section id="ladder" class="section-card"><h2>Compare a short trace against the values</h2><p>At sample 2 the signal is still ON but the count remains 1. The next OFF-to-ON edge advances it to 2, then the third advances it to 3 and switches C0 done ON. Turning X003 OFF leaves that state intact. A separate X001 reset brings both the value and done state back to the start. These are <strong class="b16-marker b16-amber">sampled program states</strong>, not electrical terminal waveforms with zero delay.</p><figure class="article-figure b16-visual" aria-labelledby="b16-samples"><img src="/assets/images/en-b16/counter-figure-2-v2.svg" alt="" width="800" height="523" loading="lazy" decoding="async"><figcaption id="b16-samples"><strong>Preset 3: held input does not count twice</strong> An ON input spanning samples 1 and 2 creates one event. The third edge reaches the preset; the separate reset clears it.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>Samples for a preset 3 counter. Rising edges at samples 1, 4 and 6 advance the count; held ON and falling edges do not. Separate reset at 8 clears count and done.</p><table aria-labelledby="b16-samples"><thead><tr><th scope="col">Sample</th><th scope="col">X003 count input</th><th scope="col">C0 current</th><th scope="col">C0 done</th></tr></thead><tbody><tr><th scope="row">0</th><td>OFF</td><td>0</td><td>OFF</td></tr><tr><th scope="row">1</th><td>ON (edge)</td><td>1</td><td>OFF</td></tr><tr><th scope="row">2</th><td>ON (held)</td><td>1</td><td>OFF</td></tr><tr><th scope="row">3</th><td>OFF</td><td>1</td><td>OFF</td></tr><tr><th scope="row">4</th><td>ON (edge)</td><td>2</td><td>OFF</td></tr><tr><th scope="row">5</th><td>OFF</td><td>2</td><td>OFF</td></tr><tr><th scope="row">6</th><td>ON (edge)</td><td>3</td><td>ON</td></tr><tr><th scope="row">7</th><td>OFF</td><td>3</td><td>ON</td></tr><tr><th scope="row">8</th><td>OFF; X001 reset</td><td>0</td><td>OFF</td></tr></tbody></table></div></figure><h3>Read a long detection as one event</h3><p>Imagine three separated parts passing a stationary sensor. The second part is longer and keeps the signal on across two samples. The count still advances once for that part in the diagram. If the gap before the third part is never seen as OFF, the third part may not produce another recognized transition. This is a different symptom from contact bounce, which can produce extra transitions.</p></section>
+<section id="uses" class="section-card"><h2>A Rockwell Logix CTU is similar, not identical</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> If the third part is detected, can I assume all counters stop counting at three?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> No. The FX example stays at its preset; a Rockwell Logix CTU can continue. Check the instruction for the actual CPU.</span></p></div><p>Rockwell’s Logix CTU also increments on a false-to-true rung transition. In its documented counter structure, <code>.PRE</code> is the preset, <code>.ACC</code> is the accumulator, and <code>.DN</code> indicates the preset has been met. A Logix CTU can continue counting past the preset, unlike the capped FX example above. Read its reset behavior and startup handling in the controller manual rather than translating <code>C0 K3</code> literally.</p></section>
+<section id="checkpoints" class="section-card"><h2>When counts are missing or doubled</h2><p>Reconstruct one recorded cycle. Check sensor position and signal, the sampled input, the counter’s triggering condition, the preset and the actual reset history. If visible edges are correct but the count is wrong, look for a second execution path or a reset around the event. If the count is right but the operation is not, compare the done state with the separate output conditions and device feedback.</p><p>Check the required pulse width and event rate against the actual input filter and execution context. For faster signals, a dedicated counter or other supported input technique may be needed; look up the documented channel, frequency and signal conditions. Do not assume that more one-shots recover an input transition the PLC never sampled.</p><h3>Choose what resets the batch</h3><p>A manual Reset, a completed batch and a rejected operation are three possible events, not interchangeable defaults. Decide whether an unfinished count should be preserved, and whether new events are accepted while the batch is complete. If Reset and a new event can coincide, check execution order in the specific controller and give the intended behavior an explicit test case. A narrow or rapid input may require the supported high-speed input and counter function rather than the cyclic example shown here.</p></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> A pulse missed at the input cannot be recovered by adding another one-shot.</p><p><strong class="b16-marker b16-blue">Count, reach, reset are different operations.</strong> Decide what happens after reaching the target, confirm whether power-cycle retention is required, and use a simulation or training lamp for the classroom example.</p></section>
+<section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Does the input have to switch OFF before it can count again?</h3><p>For the rising-edge example, yes. A held true condition does not create another false-to-true transition; input response and sampling still matter.</p><h3>Does the reached indication mean every controller stops incrementing?</h3><p>No. Read the instruction manual and design the batch logic explicitly. The Mitsubishi FX teaching example and Rockwell Logix CTU must not be treated as identical.</p></section>
+<section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d26101/jy997d26101b.pdf#page=82">Mitsubishi Electric · FX3U Discovering Control, §4.3.4</a><p>Shows the rising-edge count, preset, maintained completion and reset in a general 16-bit FX counter. The manual’s preset is 10; the article uses 3.</p></li><li><a href="https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/instruction-set/timer-and-counter-instructions/count-up--ctu-.html">Rockwell Automation · Studio 5000 Count Up (CTU)</a><p>Contrasts the Logix false-to-true input, .PRE/.ACC and .DN, including counting beyond preset.</p></li><li><a href="https://fa-faq.mitsubishielectric.com/faq/show/24787">Mitsubishi Electric · Built-in high-speed counter check</a><p>Points to the manufacturer-specific start/reset conditions for built-in high-speed counters.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/relay-basic.html"><h3>Relay Basics</h3><p>Review relay contacts and coil behavior before reading PLC control circuits.</p></a>
+<a class="related-card" href="/en/articles/a-contact-b-contact-basic.html"><h3>A Contact and B Contact Basics</h3><p>Learn normally open and normally closed contacts, a key idea for ladder logic.</p></a>
+<a class="related-card" href="/en/articles/start-stop-circuit-basic.html"><h3>Start-Stop Circuit Basics</h3><p>Understand a common control circuit pattern used with buttons and relays.</p></a>
+<a class="related-card" href="/en/articles/self-hold-circuit.html"><h3>Self-Hold Circuit Basics</h3><p>Learn how a circuit keeps an output ON after the start input is released.</p></a></div></section>
+</article>
 
         <aside class="side-rail" aria-label="Article sidebar">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">What is a counter circuit?</a></li>
-              <li><a href="#terms">Basic counter terms</a></li>
-              <li><a href="#ladder">Simple ladder idea</a></li>
-              <li><a href="#uses">Where counters are used</a></li>
-              <li><a href="#mistakes">Common mistakes</a></li>
-              <li><a href="#checkpoints">Field check points</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ul>
-          </section>
-
-          <section class="side-card">
+<section class="side-card">
             <h3>Key takeaway</h3>
-            <p>
-              A counter circuit counts clean input pulses, compares the current count with a preset value, and uses reset logic to prepare for the next operation.
-            </p>
+            <p>Compare the sampled edge, accumulated value, preset, done state and reset; do not infer a physical output from done alone.</p>
           </section>
-
-          <section class="side-card support-card">
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">
               If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.
@@ -927,7 +732,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>

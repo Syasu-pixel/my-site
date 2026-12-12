@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Upper and Lower Limit Circuit Basics: Stop Overtravel with Limit Switches | Denki Control Lab</title>
-  <meta name="description" content="Learn the basics of upper and lower limit circuits. This beginner-friendly guide explains how upper and lower limit switches stop overtravel, how they relate to up/down or forward/reverse movement, ladder logic ideas, and field checks.">
+  <title>Upper and Lower Limit Switches: Direction, Interlocks, and Recovery | Denki Control Lab</title>
+  <meta name="description" content="An upper or lower limit normally blocks further movement into that limit. That does not authorize reverse movement, restart or a bypass. Separate position, requested direction and the independent permissions.">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/upper-lower-limit-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/upper-lower-limit-circuit-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/upper-lower-limit-circuit-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/upper-lower-limit-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Upper and Lower Limit Circuit Basics: Stop Overtravel with Limit Switches">
-  <meta property="og:description" content="Understand how upper and lower limit switches stop a moving mechanism before it goes too far.">
+  <meta property="og:title" content="Upper and Lower Limit Switches: Direction, Interlocks, and Recovery">
+  <meta property="og:description" content="An upper or lower limit normally blocks further movement into that limit. That does not authorize reverse movement, restart or a bypass. Separate position, requested direction and the independent permissions.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/upper-lower-limit-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b16/upper-lower-limit-ogp-v3.png">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Upper and Lower Limit Circuit Basics">
-  <meta name="twitter:description" content="Learn how upper and lower limit switches prevent overtravel in basic control circuits.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-ogp.png">
+  <meta name="twitter:title" content="Upper and Lower Limit Switches: Direction, Interlocks, and Recovery">
+  <meta name="twitter:description" content="An upper or lower limit normally blocks further movement into that limit. That does not authorize reverse movement, restart or a bypass. Separate position, requested direction and the independent permissions.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b16/upper-lower-limit-ogp-v3.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -259,6 +259,127 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<style data-b16-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero::before,.article-hero::after{display:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:1;max-width:56%!important}
+.article-hero::after{display:block;position:absolute;inset:0 0 0 auto;height:100%;width:44%;max-width:none;object-fit:contain;object-position:center;background:#bbd0df;z-index:0;border-radius:0}
+
+.main-column .section-card > p,.main-column .section-card > ul,.main-column .section-card > ol{max-width:none;max-inline-size:none;overflow-wrap:anywhere}
+.main-column .section-card strong{color:#19466e}
+.main-column .b16-diagram{background:#d8e5ed;color:#142c45;border:1px solid #7596aa;border-radius:14px;padding:clamp(9px,2vw,22px);margin:1rem 0;max-inline-size:100%;min-inline-size:0}
+.main-column .b16-diagram figcaption{background:none;color:#142c45;text-align:left;font-weight:760;font-size:clamp(1rem,2.4vw,1.25rem);margin:0;padding:0}
+.main-column .b16-diagram figcaption span{display:block;font-size:.76rem;font-weight:780;letter-spacing:.06em;color:#35566c;margin:0 0 .35em}
+.main-column .b16-diagram p{font-size:.88rem;line-height:1.5;margin:.5em 0 .75em;color:#274459;text-align:left}
+.main-column .b16-diagram table{border-collapse:collapse;width:100%;max-width:100%;min-width:0!important;table-layout:fixed;background:#e9eff2}
+.main-column .b16-diagram th,.main-column .b16-diagram td{font-size:clamp(.74rem,1.75vw,.96rem);overflow-wrap:anywhere;white-space:normal!important;text-align:left;border:1px solid #a8bfcd;padding:clamp(5px,1.45vw,13px);color:#142c45}
+.main-column .b16-diagram thead th{background:#294d67;color:#f0f6f9}
+.main-column .b16-diagram tbody th{font-weight:760}
+.main-column .b16-diagram tbody tr:nth-child(even){background:#dfebf0}
+html[data-dc-theme=dark] .main-column .section-card strong{color:#acdfff}
+html[data-dc-theme=dark] .main-column .b16-diagram{background:#263e53;border-color:#7195aa}
+html[data-dc-theme=dark] .main-column .b16-diagram figcaption,html[data-dc-theme=dark] .main-column .b16-diagram figcaption span,html[data-dc-theme=dark] .main-column .b16-diagram p{color:#e5f0f7}
+html[data-dc-theme=dark] .main-column .b16-diagram table,html[data-dc-theme=dark] .main-column .b16-diagram tbody tr:nth-child(even){background:#1d354c}
+html[data-dc-theme=dark] .main-column .b16-diagram th,html[data-dc-theme=dark] .main-column .b16-diagram td{color:#e6f1f6;border-color:#56788e}
+html[data-dc-theme=dark] .main-column .b16-diagram thead th{background:#3b647b}
+.b16-author{border-left:3px solid #7294ad;padding-left:12px}
+@media(max-width:900px){
+ main.container{max-width:calc(100% - 20px)!important;min-width:0}
+ main .breadcrumb,main .section-card,main .section-card *{overflow-wrap:anywhere}
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::after{display:block;position:relative;inset:auto;width:100%;height:auto;max-width:100%;object-fit:contain;flex:none}
+}
+
+.article-hero::after{width:100%;object-fit:contain;object-position:right center;background:#e9f1f9}
+.article-hero .article-hero-copy{max-width:52%!important}
+.article-hero::before{display:block!important;content:"";inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#f6f9fdfa 0%,#f6f9fdf5 31%,#f6f9fdb8 43%,transparent 62%);pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)}
+.article-hero .article-hero-copy{z-index:2}
+.main-column .b16-visual{margin:1.25rem 0;max-width:100%;min-width:0}
+.main-column .b16-visual img{display:block;width:100%;height:auto;max-width:100%;border-radius:10px}
+.main-column .b16-visual figcaption{display:block;text-align:left;color:inherit;background:none;padding:.65rem 0;line-height:1.55;white-space:normal}
+.main-column .b16-visual summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.main-column .b16-visual details{margin-top:.15rem}
+.main-column .b16-visual small{display:block;font-size:.84rem;margin:.2rem 0 0}
+.main-column .section-card > :is(p,ul,ol,h3),.main-column .b16-author{width:auto;max-width:none;max-inline-size:none;text-wrap:wrap}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero::before{display:none!important}
+ .article-hero .article-hero-copy{max-width:none!important;gap:10px!important}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+ .article-hero .hero-lead{font-size:1rem!important;line-height:1.5!important;margin:0!important}
+ .article-hero .hero-points{margin:0!important}
+ .article-hero .hero-label{margin-bottom:0}
+ .article-hero .hero-actions{margin:5px 0 0!important}
+ .article-hero::after{object-fit:contain;object-position:center;background:#eaf2fb}
+}
+
+
+.article-hero::after{background:#f2f9ff}
+html[data-dc-theme="light"] .article-hero::before{background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important}
+.main-column .section-card h2{padding-inline-start:.65em;border-inline-start:4px solid #477faf}
+.main-column .b16-key,.main-column .b16-caution{padding:.8em 1em;border-radius:9px;border-inline-start:4px solid;line-height:1.6;margin:1rem 0!important;color:#163d62;background:#e9f4fe;border-color:#3f86be}
+.main-column .b16-caution{color:#593314;background:#fff3dc;border-color:#c9872b}
+.main-column .b16-key strong,.main-column .b16-caution strong{color:inherit}
+.main-column .b16-exchange{padding:.8rem;margin:1.1rem 0;border:1px solid #9db9d2;background:#edf5fc;border-radius:10px}
+.main-column .b16-exchange p{display:grid;grid-template-columns:38px minmax(0,1fr);gap:.55rem;align-items:start;margin:.2rem 0!important;font-size:.94rem;max-width:none;color:inherit}
+.main-column .b16-exchange img{width:38px;height:38px;object-fit:cover;border-radius:50%}
+.main-column .b16-exchange p+p{margin-top:.65rem!important;padding-top:.5rem;border-top:1px solid #a8bfd4}
+.main-column .b16-visual .b16-diagram{font-size:inherit}
+.main-column .b16-visual .b16-diagram table th,.main-column .b16-visual .b16-diagram table td{vertical-align:top}
+.main-column .b16-visual button:focus-visible{outline:3px solid #4079a8;outline-offset:3px}
+html[data-dc-theme="dark"] .main-column .b16-key{background:#183852;color:#d7edff;border-color:#63b6ed}
+html[data-dc-theme="dark"] .main-column .b16-caution{background:#463620;color:#ffedc7;border-color:#e6a64d}
+html[data-dc-theme="dark"] .main-column .b16-exchange{background:#21384e;color:#e3eff7;border-color:#7196b6}
+@media(max-width:500px){.main-column .b16-exchange p{grid-template-columns:32px minmax(0,1fr)}.main-column .b16-exchange img{width:32px;height:32px}}
+
+
+.main-column .b16-action img{border:1px solid #a8bdc9;border-radius:.65rem}
+.main-column .sketch-labels{margin:.35rem 0 .65rem!important;padding:0!important;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;counter-reset:sketch;max-width:none}
+.main-column .sketch-labels li{display:block;counter-increment:sketch;margin:0!important;min-width:0;padding:.45rem .3rem;text-align:center;background:#e9f4fc;border:1px solid #a8c5de;border-radius:.35rem;font-size:.85rem;line-height:1.35;font-weight:700;color:#164263;overflow-wrap:anywhere}
+.main-column .sketch-labels li::before{content:counter(sketch) " · ";color:inherit}
+html[data-dc-theme="dark"] .main-column .sketch-labels li{background:#1e3b50;border-color:#6288a5;color:#d9effe}
+@media(max-width:420px){.main-column .sketch-labels li{font-size:.73rem}}
+
+
+@media(min-width:1101px){
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .side-rail>.dc-toc-button{
+  position:static!important;inset:auto!important;justify-self:end;align-self:start;width:max-content;max-width:100%;min-height:44px;margin:0;
+ }
+ html.dc-toc-above-right-rail:not(.dc-toc-compact) .page-layout > .side-rail{
+  position:sticky!important;top:var(--dc-article-rail-top,100px)!important;align-self:start;display:grid;gap:14px;min-width:0;
+ }
+}
+@media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)!important}.page-layout>.side-rail{position:static!important}}
+.main-column .b16-exchange>.b16-voice-senior{grid-template-columns:42px minmax(0,1fr);margin-inline-end:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior{grid-template-columns:minmax(0,1fr) 42px;margin-inline-start:clamp(0px,4vw,50px)!important}
+.main-column .b16-exchange>.b16-voice-junior>img{grid-column:2;grid-row:1;justify-self:end}
+.main-column .b16-exchange>.b16-voice-junior>span{grid-column:1;grid-row:1}
+.main-column .b16-exchange :is(.b16-voice-junior,.b16-voice-senior)>span{border-radius:10px;padding:.5rem .65rem}
+.main-column .b16-exchange>.b16-voice-senior>span{background:#dceefc;border-inline-start:3px solid #377db0}
+.main-column .b16-exchange>.b16-voice-junior>span{background:#fff2d9;border-inline-end:3px solid #ab762f}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior>span{background:#173951;border-color:#6cb5e8}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior>span{background:#4b3826;border-color:#e6ae65}
+.main-column .b16-exchange>.b16-voice-senior strong{color:#124976}
+.main-column .b16-exchange>.b16-voice-junior strong{color:#754511}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-senior strong{color:#a3dbff}
+html[data-dc-theme="dark"] .main-column .b16-exchange>.b16-voice-junior strong{color:#ffd199}
+.main-column .section-card strong.b16-marker{padding:0 .16em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.main-column .section-card strong.b16-blue{background:#dceffe;color:#143d61!important}
+.main-column .section-card strong.b16-green{background:#dff4e9;color:#174f3b!important}
+.main-column .section-card strong.b16-amber{background:#fff0d4;color:#653b14!important}
+.main-column .section-card strong.b16-red{background:#fbe3e4;color:#761f31!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-blue{background:#214963;color:#c5e9ff!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-green{background:#205140;color:#cef4e1!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-amber{background:#614422;color:#ffecbe!important}
+html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:#5d3340;color:#ffdae2!important}
+
+
+.article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b16/upper-lower-limit-hero-v2.webp") right center / contain no-repeat!important}
+@media(max-width:900px){.article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b16/upper-lower-limit-hero-v2.webp") center center / contain no-repeat!important;flex:none}}
+</style>
 </head>
 
 <body>
@@ -312,25 +433,19 @@
   <main>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../index.html">Home</a>
+        <a href="https://denkicontrol.com/en/index.html">Home</a>
         <span aria-hidden="true">›</span>
-        <a href="../categories/circuit-basics.html">Circuit Basics</a>
+        <a href="https://denkicontrol.com/en/categories/circuit-basics.html">Circuit Basics</a>
         <span aria-hidden="true">›</span>
-        <span>Upper and Lower Limit Circuit Basics</span>
+        <span>Upper and Lower Limit Switches: Direction, Interlocks, and Recovery</span>
       </nav>
 
       <section class="article-hero">
         <div class="article-hero-copy">
           <span class="hero-label">Circuit Basics</span>
-          <h1>Upper and Lower Limit Circuit Basics: Stop Overtravel with Limit Switches</h1>
-          <p class="hero-lead">
-            Upper and lower limit circuits stop a moving mechanism before it goes too far. This guide explains the basic role of limit switches, movement direction, ladder logic, and field checks.
-          </p>
-          <ul class="hero-points">
-            <li>Understand how upper and lower limit switches stop overtravel.</li>
-            <li>Connect limit switches with up/down or forward/reverse movement.</li>
-            <li>Check sensors, wiring, PLC inputs, and output conditions calmly.</li>
-          </ul>
+          <h1>Upper and Lower Limit Switches: Direction, Interlocks, and Recovery</h1>
+          <p class="hero-lead">An upper or lower limit normally blocks further movement into that limit. That does not authorize reverse movement, restart or a bypass. Separate position, requested direction and the independent permissions.</p>
+          <ul class="hero-points"><li>Check actual position, raw input, interpreted limit, requested direction and permission in that order.</li></ul>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#overview">Start with the overview</a>
             <a class="btn btn-secondary" href="#checks">Jump to field checks</a>
@@ -341,304 +456,41 @@
       <section class="top-summary" aria-label="Article summary">
         <div class="summary-card summary-card--fit">
           <h2>Good for</h2>
-          <ul>
-            <li>Beginners learning how limit switches are used in motion circuits.</li>
-            <li>People who want to understand upper and lower stop conditions.</li>
-            <li>Field workers checking LS input, movement direction, and overtravel prevention.</li>
-          </ul>
+          <ul><li>Readers learning the sequence from input to ordinary control logic and feedback.</li></ul>
         </div>
         <div class="summary-card summary-card--notyet">
           <h2>Not the first topic if</h2>
-          <ul>
-            <li>You have not learned basic input and output circuits yet.</li>
-            <li>The equipment uses safety-rated limit switches or safety controllers.</li>
-            <li>You need manufacturer-specific servo, inverter, or motion control details.</li>
-          </ul>
+          <ul><li>Not a wiring, commissioning or safety-function design procedure.</li></ul>
         </div>
         <div class="summary-card summary-card--conclusion">
           <h2>Main conclusion</h2>
-          <ul>
-            <li>The upper limit stops further upward or forward movement.</li>
-            <li>The lower limit stops further downward or reverse movement.</li>
-            <li>Limit input, direction command, and interlock logic must be checked together.</li>
-          </ul>
+          <ul><li>Check actual position, raw input, interpreted limit, requested direction and permission in that order.</li></ul>
         </div>
       </section>
 
       <section class="mini-toc-card" aria-label="Table of contents">
         <h2>Quick navigation</h2>
-        <div class="mini-toc">
-          <a href="#overview">Overview</a>
-          <a href="#limit-flow">Limit switch flow</a>
-          <a href="#ladder">Ladder logic</a>
-          <a href="#interlock">Interlock view</a>
-          <a href="#checks">Field checks</a>
-          <a href="#summary">Summary</a>
-        </div>
+        <div class="mini-toc"><a href="#overview">Position, direction and request are three checks</a><a href="#limit-flow">What does the opposite direction mean?</a><a href="#ladder">Follow the paper example: two direction indicators</a><a href="#interlock">A normal limit is not proof of safe access</a><a href="#checks">How to isolate a field symptom from records</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
       </section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="overview">
-            <h2>What is an upper and lower limit circuit?</h2>
-            <p class="section-intro-line">It is a basic protection circuit that prevents a moving part from going beyond its allowed range.</p>
-            <p>
-              An upper and lower limit circuit uses limit switches to stop movement at the end positions. In vertical movement, the upper limit stops upward movement and the lower limit stops downward movement.
-            </p>
-            <p>
-              The same idea is also used for forward and reverse movement. One limit switch blocks further movement in one direction, while allowing movement back in the opposite direction.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-overview.png" alt="Overview of upper and lower limit switches stopping overtravel">
-              </div>
-              <figcaption>
-                Limit switches define the allowed travel range and stop the mechanism before it goes too far.
-              </figcaption>
-            </figure>
-
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>Think of the upper and lower limits as the end points of safe travel. They do not just detect position; they are also used to prevent movement in the wrong direction.</p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>So if the upper limit is already ON, I should not allow the machine to move farther upward, but moving downward may still be allowed.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="note-box">
-              <h3>Limit switches are not always safety devices</h3>
-              <p>Some limit switches are used for normal control, while safety-related stopping may require safety-rated devices and circuits. Always follow the actual machine documentation and site rules.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="limit-flow">
-            <h2>Limit switch flow</h2>
-            <p class="section-intro-line">Each limit switch usually blocks movement farther into that limit, while allowing movement away from it.</p>
-            <p>
-              When the moving part reaches the upper limit, the upper direction should stop. The reverse direction may still be allowed so the mechanism can move away from the limit.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-limit-switch-flow.png" alt="Limit switch flow showing upper limit blocks upward movement and lower limit blocks downward movement">
-              </div>
-              <figcaption>
-                The important point is direction. A limit usually blocks movement farther into the end position, not every movement.
-              </figcaption>
-            </figure>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Position condition</th>
-                    <th>Movement to stop</th>
-                    <th>Movement often allowed</th>
-                    <th>Field image</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Upper limit reached</td>
-                    <td>Upward or forward movement</td>
-                    <td>Downward or reverse movement</td>
-                    <td>Move away from the upper end position.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Lower limit reached</td>
-                    <td>Downward or reverse movement</td>
-                    <td>Upward or forward movement</td>
-                    <td>Move away from the lower end position.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="key-highlight">
-              <h3>Beginner takeaway</h3>
-              <p>Do not read a limit switch as simply “stop everything.” Read it together with the direction command.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="ladder">
-            <h2>Basic ladder logic idea</h2>
-            <p class="section-intro-line">A limit switch is often placed as a condition that prevents output in one movement direction.</p>
-            <p>
-              In ladder logic, an upper limit condition may be inserted into the rung for the upward output. If the upper limit is active, the upward output is blocked.
-            </p>
-            <p>
-              The lower limit condition is used in the opposite direction. If the lower limit is active, the downward output is blocked.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-ladder-logic.png" alt="Basic ladder logic idea for upper and lower limit circuits">
-              </div>
-              <figcaption>
-                The direction command, limit switch input, and output coil are read together in the ladder.
-              </figcaption>
-            </figure>
-
-            <div class="note-box">
-              <h3>Contact type depends on the design</h3>
-              <p>Some circuits use normally closed limit switch contacts for fail-safe behavior, while others use PLC input logic and internal conditions. Do not assume the contact type only from the name. Check the drawing and PLC monitor.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="interlock">
-            <h2>Relationship with interlocks</h2>
-            <p class="section-intro-line">Upper and lower limits are often part of the interlock conditions for movement outputs.</p>
-            <p>
-              An interlock prevents an unsafe or conflicting operation. In a movement circuit, the limit switch can be one of the conditions that prevents a direction output.
-            </p>
-            <p>
-              For example, an upward command may require “not at upper limit” and “no stop condition” before the output turns ON.
-            </p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Basic role</th>
-                    <th>How to read it</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Direction command</td>
-                    <td>Requests upward, downward, forward, or reverse movement.</td>
-                    <td>Check whether the operator, PLC step, or auto sequence is requesting movement.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Limit switch</td>
-                    <td>Detects that an end position has been reached.</td>
-                    <td>Check whether that end position should block the requested direction.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Interlock</td>
-                    <td>Combines permission and stop conditions.</td>
-                    <td>Check all blocking conditions, not only the limit switch.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="field-highlight">
-              <h3>Read from the output backward</h3>
-              <p>When an output does not turn ON, trace backward from the output coil and check which condition is blocking it.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="checks">
-            <h2>Field checks when the machine does not move</h2>
-            <p class="section-intro-line">Check the command, limit switch input, interlock conditions, output, wiring, and device side in order.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/upper-lower-limit-circuit-basic-en/upper-lower-limit-circuit-basic-field-checks.png" alt="Field checks for upper and lower limit circuits including command limit switch input output and device side">
-              </div>
-              <figcaption>
-                A limit circuit problem may be caused by the actual end position, a stuck switch, wiring, input logic, or another interlock.
-              </figcaption>
-            </figure>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>1. Movement command</h3>
-                <p>Confirm whether the PLC or operator is actually requesting upward, downward, forward, or reverse movement.</p>
-              </div>
-              <div class="check-item">
-                <h3>2. Limit switch input</h3>
-                <p>Check the PLC input monitor for the upper and lower limit switches.</p>
-              </div>
-              <div class="check-item">
-                <h3>3. Physical switch state</h3>
-                <p>Check whether the switch is actually pressed, stuck, misaligned, or damaged.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>4. Interlock logic</h3>
-                <p>Check other stop, alarm, mode, permission, and safety-related conditions.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>5. Output and wiring</h3>
-                <p>Confirm the output coil, output terminal, relay, valve, motor starter, and common wiring.</p>
-              </div>
-              <div class="check-item">
-                <h3>6. Mechanical side</h3>
-                <p>Check whether the mechanism is jammed, overloaded, or already at the end of travel.</p>
-              </div>
-            </div>
-
-            <div class="danger-box">
-              <h3>Do not bypass a limit switch casually</h3>
-              <p>A limit switch may be preventing overtravel or damage. Bypassing it without understanding the machine condition can cause collision, equipment damage, or a hazardous situation.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="summary">
-            <h2>Summary</h2>
-            <p>
-              An upper and lower limit circuit prevents a moving part from going beyond its allowed range. The upper limit blocks movement farther upward or forward, and the lower limit blocks movement farther downward or reverse.
-            </p>
-            <p>
-              In the field, read the limit switch together with the movement direction. The same limit input may block one direction while allowing the opposite direction so the machine can move away from the limit.
-            </p>
-
-            <div class="key-highlight">
-              <h3>Final takeaway</h3>
-              <p>Limit circuits are not just input checks. They are direction-based stop conditions. Always read command, limit input, interlock, output, and mechanical position as one set.</p>
-            </div>
-          </section>
-
-          <section class="section-card" aria-labelledby="related-title">
-            <h2 id="related-title">Related articles</h2>
-            <p class="section-intro-line">Read these next to connect limit circuits with basic ladder logic and movement control.</p>
-            <div class="related-grid">
-              <a class="related-card" href="start-stop-circuit-basic.html">
-                <h3>Start/Stop Circuit Basics</h3>
-                <p>Learn the basic start and stop circuit pattern used before more advanced ladder logic.</p>
-              </a>
-              <a class="related-card" href="while-pressed-circuit-basic.html">
-                <h3>Press-and-Hold Circuit Basics</h3>
-                <p>Understand the simple circuit where the output is ON only while the button is pressed.</p>
-              </a>
-              <a class="related-card" href="plc-basic.html">
-                <h3>PLC Basics</h3>
-                <p>Review how PLCs read inputs, execute logic, and drive outputs in control systems.</p>
-              </a>
-            </div>
-          </section>
-        </article>
+<p class="b16-author">By <a href="https://denkicontrol.com/en/profile/">the Denki Control Lab operator</a></p>
+<section id="overview" class="section-card"><h2>Position, direction and request are three checks</h2><p class="b16-key"><strong>Key point:</strong> Read position, requested direction and feedback independently.</p><figure class="article-figure b16-visual b16-action" aria-labelledby="upper-lower-limit-seen-action"><img src="/assets/images/en-b16/upper-lower-limit-sketch-v4.webp" alt="1. Below the upper limit. 2. At the upper limit. 3. A separate Down request." width="1420" height="799" decoding="async" loading="lazy"><ol class="sketch-labels" aria-label="Stages left to right"><li>Below the upper limit</li><li>At the upper limit</li><li>A separate Down request</li></ol><figcaption id="upper-lower-limit-seen-action"><strong>Which way is blocked?</strong> Reaching the upper limit blocks further Up. The carriage does not move down by itself; Down is evaluated separately.<small>Colored-pencil illustration.</small></figcaption></figure><p><strong class="b16-marker b16-red">At the upper limit, the direction farther up is blocked in this example.</strong> At the lower limit the corresponding direction is down. A horizontal slide may call these forward and reverse. Do not guess which way a particular mechanism travels from a label such as FLS, RLS, positive or reverse. The Mitsubishi iQ-R reference describes signals against the increasing or decreasing positioning address; confirm the actual drawing, axis and coordinate setup.</p><p>First identify physical position. Then find the raw switch input and the program’s interpreted bit. A physical NC contact can make an input go false when actuated; the program may invert that to create <code>AtUpper = true</code>. These are not contradictory readings of the same layer.</p><h3>Start with the interpreted position, not NO or NC</h3><p>Take a vertical carriage. If Upper is active, the ordinary logic rejects a fresh Up request. A fresh Down request is still evaluated against other permissions. An upper switch showing an open field contact might map to either value at a PLC address depending on wiring and interpretation. <strong class="b16-marker b16-blue">Use the drawing and I/O map to establish which state means at limit</strong> before following a branch.</p></section>
+<section id="limit-flow" class="section-card"><h2>What does the opposite direction mean?</h2><p>A single upper limit does not itself ask for downward movement. It removes the farther-up condition, and an independent, new downward request would still have to be evaluated alongside every relevant permission. A live limit alarm, a drive trip or a machine’s recovery procedure may inhibit both directions. <strong class="b16-marker b16-red">Do not move the machine to test this explanation.</strong></p><div class="b16-visual b16-inline-table" role="group" aria-labelledby="b16-directions"><h3 id="b16-directions">A travel limit acts on a direction</h3><div class="b16-diagram"><p>Direction table: upper blocks further up, lower blocks further down, and contradictory both active blocks both in the classroom logic. Opposite motion is not automatically enabled.</p><table aria-labelledby="b16-directions"><thead><tr><th scope="col">Position indicated</th><th scope="col">Upward request</th><th scope="col">Downward request</th></tr></thead><tbody><tr><th scope="row">Neither limit</th><td>Can be evaluated</td><td>Can be evaluated</td></tr><tr><th scope="row">Upper only</th><td>Blocked</td><td>Evaluate other permissions</td></tr><tr><th scope="row">Lower only</th><td>Evaluate other permissions</td><td>Blocked</td></tr><tr><th scope="row">Both active</th><td>Blocked in classroom logic</td><td>Blocked in classroom logic</td></tr></tbody></table></div></div></section>
+<section id="ladder" class="section-card"><h2>Follow the paper example: two direction indicators</h2><p>The exercise uses M0/M1 for interpreted upper/lower detections, M2/M3 for one-evaluation simulated up/down requests, M4 for training permission and M7 for both limits detected. The first logic step computes M7. The other two logic steps compare direction request, direction conflict, its own end condition and common permission. Outputs Y0/Y1 refer to practice lamps only. Starting states are OFF; the example does not hold previous requests.</p><p>Example: with Upper active and a simulated Up request, Y0 is OFF. A later exclusive Down test can light Y1 only if Lower is clear, M4 is true and M7 is OFF. With simultaneous Up and Down requests neither lamp should light. Two limit detections at once should lead you to review the recorded input mapping and condition rather than assuming a free travel direction.</p><figure class="article-figure b16-visual" aria-labelledby="b16-direction-logic"><img src="/assets/images/en-b16/upper-lower-limit-figure-2-v2.svg" alt="" width="800" height="515" loading="lazy" decoding="async"><figcaption id="b16-direction-logic"><strong>Requests and limits stay separate</strong> The practice lamp needs a single request, common permission and the relevant limit clear. Conflicting states inhibit both.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>Logic map for mutually exclusive simulated requests, separate upper and lower inputs, shared permission and a both-active inhibit; only lamps are represented.</p><table aria-labelledby="b16-direction-logic"><thead><tr><th scope="col">State</th><th scope="col">Logical interpretation</th><th scope="col">Bench indication</th></tr></thead><tbody><tr><th scope="row">M0 and M1</th><td>Both limits active → M7</td><td>Both lamps inhibited</td></tr><tr><th scope="row">M2 without M3</th><td>New Up test request</td><td>Y0 only with M4 and not M0</td></tr><tr><th scope="row">M3 without M2</th><td>New Down test request</td><td>Y1 only with M4 and not M1</td></tr><tr><th scope="row">M2 and M3</th><td>Requests conflict</td><td>Neither lamp enabled</td></tr></tbody></table></div></figure><h3>Keep limit checks and mutual exclusion separate</h3><p>The upper limit can block Up while the lower limit is healthy; that does not determine what to do when the operator requests Up and Down together. The paper example refuses both directions for simultaneous requests and also rejects contradictory limit states. Actual machines may have different documented handling; neither policy is a substitute for the independent safety functions required by the design.</p></section>
+<section id="interlock" class="section-card"><h2>A normal limit is not proof of safe access</h2><p>A software travel boundary, ordinary limit input, mutually exclusive direction logic and a safety-rated limit function serve different purposes. A direct-opening switch may be specified for a safety application, but an individual device’s rating does not validate the entire function. <strong class="b16-marker b16-amber">A disabled output or stopped indication does not prove the hazard is gone or energy is isolated.</strong></p></section>
+<section id="checks" class="section-card"><h2>How to isolate a field symptom from records</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> The upper input is active. Does that tell me the carriage is safe to approach?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> No. A position indication is not an isolation check. Use the approved equipment procedure.</span></p></div><p>Compare the sequence of commanded direction, raw I/O, interpreted limit, common or drive permissions, output request and actual feedback. Check that all timestamps refer to the same attempt. A clearly active limit with no request is a different situation from a request accepted by the PLC but blocked by the drive. Compare wiring drawings and device manuals before assigning a failed switch.</p><p>Do not force bits, defeat a limit or attempt reverse motion to find out what happens. Inspection close to moving parts follows the equipment isolation and site procedures and is performed by authorized personnel.</p><h3>Read a fault back through four recorded states</h3><p>Use the direction request, interpreted limit, command acceptance and motion feedback from the same timestamped interval. A request that never became a command points to permission or mapping. A command that became false while motion feedback persisted calls for the device-specific stopping response, not another command. If the direction feedback disagrees with the design, stop the investigation at the record and have the responsible person review the equipment; do not defeat the limit to create a new trace.</p></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> Never bypass a travel limit to test your theory.</p><p><strong>A limit removes permission in a direction; it does not authorize movement in another.</strong> Read the direction, the sensed state and the downstream permissions and feedback separately.</p></section>
+<section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Does an active upper limit automatically run the machine downward?</h3><p>No. It removes permission for further upward movement in this example. Down requires its own request and all the other permissions.</p><h3>Can an ordinary travel limit show that a machine is safe to enter?</h3><p>No. Position limits, safety functions and verified isolation are separate. Follow the approved machine procedure.</p></section>
+<section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300241/ib0300241r.pdf#page=193">Mitsubishi Electric · MELSEC iQ-R Motion Controller Positioning Control, JOG at the stroke limit</a><p>Documents model-specific FLS and RLS behavior in increasing and decreasing positioning directions.</p></li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/servo/sh030300eng/sh030300engn.pdf#page=144">Mitsubishi Electric · AC Servo System, FLS and RLS signals</a><p>Documents the positive and negative positioning address directions; the equipment drawing establishes the actual travel orientation.</p></li><li><a href="https://www.pilz.com/en-INT/support/law-standards-norms/iso-standards/choosing-guards/emergency-stop">Pilz · Emergency stop as a protective measure</a><p>Distinguishes a machine safety measure from ordinary direction permissions.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/start-stop-circuit-basic.html"><h3>Start/Stop Circuit Basics</h3><p>Learn the basic start and stop circuit pattern used before more advanced ladder logic.</p></a>
+<a class="related-card" href="/en/articles/while-pressed-circuit-basic.html"><h3>Press-and-Hold Circuit Basics</h3><p>Understand the simple circuit where the output is ON only while the button is pressed.</p></a>
+<a class="related-card" href="/en/articles/plc-basic.html"><h3>PLC Basics</h3><p>Review how PLCs read inputs, execute logic, and drive outputs in control systems.</p></a></div></section>
+</article>
 
         <aside class="side-rail" aria-label="Side navigation">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">Overview</a></li>
-              <li><a href="#limit-flow">Limit switch flow</a></li>
-              <li><a href="#ladder">Ladder logic</a></li>
-              <li><a href="#interlock">Interlock view</a></li>
-              <li><a href="#checks">Field checks</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ul>
-          </section>
-
-          <section class="side-card support-card">
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">
               If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.
@@ -648,7 +500,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>

@@ -73,6 +73,34 @@ for(const width of [390,1440]) test(`phase stabilization ${width}px keeps page-l
  }),/normal flow did not move by exact dy/,'nontracking sticky must be rejected by the translation proof');
  await page.close();
 });
+
+// A real native generated arrow no longer forces comparisons to mix raw and
+// normalized captures. Keep all existing disqualifiers and pixel thresholds.
+test('native generated text arrow must prove disjoint paint at both footer phases',async()=>{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ try{
+  const arrow='.flow-card{position:relative;height:140px}.flow-card::after{content:"→";position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900}';
+  async function capture(height,extra='',withArrow=true){
+   await page.setContent(html(height,arrow+extra).replace('<main></main>',withArrow?'<main><div class="flow-card">Explanation</div></main>':'<main></main>'));
+   await page.evaluate(()=>document.fonts.ready);
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   return capturePhaseStableFooter(page);
+  }
+  const withArrow=await capture(8219.8125),without=await capture(6809.5,'',false);
+  assert.equal(withArrow.eligibility.boundedTextPseudos.length,1);
+  assert.equal(withArrow.eligibility.after.boundedTextPseudos.length,1);
+  assert.deepEqual(withArrow.contract,without.contract);
+  assert.equal(pixels(withArrow.bytes,without.bytes),0);
+  for(const extra of ['footer{background:red}','footer{padding-top:34px}','footer p{position:relative;left:4px}']){
+   const changed=await capture(6809.5,extra,false);
+   assert.notDeepEqual(withArrow.contract,changed.contract);
+   assert.ok(pixels(withArrow.bytes,changed.bytes)>0);
+  }
+  for(const extra of ['.flow-card::after{top:8200px}','.flow-card::after{text-shadow:0 8000px 5px red}','.flow-card::after{content:"other unbounded text"}','.flow-card{position:sticky;top:0}','.flow-card::after{transform:scale(100)}','.flow-card::after{font-size:1000px}']){
+   await assert.rejects(capture(8219.8125,extra),/ineligible/,extra);
+  }
+ }finally{await page.close();}
+});
 test.after(()=>browser.close());
 
 // Exercise the real process exit gate, not just helper comparisons. A negative

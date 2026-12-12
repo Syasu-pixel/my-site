@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {checkReviewedNavigationDelta} from './check-reviewed-navigation-delta.mjs';
+import {checkReviewedNavigationDelta,normalizeReviewedHomeShare} from './check-reviewed-navigation-delta.mjs';
 
 // Strictly compare production-style generated additional pages with each pinned side’s versioned builder.
 // This does NOT replace screenshot / browser interaction reviews.
@@ -243,7 +243,16 @@ for(const path of headPaths){
   }
   assert.equal(firstElement(after,'header'),firstElement(before,'header'),'Shared header changed: '+path);
   assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared footer changed: '+path);
-  if(addingColumns&&path==='index.html'){
+  const homeShare=headManifest.homeSharingRelease20261212;
+  if(home&&homeShare&&JSON.stringify(baseManifest.homeSharingRelease20261212)!==JSON.stringify(homeShare)){
+    assert.equal(normalizeReviewedHomeShare(path,afterSource,homeShare),beforeSource,'Home source changed beyond share image URLs: '+path);
+    assert.equal(normalizeReviewedHomeShare(path,after,homeShare),before,'Generated home changed beyond share image URLs: '+path);
+    const {asset,sha256:digest}=homeShare.pages[path];
+    await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Share image URL already exists: '+asset);
+    const image=await readFile(resolve(headRoot,asset));
+    assert.equal(image.subarray(0,3).toString('hex'),'ffd8ff','Share image is not JPEG: '+asset);
+    assert.equal(sha256(image),digest,'Approved share image bytes differ: '+asset);
+  }else if(addingColumns&&path==='index.html'){
     const proof=columnRelease.reviewedTransition[path];
     assert.deepEqual([sha256(beforeSource),sha256(before)],[proof.baseSource,proof.baseGenerated],'Japanese home baseline differs');
     assert.deepEqual([sha256(afterSource),sha256(after)],[proof.headSource,proof.headGenerated],'Japanese home differs from reviewed column placement');

@@ -73,7 +73,7 @@ test('B03 extends exactly five new canonical column routes and preserves previou
  const {B03_COLUMN_COMMENT_PATHS:added,B03_COLUMN_COMMENT_RELEASE:b03Release,ALL_COLUMN_COMMENT_PATHS:all,isColumnCommentRelease}=await import('../assets/article-comments/column-scope.mjs');
  const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
  assert.equal(added.length,5);
- assert.equal(new Set(all).size,16);
+ assert.equal(new Set(all).size,21);
  for(const path of added){
    assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
    assert.equal(isColumnCommentRelease(path,b03Release),true);
@@ -81,4 +81,21 @@ test('B03 extends exactly five new canonical column routes and preserves previou
  }
  for(const path of paths)assert.equal(isColumnCommentRelease(path,release),true);
  assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+added.join('\n')+'\n').digest('hex'),b03Release);
+});
+
+test('B04 adds only the five exact routes under a separate readiness release',async()=>{
+ const {B04_COLUMN_COMMENT_PATHS:added,B04_COLUMN_COMMENT_RELEASE:b04Release,columnCommentReleaseGroups,isColumnCommentRelease}=await import('../assets/article-comments/column-scope.mjs');
+ assert.deepEqual(added,["/columns/why-electric-kettle-stops-boiling.html","/columns/why-infrared-remotes-need-aiming.html","/columns/why-microwave-door-has-mesh.html","/columns/why-refrigerator-sides-are-warm.html","/columns/why-staircase-lights-switch-from-either-end.html"]);
+ assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+added.join('\n')+'\n').digest('hex'),b04Release);
+ assert.deepEqual(columnCommentReleaseGroups.map(g=>g.paths.length),[6,5,5,5]);
+ const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
+ for(const path of added){
+  assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
+  assert.equal(isColumnCommentRelease(path,b04Release),true);
+  for(const g of columnCommentReleaseGroups.slice(0,-1))assert.equal(isColumnCommentRelease(path,g.release),false);
+ }
+ for(const g of columnCommentReleaseGroups.slice(0,-1))for(const path of g.paths){
+  assert.equal(isColumnCommentRelease(path,g.release),true);
+  assert.equal(isColumnCommentRelease(path,b04Release),false);
+ }
 });

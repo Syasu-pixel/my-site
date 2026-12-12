@@ -461,6 +461,14 @@
 | [docs/comic-scripts/plc-replacement-backup-basic-yonkoma-01.md](../comic-scripts/plc-replacement-backup-basic-yonkoma-01.md) — ラダーだけで、元に戻せる？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
 | [docs/comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md](../comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md) — シールド、片端？ 両端？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
 | [docs/comic-scripts/crimping-tools-yonkoma-01.md](../comic-scripts/crimping-tools-yonkoma-01.md) — 同じ2でも、別の工具？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/air-valve-basic-yonkoma-01.md](../comic-scripts/air-valve-basic-yonkoma-01.md) — 5ポートなら、5通り？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/home-return-circuit-basic-yonkoma-01.md](../comic-scripts/home-return-circuit-basic-yonkoma-01.md) — センサーが点灯。原点復帰は完了？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/lan-checker-yonkoma-01.md](../comic-scripts/lan-checker-yonkoma-01.md) — LANチェッカー、ランプが光ればOK？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/nipper-yonkoma-01.md](../comic-scripts/nipper-yonkoma-01.md) — 銅線の数字、鉄線にも？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/stripper-yonkoma-01.md](../comic-scripts/stripper-yonkoma-01.md) — 外側と芯線、同じ工具？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/counter-circuit-basic-yonkoma-01.md](../comic-scripts/counter-circuit-basic-yonkoma-01.md) — 押しっぱなしで何回？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/plc-xymd-device-basic-yonkoma-01.md](../comic-scripts/plc-xymd-device-basic-yonkoma-01.md) — Mのリレー、どこにある？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md](../comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md) — きれいに束ねれば、正解？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
 
 ## 実装・設定の参照先
 

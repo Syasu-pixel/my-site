@@ -441,3 +441,12 @@
 - 四コマ追従 — https://denkicontrol.com/articles/plc-replacement-backup-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/plc-replacement-backup-basic-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/shield-grounding-one-end-both-ends.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/crimping-tools.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/crimping-tools-yonkoma-01.md。
+
+- 四コマ追従 — https://denkicontrol.com/articles/air-valve-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/air-valve-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/home-return-circuit-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/home-return-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/lan-checker.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/lan-checker-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/nipper.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/nipper-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/stripper.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/stripper-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/counter-circuit-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/counter-circuit-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/plc-xymd-device-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/plc-xymd-device-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/power-signal-wiring-separation-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md。

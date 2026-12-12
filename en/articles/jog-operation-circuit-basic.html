@@ -553,7 +553,7 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
 
     <section class="mini-toc-card" aria-label="Mini table of contents">
       <h2>Mini table of contents</h2>
-      <div class="mini-toc"><a href="#what-is">What jog or inching means in this example</a><a href="#operation-flow">Separate the signal chain from the mechanical response</a><a href="#no-self-hold">A jog request is not a latch or a one-shot</a><a href="#ladder">Practice with an indicator, not a machine</a><a href="#field-check">When jog does not move, or motion seems to persist</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
+      <div class="mini-toc"><a href="#what-is">What jog or inching means in this example</a><a href="#operation-flow">Separate the signal chain from the mechanical response</a><a href="#no-self-hold">A jog request is not a latch or a one-shot</a><a href="#ladder">Practice with an indicator, not a machine</a><a href="#field-check">When jog does not move, or motion seems to persist</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a><a href="#summary">Summary</a></div>
     </section>
 
     <div class="page-layout">
@@ -564,25 +564,26 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
 <section id="no-self-hold" class="section-card"><h2>A jog request is not a latch or a one-shot</h2><p>A seal-in holds a request after the operator releases a Start control. The ordinary jog request in this example does not use that behavior. A one-shot produces one program event at an edge and does not by itself stay true for the pressed interval. The pulse or state you see in a monitor must be identified before concluding that the drive should move.</p><h3>Three often-confused behaviors</h3><p>A maintained seal-in continues its request after release, whereas the level-dependent jog example does not. A one-shot makes a one-execution event; it is not how long the button remains pressed. Some products also provide an inching mode for a specified movement or a product-specific JOG test mode. <strong class="b16-marker b16-blue">Check the manufacturer’s definition</strong> before equating those names with this example.</p></section>
 <section id="ladder" class="section-card"><h2>Practice with an indicator, not a machine</h2><p>The exercise’s X0 represents the button, M10 is a simulated practice permission and Y0 is only a practice lamp. For the paper relation <strong class="b16-marker b16-green">Y0 = X0 AND M10</strong>, two true conditions light the lamp. Releasing X0 or making M10 false removes it. There is no motor, no drive, no safety channel and no physical wiring shown.</p><p><strong class="b16-marker b16-amber">If the permission returns while X0 remains held, the lamp lights again.</strong> The rung has no restart inhibit. Do not substitute a machine output for the training lamp. A real machine requires documented and validated behavior for power return, selection changes, alarm recovery, guard events and emergency stop recovery.</p><figure class="article-figure b16-visual" aria-labelledby="b16-jog-logic"><img src="/assets/images/en-b16/jog-operation-figure-2-v2.svg" alt="" width="800" height="488" loading="lazy" decoding="async"><figcaption id="b16-jog-logic"><strong>A practice lamp can relight if permission returns</strong> In the paper exercise, Y0 can light again when permission returns with X0 held. There is no restart prevention in this example.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>The paper lamp example follows X0 and M10. If permission returns while the button remains held, the lamp relights. This is not a machine restart design.</p><table aria-labelledby="b16-jog-logic"><thead><tr><th scope="col">X0 jog input</th><th scope="col">M10 bench permission</th><th scope="col">Y0 practice lamp</th></tr></thead><tbody><tr><th scope="row">OFF</th><td>ON</td><td>OFF</td></tr><tr><th scope="row">ON</th><td>ON</td><td>ON</td></tr><tr><th scope="row">ON (held)</th><td>OFF</td><td>OFF</td></tr><tr><th scope="row">ON (still held)</th><td>ON again</td><td>ON again — no restart inhibit</td></tr></tbody></table></div></figure></section>
 <section id="field-check" class="section-card"><h2>When jog does not move, or motion seems to persist</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> The command is off but the feedback still shows movement. Is the button the first thing to blame?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> Not from that alone. Compare the recorded input, command and drive feedback from the same interval.</span></p></div><p>Start with comparable timestamps. Does the input follow the button? Was the correct mode selected at that time? Did each ordinary permission allow the command? Did the command actually go OFF after release, and what does device feedback show? If the request persists, a latched or separate command path may be involved. If the request is OFF but motion continues, review recorded drive or machine status before assuming a logic fault.</p><p>Do not force a request, move the equipment to test a guess or defeat a protective function. Use records and the approved equipment procedure; any hazardous motion, access or energized work requires the responsible qualified personnel and their site controls.</p><h3>When the button was held across a mode change</h3><p>The classroom lamp example has no release-to-rearm memory. If ordinary permission becomes true while the input remains held, it can light again. That limitation is intentionally visible in the diagram; do not convert the example into machine motion logic. For a real machine, use the specified restart policy and record the button, mode, command and feedback in the same trace. If the mechanism moves unexpectedly, stop and have the responsible person investigate under the approved isolation procedure.</p></section>
-<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> A practice lamp rung is not a real-machine restart design.</p><p><strong class="b16-marker b16-red">A momentary request and a stopped machine are different facts.</strong> Verify request, permissions and observed response separately. The classroom lamp explains signal logic; it does not implement machine safety.</p></section>
+
 <section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Does a jog button release mean the motor has already stopped?</h3><p>No. Release, the controller observing it, command OFF and actual stopping are separate observations. The figure does not specify time or distance.</p><h3>May I copy the classroom rung to a motion output?</h3><p>No. It drives a paper indicator and deliberately leaves out the machine-specific safeguarding and restart design.</p></section>
 <section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://www.mitsubishielectric.com/fa/document/others/got/conn_e002/MITSUBISHI_MR-J4-A_V_Ver3a_E.pdf#page=46">Mitsubishi Electric · GOT sample for MR-J4-A, Jog Operation screen</a><p>A product-specific example: the screen requests jog movement while a button is touched.</p></li><li><a href="https://www.pilz.com/en-US/support/faq/standards/articles/180045">Pilz · Resetting a machine emergency stop</a><p>Reset must not be used to restart the machine automatically.</p></li></ul></section>
 <section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/while-pressed-circuit-basic.html"><h3>Press-and-Hold Circuit Basics</h3><p>Learn the circuit pattern where an output stays ON only while the button is pressed.</p></a>
 <a class="related-card" href="/en/articles/self-hold-circuit.html"><h3>Self-Holding Circuit Basics</h3><p>Understand how holding circuits keep an output ON after a start signal is released.</p></a>
 <a class="related-card" href="/en/articles/forward-reverse-circuit-basic.html"><h3>Forward and Reverse Circuit Basics</h3><p>Review direction control and interlock ideas used with motor movement circuits.</p></a></div></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> A practice lamp rung is not a real-machine restart design.</p><p><strong class="b16-marker b16-red">A momentary request and a stopped machine are different facts.</strong> Verify request, permissions and observed response separately. The classroom lamp explains signal logic; it does not implement machine safety.</p></section>
 </article>
 
       <aside class="side-rail" aria-label="Side navigation">
 <section class="side-card">
-          <h3>Related basics</h3>
-          <ul>
-            <li><a href="https://denkicontrol.com/en/articles/while-pressed-circuit-basic.html">Press-and-hold circuit basics</a></li>
-            <li><a href="https://denkicontrol.com/en/articles/self-hold-circuit.html">Self-holding circuit basics</a></li>
-            <li><a href="https://denkicontrol.com/en/articles/forward-reverse-circuit-basic.html">Forward and reverse circuit basics</a></li>
+          <h3>On this page</h3>
+          <ul class="side-link-list">
+            <li><a href="#what-is">What it is</a></li>
+            <li><a href="#operation-flow">Operation flow</a></li>
+            <li><a href="#no-self-hold">No self-holding</a></li>
+            <li><a href="#ladder">Basic ladder idea</a></li>
+            <li><a href="#field-check">Field checks</a></li>
+            <li><a href="#summary">Summary</a></li>
           </ul>
-          <p class="side-note">
-            Jog operation becomes easier to understand when you separate button input, manual mode, interlock, output, and actual movement.
-          </p>
         </section>
 <section class="side-card support-card">
           <h3 class="support-card-title">Support Denki Control Lab</h3>
@@ -593,6 +594,17 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
             <a class="support-link support-link--coffee" href="https://buymeacoffee.com/denkicontrol" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
             <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
           </div>
+        </section>
+<section class="side-card">
+          <h3>Related basics</h3>
+          <ul>
+            <li><a href="https://denkicontrol.com/en/articles/while-pressed-circuit-basic.html">Press-and-hold circuit basics</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/self-hold-circuit.html">Self-holding circuit basics</a></li>
+            <li><a href="https://denkicontrol.com/en/articles/forward-reverse-circuit-basic.html">Forward and reverse circuit basics</a></li>
+          </ul>
+          <p class="side-note">
+            Jog operation becomes easier to understand when you separate button input, manual mode, interlock, output, and actual movement.
+          </p>
         </section>
 </aside>
     </div>

@@ -563,7 +563,7 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
 
     <section class="mini-toc-card" aria-label="Mini table of contents">
       <h2>Mini table of contents</h2>
-      <div class="mini-toc"><a href="#what-it-does">What a start/stop circuit does</a><a href="#main-parts">Three-wire hardware and PLC logic</a><a href="#self-hold">Read the seal-in without bypassing Stop</a><a href="#field-check">If it starts but will not stay on</a><a href="#common-mistakes">Ordinary Stop is not an emergency stop</a><a href="#summary">Summary</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a></div>
+      <div class="mini-toc"><a href="#what-it-does">What a start/stop circuit does</a><a href="#main-parts">Three-wire hardware and PLC logic</a><a href="#self-hold">Read the seal-in without bypassing Stop</a><a href="#field-check">If it starts but will not stay on</a><a href="#common-mistakes">Ordinary Stop is not an emergency stop</a><a href="#b16-common-questions">Common questions</a><a href="#b16-references">Manufacturer references</a><a href="#summary">Summary</a></div>
     </section>
 
     <div class="page-layout">
@@ -574,18 +574,40 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
 <section id="self-hold" class="section-card"><h2>Read the seal-in without bypassing Stop</h2><p>The classroom relation is <strong class="b16-marker b16-green">NextRun = STOP_OK AND (Start OR PreviousRun)</strong>. Start and the held state are alternatives inside the same parenthesis; neither overrides Stop. Start lights a bench indicator, its release leaves PreviousRun true, and a false STOP_OK drops the indication. When the Stop chain recovers with Start already released, PreviousRun is no longer true and the lamp stays off.</p><p><strong class="b16-marker b16-amber">This basic example does not independently reject a stuck or already held Start.</strong> If Start remains true when an ordinary permission returns, the example can request run again. Real equipment needs its own validated restart, initial-state and fault/recovery design. Do not assume every controller restores internal bits or energizes an output the same way after a restart.</p><figure class="article-figure b16-visual" aria-labelledby="b16-seal-in"><img src="/assets/images/en-b16/start-stop-figure-1-v2.svg" alt="" width="800" height="470" loading="lazy" decoding="async"><figcaption id="b16-seal-in"><strong>The hold branch goes around Start only</strong> Stop permission is evaluated before the two parallel branches. Both Start and the held request depend on Stop being OK.<small>Click or tap the figure to enlarge it.</small></figcaption><div class="b16-diagram"><p>Truth table showing Stop permission in series with the parallel Start and hold conditions. A lost Stop permission clears the illustrated ordinary run request.</p><table aria-labelledby="b16-seal-in"><thead><tr><th scope="col">STOP_OK</th><th scope="col">Start or held</th><th scope="col">Ordinary run request</th></tr></thead><tbody><tr><th scope="row">OFF</th><td>Any state</td><td>OFF</td></tr><tr><th scope="row">ON</th><td>New Start</td><td>ON</td></tr><tr><th scope="row">ON</th><td>Start released; already held</td><td>ON</td></tr><tr><th scope="row">ON</th><td>No Start; not held</td><td>OFF</td></tr></tbody></table></div></figure><h3>Walk the run request through four observations</h3><ol><li><strong>Ready:</strong> Stop permission is true but neither Start nor the previous request is true.</li><li><strong>Start sampled:</strong> the Start branch becomes true and requests the ordinary run state.</li><li><strong class="b16-marker b16-green">Start released:</strong> only the parallel hold branch remains true. Stop permission is still required.</li><li><strong class="b16-marker b16-red">Stop opened:</strong> both branches lose their upstream permission. Reclosing Stop alone does not restore a cleared request in this example if Start is no longer asserted.</li></ol><p>That last condition matters. A maintained Start signal can be accepted again when permission returns in this simple logic. If a fresh command is required, the actual controller must implement and verify restart behavior separately.</p></section>
 <section id="field-check" class="section-card"><h2>If it starts but will not stay on</h2><div role="note" class="b16-exchange" aria-label="A practical question"><p class="b16-voice-junior"><img src="/assets/images/en-b16/chibi-junior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Junior:</strong> If Start and the hold state look right, what do I check next?</span></p><p class="b16-voice-senior"><img src="/assets/images/en-b16/chibi-senior-approved.webp" alt="" width="38" height="38" loading="lazy"><span><strong>Senior:</strong> Check the command and the equipment feedback separately. The bit can be ON even if the device never picked up.</span></p></div><p>Use existing monitor captures from one attempt. Start at <strong>Stop permission</strong> and confirm it stays true. Then follow the <strong>Start request</strong> into the ordinary rung and see whether the intended hold condition is true when Start is released. If the hold is present but the output command drops, look for another rung or permission clearing it. If the command stays on and the device does not, compare the recorded output indication and independent feedback before blaming the start button.</p><p>A Stop signal that appears to be inverted is often easier to understand from the drawing and two observations (button released, button pressed) than from the ladder icons alone. Do not force an output or jumper a stop path to prove a theory. Any equipment-side examination is for qualified people under the site’s procedure.</p><div class="b16-visual b16-inline-table" role="group" aria-labelledby="b16-trace"><h3 id="b16-trace">Follow the request all the way to feedback</h3><div class="b16-diagram"><p>Trace Stop input, Start and held state, then compare the ordinary command to independent equipment feedback.</p><table aria-labelledby="b16-trace"><thead><tr><th scope="col">Check</th><th scope="col">Evidence</th><th scope="col">What it does not prove</th></tr></thead><tbody><tr><th scope="row">Stop input</th><td>Released / pressed sample</td><td>That a safety stop is available</td></tr><tr><th scope="row">Start and hold</th><td>Request and state at release</td><td>That the contactor picked up</td></tr><tr><th scope="row">Device side</th><td>Independent command / feedback</td><td>That hazardous energy is absent</td></tr></tbody></table></div></div><h3>Separate a lost request from a downstream refusal</h3><p>If the internal request stays true after Start is released but the motor does not run, the seal-in has done what this example asks of it. Read the documented permissive, mapped output and device status next. If the request falls the instant Start falls even though Stop remains healthy, read the hold feedback or parallel path first. Use an existing recording or an approved offline simulation; do not bridge Stop or force an output on a running machine.</p></section>
 <section id="common-mistakes" class="section-card"><h2>Ordinary Stop is not an emergency stop</h2><p>An ordinary stop request is not proof of a safety function or energy isolation. An emergency-stop reset must not automatically start the machine. Guards, emergency stopping and prevention of unexpected restart require the machine’s safety design and validation. Keep them out of the relay or PLC bench exercise.</p></section>
-<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> Ordinary Stop is not an emergency stop or isolation.</p><p><strong>Start requests; the seal-in holds; Stop cancels.</strong> Read the physical contact and the program’s Boolean test as two separate layers, and confirm actual equipment status independently.</p></section>
+
 <section id="b16-common-questions" class="section-card"><h2>Common questions</h2><h3>Why did the Stop contact look normally closed in the cabinet drawing but not in the ladder?</h3><p>The two drawings describe different things. First identify what the field contact does; then read the instruction as a test of the mapped PLC bit.</p><h3>Does this circuit prevent every unexpected restart?</h3><p>No. It describes ordinary run retention. A Start that is already true, controller initialization and external commands must be addressed by the machine design separately.</p></section>
 <section id="b16-references" class="section-card"><h2>Manufacturer references</h2><ul><li><a href="https://www.se.com/us/en/faqs/FA368993/">Schneider Electric US · ATV340 three-wire control example</a><p>Shows model-specific normally closed momentary Stop and normally open momentary Start; the separate Mitsubishi guide shows the hold branch.</p></li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d22101/jy997d22101e.pdf#page=18">Mitsubishi Electric · Your First PLC, About self-hold circuits</a><p>Compares a seal-in rung to the separate SET/RST alternative.</p></li><li><a href="https://www.pilz.com/en-US/support/faq/standards/articles/180045">Pilz · Resetting a machine emergency stop</a><p>Explains why resetting the device must not restart the machine.</p></li></ul></section>
 <section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/self-hold-circuit.html"><h3>Self-Holding Circuit Basics</h3><p>Learn the holding contact idea that keeps an output on after a momentary command.</p></a>
 <a class="related-card" href="/en/articles/relay-basic.html"><h3>Relay Basics</h3><p>Review how relay coils and contacts work before reading more circuit examples.</p></a>
 <a class="related-card" href="/en/articles/timer-circuit-basic.html"><h3>Timer Circuit Basics</h3><p>See how delay timing is added after basic relay and start/stop logic.</p></a></div></section>
+<section id="summary" class="section-card"><h2>Summary</h2><p class="b16-caution"><strong>Keep in mind:</strong> Ordinary Stop is not an emergency stop or isolation.</p><p><strong>Start requests; the seal-in holds; Stop cancels.</strong> Read the physical contact and the program’s Boolean test as two separate layers, and confirm actual equipment status independently.</p></section>
 </article>
 
       <aside class="side-rail" aria-label="Side navigation">
 <section class="side-card">
+          <h3>On this page</h3>
+          <ul class="side-link-list">
+            <li><a href="#what-it-does">What it does</a></li>
+            <li><a href="#main-parts">Main parts</a></li>
+            <li><a href="#self-hold">Self-holding</a></li>
+            <li><a href="#field-check">Field checks</a></li>
+            <li><a href="#common-mistakes">Ordinary Stop</a></li>
+            <li><a href="#summary">Summary</a></li>
+          </ul>
+        </section>
+<section class="side-card">
           <h3>Key points</h3>
           <ul><li>Read Stop permission, Start request, hold state and actual equipment feedback separately.</li></ul>
+        </section>
+<section class="side-card support-card">
+          <h3 class="support-card-title">Support Denki Control Lab</h3>
+          <p class="support-card-text">
+            If this guide helped you, a small support helps keep practical control articles coming.
+          </p>
+          <div class="support-card-actions">
+            <a class="support-link support-link--coffee" href="https://buymeacoffee.com/denkicontrol" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+            <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
+          </div>
         </section>
 <section class="side-card">
           <h3>Related basics</h3>
@@ -597,16 +619,6 @@ html[data-dc-theme="dark"] .main-column .section-card strong.b16-red{background:
           <p class="side-note">
             Start/stop logic becomes much easier once you understand self-holding and relay contacts.
           </p>
-        </section>
-<section class="side-card support-card">
-          <h3 class="support-card-title">Support Denki Control Lab</h3>
-          <p class="support-card-text">
-            If this guide helped you, a small support helps keep practical control articles coming.
-          </p>
-          <div class="support-card-actions">
-            <a class="support-link support-link--coffee" href="https://buymeacoffee.com/denkicontrol" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
-            <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
-          </div>
         </section>
 </aside>
     </div>

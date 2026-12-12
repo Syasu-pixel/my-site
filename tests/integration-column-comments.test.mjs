@@ -73,7 +73,7 @@ test('B03 extends exactly five new canonical column routes and preserves previou
  const {B03_COLUMN_COMMENT_PATHS:added,B03_COLUMN_COMMENT_RELEASE:b03Release,ALL_COLUMN_COMMENT_PATHS:all,isColumnCommentRelease}=await import('../assets/article-comments/column-scope.mjs');
  const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
  assert.equal(added.length,5);
- assert.equal(new Set(all).size,26);
+ assert.equal(new Set(all).size,31);
  for(const path of added){
    assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
    assert.equal(isColumnCommentRelease(path,b03Release),true);
@@ -87,7 +87,7 @@ test('B04 adds only the five exact routes under a separate readiness release',as
  const {B04_COLUMN_COMMENT_PATHS:added,B04_COLUMN_COMMENT_RELEASE:b04Release,columnCommentReleaseGroups,isColumnCommentRelease}=await import('../assets/article-comments/column-scope.mjs');
  assert.deepEqual(added,["/columns/why-electric-kettle-stops-boiling.html","/columns/why-infrared-remotes-need-aiming.html","/columns/why-microwave-door-has-mesh.html","/columns/why-refrigerator-sides-are-warm.html","/columns/why-staircase-lights-switch-from-either-end.html"]);
  assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+added.join('\n')+'\n').digest('hex'),b04Release);
- assert.deepEqual(columnCommentReleaseGroups.map(g=>g.paths.length),[6,5,5,5,5]);
+ assert.deepEqual(columnCommentReleaseGroups.map(g=>g.paths.length),[6,5,5,5,5,5]);
  const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
  for(const path of added){
   assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
@@ -102,7 +102,7 @@ test('B04 adds only the five exact routes under a separate readiness release',as
 
 test('B05 exact five adoption routes use a separate pinned read-only readiness handshake',async()=>{
  const scope=await import('../assets/article-comments/column-scope.mjs');
- const group=scope.columnCommentReleaseGroups.at(-1), release=scope.B05_COLUMN_COMMENT_RELEASE;
+ const release=scope.B05_COLUMN_COMMENT_RELEASE, group=scope.columnCommentReleaseGroups.find(r=>r.release===release);
  assert.deepEqual(group.paths,[
   '/columns/bicycle-dynamo-light.html','/columns/indoor-solar-calculator.html','/columns/optical-mouse-tracking.html','/columns/quartz-clock-ticking.html','/columns/speaker-voice-coil.html'
  ]);
@@ -124,5 +124,37 @@ test('B05 exact five adoption routes use a separate pinned read-only readiness h
   assert.equal(await attachProductionArticleComments({enabled:true,location:f.location,doc:f.doc,allowedPaths:new Set(group.paths),releaseSha:release,fetcher:transport}),null);
   assert.equal(f.slot.hidden,true);
  }
+ assert.equal(scope.isColumnCommentRelease('/columns/index.html',release),false);
+});
+
+test('B06 uses distinct exact five canonical routes and a read-only readiness handshake',async()=>{
+ const scope=await import('../assets/article-comments/column-scope.mjs');
+ const release=scope.B06_COLUMN_COMMENT_RELEASE, group=scope.columnCommentReleaseGroups.at(-1);
+ assert.deepEqual(group.paths,["/columns/why-digital-kitchen-scale-knows-weight.html","/columns/why-electric-toothbrush-bristles-move.html","/columns/why-hair-dryer-makes-warm-air.html","/columns/why-motion-sensor-light-turns-on.html","/columns/why-wifi-weakens-through-walls.html"]);
+ assert.equal(group.release,release);
+ assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+group.paths.join('\n')+'\n').digest('hex'),release);
+ const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
+ const old=scope.columnCommentReleaseGroups.slice(0,-1);
+ for(const path of group.paths){
+  assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2);
+  const good=fixture(path),bad=fixture(path),reads=[];
+  const net=reply=>async(u,o)=>{
+   assert.equal(o.method??'GET','GET');const target=new URL(u);
+   assert.equal(target.origin,COMMENT_API_ORIGIN);
+   assert.equal(target.searchParams.get('article'),path);
+   assert.equal(target.searchParams.get('release'),release);
+   reads.push(target.pathname.split('/').at(-1));
+   return json(u,target.pathname.endsWith('/readiness')?{ready:true,release:reply}:{rows:[]});
+  };
+  const allowedPaths=new Set(group.paths),mount=({client})=>({refresh:async()=>assert.deepEqual(await client.publicRows(),[]),client});
+  const blocked=await attachProductionArticleComments({enabled:true,location:bad.location,doc:bad.doc,allowedPaths,releaseSha:release,fetcher:net(old[0].release),mount});
+  assert.equal(blocked,null);assert.equal(bad.slot.hidden,true);
+  const enabled=await attachProductionArticleComments({enabled:true,location:good.location,doc:good.doc,allowedPaths,releaseSha:release,fetcher:net(release),mount});
+  assert.ok(enabled);assert.equal(good.slot.hidden,false);
+  assert.deepEqual(reads,['readiness','readiness','public']);
+  assert.equal(scope.isColumnCommentRelease(path,release),true);
+  for(const g of old)assert.equal(scope.isColumnCommentRelease(path,g.release),false);
+ }
+ for(const g of old)for(const path of g.paths)assert.equal(scope.isColumnCommentRelease(path,release),false);
  assert.equal(scope.isColumnCommentRelease('/columns/index.html',release),false);
 });

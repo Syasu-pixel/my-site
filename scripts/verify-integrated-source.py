@@ -40,6 +40,17 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_column_admin_with_b03(source):
+ pairs=column_reader_pairs('b03AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B03 admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='2344f4bc56eba5fa4107b753546fb4abe9607630f5f06d7ec8ab8fca5cd8411e' or digest(after)!='11759a1446ed255777e9daf7ee4e17a3b51017c51e49866eaf68677235f9a08f':raise ValueError('Unreviewed B03 mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='00970e3967ee9c2b7d3a8d60d9d869499a645f1c1532416f032d28f059d63ee3':raise ValueError('Unexpected B03 admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='afd30e49a4a362dee3187f39c311db3f7388a12a6292f7ca119e64be971b47be':raise ValueError('B03 must restore the prior complete admin source')
+ return restored
+
 def reverse_column_admin_with_b02(source):
  pairs=column_reader_pairs('adminPairs')
  older,latest=b02_admin_mapping_pair(pairs)
@@ -251,7 +262,7 @@ for item in inventory:
    elif page in ('admin/index.html','admin/cases.html'):
     if page=='admin/index.html':
      admin_source=source_bytes.decode('utf-8')
-     source_bytes=reverse_column_admin_with_b02(admin_source).encode('utf-8')
+     source_bytes=reverse_column_admin_with_b02(reverse_column_admin_with_b03(admin_source)).encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':

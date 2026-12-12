@@ -68,3 +68,17 @@ test('existing Japanese and English mounts still use their own articles and do n
   assert(result);assert.equal(slot.hidden,false);assert.equal(calls.length,2);
  }
 });
+
+test('B03 extends exactly five new canonical column routes and preserves previous release groups',async()=>{
+ const {B03_COLUMN_COMMENT_PATHS:added,B03_COLUMN_COMMENT_RELEASE:b03Release,ALL_COLUMN_COMMENT_PATHS:all,isColumnCommentRelease}=await import('../assets/article-comments/column-scope.mjs');
+ const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
+ assert.equal(added.length,5);
+ assert.equal(new Set(all).size,16);
+ for(const path of added){
+   assert.equal(sitemap.split('<loc>'+SITE_ORIGIN+path+'</loc>').length,2,path);
+   assert.equal(isColumnCommentRelease(path,b03Release),true);
+   assert.equal(isColumnCommentRelease(path,release),false);
+ }
+ for(const path of paths)assert.equal(isColumnCommentRelease(path,release),true);
+ assert.equal(createHash('sha256').update('denkicontrol-comments/v1\n'+added.join('\n')+'\n').digest('hex'),b03Release);
+});

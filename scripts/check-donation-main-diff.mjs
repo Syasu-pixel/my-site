@@ -98,24 +98,24 @@ const addingB02=b02Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
 const b03Index='columns/index.html';
 const b03Pages=Object.freeze({
   "columns/why-a-tv-uses-standby-power.html": [
-    "962f3ca196d858902f11a849b03ea0a5907552231bde67cd75c70d62ace4ddf9",
-    "dd5186a0d62a3ffec23e080e93a59e7d23a4e3d9108e3bac4c8de29ddcc7b522"
+    "a244827dd47606fb1eabf87af5233a4e0629208d44bb427610d80543aaa4a36f",
+    "a61679223878e1c20a47abeb5d460b3492e8be56964d62fe593a5a79832fe508"
   ],
   "columns/why-ih-heats-the-pan.html": [
-    "bb825304f63af12c32cbdf5f7644b89c9a9b2af50a18380801e0cbd68c4f72e5",
-    "410e32c094350a0b89a4bff4c60b506fe6bb1bf1effa11418d753d12d90876c2"
+    "45dfd261f40b63beb61b2f6914e69899e1fff497c3bf6632c74b8d9dfbe1a642",
+    "a80dae8e7fb426316c0a418e5ee106031c2cc2b6a89944dbdc567144f573df75"
   ],
   "columns/why-transit-ic-cards-need-no-battery.html": [
-    "c3d6b96e31b1c9434e54a182c67739cec6bb4264feff96e94cfbbfef5c509951",
-    "83b462a6096a218718b11008d335deabaa05c2b166611d38b5e9b2cddd9f3542"
+    "202f5248bd90e41c8d85daf2a1cf8f29bb7a5296912c17da96dcdb660f0e1c9b",
+    "26f5ad5bdf9fbe0ee7b9235b7be53d16ba11b1f654673138ab4cb7bd5e276dac"
   ],
   "columns/why-two-dry-cells-make-three-volts.html": [
-    "bb813b561c2f114ac0bcb872e897a64b4ff0c840e7c7e1bb6198d66d110ffd6d",
-    "4e0df5cee83819e3586e32c88d6e6d8ebb8acfbadfadb7452b9dfdbd1cd7faa2"
+    "7b0fa9fb77b0d3b563c974843fabd878001b085a8a7c2b585f66b4457e086d60",
+    "885e985b11601d3a385a95ed21197a78d3c49c65155f5e1cf33fab3dd08c5ae7"
   ],
   "columns/why-usb-c-charging-speeds-differ.html": [
-    "195bafe79eb304e1bee65b4e3f85ca6a0c709ab36f44d44185a36ce36bc8ab35",
-    "d36df08ed0e87cc3a9f5602d033a9b18307700ee6b6ada5b8148965d5604f517"
+    "20b2d32f4c2d98f54aef3200ce0cc3ae88a333754bae9324fb4b405e941fae4c",
+    "7a1bd244dd2e86fded63b5772a22fc9708e49c474a3b8c8157d35f24c9b46a57"
   ]
 });
 const b03Paths=Object.keys(b03Pages);
@@ -307,7 +307,7 @@ for(const path of headPaths){
   }else if(addingB03&&path===b03Index){
     assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),["bca9d7c7fedd6faa48ee2f28a6e13ff41aebc6111816dedd8dbdc187fe77be44", "6f4f407662a19d68b814ccae5740571770e84c2ac279da0efa067432de6e0f67", "fbfc24c96844ad88988d8c5d4faa081764db84913c79d885d234ff69da21d54f", "35e88b3fbe1ac566d1358cef2d9fadde3e6b02a0e6e7bc2e799c37e7e1e835c4"],'B03 category source/rendered transition differs');
     for(const [asset,digest] of Object.entries({
-  "assets/columns/b03-reading.css": "b46815f61405994f45ca558d8e170d52c4d1a6b0064736d7485ca3df8487c4d3",
+  "assets/columns/b03-reading.css": "256e87bc9582c6ad0768dffb94df4667dabc745ba5e27013567e5cc694430df6",
   "assets/images/columns/why-two-dry-cells-make-three-volts-diagram.svg": "76bbc741d9542ae4fe52716de44f9b06b280fc91b958a011b4741d8cdbb887a1",
   "assets/images/columns/why-two-dry-cells-make-three-volts-hero.webp": "f835856a9123b3313bb926466e1f989323dfa70e82e3130ce943877631f8e258",
   "assets/images/columns/why-two-dry-cells-make-three-volts-ogp.jpg": "8e752f90059b017b44fc2f56ce056440d896ccfc53ed85ecf146431f874922cc",

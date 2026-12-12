@@ -73,6 +73,34 @@ for(const width of [390,1440]) test(`phase stabilization ${width}px keeps page-l
  }),/normal flow did not move by exact dy/,'nontracking sticky must be rejected by the translation proof');
  await page.close();
 });
+
+// A real native generated arrow no longer forces comparisons to mix raw and
+// normalized captures. Keep all existing disqualifiers and pixel thresholds.
+test('native generated text arrow must prove disjoint paint at both footer phases',async()=>{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ try{
+  const arrow='.flow-card{position:relative;height:140px}.flow-card::after{content:"→";position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900}';
+  async function capture(height,extra='',withArrow=true){
+   await page.setContent(html(height,arrow+extra).replace('<main></main>',withArrow?'<main><div class="flow-card">Explanation</div></main>':'<main></main>'));
+   await page.evaluate(()=>document.fonts.ready);
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   return capturePhaseStableFooter(page);
+  }
+  const withArrow=await capture(8219.8125),without=await capture(6809.5,'',false);
+  assert.equal(withArrow.eligibility.boundedTextPseudos.length,1);
+  assert.equal(withArrow.eligibility.after.boundedTextPseudos.length,1);
+  assert.deepEqual(withArrow.contract,without.contract);
+  assert.equal(pixels(withArrow.bytes,without.bytes),0);
+  for(const extra of ['footer{background:red}','footer{padding-top:34px}','footer p{position:relative;left:4px}']){
+   const changed=await capture(6809.5,extra,false);
+   assert.notDeepEqual(withArrow.contract,changed.contract);
+   assert.ok(pixels(withArrow.bytes,changed.bytes)>0);
+  }
+  for(const extra of ['.flow-card::after{top:8200px}','.flow-card::after{text-shadow:0 8000px 5px red}','.flow-card::after{content:"other unbounded text"}','.flow-card{position:sticky;top:0}','.flow-card::after{transform:scale(100)}','.flow-card::after{font-size:1000px}']){
+   await assert.rejects(capture(8219.8125,extra),/ineligible/,extra);
+  }
+ }finally{await page.close();}
+});
 test.after(()=>browser.close());
 
 // Exercise the real process exit gate, not just helper comparisons. A negative
@@ -92,7 +120,8 @@ test('complete visual audit rejects defects and preserves the positive control',
   await writeFile(join(root,'.github/site-shell-visual.json'),JSON.stringify(config));
  }
  const fixture=(height,css='',replace)=>{let s=html(height,css).replace('<main>','<header class="site-header"><a href="/">Home</a></header><main>');return replace?replace(s):s;};
- await writeFile(join(base,'articles/fixture.html'),fixture(8219.8125));
+ const contractCSS='footer{--contract-a:alpha;--contract-b:beta}';
+ await writeFile(join(base,'articles/fixture.html'),fixture(8219.8125,contractCSS));
  const run=(phase,root,evidenceOut=out)=>{
    if(phase==='compare')rmSync(join(evidenceOut,'report.json'),{force:true});
    const result=spawnSync(process.execPath,[resolve('scripts/site-shell-visual.mjs'),`--phase=${phase}`,`--root=${root}`,`--out=${evidenceOut}`],{env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
@@ -109,7 +138,7 @@ test('complete visual audit rejects defects and preserves the positive control',
  await cp(out,wrongMode,{recursive:true});
  // A genuine baseline from a previous/different browser mode is not reusable.
  await writeFile(join(wrongMode,'baseline.json'),JSON.stringify({...manifest,environment:{...manifest.environment,textRasterization:'default'}}));
- await writeFile(join(head,'articles/fixture.html'),fixture(6809.5));
+ await writeFile(join(head,'articles/fixture.html'),fixture(6809.5,contractCSS));
  const stale=run('compare',head,wrongMode);
  assert.equal(stale.status,1,stale.stderr+stale.stdout);
  assert.match(stale.stderr,/Baseline\/candidate environments differ/);
@@ -125,7 +154,7 @@ test('complete visual audit rejects defects and preserves the positive control',
   ['overlay','',s=>s+'<div style="position:fixed;bottom:0;left:0;width:100%;height:80px;background:red;pointer-events:none"></div>'],
   ['capture style side effect','body[style] footer{color:blue}']
  ]){
-   await writeFile(join(head,'articles/fixture.html'),fixture(6809.5,css,replace));
+   await writeFile(join(head,'articles/fixture.html'),fixture(6809.5,contractCSS+css,replace));
    const result=run('compare',head);receipts.push({name,status:result.status,signal:result.signal,audit:result.audit,stdout:result.stdout,stderr:result.stderr});
    await mkdir('.visual-phase-tests',{recursive:true});await writeFile('.visual-phase-tests/cli-results.json',JSON.stringify(receipts,null,2));
    await cp(out,'.visual-phase-tests/cases/'+name.replace(/[^a-z0-9]+/gi,'-'),{recursive:true});
@@ -133,6 +162,42 @@ test('complete visual audit rejects defects and preserves the positive control',
    if(name==='positive')assert.equal(result.status,0,result.stderr+result.stdout);
    else assert.ok(Number.isInteger(result.status)&&result.status!==0,`${name} must fail the real CLI gate: ${result.stdout}`);
  }
+ // Mutate only copied contract receipts: all screenshots and the live
+ // candidate stay unchanged so these cases isolate structural equality.
+ const contractOut=join(dir,'exact-contract');
+ for(const [name,change,want] of [
+   ['css map key order',contract=>{const node=contract.nodes[0];node.style=Object.fromEntries(Object.entries(node.style).reverse());},0],
+   ['css map changed value',contract=>{contract.nodes[0].style.display='none';},1],
+   ['css map new key',contract=>{contract.nodes[0].style['--contract-extra']='new';},1],
+   ['ordered contract nodes',contract=>{contract.nodes.reverse();},1]
+ ]){
+   await cp(out,contractOut,{recursive:true});
+   const original=JSON.parse(readFileSync(join(contractOut,'baseline.json'),'utf8'));
+   let count=0;
+   for(const image of original.images.filter(x=>x.region==='footer')){
+     const contract=image.phase.contract;
+     const style=contract.nodes[0].style;
+     assert.ok(contract.nodes.length>1 && Object.keys(style).length>1);
+     assert.ok(Object.hasOwn(style,'display') && style.display!=='none');
+     assert.ok(!Object.hasOwn(style,'--contract-extra'));
+     const before=JSON.stringify(contract);
+     change(contract);
+     assert.notEqual(JSON.stringify(contract),before,name+' must actually mutate the receipt');
+     count++;
+   }
+   assert.equal(count,2);
+   await writeFile(join(contractOut,'baseline.json'),JSON.stringify(original));
+   await writeFile(join(head,'articles/fixture.html'),fixture(6809.5,contractCSS));
+   const result=run('compare',head,contractOut);
+   assert.ok(result.audit,name+' must produce a comparison report');
+   assert.equal(result.status,want,name+': '+result.stderr+result.stdout);
+   assert.equal(result.audit.contractDifferences.length,want?2:0);
+   assert.equal(result.audit.differences,0,name+' must not change raster comparisons');
+   assert.equal(result.audit.interactionChanged,false);
+   assert.deepEqual(result.audit.newErrors,[]);
+   receipts.push({name,status:result.status,audit:result.audit});
+ }
+ await writeFile('.visual-phase-tests/cli-results.json',JSON.stringify(receipts,null,2));
  // An ancestor-only paint regression must remain visible even when adding a
  // style attribute for capture would otherwise make both versions white.
  const paintOut=join(dir,'ancestor-paint');

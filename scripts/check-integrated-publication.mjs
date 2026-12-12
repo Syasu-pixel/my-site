@@ -18,7 +18,7 @@ const expectedArticle=async path=>{
 };
 const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/additional/manifest.json'),'utf8')).pages.map(p=>p.path);
 const columnPaths=new Set(ALL_COLUMN_COMMENT_PATHS.map(p=>p.slice(1)));
-if(columnPaths.size!==21||[...columnPaths].some(p=>!additional.includes(p)))throw Error('Invalid twenty-one-column scope');
+if(columnPaths.size!==26||[...columnPaths].some(p=>!additional.includes(p)))throw Error('Invalid twenty-six-column scope');
 const expectedAdditional=async path=>{
  const reviewed=await readFile(resolve(out,'additional-shells/candidate',path),'utf8');
  if(!columnPaths.has(path))return Buffer.from(reviewed);

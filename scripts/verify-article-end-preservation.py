@@ -119,8 +119,11 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   b15_layout_routes=set(["en/articles/alarm-hold-circuit-basic.html", "en/articles/flicker-circuit-basic.html", "en/articles/one-shot-circuit-basic.html", "en/articles/reset-circuit-basic.html", "en/articles/timer-circuit-basic.html"])
   check(b15_layout_routes<=previous and len(b15_layout_routes)==5,target,"b15-layout-routes")
   previous-=b15_layout_routes
+  b16_layout_routes=set(["en/articles/counter-circuit-basic.html", "en/articles/jog-operation-circuit-basic.html", "en/articles/manual-auto-selector-circuit-basic.html", "en/articles/start-stop-circuit-basic.html", "en/articles/upper-lower-limit-circuit-basic.html"])
+  check(b16_layout_routes<=previous and len(b16_layout_routes)==5,target,"b16-layout-routes")
+  previous-=b16_layout_routes
   b17_layout_routes=set(["en/articles/a-contact-b-contact-basic.html", "en/articles/ladder-reading.html", "en/articles/plc-basic.html", "en/articles/plc-io-unit-basic.html", "en/articles/sensor-basic.html"])
-  check(b17_layout_routes<=previous and len(b17_layout_routes)==5,target,"b16-layout-routes")
+  check(b17_layout_routes<=previous and len(b17_layout_routes)==5,target,"b17-layout-routes")
   previous-=b17_layout_routes
   added=sorted(english_feedback-previous)
   old_tail="    '/en/articles/proximity-sensor-basic.html'"

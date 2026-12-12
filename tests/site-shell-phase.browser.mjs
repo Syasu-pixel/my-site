@@ -167,7 +167,7 @@ test('complete visual audit rejects defects and preserves the positive control',
  const contractOut=join(dir,'exact-contract');
  for(const [name,change,want] of [
    ['css map key order',contract=>{const node=contract.nodes[0];node.style=Object.fromEntries(Object.entries(node.style).reverse());},0],
-   ['css map changed value',contract=>{contract.nodes[0].style['--contract-a']='changed';},1],
+   ['css map changed value',contract=>{contract.nodes[0].style.display='none';},1],
    ['css map new key',contract=>{contract.nodes[0].style['--contract-extra']='new';},1],
    ['ordered contract nodes',contract=>{contract.nodes.reverse();},1]
  ]){
@@ -176,7 +176,10 @@ test('complete visual audit rejects defects and preserves the positive control',
    let count=0;
    for(const image of original.images.filter(x=>x.region==='footer')){
      const contract=image.phase.contract;
-     assert.ok(contract.nodes.length>1 && Object.hasOwn(contract.nodes[0].style,'--contract-a'));
+     const style=contract.nodes[0].style;
+     assert.ok(contract.nodes.length>1 && Object.keys(style).length>1);
+     assert.ok(Object.hasOwn(style,'display') && style.display!=='none');
+     assert.ok(!Object.hasOwn(style,'--contract-extra'));
      const before=JSON.stringify(contract);
      change(contract);
      assert.notEqual(JSON.stringify(contract),before,name+' must actually mutate the receipt');

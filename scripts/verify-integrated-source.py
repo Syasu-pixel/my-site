@@ -211,13 +211,28 @@ service_result={'path':service,'state':'excluded-service-exception-preserved','b
 (build/'preservation.json').write_text(json.dumps({'articles':rows,'serviceException':service_result},ensure_ascii=False,indent=2),encoding='utf-8')
 # Reconcile the whole Git tree, including fixed pages. An untested page never becomes "done" by inference.
 approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html','en/categories/circuit-basics.html','en/categories/control-basics.html'}
-english_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))['pages']
+additional_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))
+english_shell_manifest=additional_shell_manifest['pages']
+home_share_release=additional_shell_manifest.get('homeSharingRelease20261212')
+home_share_assets={'index.html':'assets/share/home-share-ja-20261212.jpg','en/index.html':'assets/share/home-share-en-20261212.jpg'}
+def normalize_reviewed_home_share(page, source):
+ if not home_share_release or page not in home_share_assets:return source
+ if home_share_release.get('approval')!='Sentinel_63be51bbd9248191bbf68fdf70e467b2' or {k:v['asset'] for k,v in home_share_release['pages'].items()}!=home_share_assets:
+  raise ValueError('Unexpected approved home share scope')
+ head, sep, tail=source.partition(b'</head>')
+ if not sep:raise ValueError('Missing home head: '+page)
+ for field in (b'property="og:image"',b'name="twitter:image"'):
+  prefix=b'<meta '+field+b' content="https://denkicontrol.com/'
+  replacement=prefix+home_share_assets[page].encode()+b'">'
+  if head.count(replacement)!=1:raise ValueError('Unexpected home share metadata: '+page)
+  head=head.replace(replacement,prefix+b'assets/images/hero/hero-top.png">')
+ return head+sep+tail
 approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
 if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=(ROOT/page).read_bytes()
+ source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
  git_blob=hashlib.sha1(b'blob '+str(len(source_bytes)).encode()+b'\0'+source_bytes).hexdigest()
  if git_blob!=item['gitBlob']:
   # Keep the historical inventory immutable. For articles only, verify that

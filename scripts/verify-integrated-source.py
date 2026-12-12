@@ -214,7 +214,7 @@ approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-pol
 additional_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))
 english_shell_manifest=additional_shell_manifest['pages']
 home_share_release=additional_shell_manifest.get('homeSharingRelease20261212')
-home_share_assets={'index.html':'assets/images/hero/home-share-ja-20261212.jpg','en/index.html':'assets/images/hero/home-share-en-20261212.jpg'}
+home_share_assets={'index.html':'assets/share/home-share-ja-20261212.jpg','en/index.html':'assets/share/home-share-en-20261212.jpg'}
 def normalize_reviewed_home_share(page, source):
  if not home_share_release or page not in home_share_assets:return source
  if home_share_release.get('approval')!='Sentinel_63be51bbd9248191bbf68fdf70e467b2' or {k:v['asset'] for k,v in home_share_release['pages'].items()}!=home_share_assets:

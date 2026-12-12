@@ -1,5 +1,6 @@
 // Capture the immutable base first, then compare the candidate in the same browser.
 import pixelmatch from 'pixelmatch';
+import { isDeepStrictEqual } from 'node:util';
 import { inspectReviewedB13 } from './site-shell-reviewed-b13.mjs';
 import { PNG } from 'pngjs';
 import { createServer } from 'node:http';
@@ -146,7 +147,7 @@ try {
             if(!recorded.phase)throw Error('Missing phase-stable baseline evidence');
             beforeBytes=await readFile(resolve(out,recorded.phase.path));
             if(hash(beforeBytes)!==recorded.phase.sha256)throw Error('Phase baseline tampered');
-            if(recorded.phase.method!==phaseStable.method||JSON.stringify(recorded.phase.contract)!==JSON.stringify(phaseStable.contract))contractDifferences.push({target,device,region});
+            if(recorded.phase.method!==phaseStable.method||!isDeepStrictEqual(recorded.phase.contract,phaseStable.contract))contractDifferences.push({target,device,region});
           }
           const a=PNG.sync.read(beforeBytes),b=PNG.sync.read(bytes);
           const w=Math.max(a.width,b.width),h=Math.max(a.height,b.height),diff=new PNG({width:w,height:h});

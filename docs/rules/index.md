@@ -454,6 +454,13 @@
 | [docs/comic-scripts/pilot-lamp-basic-yonkoma-01.md](../comic-scripts/pilot-lamp-basic-yonkoma-01.md) — 緑なら、運転中？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/control-panel-wire-color-basic-yonkoma-01.md](../comic-scripts/control-panel-wire-color-basic-yonkoma-01.md) — 同じ色なら、同じ回路？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/fa-engineer-career-service-comparison-yonkoma-02.md](../comic-scripts/fa-engineer-career-service-comparison-yonkoma-02.md) — 「制御設計」って、どこまで？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/a-contact-b-contact-basic-yonkoma-01.md](../comic-scripts/a-contact-b-contact-basic-yonkoma-01.md) — a接点とb接点、押す前はどっち？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/input-output-basic-yonkoma-01.md](../comic-scripts/input-output-basic-yonkoma-01.md) — 光る押しボタン。入力？ 出力？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/fr-d700-fr-d800-replacement-basic-yonkoma-01.md](../comic-scripts/fr-d700-fr-d800-replacement-basic-yonkoma-01.md) — 後継インバータ、そのまま入る？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/fx3gc-fx5uc-replacement-basic-yonkoma-01.md](../comic-scripts/fx3gc-fx5uc-replacement-basic-yonkoma-01.md) — 同じ形なら、つなげる？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/plc-replacement-backup-basic-yonkoma-01.md](../comic-scripts/plc-replacement-backup-basic-yonkoma-01.md) — ラダーだけで、元に戻せる？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md](../comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md) — シールド、片端？ 両端？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/crimping-tools-yonkoma-01.md](../comic-scripts/crimping-tools-yonkoma-01.md) — 同じ2でも、別の工具？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
 
 ## 実装・設定の参照先
 

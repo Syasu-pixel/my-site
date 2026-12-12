@@ -433,3 +433,11 @@
 - 四コマ追従 — articles/pilot-lamp-basic.html。2026-12-08 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/pilot-lamp-basic-yonkoma-01.md。
 - 四コマ追従 — articles/control-panel-wire-color-basic.html。2026-12-08 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/control-panel-wire-color-basic-yonkoma-01.md。
 - 四コマ追従 — articles/fa-engineer-career-service-comparison.html。2026-12-08 正式採用・原本照合済み。トップ公開確認待ち。本文刷新とは別管理。台本: docs/comic-scripts/fa-engineer-career-service-comparison-yonkoma-02.md。
+
+- 四コマ追従 — https://denkicontrol.com/articles/a-contact-b-contact-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/a-contact-b-contact-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/input-output-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/input-output-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/fr-d700-fr-d800-replacement-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/fr-d700-fr-d800-replacement-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/fx3gc-fx5uc-replacement-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/fx3gc-fx5uc-replacement-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/plc-replacement-backup-basic.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/plc-replacement-backup-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/shield-grounding-one-end-both-ends.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/crimping-tools.html、2026-12-12 採用・掲載候補。記事本文の改稿とは別。台本: docs/comic-scripts/crimping-tools-yonkoma-01.md。

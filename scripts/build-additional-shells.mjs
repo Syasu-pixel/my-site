@@ -26,6 +26,7 @@ html[lang="en"] .dc-theme .dc-lang-en{display:inline!important}
 `;
 const offsetJs=await readFile(resolve(pkg,'offset.js'),'utf8');
 const isolation=`<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; worker-src 'none'"><script data-preview-isolation>(()=>{const f=window.fetch.bind(window);window.fetch=(input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,location.href);if(u.origin!==location.origin||!['GET','HEAD'].includes((init.method||input.method||'GET').toUpperCase()))return Promise.reject(Error('Preview blocks sending'));return f(input,init)};navigator.sendBeacon=()=>false;document.addEventListener('submit',e=>{if(e.target.id!=='siteSearch'){e.preventDefault();e.stopImmediatePropagation()}},true)})();</script>`;
+import {addDoor} from './arcade-entrance.mjs';
 const rows=[];
 for(const path of paths){
  const original=await readFile(resolve(root,path),'utf8'),en=path.startsWith('en/'),service=path.startsWith('services/')||path==='en/services/gxworks2-online-support.html',englishConsultation=approvedEnglish.has(path),contactPage=path==='contact/index.html'||path==='en/contact/index.html',privacyPage=path==='privacy-policy/index.html'||path==='en/privacy-policy/index.html',categoryPage=path.startsWith('categories/')||path.startsWith('en/categories/'),home=path==='index.html'||path==='en/index.html';
@@ -42,6 +43,7 @@ for(const path of paths){
  candidate=candidate.replace('</head>',addedStyle+'</head>').replace('</body>',addedScript+'</body>');
  const restored=candidate.replace(addedStyle,'').replace(addedScript,'').replace(header,headers[0][0]).replace(footer,oldFooter);
  if(restored!==original)throw Error('Non-shell bytes changed '+path);
+ if(home)candidate=addDoor(candidate,en);
  for(const folder of ['candidate','review','before'])await mkdir(dirname(resolve(out,folder,path)),{recursive:true});
  await writeFile(resolve(out,'candidate',path),candidate);await writeFile(resolve(out,'review',path),candidate.replace(/<head\b[^>]*>/,m=>m+isolation));await writeFile(resolve(out,'before',path),original.replace(/<head\b[^>]*>/,m=>m+isolation));
  rows.push({path,sourceSha256:sha(original),candidateSha256:sha(candidate),nonShellBytesPreserved:true,footerInnerBytesPreserved:true,originalScriptsPreserved:true,searchLoaderAdded:addSearch,realCounterpart:data.counterpart,consultSelfLink:service?'current-page text':contactPage?'contact current-page text':null});

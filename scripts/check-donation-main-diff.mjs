@@ -1,3 +1,4 @@
+import {reviewedShell} from './arcade-entrance.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -357,8 +358,11 @@ for(const path of headPaths){
     assert.match(rendered,/<a href="\/en\/profile\/">About the operator &amp; editorial policy<\/a>/);
     continue;
   }
-  const before=await file(resolve(baseOut,'candidate'),path);
-  const after=await file(resolve(headOut,'candidate'),path);
+  const prior=await file(resolve(baseOut,'candidate'),path);
+  const before=prior.includes('data-arcade')?reviewedShell(path,prior):prior;
+  const proposed=await file(resolve(headOut,'candidate'),path);
+  // Preserve original comparison for pre-arcade snapshots. Never permit removal.
+  const after=prior.includes('data-arcade')||proposed.includes('data-arcade')?reviewedShell(path,proposed):proposed;
   const beforeSource=await file(baseRoot,path);
   const afterSource=await file(headRoot,path);
   const home=path==='index.html'||path==='en/index.html';

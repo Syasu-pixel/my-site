@@ -54,3 +54,29 @@ for(const path of gamePages){
   if(process.argv[3]==='--write')await writeFile(file,page);
   else assert.equal(page===original,true,'Refresh common shell slots on '+path);
 }
+
+// Generate an English document for link previews from the same catalogue.
+// Social crawlers can read its title, image and description without running JS.
+const englishFile=new URL('../en/games/index.html',import.meta.url);
+const english=catalogue.match(/<template id="en" data-title="([^"]+)" data-description="([^"]+)">\n([\s\S]*?)\n<\/template>/);
+assert.ok(english,'Missing English arcade catalogue');
+const [,title,description,content]=english;
+const englishUrl='https://denkicontrol.com/en/games/';
+const image='https://denkicontrol-arcade-ogp.hushed-ridge-8788.chatgpt.site/art/game-center-ogp-en.jpg';
+const alt='Denki Control Arcade. Two technicians play at an arcade console in a factory with a parcel, a key and a wrench.';
+const metadata={
+  description,'og:description':description,'twitter:description':description,
+  'og:title':title,'twitter:title':title,'og:url':englishUrl,
+  'og:locale':'en_US','og:locale:alternate':'ja_JP',
+  'og:image':image,'twitter:image':image,'og:image:alt':alt,'twitter:image:alt':alt
+};
+const doc=catalogue.replace('<html lang="ja">','<html lang="en">')
+ .replace(/<title>[^<]+<\/title>/,()=>'<title>'+title+'</title>')
+ .replace(/<link rel="canonical" href="[^"]+">/,'<link rel="canonical" href="'+englishUrl+'">')
+ .replace(/<meta (property|name)="([^"]+)" content="[^"]*">/g,(tag,attr,key)=>
+   Object.hasOwn(metadata,key)?'<meta '+attr+'="'+key+'" content="'+metadata[key]+'">':tag)
+ .replace(/<div id="view">[\s\S]*?<\/template>/,()=>'<div id="view">\n'+content+'\n</div>')
+ .replace('data-pick="ja" href="?lang=ja"','data-pick="ja" href="/games/?lang=ja"')
+ .replace(/[ \t]+$/gm,'');
+if(process.argv[3]==='--write')await writeFile(englishFile,doc);
+else assert.ok((await readFile(englishFile,'utf8'))===doc,'Refresh en/games/index.html with --write');

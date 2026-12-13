@@ -33,6 +33,8 @@ export const B07_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/how-heat-pumps-wa
 export const B07_COLUMN_COMMENT_RELEASE="a980fc000c59e67c76d84935faaf109ce5a7045b029a2e674ac91a11d2d0fc8b";
 export const B08_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/where-dehumidifier-water-comes-from.html","/columns/why-evaporative-humidifiers-have-no-mist.html","/columns/why-gym-photos-vary-in-brightness.html","/columns/why-polarized-glasses-darken-lcd-screens.html","/columns/why-rice-cookers-rest-before-the-beep.html"]);
 export const B08_COLUMN_COMMENT_RELEASE="8af1ec577dc0e577be7a41b3d4486bc2b27f82d66693b33af86a8ebe3fe80d70";
+export const B09_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/how-a-record-needle-reads-music.html","/columns/how-elevator-cars-get-power.html","/columns/how-thermal-receipts-print-without-ink.html","/columns/why-elevators-have-counterweights.html","/columns/why-washing-machines-refill-during-spin.html","/columns/why-wireless-charging-stops-when-phones-shift.html"]);
+export const B09_COLUMN_COMMENT_RELEASE="602dc4681fdb7852ccd4bddafc6ee8e2cfe46048bafa28225186aca9480a3e06";
 export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B02_COLUMN_COMMENT_PATHS,release:B02_COLUMN_COMMENT_RELEASE}),
@@ -42,7 +44,8 @@ export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:B06_COLUMN_COMMENT_PATHS,release:B06_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B07_COLUMN_COMMENT_PATHS,release:B07_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B08_COLUMN_COMMENT_PATHS,release:B08_COLUMN_COMMENT_RELEASE}),
+ Object.freeze({paths:B09_COLUMN_COMMENT_PATHS,release:B09_COLUMN_COMMENT_RELEASE}),
 ]);
-export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS,...B07_COLUMN_COMMENT_PATHS,...B08_COLUMN_COMMENT_PATHS]);
+export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS,...B07_COLUMN_COMMENT_PATHS,...B08_COLUMN_COMMENT_PATHS,...B09_COLUMN_COMMENT_PATHS]);
 export const isColumnCommentPath=path=>ALL_COLUMN_COMMENT_PATHS.includes(path);
 export const isColumnCommentRelease=(path,release)=>columnCommentReleaseGroups.some(group=>group.release===release&&group.paths.includes(path));

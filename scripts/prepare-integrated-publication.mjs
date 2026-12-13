@@ -16,6 +16,8 @@ const additionalPaths=additionalConfig.pages.map(p=>p.path),additionalBuild=reso
 const additionalProof=JSON.parse(await readFile(resolve(additionalBuild,'preservation.json'),'utf8'));
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
+import {footerAccounts} from './footer-accounts.mjs';
+const accounts=await footerAccounts(root);
 const pending=[];
 const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
 const legacyArticleProfile='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
@@ -59,6 +61,15 @@ for(const path of [...targets,...additionalPaths,...assets]){
     published=Buffer.from(localized);
     englishArticleRoutes.add(path);
   }
+  if(targets.includes(path)){
+    const article=published.toString('utf8'),anchor='<p class="dc-affiliate-disclosure"';
+    const footer=article.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)||[];
+    assert(footer.length===1 && footer[0].includes(anchor) && article.split(anchor).length===2 &&
+      article.split('</head>').length===2 && !article.includes('dc-footer-social'),'Invalid article footer: '+path);
+    const pair=path.startsWith('en/')?accounts.en:accounts.ja;
+    published=Buffer.from(article.replace('</head>','<style data-shell-extension="accounts">'+accounts.css+'</style></head>')
+      .replace(anchor,pair+'\n'+anchor));
+  }
   pending.push({path,bytes:published});
 }
 const publicEnglishArticles=new Set([...sitemap.matchAll(/<loc>https:\/\/denkicontrol\.com\/(en\/articles\/[a-z0-9-]+\.html)<\/loc>/g)].map(m=>m[1]));
@@ -66,7 +77,11 @@ assert(publicEnglishArticles.size>0&&[...publicEnglishArticles].every(path=>engl
 assert((sitemap.match(/<loc>https:\/\/denkicontrol\.com\/en\/profile\/<\/loc>/g)||[]).length===1,'English profile must appear once in the sitemap');
 // Preflight all target data before altering the publish copy. Root sources remain untouched.
 const inventory=JSON.parse(await readFile(resolve(build,'coverage-ledger.json'),'utf8')).pages;
-assert(inventory.length===315&&targets.length===292&&new Set(targets).size===292,'Incomplete approved inventory');
+// Keep every previously registered path and require this one new article exactly once.
+for(const [names,count,priorHash] of [[inventory.map(p=>p.path),315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c'],[targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97']]){
+ const prior=names.filter(p=>p!=='articles/clamp-meter.html');
+ assert(prior.length===count && names.length===count+1 && new Set(names).size===count+1 && createHash('sha256').update(prior.sort().join('\n')).digest('hex')===priorHash,'Incomplete approved inventory');
+}
 for(const p of inventory.filter(p=>!targets.includes(p.path)))assert((await readFile(resolve(site,p.path))).equals(await readFile(resolve(root,p.path))),'Non-article page changed before overlay: '+p.path);
 for(const {path,bytes} of pending){await mkdir(dirname(resolve(site,path)),{recursive:true});await writeFile(resolve(site,path),bytes);assert((await readFile(resolve(site,path))).equals(bytes),'Publication copy differs from candidate');}
 assert((await readFile(resolve(site,'assets/js/article-feedback.js'))).equals(await readFile(resolve(root,'assets/js/article-feedback.js'))),'Original vote script changed');

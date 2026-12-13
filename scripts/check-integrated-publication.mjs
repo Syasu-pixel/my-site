@@ -9,8 +9,20 @@ for(const path of [...ledger.pages.map(p=>p.path),'assets/js/article-feedback.js
 const run=(build,destination)=>spawnSync(process.execPath,['scripts/prepare-integrated-publication.mjs',build,destination],{cwd:root,encoding:'utf8'});
 const good=run(out,site);if(good.status!==0)throw Error(good.stderr);
 const config=JSON.parse(await readFile(resolve(root,'.github/article-components/integration.json'),'utf8'));
+const homes={};
+for(const lang of ['ja','en']){
+ const home=await readFile(resolve(site,lang==='en'?'en/index.html':'index.html'),'utf8');
+ const pair=home.match(/<div class="dc-footer-social"[\s\S]*?<\/div>/g);
+ const style=home.match(/\/\* Shared footer accounts \*\/[\s\S]*?(?=<\/style>)/g);
+ if(pair?.length!==1||style?.length!==1||!pair[0].includes('https://x.com/denkicontrol')||
+   !pair[0].includes('https://www.instagram.com/denkicontrol/'))throw Error('Missing shared accounts: '+lang);
+ homes[lang]={pair:pair[0],css:style[0]};
+}
 const expectedArticle=async path=>{
- const reviewed=await readFile(resolve(out,'candidate',path));
+ const {pair,css}=homes[path.startsWith('en/')?'en':'ja'];
+ const reviewed=Buffer.from((await readFile(resolve(out,'candidate',path),'utf8'))
+   .replace('</head>','<style data-shell-extension="accounts">'+css+'</style></head>')
+   .replace('<p class="dc-affiliate-disclosure"',pair+'\n<p class="dc-affiliate-disclosure"'));
  if(!path.startsWith('en/articles/'))return reviewed;
  const s=reviewed.toString('utf8'),old='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
  if(s.split(old).length!==2)throw Error('Missing/duplicate English footer in reviewed candidate: '+path);

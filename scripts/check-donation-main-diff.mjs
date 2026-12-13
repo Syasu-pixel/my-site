@@ -1,3 +1,4 @@
+import {beforeReviewedAccounts,verifyColumnAssets} from './reviewed-home-accounts.mjs';
 import {reviewedShell} from './arcade-entrance.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -384,7 +385,13 @@ for(const path of headPaths){
   }
   const prior=await file(resolve(baseOut,'candidate'),path);
   const before=prior.includes('data-arcade')?reviewedShell(path,prior):prior;
-  const proposed=await file(resolve(headOut,'candidate'),path);
+  let proposed=await file(resolve(headOut,'candidate'),path);
+  // Only the first transition from the Instagram-only shell needs inversion.
+  // Later comparisons retain the account markup on both sides.
+  if (prior.includes('class="dc-footer-instagram-mark"') && proposed.includes('id="footer-accounts-')) {
+    if(path==='index.html')await verifyColumnAssets(headRoot);
+    proposed=beforeReviewedAccounts(path,proposed);
+  }
   // Preserve original comparison for pre-arcade snapshots. Never permit removal.
   const after=prior.includes('data-arcade')||proposed.includes('data-arcade')?reviewedShell(path,proposed):proposed;
   const beforeSource=await file(baseRoot,path);
@@ -606,6 +613,26 @@ for(const path of headPaths){
       assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Category artwork or scoped CSS differs: '+asset);
     }
     // Main-vs-PR checks above already enforce untouched common shell and donation visibility.
+  }else if(beforeSource!==afterSource&&['categories/tools-guide.html','categories/comparison-guide.html'].includes(path)){
+    const clampTransitions={
+    "categories/tools-guide.html": [
+        "c39acc9e99174d1fa2354cd2ff010c63e5cfe1ae38a6de57d0032506fbb959ab",
+        "51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337"
+    ],
+    "categories/comparison-guide.html": [
+        "c8332bc91192979a145ecd200134e423d8ce17fec318f66de6e2d85bf5af36c5",
+        "979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f"
+    ]
+};
+    assert.deepEqual([sha256(beforeSource),sha256(afterSource)],clampTransitions[path],'Non-reviewed category change');
+    const matches=navigation.changes.filter(x=>x.path===path&&x.beforeSourceSha256===sha256(beforeSource)&&x.afterSourceSha256===sha256(afterSource));
+    assert.equal(matches.length,1,'Expected a single exact category navigation contract');
+    const c=matches[0];
+    for(const [from,to] of [[beforeSource,afterSource],[before,after]]){
+      assert.equal(from.split(c.before).length,2,'Category anchor not unique');
+      assert.equal(from.replace(c.before,c.after),to,'Non-navigation bytes changed');
+    }
+    navigationChanges++;
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
   }else if(beforeSource!==afterSource&&path===policyPath){
@@ -659,4 +686,4 @@ assert.equal(afterArticle,beforeArticle,'Article donation visibility CSS must re
 const beforeCategory=await file(baseRoot,'.github/site-shells/additional/category.css');
 const afterCategory=await file(headRoot,'.github/site-shells/additional/category.css');
 assert.equal(afterCategory,beforeCategory,'Category donation visibility CSS must remain unchanged');
-console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX/Japanese policy transitions only; donation and shared shell preserved',pages:headPaths.length,reviewedEnglishTransition:addingApprovedEnglishService,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));
+console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX/Japanese policy/account and home rail transitions only; donation and shared shell preserved',pages:headPaths.length,reviewedEnglishTransition:addingApprovedEnglishService,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));

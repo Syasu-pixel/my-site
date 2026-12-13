@@ -11,7 +11,7 @@
 
   const MIN_QUERY_LENGTH = 2;
   const MAX_RESULTS = 6;
-  const isEnglishPage = location.pathname.startsWith('/en/');
+  const isEnglishPage = location.pathname.startsWith('/en/') || (/^\/games\/(?:index\.html)?$/.test(location.pathname) && document.documentElement.lang === 'en');
 
   const ensureHiddenStyle = () => {
     if (document.getElementById('site-search-hidden-style')) return;

@@ -35,12 +35,47 @@ async function fixedOverlayContract(page) {
   });
 }
 
+// Read-only native layout evidence for a narrow generated-arrow paint class.
+async function proveTextPseudos(page, requests) {
+  const session=await page.context().newCDPSession(page);
+  try{
+    const {root}=await session.send('DOM.getDocument');
+    const {documents,strings}=await session.send('DOMSnapshot.captureSnapshot',{computedStyles:[]});
+    if(documents.length!==1)return [];
+    const d=documents[0], proved=[];
+    for(const request of requests){
+      const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:request.selector});
+      if(!nodeId)continue;
+      const {node}=await session.send('DOM.describeNode',{nodeId,depth:1});
+      const matches=(node.pseudoElements??[]).filter(x=>x.pseudoType===request.pseudo.slice(2));
+      if(matches.length!==1)continue;
+      const id=d.nodes.backendNodeId.indexOf(matches[0].backendNodeId);
+      if(id<0)continue;
+      const owner=(n)=>{while(n>=0&&n!==id)n=d.nodes.parentIndex[n];return n===id;};
+      const layout=d.layout.nodeIndex.flatMap((n,k)=>owner(n)?[k]:[]);
+      if(!layout.length)continue;
+      const text=d.textBoxes.layoutIndex.flatMap((n,k)=>layout.includes(n)?[k]:[]);
+      if(!text.length||text.some(k=>strings[d.layout.text[d.textBoxes.layoutIndex[k]]]!==request.glyph))continue;
+      const rects=[...layout.map(k=>d.layout.bounds[k]),...text.map(k=>d.textBoxes.bounds[k])];
+      if(rects.some(x=>x.length!==4||x.some(y=>!Number.isFinite(y))||x[2]<0||x[3]<0))continue;
+      // Layout bounds include the border box and native generated text runs.
+      // Surround them with a conservative four-em glyph/raster guard. Only
+      // ordinary unshadowed arrows can use this, at both measured phases.
+      const pad=4*request.font+2;
+      const bottom=Math.max(...rects.map(x=>x[1]+x[3]))+pad;
+      const clearance=request.footerTop-bottom;
+      if(clearance>0)proved.push({selector:request.selector,pseudo:request.pseudo,glyph:request.glyph,font:request.font,clearance});
+    }
+    return proved;
+  }finally{await session.detach();}
+}
+
 // Eligibility is deliberately fail-closed. External paint must not disappear
 // from the capture when its origin shifts. Pointer events do not determine
 // painted visibility; computed geometry and paint bounds are checked below.
 export async function assertIndependentFooter(page, selector='footer.site-footer', fixedOverlay=false) {
   const evidence=await page.locator(selector).evaluate((root,fixedOverlay) => {
-    const issues=[],boundedPseudos=[],flowShadows=[];
+    const issues=[],boundedPseudos=[],flowShadows=[],textRequests=[];
     const label=e=>`${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${[...e.classList].map(c=>'.'+c).join('')}`;
     const original=root.getBoundingClientRect();
     // Check the union of the original and exact subpixel-shifted paint region.
@@ -182,6 +217,22 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       for(const pseudo of ['::before','::after']){
         const ps=getComputedStyle(e,pseudo);
         if(!['none','normal'].includes(ps.content)&&ps.display!=='none'&&ps.visibility==='visible'&&Number(ps.opacity)!==0&&!clippedAway(e,ps)&&!boundedPseudoAway(e,ps,pseudo)) {
+          // A narrow class remains eligible only with read-only CDP evidence.
+          const simpleArrow=ps.content==='"→"'||ps.content==='"←"';
+          const font=parseFloat(ps.fontSize), host=getComputedStyle(e);
+          const matrix=new DOMMatrixReadOnly(ps.transform==='none'?undefined:ps.transform);
+          const noEffects=st=>st.filter==='none'&&st.backdropFilter==='none'&&st.clipPath==='none'&&st.maskImage==='none'&&st.mixBlendMode==='normal'&&st.webkitBoxReflect==='none'&&st.offsetPath==='none'&&st.zoom==='1';
+          const normalAncestors=()=>{for(let a=e;a;a=a.parentElement)if(!noEffects(getComputedStyle(a)))return false;return true;};
+          if(simpleArrow&&document.fonts.size===0&&e instanceof HTMLElement&&host?.position==='relative'&&normalFlow(e)&&!stickyOwner&&normalAncestors()
+            &&ps.position==='absolute'&&ps.display==='flex'&&ps.alignItems==='center'&&ps.justifyContent==='center'
+            &&ps.direction==='ltr'&&ps.writingMode==='horizontal-tb'&&ps.textTransform==='none'&&ps.backgroundImage==='none'&&ps.textShadow==='none'&&ps.boxShadow==='none'&&ps.borderImageSource==='none'
+            &&ps.textDecorationLine==='none'&&ps.textEmphasisStyle==='none'&&ps.outlineStyle==='none'&&ps.webkitTextStrokeWidth==='0px'
+            &&ps.translate==='none'&&ps.rotate==='none'&&ps.scale==='none'&&matrix.is2D&&matrix.a===1&&matrix.b===0&&matrix.c===0&&matrix.d===1
+            &&noEffects(ps)&&Number.isFinite(font)&&font>0&&font<=32){
+            const steps=[];
+            for(let a=e;a!==document.documentElement;a=a.parentElement){if(!a?.parentElement)break;steps.unshift(':nth-child('+([...a.parentElement.children].indexOf(a)+1)+')');}
+            if(steps.length){textRequests.push({selector:':root > '+steps.join(' > '),pseudo,glyph:ps.content.slice(1,-1),font,footerTop:area.top+scrollY});continue;}
+          }
           issues.push({kind:'unbounded-external-pseudo',element:label(e),pseudo});
         }
       }
@@ -216,8 +267,17 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
         }
       }
     }
-    return {eligible:issues.length===0,externalElements,boundedPseudos,flowShadows,issues};
+    return {eligible:issues.length===0,externalElements,boundedPseudos,flowShadows,issues,textRequests};
   },fixedOverlay);
+  if(evidence.eligible&&evidence.textRequests.length){
+    let proof=[];
+    try{proof=await proveTextPseudos(page,evidence.textRequests);}catch{/* fail closed on missing native evidence */}
+    if(proof.length!==evidence.textRequests.length){
+      evidence.eligible=false;
+      evidence.issues.push({kind:'unproven-external-pseudo-text-bounds',requests:evidence.textRequests.length,proved:proof.length});
+    }else evidence.boundedTextPseudos=proof;
+  }
+  delete evidence.textRequests;
   if(!evidence.eligible)throw Error(`Footer phase capture ineligible: ${JSON.stringify(evidence.issues)}`);
   return evidence;
 }

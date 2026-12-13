@@ -250,3 +250,39 @@ PR #1934には一歩ログの動作仕様書・通信アドレスマップとカ
 
 ### ルール・検査範囲
 最新mainの必須9文書、catalog、Reference Notes、用語、サイト方針・記事編集手順の関連箇所、FK10〜19資料、監視正本、週次PRと別PR #1934を取得。今回の関連箇所の確認に限定し、条件付き237文書の個別適用性記録・要求参照先の再帰的読了は未完了。停止中AI編集部の再開・記事編集・公開・監視変更は対象外。実機検証・規格全文・PDF頁画像の取得・ローカル回帰・全サイト表示検査は未完了。CIは保存後の実測結果を別途報告する。
+
+<a id="weekly-2026-12-13"></a>
+## 2026-12-13 臨時集中調査：同じ「ずれ」でも、どこからずれたか
+
+確認日：2026-12-13 JST（以下共通）。[第19回](field-knowledge-round19-2026-11-08.md)の高25件は調査試行済みで、解決済みという意味ではない。第5週まで未集中の中優先3件（FK17-007、FK11-005、FK15-001）と、監視から受領した新着1件。旧Bは3件とも維持、Aへの昇格なし、独立FKの新設なし。**原典の個別原因は未確定。下記「A候補」はその事例自体ではなく、一次資料だけで成立する狭い別命題**。Bは検証待ち、Cは見送り。JPは海外事例の国内移用可否で、国内事例には付けない。実機検証・記事編集・掲載承認なし。
+
+### ① FK17-007｜原点復帰したのに、同じ場所で表示が二通り
+
+- **原典・差分**：[旧台帳](field-knowledge-round17-2026-11-08.md#fk17-007)の[ASD-A2 FAQ](https://smartservo.org/a2-homing-q-and-a/)（2016-10-31／2019-02-20、Q4〜8再確認）は解説。別の新規原典 [Help with Kinetix 350 Homing sequence](https://www.plctalk.net/forums/threads/help-with-kinetix-350-homing-sequence.150218/)（2026-10-28〜29、投稿1〜5本文。添付設定画面未確認）は当事者の経過。Kinetix 350、投稿表記 MPL-320、ベルト駆動・双方向のスイッチ＋マーカー方式。投稿3では同じ機械基準でHMIが457 mmと432 mmに分かれ、投稿5ではオフセット変更後に基準点が一致したと報告した。投稿1の概数と投稿3の差を混ぜず、値や変更量を設定例にしない。
+- **仮説**：差がマーカー間隔に相当するという説明は返信者の推定。25 mmは表示の差にすぎず、1回転の移動量、機械の実変位、同一原因の証明ではない。FW、機械換算比、信号履歴、別の基準点での誤差、再発期間は不明。元の海外例はB／JP-B。
+- **独立根拠**：[Rockwell MOTION-UM003P-EN-P](https://literature.rockwellautomation.com/idc/groups/literature/documents/um/motion-um003_-en-p.pdf#page=158)（2025-01、10章 表43 p.158、Active home to switch and marker in forward Bidirectional）では、スイッチ検出後に反転し、スイッチを抜け、マーカーを検出してからマーカー位置またはオフセット位置へ向かう。型式・方式限定でこの順序だけA候補。[三菱電機 FAQ 10912](https://fa-faq.mitsubishielectric.co.jp/faq/show/10912)（2012-02-23、質問・回答全体）もMR-HTNのカウント式、CC-Link経由の近点ドグでタイミングにより異なるZ相を採り得ると**推定**。両社同一動作、通信遅延原因、全方式にZ相必須とはしない。
+- **使いどころ**：[原点復帰のFAQ](../../articles/home-return-circuit-basic.html)と[英語版 Field check points](../../en/articles/home-return-circuit-basic.html)。既存の要求・完了・運転許可の区別に、機械側の基準と表示値の照合を追加する案。**Q：原点スイッチが入った瞬間が原点？** 「スイッチが知らせるのは、基準を探す途中の通過点かもしれません。たとえばスイッチを抜けてからエンコーダのマーカーを探す方式もあります。記録では、スイッチの変化、採用したマーカー、復帰完了、同じ機械基準での表示座標を分けて見ます。」英語短案：In this bidirectional example, the axis clears the switch before finding the encoder marker. A switch signal alone does not confirm that homing has finished. 既存ログで区別できない場合は保留。設定変更・実機の再始動手順にしない。
+
+### ② FK11-005｜袋は1枚。どこから「2回」になったか
+
+- **原典**：R11-12 [ヒライ商事・印字プリンター用センサーの改造](https://www.hirai-machine.com/archives/2879)（2020-05-17／2024-12-07表示、主記事全体。動画は対象外）。透明で光沢のある袋に二度印字する症状と、ベルトシーラーのセンサー交換施工を紹介。著者はチャタリングを挙げるが、交換前後の波形・型式・速度・再発率はない。次の袋の印字抜けは起こり得る影響であり、この機械の実測結果ではない。国内B維持。
+- **独立根拠**：オムロン [E3S-DB 種類](https://www.fa.omron.co.jp/products/family/3455/lineup/)・[定格](https://www.fa.omron.co.jp/products/family/3455/specification/)（更新日未確認、形E3S-DBN11 2M／形E39-R8、光源・応答時間欄）では赤色LED、動作・復帰各0.5 ms以下。[SCEB-081 2_14 p.5](https://www.fa.omron.co.jp/data_pdf/cat/e3s-db_sceb-081_2_14.pdf#page=5)の遮光率は検出物体・反射板ごとの代表例。[光電センサ参考資料](https://www.fa.omron.co.jp/guide/technicalguide/43/5/)の鏡面体光沢除去の注意も照合。光沢物の安定検出は一律ではない。施工実機をこの型式と同定しない。センサー応答時間をPLCの最短検出時間に転用しない。「レーザーへ替えれば解決」はC。
+- **使いどころ**：[光電センサの確認ポイント](../../articles/photoelectric-sensor-basic.html)の受光・出力・入力の区別と[カウンタ回路](../../articles/counter-circuit-basic.html)の現在値の説明をつなぐ。前回の[採否記録](photoelectric-sensor-basic.md)を維持。**図案（仮説比較・実測ではない）**：同一時間軸に「ワーク通過／センサー出力の有効な変化／PLCが受け取ったイベント／印字要求／印字結果」を並べる。「1枚で2回」のとき、入力で既に2回か、入力は1回で要求が2回か、要求も1回かを区別する。1パルスのONとOFFを2個と数えない。信号の極性、計数対象のエッジ、記録周期が不明なら判定しない。フィルタ値・遅延の一律変更は勧めない。
+
+### ③ FK15-001｜安定していたのは、どの指令値か
+
+- **原典**：[4-20 Noise / Oscillations](https://www.plctalk.net/forums/threads/4-20-noise-oscillations.133824/)（2022-08-18〜19、投稿1本文、5〜7は検索取得の本文部分。全体直接再取得は未達）。L36ERM、1769-OF8C/A、PowerFlex 523。投稿者はPLCで見た値は一定、受け側で変動、カード・配線交換で変わらず別出力で消失と報告。投稿6では同じチャンネルに書く二つのオブジェクトを発見。修正後波形、実行順、周期、FW、他要因の排除は未確認。返信を独立実証に数えない。[旧記録](field-knowledge-round15-2026-11-08.md#fk15-001) B／JP-B維持、FK10-020の旧Cも維持。
+- **独立根拠**：[Rockwell 1769-UM002B-EN-P](https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1769-um002_-en-p.pdf#page=103)（2005-07、4-19 表4.9、4-21 Output Data Loopback/Echo）。OF8Cのエコーはモジュール内のD/A変換対象であり、受け側端子での電流実測ではない。範囲外や保持状態で指令と異なる場合がある。[Studio 5000 Logix Designer 38.01 Help](https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/38-01/contents-ditamap/studio-5000-logix-designer/cross-reference/find-all-logic-references-to-a-tag.html)のクロスリファレンスは書込み候補を追う資料で、投稿時の版・実行順を示さない。三菱電機 [SH-081802ENG-K](https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh081802eng/sh081802engk.pdf#page=200) FX5-4DA §2.4 pp.198–200 は通常出力のレート制御例。異機種の挙動を投稿機へ逆輸入しない。
+- **使いどころ**：[アナログ出力・ノイズ対策](../../articles/analog-output-basic.html)では指令・対象チャンネル・受け側を既に区別。[元の不採用判断](analog-output-basic.md)は維持。「どこに書く変数か／どこから読み返した値か／受け側の記録か」を見分ける欄だけが増分。既存ログと同版プロジェクトの照合に限る。書込み競合が真因、変動は必ずノイズ、試運転中に別出力へ移す、はいずれも不採用。
+
+### ④ 監視 BW-010 新着｜ロールは回った。材料も進んだか
+
+- [ムラタ・ゴムロールの硬化によるフィルム送り不良](https://murata5011.hatenablog.com/entry/2026/12/10/070000)（2026-12-10、主記事本文）。製袋機のロール空回りや蛇行・寸法ずれの解説。硬化とグリップ低下は筆者の見立てで、特定現場の実測復旧記録ではない。国内B、正式FK未割当。FK11-012の事前製作・停止時間とは別論点。
+- **別工程での裏付け**：[キヤノン LDV導入事例](https://canon.jp/biz/product/indtech/ldvm/case)（鋼板・建材・段ボールの事例、日付未確認）と[小野測器 RP-7400シリーズ](https://www.onosokki.co.jp/HP-WK/products/keisoku/encoder/rp7400.htm)（冒頭特長・測長用途、日付未確認）、[SICK OLV p.45](https://www.sick.com/media/docs/6/86/286/customer_magazine_sickinsight_our_vision_for_quality_en_im0065286.pdf#page=45)（接触式測長誤差、発行日未確認）。駆動ロールと従動の測長輪は別。接触によるすべりで、回転から求めた長さと材料移動量が食い違い得る範囲だけA候補。透明フィルムでの光学式適合や硬化の実証にはならない。
+- **使いどころ**：[エンコーダ・分解能と機械の精度は別](../../articles/encoder-basic.html)。滑りそのものは既出。2026-11-14更新・凍結中のため、再評価は早くても2027-02-12で自動改稿しない。**動く図案**：上下に同じ回転角の駆動ロール。軸の目印が一周したところで静止し、材料側の目印がどこまで届いたかを同じ目盛で比べる。先輩「同じだけ回ったね」後輩「でも、下のフィルムは目印まで届いていません」。等速・伸びなしの概念比較と明記。実際は換算径、張力、伸び、どの軸を計測したか、同一時間内の材料移動の独立した記録が必要。運転中の接触、加圧や研磨の指示なし。記録だけで判定できなければ設備担当へ。
+
+### 引継ぎ・検査範囲
+
+- 12/7監視の直近結果（4件）と第5週、別Draft #1934を照合。インバータ交換・RUN中書込みは第5週済。Vベルト、ステンレス化粧管および第5週の未処理欄は継続。12/13再調査からの[12/8新旧機器](https://murata5011.hatenablog.com/entry/2026/12/08/070000)（監視から受領、本調査では直接再確認なし）と[12/11ニップ設計](https://murata5011.hatenablog.com/entry/2026/12/11/070000)（同一社の別稿、押さえの説明確認）は未処理、FK未割当。設計例を標準にせず、12/10の独立実証としない。週次監視の全履歴網羅は未確認。
+- [共通の採用ゲート](../article-editing-playbook.md)に従い、掲載する際は対象記事の更新日ガード・検索意図・型式別資料・記事別参照記録・査読を別途実施。本人の経験には置き換えない。今回の安全な境界は既存記録と公式資料の比較まで。
+- 調査基点 main 3f14137e88fbe6f298bd93ca1070933dae36f0ab、統合基点 2c72c5d69f1d3f83f5849071817fc29bd398a950。Draft #1827 の第5週までの5資料と照合し、同一Draftへ追補する。最新版の必須9文書・条件付き一覧・調査正本・FK10〜19・対応記事と参照メモは本件該当箇所を確認。条件付き全件の個別再帰読了、全サイト検査、実機検証なし。共有資料5件のみ。生成一覧は現行生成規則と照合し、構造検査・回帰は対象コミットのCI結果で別途判定。

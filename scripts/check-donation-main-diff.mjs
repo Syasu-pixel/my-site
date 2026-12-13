@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {checkReviewedNavigationDelta} from './check-reviewed-navigation-delta.mjs';
+import {checkReviewedNavigationDelta,normalizeReviewedHomeShare} from './check-reviewed-navigation-delta.mjs';
 
 // Strictly compare production-style generated additional pages with each pinned side’s versioned builder.
 // This does NOT replace screenshot / browser interaction reviews.
@@ -17,11 +17,152 @@ const operatorPath='en/profile/index.html', japon='profile/index.html';
 const columnPaths=['columns/index.html','columns/electricity-from-power-plant.html','columns/japan-50hz-60hz-history.html','columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/watt-and-kwh.html','columns/power-outage-at-home.html'];
 const addingColumns=columnPaths.every(p=>!basePaths.includes(p)&&headPaths.includes(p));
 const columnRelease=headManifest.japaneseColumnRelease;
+const approvedColumnMetaTransition=Object.freeze({
+  "columns/why-outlet-slots-differ.html": [
+    "a8998eaeda349659be1c7d39812a9a185346a1f37e704bc6b8d441ad9b7bcbf1",
+    "7db9d7c1b1a949b1c8763d66f98121e4fa45ad189b569b97b92ee81ca8518d99",
+    "e151da197964d43c03bf560a75d9d14c5ce4a613d3d6fbe9c9a019dae5310c46",
+    "3ebc71f645dc4608c1b7dd0afcaa7a37eeab1fc1d367a8773f5e64aa3a25c9f0"
+  ],
+  "columns/bird-on-power-line.html": [
+    "151d113fa563555690eb1eff2490bc31ac5623cf86dea78fa50e75e23185b562",
+    "bd88bcac8ff6db61040f274e5f5a40bb73da64564858561d085da5b6eda14059",
+    "d16a2b851e0bdec672be8ad376d0411a37863f7865b7d8a4cc9ed0f1d0b55e72",
+    "7a52c43334404e0304b178a2478e331d56cd66441b539dbbe84d1205b094f272"
+  ],
+  "columns/phone-charger-ac-dc.html": [
+    "38261100a8b955a20a9186327c3e23eb95cc76e5da7053eea35c04358edf7df1",
+    "6cf84a97c8de747eac58428e307c50ac079dd1ce54886e34b84ea54db486b9c5",
+    "e2c58cebfaa482fb942883f404bc5f159761f379f7216d62f73c2c296de48b88",
+    "7ab6eaa8e2310c1bd4976c0fcacebe96f52a6bd69d6841cd3e73f297e5dcc998"
+  ],
+  "columns/watt-and-kwh.html": [
+    "949b1f90c705ccc08a87cae1bc0fe86fb03626f17ecbec6541422a988085e2e3",
+    "94ce960baf71b9f4dc119525b725011ad9059ffb85f1d3f675cda5eed06596e6",
+    "2f14c2dcdce517f4b3ac881ce3322a812eaf08634552f31ea9ea188a4303a0ec",
+    "35d1522e50e2698d990f7d9f4a97e4a504e4a24631d5b6cbb1470ed138d99176"
+  ],
+  "columns/power-outage-at-home.html": [
+    "a0af943d2f985a9ea60871068e7a47decc99aabec6f2819f16e2ee8252f9b23e",
+    "6b8721c562072a4150a540d5926d5d9464ffb8ae4ebb64202546feccce04da87",
+    "cdea12e697c19948aac4f78aee5cd0c3d1b413eaf4e1c2357f1fbe569f406f9d",
+    "beb8c667eed54ef7370642052326642379c64c8f2395c7e27d8554639b6bede0"
+  ]
+});
+const columnMetaRelease=headManifest.metaDescriptionRelease20261211;
+const columnMetaTransition=columnMetaRelease?.reviewedTransition??{};
+if(columnMetaRelease){
+  assert.equal(columnMetaRelease.approval,'owner-approved-2026-12-11','Missing exact column metadata approval');
+  assert.deepEqual(Object.keys(columnMetaTransition).sort(),[
+    'columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/power-outage-at-home.html',
+    'columns/watt-and-kwh.html','columns/why-outlet-slots-differ.html',
+  ],'Unexpected column metadata scope');
+  assert.deepEqual(columnMetaTransition,approvedColumnMetaTransition,'Unapproved column metadata fingerprints');
+  for(const row of Object.values(columnMetaTransition))assert.ok(Array.isArray(row)&&row.length===4&&row.every(v=>/^[0-9a-f]{64}$/.test(v)),'Missing exact column metadata fingerprints');
+}
+
 if(addingColumns){
   assert.deepEqual(columnRelease?.pages,columnPaths,'Unexpected column release scope');
   assert.ok(/^Sentinel_[0-9a-f]+$/.test(columnRelease?.approval??''),'Missing column release authorization reference');
   assert.deepEqual(Object.keys(columnRelease?.reviewedTransition??{}),['index.html',...columnPaths],'Exact homepage and seven-column proof required');
 }
+
+// Owner-approved B02 post-category transition; every added page and authored asset is pinned.
+const b02Index='columns/index.html';
+const b02Pages=Object.freeze({
+  "columns/why-bundled-extension-cord-heats.html": [
+    "93bf93650858714771d32590b6906b66a2756615fed3e5a1d1aeed2f47e10d67",
+    "db26a28498e3f1bd8e26115f334a06658bad1f826a58a3a193d3127e0a2d0af3"
+  ],
+  "columns/why-doorknob-static-in-winter.html": [
+    "90987e74399cdd8ef3493f425bbd66179e3c7fc6740cc75406b14d2e5bf99442",
+    "4864b53a74c4be01c517c43f044706962623e42d6a07ac586300a9e3148e20a8"
+  ],
+  "columns/why-led-bulbs-use-fewer-watts.html": [
+    "d405a5fe155efd5f8d2376d93b7ffb5b0ebecb3ec0e6e85cc18f79fa76777a2a",
+    "38667bfef54d35eb111bc863e3469a4566da31a261f9938dcd014c71d8e18d38"
+  ],
+  "columns/why-outlet-slots-differ.html": [
+    "a8998eaeda349659be1c7d39812a9a185346a1f37e704bc6b8d441ad9b7bcbf1",
+    "7db9d7c1b1a949b1c8763d66f98121e4fa45ad189b569b97b92ee81ca8518d99"
+  ],
+  "columns/why-washing-machine-needs-earth.html": [
+    "90290e25c5af6397a81e0591b8177052741465ad8122821f400503b58db7bca1",
+    "f77178cc40684a64a3a7583a4efe3c619552be6546048d2e71798a56edc76a67"
+  ]
+});
+const b02Paths=Object.keys(b02Pages);
+const addingB02=b02Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+
+// Exact five adopted B03 source/rendered artifacts, based on owner-reviewed v7.
+const b03Index='columns/index.html';
+const b03Pages=Object.freeze({
+  "columns/why-a-tv-uses-standby-power.html": [
+    "a244827dd47606fb1eabf87af5233a4e0629208d44bb427610d80543aaa4a36f",
+    "a61679223878e1c20a47abeb5d460b3492e8be56964d62fe593a5a79832fe508"
+  ],
+  "columns/why-ih-heats-the-pan.html": [
+    "45dfd261f40b63beb61b2f6914e69899e1fff497c3bf6632c74b8d9dfbe1a642",
+    "a80dae8e7fb426316c0a418e5ee106031c2cc2b6a89944dbdc567144f573df75"
+  ],
+  "columns/why-transit-ic-cards-need-no-battery.html": [
+    "202f5248bd90e41c8d85daf2a1cf8f29bb7a5296912c17da96dcdb660f0e1c9b",
+    "26f5ad5bdf9fbe0ee7b9235b7be53d16ba11b1f654673138ab4cb7bd5e276dac"
+  ],
+  "columns/why-two-dry-cells-make-three-volts.html": [
+    "7b0fa9fb77b0d3b563c974843fabd878001b085a8a7c2b585f66b4457e086d60",
+    "885e985b11601d3a385a95ed21197a78d3c49c65155f5e1cf33fab3dd08c5ae7"
+  ],
+  "columns/why-usb-c-charging-speeds-differ.html": [
+    "20b2d32f4c2d98f54aef3200ce0cc3ae88a333754bae9324fb4b405e941fae4c",
+    "7a1bd244dd2e86fded63b5772a22fc9708e49c474a3b8c8157d35f24c9b46a57"
+  ]
+});
+const b04Paths=["columns/why-electric-kettle-stops-boiling.html", "columns/why-infrared-remotes-need-aiming.html", "columns/why-microwave-door-has-mesh.html", "columns/why-refrigerator-sides-are-warm.html", "columns/why-staircase-lights-switch-from-either-end.html"];
+const b04=headManifest.b04ColumnRelease;
+const addingB04=b04Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+if(addingB04){
+  assert.equal(b04?.reviewSource,'b131c4346f9c4d061cb0d6edfc036ad812d4b957','Missing adopted B04 source');
+  assert.deepEqual(Object.keys(b04.pageHashes),b04Paths,'B04 source proof path mismatch');
+  assert.equal(Object.keys(b04.assetHashes).length,27,'B04 asset proof set mismatch');
+  assert.equal(createHash('sha256').update(JSON.stringify(b04)).digest('hex'),'ddd62a7e7bfcbc13be79f6e860674342b9747a22fb54b5faeb222efa62ed3be1','B04 proof identity differs from the adopted release');
+}
+// Candidate-only scope, derived from the exact owner-adopted private fifth batch.
+const b05Paths=["columns/bicycle-dynamo-light.html","columns/indoor-solar-calculator.html","columns/optical-mouse-tracking.html","columns/quartz-clock-ticking.html","columns/speaker-voice-coil.html"];
+const b05=headManifest.b05ColumnAdoptedPreview;
+const addingB05=b05Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+if(addingB05){
+  assert.equal(b05?.reviewSource,'93ba768837ef3955719ad9e73b8d23b6f3c2d880','Missing adopted B05 preview source');
+  assert.deepEqual(Object.keys(b05.pageHashes),b05Paths,'B05 page set differs from adopted preview');
+  assert.equal(Object.keys(b05.assetHashes).length,27,'B05 exact 25 images and two scoped assets required');
+  assert.equal(createHash('sha256').update(JSON.stringify(b05)).digest('hex'),'784c8021513db30bf9fbfc000d829b3645fe527f86fdce90939878d4a49e7cd9','B05 adopted preview fingerprint differs');
+}
+// Candidate-only exception: exact owner-adopted B06, after separate B05.
+const b06Paths=["columns/why-digital-kitchen-scale-knows-weight.html","columns/why-electric-toothbrush-bristles-move.html","columns/why-hair-dryer-makes-warm-air.html","columns/why-motion-sensor-light-turns-on.html","columns/why-wifi-weakens-through-walls.html"];
+const b06=headManifest.b06ColumnAdoptedPreview;
+const addingB06=b06Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+if(addingB06){
+  assert.ok(b05Paths.every(p=>basePaths.includes(p)),'B05 must be present before B06');
+  assert.equal(b06?.reviewSource,'a14836030d7d7db0186b0a52ab5c3e42bcd94615','Wrong adopted B06 preview source');
+  assert.equal(b06?.reviewManifest,'02e1755f4f9381b7b6ab73a241f96ad26e8d707996d4d7bba39f80443e025032','Wrong adopted B06 asset index');
+  assert.deepEqual(Object.keys(b06.pageHashes),b06Paths,'B06 page scope differs from adopted preview');
+  assert.equal(Object.keys(b06.assetHashes).length,22,'B06 requires exact 20 files of art and two scoped CSS/JS files');
+  assert.equal(createHash('sha256').update(JSON.stringify(b06)).digest('hex'),'7f4b10ac7af83de02c610ee3c08cc3b3988a6cd1291b26c04149c404c6c949ae','B06 adopted preview fingerprint differs');
+}
+// Candidate-only exception: exact owner-adopted B07, after separate B06.
+const b07Paths=["columns/how-heat-pumps-warm-a-room-in-winter.html","columns/how-radio-clocks-set-the-time.html","columns/why-a-fan-swings-side-to-side.html","columns/why-noise-cancelling-headphones-get-quiet.html","columns/why-phone-screens-miss-gloved-fingers.html"];
+const b07=headManifest.b07ColumnAdoptedPreview;
+const addingB07=b07Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+if(addingB07){
+  assert.ok(b06Paths.every(p=>basePaths.includes(p)),'B06 must be present before B07');
+  assert.equal(b07?.reviewSource,'01febe23fff3a3832ed770665770e212c30085f3','Wrong adopted B07 preview source');
+  assert.equal(b07?.reviewManifest,'77a1ba637263b6b1e0f5f51953d5500f524f49b2c87d8adc8e2388969044e98b','Wrong adopted B07 asset index');
+  assert.deepEqual(Object.keys(b07.pageHashes),b07Paths,'B07 page scope differs from adopted preview');
+  assert.equal(Object.keys(b07.assetHashes).length,24,'B07 requires exact 21 files of art, one MP4 and two scoped CSS/JS files');
+  assert.equal(createHash('sha256').update(JSON.stringify(b07)).digest('hex'),'7357839eaf5d3573726be1440da43b206115d435f48d94cdba4477569c87a5db','B07 adopted preview fingerprint differs');
+}
+const b03Paths=Object.keys(b03Pages);
+const addingB03=b03Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
 
 const addingOperator=!basePaths.includes(operatorPath)&&headPaths.includes(operatorPath);
 const englishWithOperator=headPaths.includes(operatorPath);
@@ -52,6 +193,24 @@ if(addingApprovedEnglishService){
   assert.ok(!reviewingEnglishCategories,'Japanese columns must be separate from English category refresh');
   assert.deepEqual(headPaths.filter(p=>!columnPaths.includes(p)),basePaths,'Existing page inventory changed');
   assert.equal(headPaths.length,basePaths.length+columnPaths.length,'Only the seven column pages may be added');
+}else if(addingB07){
+  assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03&&!addingB04&&!addingB05&&!addingB06,'B07 must remain a separate candidate');
+  assert.deepEqual(headPaths,[...basePaths,...b07Paths],'B07 may add only the five adopted routes');
+}else if(addingB06){
+  assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03&&!addingB04&&!addingB05,'B06 must remain a separate candidate');
+  assert.deepEqual(headPaths,[...basePaths,...b06Paths],'B06 may add only the five adopted routes');
+}else if(addingB05){
+  assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03&&!addingB04,'B05 must remain a separate candidate');
+  assert.deepEqual(headPaths,[...basePaths,...b05Paths],'B05 may add only the five adopted routes');
+}else if(addingB04){
+  assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03,'B04 must remain a scoped separate release');
+  assert.deepEqual(headPaths,[...basePaths,...b04Paths],'B04 must append only the exact five reviewed paths');
+}else if(addingB03){
+  assert.ok(!reviewingEnglishCategories&&!addingB02,'B03 must be separate from other category releases');
+  assert.deepEqual(headPaths,[...basePaths,...b03Paths],'B03 must append only the exact five reviewed paths');
+}else if(addingB02){
+  assert.ok(!reviewingEnglishCategories,'B02 must be separate from English category refresh');
+  assert.deepEqual(headPaths,[...basePaths,...b02Paths],'B02 must append only the exact five reviewed paths');
 }else{
   assert.deepEqual(headPaths,basePaths,'Page inventory must remain unchanged');
 }
@@ -83,6 +242,60 @@ const navigation=JSON.parse(await file(headRoot,'.github/site-shells/additional/
 assert.equal(navigation.version,1);
 let homes=0,categories=0,other=0,updatedServiceLinks=0,navigationChanges=0;
 for(const path of headPaths){
+  if(addingB07&&b07Paths.includes(path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b07.pageHashes[path],'Wrong B07 authored/generated proof: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'Wrong B07 canonical');
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'B07 shell count');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'B07 footer count');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex|chatgpt\.site/,'No inline test or duplicate controls');
+    continue;
+  }
+  if(addingB06&&b06Paths.includes(path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b06.pageHashes[path],'Wrong B06 authored/generated proof: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'Wrong B06 canonical');
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'B06 shell count');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'B06 footer count');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex|chatgpt\.site/,'No inline test or duplicate controls');
+    continue;
+  }
+  if(addingB05&&b05Paths.includes(path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b05.pageHashes[path],'Wrong B05 authored/generated proof: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'Wrong B05 canonical');
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'B05 shell count');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'B05 footer count');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/,'No inline test or duplicate controls');
+    continue;
+  }
+  if(addingB04&&b04Paths.includes(path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b04.pageHashes[path],'Exact B04 source/generated bytes differ: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1);
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1);
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/);
+    continue;
+  }
+  if(addingB03&&Object.hasOwn(b03Pages,path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b03Pages[path],'Exact B03 source/generated bytes differ: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'B03 canonical not unique: '+path);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'Expected one shared B03 header');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'Expected one shared B03 footer');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/,'B03 additional shell must not contain preview or duplicate feedback');
+    continue;
+  }
+  if(addingB02&&Object.hasOwn(b02Pages,path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b02Pages[path],'Exact B02 source/generated bytes differ: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'B02 canonical not unique: '+path);
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'Expected one shared B02 header');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'Expected one shared B02 footer');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex/,'B02 additional shell must not contain preview or duplicate feedback');
+    continue;
+  }
   if(addingColumns&&columnPaths.includes(path)){
     const proof=columnRelease.reviewedTransition[path];
     const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
@@ -160,7 +373,16 @@ for(const path of headPaths){
   }
   assert.equal(firstElement(after,'header'),firstElement(before,'header'),'Shared header changed: '+path);
   assert.equal(firstElement(after,'footer'),firstElement(before,'footer'),'Shared footer changed: '+path);
-  if(addingColumns&&path==='index.html'){
+  const homeShare=headManifest.homeSharingRelease20261212;
+  if(home&&homeShare&&JSON.stringify(baseManifest.homeSharingRelease20261212)!==JSON.stringify(homeShare)){
+    assert.equal(normalizeReviewedHomeShare(path,afterSource,homeShare),beforeSource,'Home source changed beyond share image URLs: '+path);
+    assert.equal(normalizeReviewedHomeShare(path,after,homeShare),before,'Generated home changed beyond share image URLs: '+path);
+    const {asset,sha256:digest}=homeShare.pages[path];
+    await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Share image URL already exists: '+asset);
+    const image=await readFile(resolve(headRoot,asset));
+    assert.equal(image.subarray(0,3).toString('hex'),'ffd8ff','Share image is not JPEG: '+asset);
+    assert.equal(sha256(image),digest,'Approved share image bytes differ: '+asset);
+  }else if(addingColumns&&path==='index.html'){
     const proof=columnRelease.reviewedTransition[path];
     assert.deepEqual([sha256(beforeSource),sha256(before)],[proof.baseSource,proof.baseGenerated],'Japanese home baseline differs');
     assert.deepEqual([sha256(afterSource),sha256(after)],[proof.headSource,proof.headGenerated],'Japanese home differs from reviewed column placement');
@@ -173,6 +395,135 @@ for(const path of headPaths){
     assert.equal((after.match(/class="electric-card" href="\/columns\//g)||[]).length,3,'Home must feature exactly three columns');
     assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
     navigationChanges++;
+  }else if(addingB07&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b07.indexTransition,'Exact B07 index transition differs');
+    for(const [asset,digest] of Object.entries(b07.assetHashes)){
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected preexisting B07 asset: '+asset);
+      assert.equal(createHash('sha256').update(await readFile(resolve(headRoot,asset))).digest('hex'),digest,'B07 asset differs: '+asset);
+    }
+    const cardBlock=/<ul class="electric-grid">((?:<li><a class="electric-card" href="\/columns\/[a-z0-9-]+\.html">[\s\S]*?<\/a><\/li>){5})/;
+    for(const [newHtml,oldHtml] of [[afterSource,beforeSource],[after,before]]){
+      const section=newHtml.match(cardBlock);
+      assert.ok(section,'First five cards must be one anchor per LI');
+      assert.equal(newHtml.split('<span>全36本</span>').length,2,'B07 count marker must be unique');
+      assert.equal(newHtml.replace(section[1],'').replace('<span>全36本</span>','<span>全31本</span>'),oldHtml,'Unrelated column list bytes changed');
+      for(const p of b07Paths)assert.equal(section[1].split('href="/'+p+'"').length,2,'B07 card must occur once: '+p);
+    }
+    navigationChanges++;
+  }else if(addingB06&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b06.indexTransition,'Exact B06 index transition differs');
+    for(const [asset,digest] of Object.entries(b06.assetHashes)){
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected preexisting B06 asset: '+asset);
+      assert.equal(createHash('sha256').update(await readFile(resolve(headRoot,asset))).digest('hex'),digest,'B06 asset differs: '+asset);
+    }
+    const cardBlock=/<ul class="electric-grid">((?:<li><a class="electric-card" href="\/columns\/[a-z0-9-]+\.html">[\s\S]*?<\/a><\/li>){5})/;
+    for(const [newHtml,oldHtml] of [[afterSource,beforeSource],[after,before]]){
+      const section=newHtml.match(cardBlock);
+      assert.ok(section,'First five cards must be one anchor per LI');
+      assert.equal(newHtml.split('<span>全31本</span>').length,2,'B06 count marker must be unique');
+      assert.equal(newHtml.replace(section[1],'').replace('<span>全31本</span>','<span>全26本</span>'),oldHtml,'Unrelated column list bytes changed');
+      for(const p of b06Paths)assert.equal(section[1].split('href="/'+p+'"').length,2,'B06 card must occur once: '+p);
+    }
+    navigationChanges++;
+  }else if(addingB05&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b05.indexTransition,'Exact B05 index transition differs');
+    for(const [asset,digest] of Object.entries(b05.assetHashes)){
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected preexisting B05 asset: '+asset);
+      assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'B05 asset differs: '+asset);
+    }
+    const cardBlock=/<ul class="electric-grid">((?:<li><a class="electric-card" href="\/columns\/[a-z0-9-]+\.html">[\s\S]*?<\/a><\/li>){5})/;
+    for(const [newHtml,oldHtml] of [[afterSource,beforeSource],[after,before]]){
+      const section=newHtml.match(cardBlock);
+      assert.ok(section,'First five cards must be one anchor per LI');
+      assert.equal(newHtml.split('<span>全26本</span>').length,2,'B05 count marker must be unique');
+      assert.equal(newHtml.replace(section[1],'').replace('<span>全26本</span>','<span>全21本</span>'),oldHtml,'Unrelated column list bytes changed');
+      for(const p of b05Paths)assert.equal(section[1].split('href="/'+p+'"').length,2,'B05 card must occur once: '+p);
+    }
+    navigationChanges++;
+  }else if(addingB04&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b04.indexTransition,'Exact B04 category transition differs');
+    for(const [asset,digest] of Object.entries(b04.assetHashes))
+      assert.equal(createHash('sha256').update(await readFile(resolve(headRoot,asset))).digest('hex'),digest,'B04 accepted asset differs: '+asset);
+    assert.match(after,/<span>全21本<\/span>/,'B04 category count missing');
+    for(const p of b04Paths)assert.equal(after.split('class="electric-card" href="/'+p+'"').length,2,'B04 category link must appear once: '+p);
+    navigationChanges++;
+  }else if(addingB03&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),["bca9d7c7fedd6faa48ee2f28a6e13ff41aebc6111816dedd8dbdc187fe77be44", "6f4f407662a19d68b814ccae5740571770e84c2ac279da0efa067432de6e0f67", "fbfc24c96844ad88988d8c5d4faa081764db84913c79d885d234ff69da21d54f", "35e88b3fbe1ac566d1358cef2d9fadde3e6b02a0e6e7bc2e799c37e7e1e835c4"],'B03 category source/rendered transition differs');
+    for(const [asset,digest] of Object.entries({
+  "assets/columns/b03-reading.css": "256e87bc9582c6ad0768dffb94df4667dabc745ba5e27013567e5cc694430df6",
+  "assets/images/columns/why-two-dry-cells-make-three-volts-diagram.svg": "76bbc741d9542ae4fe52716de44f9b06b280fc91b958a011b4741d8cdbb887a1",
+  "assets/images/columns/why-two-dry-cells-make-three-volts-hero.webp": "f835856a9123b3313bb926466e1f989323dfa70e82e3130ce943877631f8e258",
+  "assets/images/columns/why-two-dry-cells-make-three-volts-ogp.jpg": "8e752f90059b017b44fc2f56ce056440d896ccfc53ed85ecf146431f874922cc",
+  "assets/images/columns/why-ih-heats-the-pan-diagram.svg": "db0f38587354047cd75998a84b0a52bf946f7c6042893d8efd645bf1fcd0f342",
+  "assets/images/columns/why-ih-heats-the-pan-hero.webp": "69e9c98aabf38a9eaa64e6103fcc6fd31234f08525f2b77af501ba86b63d4e5f",
+  "assets/images/columns/why-ih-heats-the-pan-ogp.jpg": "ccb0511cd5938752a538086368212c992e7f8b0c356058ed6e53807c7ea4a4e2",
+  "assets/images/columns/why-usb-c-charging-speeds-differ-diagram.svg": "83361b1c95875364753df0846af1d551d2a291c4bcc6869a05be3e0e13bd08af",
+  "assets/images/columns/why-usb-c-charging-speeds-differ-hero.webp": "9661bf19f92129998563936b9029e7b85675acddb312ed4f19cb28a20a774a13",
+  "assets/images/columns/why-usb-c-charging-speeds-differ-ogp.jpg": "37c6406c90567ad0694355fed31ad57ae108b412edae62d60c642ed76986026a",
+  "assets/images/columns/why-a-tv-uses-standby-power-diagram.svg": "87b66c5cc9dec039417692b19cc034ca9e5dcc849b3ff78aef0555df27268aca",
+  "assets/images/columns/why-a-tv-uses-standby-power-hero.webp": "4116f686f2b47322b1fb511b02bf561c5faedfa5e2a566443c6ca81879a64e03",
+  "assets/images/columns/why-a-tv-uses-standby-power-ogp.jpg": "e7e237b89dcb319bc27b728965aa8a12da617a3e4f55b506a4c83377365cd498",
+  "assets/images/columns/why-transit-ic-cards-need-no-battery-diagram.svg": "495eb2212b306b077d7d1597326848a111b3cc9e67323aa52d0cdd9b3c8042f9",
+  "assets/images/columns/why-transit-ic-cards-need-no-battery-hero.webp": "8e38932a76e8fa2724e06aded226d927b609a08568b0281d5880f117652b07c3",
+  "assets/images/columns/why-transit-ic-cards-need-no-battery-ogp.jpg": "0ab7960079cea92dfc74be6cd9a54c9234290e023766923492ccadf89498a64a"
+})){
+      assert.equal(createHash('sha256').update(await readFile(resolve(headRoot,asset))).digest('hex'),digest,'B03 approved asset differs: '+asset);
+    }
+    assert.match(after,/<span>全16本<\/span>/,'B03 category count missing');
+    for(const p of b03Paths)assert.equal(after.split('class="electric-card" href="/'+p+'"').length,2,'B03 category link must appear once: '+p);
+    navigationChanges++;
+  }else if(addingB02&&path===b02Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),["7f35a120ed28410a432022be6c71b2125ef9c530d25f282d9bca69eaa5129825", "3ffbcc81211caf4278610f2c6a62c61650b73b8f6158665c66dc79cdb4f2dfde", "bca9d7c7fedd6faa48ee2f28a6e13ff41aebc6111816dedd8dbdc187fe77be44", "6f4f407662a19d68b814ccae5740571770e84c2ac279da0efa067432de6e0f67"],'B02 category input/output differs from planned transition');
+    for(const [asset,digest] of Object.entries({
+  "assets/images/columns/why-bundled-extension-cord-heats-hero.webp": "75be7297fd708e87ff61336aeb769ef6257d4116b92c004a42c0877e69eab476",
+  "assets/images/columns/why-bundled-extension-cord-heats-ogp.jpg": "def8205e88899624af830398493be5f041e04eed14f45dfe5085c9bc0a4203ec",
+  "assets/images/columns/why-doorknob-static-in-winter-hero.webp": "55f48cbe24be93c825b2d4a860ec2f9e8d534e5dfcbc7d6182c4ce2df8d31e79",
+  "assets/images/columns/why-doorknob-static-in-winter-ogp.jpg": "1c25883608286fd8c099a2b707453451881b7c67e268362951816daffe62d0b0",
+  "assets/images/columns/why-led-bulbs-use-fewer-watts-hero.webp": "c73c98017bafc6185c767592ce5509f1a3fe9d57bd0d1384b65e0e5ac6f928d2",
+  "assets/images/columns/why-led-bulbs-use-fewer-watts-ogp.jpg": "1990e45e04d8dc757df36c3004763362bb67f2d251ef947951f65cf53db8794a",
+  "assets/images/columns/why-outlet-slots-differ-hero.webp": "dc09257a68742c17c702c94b4792a61a8e54fc031ed347365508f67e614d67c5",
+  "assets/images/columns/why-outlet-slots-differ-ogp.jpg": "8a62d8690a79d49490a463b792cdab3ccd19170e10962b10a47a624f53a287c0",
+  "assets/images/columns/why-washing-machine-needs-earth-hero.webp": "2133ed42e9c513d2b7d91176668e28d32d2d9ec81510d7fb7bd4a0792ae06ebd",
+  "assets/images/columns/why-washing-machine-needs-earth-ogp.jpg": "489732a85d1755367fcc3414cc55572b33e9a88948918577a1b40afc8f550320",
+  "assets/images/columns/why-bundled-extension-cord-heats-body-v2.webp": "b333f4116c16108825691b529aaaed51ce03b1592282fdded0018a61839c1977",
+  "assets/images/columns/why-doorknob-static-in-winter-body-v2.webp": "e3e411a5680b0b64c082f7f855ce2f03dd513df412178db551c59f75fb6abb22",
+  "assets/images/columns/why-led-bulbs-use-fewer-watts-body-v2.webp": "dc2aa51ff8ba348c6776f93c2511c687dbad1a9b80e07463ec706ebb6c43b54b",
+  "assets/images/columns/why-outlet-slots-differ-body-v2.webp": "b8dd19ca7803794e0fe04ae466438ad1d719682aa3c90be7de7d340f86525956",
+  "assets/images/columns/why-washing-machine-needs-earth-body-v2.webp": "67eef9f69507320b2f1bc34d6dda8b70f5c41cf00e6d675ed04a505dea81f764",
+  "assets/columns/b02-reading.css": "81944452ce9d2267114c8c01aac059cfbcf933f5d26f354ca1f9f6ac4acd3956"
+})) {
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected pre-existing B02 artwork: '+asset);
+      assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Exact B02 artwork or scoped CSS differs: '+asset);
+    }
+  }else if(beforeSource!==afterSource&&Object.hasOwn(columnMetaTransition,path)){
+    // This release authorizes precisely one existing search-description value per listed column.
+    const mask=value=>{
+      const re=/(<meta name="description" content=")[^"]+(">)/g;
+      assert.equal([...value.matchAll(re)].length,1,'Expected exactly one search description: '+path);
+      return value.replace(re,'$1[SEARCH_DESCRIPTION]$2');
+    };
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),columnMetaTransition[path],'Column meta transition differs from approved bytes: '+path);
+    assert.equal(mask(afterSource),mask(beforeSource),'Column source changed outside description: '+path);
+    assert.equal(mask(after),mask(before),'Generated column changed outside description: '+path);
+  }else if(beforeSource!==afterSource&&path==='columns/index.html'){
+    // Owner approval Sentinel_0725c54f77788191977d0f1c0bb5d811: exact index-only artwork.
+    const actual=[beforeSource,before,afterSource,after].map(sha256);
+    const approved=[
+      '5801e0ce743b863f480996310180bbf3fe363568c6edc7baadd072fc58f88833',
+      '42c4bb620ef19a005cf40152943b15e6d83fb82076997db6084ab36e0cdd0715',
+      '7f35a120ed28410a432022be6c71b2125ef9c530d25f282d9bca69eaa5129825',
+      '3ffbcc81211caf4278610f2c6a62c61650b73b8f6158665c66dc79cdb4f2dfde',
+    ];
+    assert.deepEqual(actual,approved,'Column category artwork transition differs from the four reviewed hashes');
+    for(const [asset,digest] of [
+      ['assets/columns/column-category-hero.css','1514fba3b986ff0bc19eaeef3c5383922068ed5c518bad6c06abe65bf3a9ea88'],
+      ['assets/images/columns/denki-columns-hero.webp','b337c454b24d239711c482afc3006d68e7559ebee23f2929de3884d28dd5fd60'],
+      ['assets/images/columns/denki-columns-ogp.jpg','a3e1cfd37053de38c886a2ec9e8eb769e5c2049e8ced67b324a7c18ba46c1cc2'],
+    ]) {
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected pre-existing category artwork: '+asset);
+      assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Category artwork or scoped CSS differs: '+asset);
+    }
+    // Main-vs-PR checks above already enforce untouched common shell and donation visibility.
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
   }else if(beforeSource!==afterSource&&path===policyPath){

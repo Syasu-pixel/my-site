@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>What Is a PLC? A Beginner-Friendly Guide for Electrical Control | Denki Control Lab</title>
-  <meta name="description" content="Learn what a PLC is, how it uses inputs and outputs, how it differs from relay circuits, and how ladder logic fits into electrical control. A beginner-friendly guide for electricians and control learners.">
+  <title>What Is a PLC? Inputs, Outputs and the Scan Cycle | Denki Control Lab</title>
+  <meta name="description" content="Learn what a programmable logic controller does, how it reads inputs and updates outputs, and why a PLC command and real machine feedback can disagree.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/plc-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/plc-basic.html">
@@ -13,17 +13,17 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/plc-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What Is a PLC? A Beginner-Friendly Guide for Electrical Control">
-  <meta property="og:description" content="Understand PLC inputs, outputs, relay-circuit differences, ladder logic, and field checkpoints before opening GX Works3.">
+  <meta property="og:title" content="What Is a PLC? Inputs, Outputs and the Scan Cycle">
+  <meta property="og:description" content="Learn what a programmable logic controller does, how it reads inputs and updates outputs, and why a PLC command and real machine feedback can disagree.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/plc-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/plc-basic-en/plc-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b17/plc-basic-ogp-v3.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="What Is a PLC? A Beginner-Friendly Guide for Electrical Control">
-  <meta name="twitter:description" content="A practical beginner guide to PLC inputs, outputs, relay circuits, ladder logic, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/plc-basic-en/plc-basic-ogp-en.png">
+  <meta name="twitter:title" content="What Is a PLC? Inputs, Outputs and the Scan Cycle">
+  <meta name="twitter:description" content="Learn what a programmable logic controller does, how it reads inputs and updates outputs, and why a PLC command and real machine feedback can disagree.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b17/plc-basic-ogp-v3.jpg">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -314,6 +314,27 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<style data-b17-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:2;max-width:52%!important}
+.article-hero::before{content:"";display:block!important;inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important;pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)!important}
+html[data-dc-theme] main .article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b17/plc-basic-hero-v3.webp") right center / contain no-repeat!important}
+.main-column .section-card > :is(p,ul,ol,h3){width:auto;max-width:none;max-inline-size:none;text-wrap:wrap;overflow-wrap:anywhere}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::before{display:none!important}
+ html[data-dc-theme] main .article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b17/plc-basic-hero-v3.webp") center center / contain no-repeat!important;flex:none}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+}
+</style>
+<link rel="stylesheet" href="/assets/css/en-b17-article.css">
 </head>
 <body>
   <header class="site-header">
@@ -367,308 +388,55 @@
         <span>What Is a PLC?</span>
       </nav>
 
-      <section class="article-hero" id="top">
-        <div class="article-hero-copy">
-          <span class="hero-label">Control Basics</span>
-          <h1>What Is a PLC? A Beginner-Friendly Guide for Electrical Control</h1>
-          <p class="hero-lead">A PLC is the controller that reads field signals and turns outputs on and off. This guide explains the basic idea before you start looking at ladder logic or GX Works3.</p>
-          <ul class="hero-points">
-            <li>Understand inputs, outputs, and basic control flow</li>
-            <li>See how PLC control differs from relay circuits</li>
-            <li>Learn what to check first in the field</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#what-is-plc">Start with the basics</a>
-            <a class="btn btn-secondary" href="#field-checks">Field checkpoints</a>
-          </div>
-        </div>
-      </section>
+      <section class="article-hero" id="top"><div class="article-hero-copy"><span class="hero-label">PLC &amp; control basics</span><h1>What Is a PLC? Inputs, Outputs and the Scan Cycle</h1><p class="hero-lead">A programmable logic controller (PLC) uses input information and a program to make repeatable control decisions. An output command and a machine response are not the same thing.</p><ul class="hero-points"><li>Follow the signal from input to output.</li><li>Distinguish a PLC command from equipment feedback.</li><li>Trace one path in GX Works3.</li></ul><div class="hero-actions"><a class="btn btn-primary" href="#understanding">Read the explanation</a><a class="btn btn-secondary" href="#practical-check">See the practical example</a></div></div></section>
 
-      <section class="top-summary" aria-label="Article summary">
-        <article class="summary-card summary-card--fit">
-          <h2>Good fit for</h2>
-          <ul>
-            <li>Electricians starting to learn control systems</li>
-            <li>People who hear “PLC” on site but are not sure what it does</li>
-            <li>Beginners preparing to read ladder logic</li>
-          </ul>
-        </article>
-        <article class="summary-card summary-card--notyet">
-          <h2>Not enough by itself for</h2>
-          <ul>
-            <li>Designing actual I/O wiring without the manual</li>
-            <li>Changing a live machine program</li>
-            <li>Replacing safety instructions or manufacturer documentation</li>
-          </ul>
-        </article>
-        <article class="summary-card summary-card--conclusion">
-          <h2>Main point</h2>
-          <ul>
-            <li>A PLC is easiest to understand as “input → decision → output”.</li>
-            <li>Ladder logic is one way to describe that decision.</li>
-            <li>Actual wiring and ratings depend on the PLC model.</li>
-          </ul>
-        </article>
-      </section>
+      <section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>For readers moving from relays and push buttons to programmable machine control.</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Conceptual training only, not a site-specific wiring, safety or commissioning procedure.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>Trace the input, program decision, output command and physical response separately.</li></ul></div></section>
 
-      <section class="mini-toc-card" aria-label="Table of contents">
-        <h2>Quick guide</h2>
-        <div class="mini-toc">
-          <a href="#what-is-plc">What is a PLC?</a>
-          <a href="#input-output">Inputs and outputs</a>
-          <a href="#relay-difference">PLC vs relay circuits</a>
-          <a href="#ladder-logic">Ladder logic</a>
-          <a href="#field-checks">Field checks</a>
-          <a href="#gxworks3">Before GX Works3</a>
-        </div>
-      </section>
+      <section class="mini-toc-card" aria-label="Table of contents"><h2>On this page</h2><div class="mini-toc-links"><a href="#understanding">What it means</a><a href="#structured-diagram">Technical diagram</a><a href="#details">The scan cycle is a model, not a universal order</a><a href="#first-gx-trace">A first GX Works3 trace in four steps</a><a href="#practical-check">Practical example</a><a href="#questions">Common questions</a><a href="#references">Primary references</a></div></section>
 
       <div class="page-layout">
         <article class="main-column">
-          <section class="section-card" id="what-is-plc">
-            <h2>What is a PLC?</h2>
-            <p class="section-intro-line">PLC stands for Programmable Logic Controller.</p>
-            <p>A <span class="marker-blue">PLC</span> is a controller used in machines and electrical control panels. It checks signals from sensors, switches, push buttons, and other devices, then controls outputs such as lamps, relays, solenoid valves, motors, and alarms.</p>
-            <p>For a beginner, the easiest way to understand a PLC is not to start with complicated software. Start with this simple flow:</p>
-            <div class="flow-grid" aria-label="Basic PLC flow">
-              <div class="flow-card">
-                <h3>1. Input</h3>
-                <p>The PLC receives a signal from a switch, sensor, or device.</p>
-              </div>
-              <div class="flow-card">
-                <h3>2. Decision</h3>
-                <p>The program checks conditions such as input status, timer completion, and interlock conditions.</p>
-              </div>
-              <div class="flow-card">
-                <h3>3. Output</h3>
-                <p>The PLC turns an output on or off to control a field device.</p>
-              </div>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/plc-basic-en/plc-basic-overview-en.png" alt="Overview diagram showing a PLC receiving inputs, making decisions, and controlling outputs">
-              </div>
-              <figcaption>A PLC is the center point between field inputs and controlled outputs.</figcaption>
-            </figure>
-            <div class="talk-thread" aria-label="Conversation about PLC basics">
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior worker asking a question">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>So a PLC is not the machine itself, but the controller that decides what the machine should do?</p>
-                </div>
-              </div>
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior worker explaining the PLC concept">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>Exactly. Think of it as the part that watches signals and gives commands according to the program.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="input-output">
-            <h2>PLCs look at inputs and control outputs</h2>
-            <p class="section-intro-line">Most beginner confusion becomes easier once you separate inputs and outputs.</p>
-            <p>An <span class="marker-green">input</span> is information coming into the PLC. An <span class="marker-orange">output</span> is a command going out from the PLC.</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Simple meaning</th>
-                    <th>Examples</th>
-                    <th>Beginner checkpoint</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-green">Input</td>
-                    <td>A signal the PLC reads</td>
-                    <td>Push button, limit switch, photoelectric sensor, pressure switch</td>
-                    <td>Is the signal really reaching the PLC input?</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Output</td>
-                    <td>A command the PLC sends</td>
-                    <td>Pilot lamp, relay coil, solenoid valve, buzzer, motor control signal</td>
-                    <td>Is the PLC output on, and is the output device powered correctly?</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/plc-basic-en/plc-basic-input-output-flow-en.png" alt="Diagram showing input devices connected to a PLC and output devices controlled by the PLC">
-              </div>
-              <figcaption>Separate the signal coming into the PLC from the command going out of the PLC.</figcaption>
-            </figure>
-            <div class="key-highlight">
-              <h3>Beginner tip</h3>
-              <p>When a machine does not move, do not jump straight to “the PLC is broken.” First check whether the input condition is present and whether the output side has power and a valid command.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="relay-difference">
-            <h2>PLC control vs relay circuits</h2>
-            <p class="section-intro-line">A PLC can replace many relay-circuit decisions with a program.</p>
-            <p>Before PLCs became common, many control circuits were built with physical relays, timers, and wiring. Those circuits can still be very useful, but changing the logic often means changing wiring.</p>
-            <p>With a PLC, many of those decisions are written as a program. Inputs and outputs are still real wires, but the decision part can be changed in software.</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Point</th>
-                    <th>Relay circuit</th>
-                    <th>PLC control</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Decision logic</td>
-                    <td>Made with relay contacts, wiring, and devices</td>
-                    <td>Made with a program inside the PLC</td>
-                  </tr>
-                  <tr>
-                    <td>Change method</td>
-                    <td>Often requires wiring changes</td>
-                    <td>Often changed by editing the program</td>
-                  </tr>
-                  <tr>
-                    <td>Field troubleshooting</td>
-                    <td>Trace voltage and contacts physically</td>
-                    <td>Check field wiring plus input/output status and program conditions</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/plc-basic-en/plc-basic-relay-comparison-en.png" alt="Comparison diagram of relay circuit wiring and PLC program logic">
-              </div>
-              <figcaption>Relay circuits and PLCs both control devices, but the decision part is handled differently.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="ladder-logic">
-            <h2>Where ladder logic fits in</h2>
-            <p class="section-intro-line">Ladder logic is a way to write PLC decisions so electricians can read them like a control circuit.</p>
-            <p><span class="marker-blue">Ladder logic</span> uses contact-like symbols and coil-like symbols. This makes it easier for people familiar with relay circuits to understand PLC programs.</p>
-            <p>A very simple ladder idea is:</p>
-            <div class="point-strip"><strong>When the start condition is ON and the stop condition is OK, turn the output ON.</strong></div>
-            <p>In actual PLC software, there can be timers, counters, interlocks, data instructions, alarms, and many other functions. But the first step is still to read the rung from left to right and ask: “What conditions are required before this output turns on?”</p>
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/plc-basic-en/plc-basic-ladder-flow-en.png" alt="Simple ladder logic flow showing conditions leading to an output coil">
-              </div>
-              <figcaption>Read ladder logic as conditions leading to an output command.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="field-checks">
-            <h2>What to check in the field</h2>
-            <p class="section-intro-line">PLC troubleshooting is not only software. Many problems are still wiring, power, sensor, or output-device problems.</p>
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Input status</h3>
-                <p>Check whether the PLC input actually turns on when the switch or sensor operates.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Output status</h3>
-                <p>Check whether the PLC output command is on and whether the output device has the correct power.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Interlocks</h3>
-                <p>Safety, error, manual/auto, and home-position conditions may prevent operation even when the main command looks correct.</p>
-              </div>
-              <div class="check-item">
-                <h3>Wiring and terminals</h3>
-                <p>Loose terminals, wrong common wiring, blown fuses, and missing 24 VDC can make a good program look wrong.</p>
-              </div>
-            </div>
-            <div class="danger-box">
-              <h3>Always check the official manual</h3>
-              <p>Actual terminal names, wiring methods, voltage ratings, input types, and output specifications depend on the PLC model and I/O unit. Always check the official manual for the exact unit you are using before wiring or troubleshooting.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="gxworks3">
-            <h2>Before using GX Works3</h2>
-            <p class="section-intro-line">Software becomes easier when the hardware flow is already clear.</p>
-            <p>GX Works3 is used for Mitsubishi PLC programming and maintenance, but beginners should not start by memorizing menus. First, understand what the program is trying to control.</p>
-            <ul>
-              <li>Which input turns on first?</li>
-              <li>Which output should turn on after that?</li>
-              <li>What conditions must be true before the output is allowed?</li>
-              <li>What safety or error condition stops the output?</li>
-              <li>Is the issue in the field device, wiring, I/O unit, or program condition?</li>
-            </ul>
-            <div class="field-highlight">
-              <h3>Practical way to read a program</h3>
-              <p>Start from the output you care about, then trace backward through the conditions that allow it to turn on. This is often easier than reading the whole program from the top.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="related">
-            <h2>Related articles</h2>
-            <p class="section-intro-line">These English articles connect naturally with PLC basics.</p>
-            <div class="related-grid">
-              <a class="related-card" href="./input-output-basic.html">
+<div role="note" class="b17-state-cards" aria-label="Three ideas to keep separate"><div><strong>Field input</strong><p>The channel reports the signal it has read; it does not confirm a machine action.</p></div><div><strong>Program decision</strong><p>A command is a request generated by logic.</p></div><div><strong>Equipment response</strong><p>Use independent feedback to confirm what the equipment actually did.</p></div></div>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="understanding"><span class="b17-legacy-anchor" id="what-is-plc" aria-hidden="true"></span><span class="b17-legacy-anchor" id="relay-difference" aria-hidden="true"></span><h2>What a PLC does</h2><p>A PLC, or programmable logic controller, is an industrial controller for tasks such as sequencing, counting and monitoring. A simple cell might wait for a panel button, check whether a part is present, and command an indicator. The CPU runs the program; input interfaces report electrical states or measured values; output interfaces pass commands to compatible load circuits.</p><p>Some PLCs have their I/O on the CPU housing; others use separate modules or remote I/O over a network. Real devices may also have an <strong class="b17-term">independent feedback</strong> signal. Treat that signal as its own evidence, rather than assuming that a command means an actuator moved.</p></section>
+<section class="section-card" id="structured-diagram"><span class="b17-legacy-anchor" id="input-output" aria-hidden="true"></span><h2>From field signal to equipment response</h2><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-illustration href="/assets/images/en-b17/plc-basic-physical-v2.webp" aria-label="Enlarge figure: A green push button in a closed control station, an assembled PLC CPU and a separate stack light on a training bench."><img src="/assets/images/en-b17/plc-basic-physical-v2.webp" alt="A green push button in a closed control station, an assembled PLC CPU and a separate stack light on a training bench." loading="lazy" decoding="async"></a><figcaption>The green operator is on the front panel of its enclosure. The PLC and stack light are separate units. This shows their physical arrangement, not a wiring connection.</figcaption></figure><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b17/plc-basic-technical-lossless.webp" aria-label="Enlarge diagram: Input information reaches PLC logic, a command reaches output hardware, and independent feedback can return."><img src="/assets/images/en-b17/plc-basic-technical-lossless.webp" alt="Input information reaches PLC logic, a command reaches output hardware, and independent feedback can return." loading="lazy" decoding="async"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: Input information reaches PLC logic, a command reaches output hardware, and independent feedback can return.">Enlarge diagram</button><figcaption>This is a map of information, not scan order, wiring, or timing for a particular controller.</figcaption></figure></section>
+<section class="section-card b17-editorial-section" data-editorial-role="distinction" id="details"><span class="b17-legacy-anchor" id="ladder-logic" aria-hidden="true"></span><h2>The scan cycle is a model, not a universal order</h2><p>For a first mental model, separate reading <strong class="b17-term">input information</strong>, executing logic and sending output information. The exact order, event tasks, filters and <strong class="b17-term">network updates</strong> depend on the CPU and configuration.</p><p>For example, the Siemens S7‑1200 manual describes a default process-image cycle that writes the prior output image before reading inputs and executing program code. The Mitsubishi FX5 manual places its I/O refresh before program operations in its scan overview. In ControlLogix, I/O data can update asynchronously to logic execution. Follow the manual for the controller you are using, not a generic timing diagram.</p><p>In an older relay panel, the contacts and their wiring implement much of the sequence. A PLC keeps more of those decisions in a program, which is easier to revise and document without implying that hardware can be ignored. Field supply, isolation, protection, output ratings and applicable safety functions still belong to the installation.</p><div class="b17-table"><table><thead><tr><th scope="col">What to observe</th><th scope="col">What it tells you</th><th scope="col">What it does not prove</th></tr></thead><tbody><tr><th scope="row">Input bit</th><td>What the program sees at that point</td><td>That the original field condition still exists</td></tr><tr><th scope="row">Output command</th><td>What the logic is asking for</td><td>That load current flows</td></tr><tr><th scope="row">Independent feedback</th><td>What the monitored device actually reported</td><td>That an unrelated condition is safe</td></tr></tbody></table></div></section>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="signal-names"><h2>Match terminal names to program labels</h2><p>Work from an I/O list instead of guessing what an address means. In a Mitsubishi training project, an X device such as <code>X0</code> may represent a mapped input, a Y device such as <code>Y0</code> an output command, and an M device such as <code>M10</code> an internal bit. These are examples, not universal addresses. An internal label such as <code>InspectionEnabled</code> may represent a mode decision with no field terminal.</p><p>Write down the field device name, the channel or module and the role of the program label before comparing states. If two channels have similar names, use the terminal or channel identity from the drawing as well as the label. A renamed label is not proof of rewiring, and a Y value is not proof that the terminal or the lamp has responded.</p></section>
+<section class="section-card b17-editorial-section" data-editorial-role="example" id="practical-check"><span class="b17-legacy-anchor" id="field-checks" aria-hidden="true"></span><h2>Example: the button works, but the lamp stays off</h2><p>A button state appears in a mapped input. The program also requires a mode permissive. If that condition is false, the <strong class="b17-term">output command</strong> should remain off. If the command is on but the lamp is dark, start by separating the physical output supply, load path and actual feedback from the program decision.</p><p><span class="b17-caution"><strong>Keep safety separate.</strong> An ordinary PLC example is not an emergency-stop or guard circuit. Do not force outputs or bypass interlocks to diagnose unknown equipment.</span></p><p>Before opening a GX Works3 training project, match the <strong class="b17-term">CPU family</strong> and module configuration to the example. Use a project copy for learning. Identify a field input and its mapped label, then read where the command is set. An input/output monitor is a view of values, not permission to change an active machine.</p><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-illustration href="/assets/images/en-b17/plc-basic-insight-v5.webp" aria-label="Enlarge figure: Color-pencil sketch of one training bench: a pushbutton in a closed box, a PLC with an input indication, and a separate unlit panel lamp."><img src="/assets/images/en-b17/plc-basic-insight-v5.webp" alt="Color-pencil sketch of one training bench: a pushbutton in a closed box, a PLC with an input indication, and a separate unlit panel lamp." loading="lazy" decoding="async"></a><figcaption>If the input bit is already ON and the output command is still OFF, the next place to look is the rung conditions, not the lamp. This example stops at logic, not live wiring.<ol class="b17-sketch-reading" aria-label="Reading the illustration"><li><strong>Input indication in this example</strong> The PLC sees the button press.</li><li><strong>Logic</strong> Another rung condition is false.</li><li><strong>Load</strong> The command stays OFF, so the lamp stays dark.</li></ol></figcaption></figure></section>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="response-budget"><h2>Why scan time is only one part of response time</h2><p>Imagine a detector changes state just after an ordinary input is sampled. The controller may see the change at a later update; a configured filter can also reject an input that does not remain stable long enough. The logic must then run, the output data must reach the relevant module or network device, and the load must respond. Those times describe different points in the chain. Do not use a scan figure as a guaranteed upper bound for the complete response.</p><p>For a short event, first ask whether you are looking at a change in the controller’s own record or only at an editor or HMI display. A screen can miss a brief state that the PLC recorded. A controller record with no event is a different problem: check the input module’s filter, supported pulse handling and task configuration. Use the manual for the exact model.</p></section>
+<section class="section-card b17-editorial-section" data-editorial-role="example" id="first-gx-trace"><span class="b17-legacy-anchor" id="gxworks3" aria-hidden="true"></span><h2>A first GX Works3 trace in four steps</h2><p>In a training project copy or approved read-only records: <strong>1.</strong> Find the input in the I/O list. <strong>2.</strong> Find the expected output or internal result. <strong>3.</strong> Identify the conditions that enable, hold or stop its writer. <strong>4.</strong> Compare the inputs and result at the same recorded time. If there is an interlock, say which condition is blocking the request; do not treat it as something to bypass.</p><p>Use <a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081215eng/sh081215engas.pdf#page=578">Mitsubishi’s GX Works3 Operating Manual, §9.6</a> to find device or label references. Cross-reference shows where a device is used in the project, not whether a particular routine ran. Keep project revision, controller model and observation time with the record.</p></section>
+<div role="note" class="b17-editorial-pair" aria-label="Field note"><div><img src="/assets/images/en-b17/senior.webp" alt=""><p><strong>Senior</strong>Not by itself. Check the load or its independent feedback.</p></div><div><img src="/assets/images/en-b17/junior.webp" alt=""><p><strong>Junior</strong>The command is ON. Does that mean the lamp is on?</p></div></div>
+<section id="questions" class="section-card"><h2>Common questions</h2><h3>Is a PLC the same as a relay?</h3><p>A relay switches contacts. A PLC can run a program with many conditions, timers and states; a relay can still be part of its output or feedback circuits.</p><h3>Can a PLC miss a short pulse?</h3><p>Yes. Input filtering, module updates and the task schedule matter. Use the specific module’s timing and supported high-speed input method.</p></section>
+<section id="references" class="section-card"><h2>Primary references</h2><ul><li><a href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/plc-concepts/execution-of-the-user-program/processing-the-scan-cycle-in-run-mode">Siemens S7-1200 system manual</a> · Default scan and process-image order.</li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55401/jy997d55401ae.pdf#page=28">Mitsubishi MELSEC iQ-F FX5 CPU manual</a> · Scan and input/output refresh.</li><li><a href="https://www.rockwellautomation.com/en-il/docs/technical/logix5000/_online/1756-um900/controllogix-5590-controller-user-manual-ditamap/manage-controller-i-o-connections/determine-when-i-o-data-is-updated.html">Rockwell ControlLogix 5590, I/O update timing</a> · How I/O data updates relative to logic.</li><li><a href="https://www.eaton.com/in/en-us/products/controls-drives-automation-sensors/programamble-logic-controllers/understanding-programmable-logic-controllers.html">Eaton India PLC overview</a> · PLC purpose, components and relay context.</li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081215eng/sh081215engas.pdf#page=578">Mitsubishi GX Works3 operating manual</a> · Monitoring and cross-reference in the training example.</li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/ladder-reading.html"><h3>Ladder logic</h3><p>For readers who can recognise a contact symbol but want to follow a complete rung.</p></a>
+<a class="related-card" href="/en/articles/a-contact-b-contact-basic.html"><h3>A-contact and B-contact</h3><p>For readers switching between wiring drawings, device manuals and PLC programs.</p></a>
+<a class="related-card" href="/en/articles/plc-io-unit-basic.html"><h3>PLC I/O modules</h3><p>For readers identifying PLC input and output modules in a control panel.</p></a>
+<a class="related-card" href="/en/articles/sensor-basic.html"><h3>Industrial sensors</h3><p>For readers selecting, identifying or checking a sensor connected to a PLC.</p></a>
+<a class="related-card" href="./input-output-basic.html">
                 <h3>Input and Output Basics</h3>
                 <p>Understand the difference between signals coming into a controller and commands going out.</p>
               </a>
-              <a class="related-card" href="./relay-basic.html">
+<a class="related-card" href="./relay-basic.html">
                 <h3>Relay Circuit Basics</h3>
                 <p>Learn how relay coils and contacts relate to basic control logic.</p>
               </a>
-              <a class="related-card" href="./sensor-basic.html">
-                <h3>Sensor Basics</h3>
-                <p>See how sensors provide important input signals to control systems.</p>
-              </a>
-              <a class="related-card" href="./interlock-basic.html">
+<a class="related-card" href="./interlock-basic.html">
                 <h3>Interlock Basics</h3>
                 <p>Learn why machines do not operate unless required conditions are satisfied.</p>
               </a>
-              <a class="related-card" href="./timer-circuit-basic.html">
+<a class="related-card" href="./timer-circuit-basic.html">
                 <h3>Timer Circuit Basics</h3>
                 <p>Understand delay and timing ideas used in control circuits and PLC programs.</p>
               </a>
-              <a class="related-card" href="./no-nc-basic.html">
+<a class="related-card" href="./no-nc-basic.html">
                 <h3>NO and NC Contacts</h3>
                 <p>Review normally open and normally closed contact behavior before reading ladder logic.</p>
-              </a>
-            </div>
-            <div class="article-footer-nav">
-              <a class="btn btn-secondary" href="../categories/control-basics.html">Back to Control Basics</a>
-              <a class="btn btn-primary" href="../index.html#featured">Back to English top</a>
-            </div>
-          </section>
-        </article>
+              </a></div></section>
+</article>
 
         <aside class="side-rail" aria-label="Article sidebar">
-          <section class="side-card">
-            <h3>In this article</h3>
-            <ul class="side-link-list">
-              <li><a href="#what-is-plc">What is a PLC?</a></li>
-              <li><a href="#input-output">Inputs and outputs</a></li>
-              <li><a href="#relay-difference">PLC vs relay circuits</a></li>
-              <li><a href="#ladder-logic">Ladder logic</a></li>
-              <li><a href="#field-checks">Field checks</a></li>
-              <li><a href="#gxworks3">Before GX Works3</a></li>
-            </ul>
-          </section>
 
-          <section class="side-card">
-            <h3>Key idea</h3>
-            <p class="side-note">A PLC reads inputs, checks the program logic, and controls outputs. Start with that flow before worrying about advanced instructions.</p>
-          </section>
-
-          <section class="side-card support-card">
+<section class="side-card"><h3>Key idea</h3><p>Trace the input, program decision, output command and physical response separately.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/ladder-reading.html">Ladder logic</a></li><li><a href="/en/articles/a-contact-b-contact-basic.html">A-contact and B-contact</a></li><li><a href="/en/articles/plc-io-unit-basic.html">PLC I/O modules</a></li><li><a href="/en/articles/sensor-basic.html">Industrial sensors</a></li></ul></section>
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.</p>
             <div class="support-card-actions">
@@ -676,7 +444,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>
@@ -716,5 +484,7 @@
     })();
   </script>
   <script src="../../assets/js/site-search.js" defer></script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

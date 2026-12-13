@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>SSR Basics: How Solid State Relays Switch Loads Without Contacts | Denki Control Lab</title>
+  <title>Solid-State Relays: When OFF Is Not Isolation | Denki Control Lab</title>
   <meta name="description" content="Learn what an SSR (solid state relay) does, how it differs from a mechanical relay, and what to check around heat dissipation, leakage current, AC/DC loads, and field troubleshooting.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/ssr-basic.html">
@@ -265,6 +265,50 @@
       .search-box-panel{right:-48px;width:min(340px,94vw)}
     }
   </style>
+
+<style data-b13-editorial>
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+.b13-anchor{display:block;scroll-margin-top:6rem}
+.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -311,154 +355,47 @@
 
     <section class="article-hero">
       <div class="article-hero-copy">
-        <span class="hero-label">Solid State Relay Basics</span>
-        <h1>SSR Basics: How Solid State Relays Switch Loads Without Contacts</h1>
-        <p class="hero-lead">A beginner-friendly guide to SSRs, mechanical relay differences, heat dissipation, leakage current, and practical field checks before replacement.</p>
-        <ul class="hero-points">
-          <li>Understand what switches inside an SSR</li>
-          <li>Compare SSRs with ordinary relays</li>
-          <li>Check heat, leakage current, and load type safely</li>
-        </ul>
+        <span class="hero-label">Control panel guide</span>
+        <h1>Solid-State Relays: When OFF Is Not Isolation</h1>
+        <p class="hero-lead">Separate the command, actual load behavior, leakage and possible output failure.</p>
+        <ul class="hero-points"><li>The input command and the load supply are separate.</li><li>OFF does not prove a circuit is isolated or a load cannot operate.</li></ul>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#what-is-ssr">Start with the basics</a>
-          <a class="btn btn-secondary" href="#selection-check">Jump to selection checks</a>
+          <a class="btn btn-primary" href="#overview">Start with the basics</a>
+          <a class="btn btn-secondary" href="#b13-field-faq">Jump to selection checks</a>
         </div>
       </div>
     </section>
+<p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
 
     <section class="top-summary" aria-label="Article summary">
       <article class="summary-card summary-card--fit"><h2>Good for you if</h2><ul><li>You see SSRs in heater, lamp, or frequent-switching circuits.</li><li>You want to compare SSRs with mechanical relays.</li><li>You need a beginner-friendly checklist before replacement.</li></ul></article>
       <article class="summary-card summary-card--notyet"><h2>Maybe not needed yet if</h2><ul><li>You only need the internal semiconductor theory.</li><li>You are not checking AC/DC load compatibility.</li><li>You need a specific manufacturer model table only.</li></ul></article>
-      <article class="summary-card summary-card--conclusion"><h2>Main takeaway</h2><ul><li>An SSR switches electronically, without mechanical contacts.</li><li>Heat dissipation and leakage current are normal design checks.</li><li>Input/output type, load current, and wiring polarity must be confirmed.</li></ul></article>
+      <article class="summary-card summary-card--conclusion"><h2>Main takeaway</h2><ul><li>The input command and the load supply are separate.</li><li>OFF does not prove a circuit is isolated or a load cannot operate.</li></ul></article>
     </section>
 
     <section class="mini-toc-card" aria-labelledby="mini-toc-title">
       <h2 id="mini-toc-title">Mini table of contents</h2>
-      <nav class="mini-toc" aria-label="In-page navigation">
-        <a href="#what-is-ssr">What is an SSR?</a>
-        <a href="#ssr-vs-relay">SSR vs relay</a>
-        <a href="#heat">Heat dissipation</a>
-        <a href="#leakage-current">Leakage current</a>
-        <a href="#selection-check">Selection checks</a>
-        <a href="#troubleshooting">Troubleshooting</a>
-        <a href="#summary">Summary</a>
-      </nav>
+      <nav class="mini-toc" aria-label="In-page navigation"><a href="#overview">The control signal and the load supply are separate</a><a href="#load-side">Select an AC or DC output to match the load, not the input</a><a href="#off-command">An OFF indication does not rule out leakage or prove isolation</a><a href="#b13-field-faq">Field troubleshooting Q&amp;A</a><a href="#summary">What to remember</a><a href="#b13-manufacturer-references">Manufacturer references</a></nav>
     </section>
 
     <div class="page-layout">
       <div class="main-column">
-        <section class="section-card" id="what-is-ssr">
-          <h2>What is an SSR?</h2>
-          <p class="section-intro-line">SSR means solid state relay. It is a relay-like device that switches a load using electronic components instead of moving mechanical contacts.</p>
-          <p>An SSR has an input side and an output side. When the input side receives the correct control signal, the output side turns the load circuit on or off. In many control panels, the input is driven by a PLC output or control circuit, while the output side switches a heater, lamp, solenoid, or another load.</p>
-          <p>The important beginner point is this: an SSR can be used like a relay in many control circuits, but it is not the same as a relay with physical contacts. Because it switches electronically, it has different advantages and different cautions.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/ssr-basic-en/ssr-basic-overview-en.png" alt="Solid state relay input and output overview in a control panel"></div>
-            <figcaption>Overview image: a control signal drives the SSR input, and the SSR output switches the load electronically.</figcaption>
-          </figure>
-          <div class="key-highlight"><h3>Think of an SSR as an electronic switching device.</h3><p>It can replace a mechanical relay in some applications, but only after checking load type, voltage, current, heat, and leakage current.</p></div>
-        </section>
-
-        <section class="section-card" id="ssr-vs-relay">
-          <h2>SSR and ordinary relay: what is different?</h2>
-          <p>A mechanical relay uses a coil and moving contacts. When the coil energizes, the contacts physically move. An SSR uses semiconductor devices, so there is no contact movement and usually no clicking sound.</p>
-          <p>This makes SSRs useful when switching is frequent or when contact wear is a concern. However, SSRs also have their own cautions: output voltage drop, generated heat, leakage current when off, and load type compatibility.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/ssr-basic-en/ssr-basic-vs-relay-en.png" alt="Comparison between a solid state relay and a mechanical relay"></div>
-            <figcaption>Comparison image: mechanical relays use moving contacts; SSRs switch with semiconductor devices.</figcaption>
-          </figure>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Point</th><th>Mechanical relay</th><th>SSR</th></tr></thead>
-              <tbody>
-                <tr><td class="cell-blue">Switching method</td><td>Moving contacts open and close.</td><td>Semiconductor output turns the circuit on and off.</td></tr>
-                <tr><td class="cell-green">Wear</td><td>Contacts can wear or arc over time.</td><td>No mechanical contact wear, but heat and ratings still matter.</td></tr>
-                <tr><td class="cell-orange">Sound</td><td>Often makes a clicking sound.</td><td>Usually silent.</td></tr>
-                <tr><td class="cell-red">Caution</td><td>Check coil, contacts, and contact rating.</td><td>Check load type, leakage current, heat sink, and output rating.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section-card" id="heat">
-          <h2>Heat dissipation is part of SSR selection</h2>
-          <p>An SSR generates heat while current flows through its output side. This is not a defect by itself. The output semiconductor has a voltage drop, and that loss becomes heat.</p>
-          <p>For small loads, the heat may be modest. For higher current loads, heater circuits, or continuous operation, the SSR may need a heat sink, panel ventilation, and derating according to the manufacturer's data sheet.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/ssr-basic-en/ssr-basic-heat-dissipation-en.png" alt="SSR heat dissipation with heat sink, panel ventilation, and derating checks"></div>
-            <figcaption>Heat image: current through the SSR output creates heat, so heat sink and mounting conditions must be checked.</figcaption>
-          </figure>
-          <div class="danger-box"><h3>Do not judge an SSR only by current rating.</h3><p>Mounting direction, surrounding temperature, heat sink size, panel ventilation, and load duty all affect whether the SSR can operate safely.</p></div>
-        </section>
-
-        <section class="section-card" id="leakage-current">
-          <h2>Leakage current can make small loads behave unexpectedly</h2>
-          <p>Many SSRs have a small off-state leakage current. That means a tiny current may still flow through the output side even when the SSR is off.</p>
-          <p>For large loads, this is often not noticeable. For small loads such as LED indicators, pilot lamps, or high-impedance input circuits, leakage current can cause flicker, faint lighting, or unexpected voltage readings.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/ssr-basic-en/ssr-basic-leakage-current-en.png" alt="SSR off-state leakage current causing a small lamp to glow faintly"></div>
-            <figcaption>Leakage image: small off-state current can be enough to affect very light loads.</figcaption>
-          </figure>
-          <div class="note-box"><h3>Field note</h3><p>If a load does not fully turn off, do not assume the SSR is immediately broken. First check the SSR type, leakage current specification, load size, and the circuit design.</p></div>
-        </section>
-
-        <section class="section-card" id="selection-check">
-          <h2>Selection checks before using or replacing an SSR</h2>
-          <p>Before replacing an SSR, match more than just the physical shape. The input side, output side, load type, current rating, and heat dissipation conditions all need to match the actual circuit.</p>
-          <figure class="article-figure">
-            <div class="article-figure-inner"><img src="../../assets/images/ssr-basic-en/ssr-basic-selection-check-en.png" alt="Checklist for selecting or replacing an SSR: input, output, AC/DC load, current, heat sink, wiring polarity"></div>
-            <figcaption>Selection image: confirm the input rating, output rating, load type, heat sink, and wiring before replacement.</figcaption>
-          </figure>
-          <div class="check-grid">
-            <div class="check-item check-item--important"><h3>Input voltage</h3><p>Confirm the control input voltage and polarity if the input is DC.</p></div>
-            <div class="check-item check-item--field"><h3>Output type</h3><p>Check whether the output is for AC load, DC load, or a specific load type.</p></div>
-            <div class="check-item"><h3>Load current</h3><p>Compare load current, inrush current, and SSR derating conditions.</p></div>
-            <div class="check-item check-item--warning"><h3>Heat sink</h3><p>Confirm heat sink size, mounting method, and panel temperature.</p></div>
-          </div>
-        </section>
-
-        <section class="section-card" id="troubleshooting">
-          <h2>Troubleshooting points around SSRs</h2>
-          <p>When an SSR output does not behave as expected, separate the check into input side, output side, load side, and mounting conditions. This helps avoid replacing parts before the real cause is found.</p>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician"></div>
-              <div class="talk-bubble"><span class="talk-name">Senior</span><p>First check whether the SSR input is actually receiving the correct signal. If the input is not right, the output cannot be judged correctly.</p></div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar"><img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician"></div>
-              <div class="talk-bubble"><span class="talk-name">Junior</span><p>So I should not start by replacing the SSR. I should check the input signal, output wiring, load, and heat condition in order.</p></div>
-            </div>
-          </div>
-          <div class="check-grid">
-            <div class="check-item check-item--important"><h3>Input signal</h3><p>Measure whether the control signal reaches the SSR input terminals.</p></div>
-            <div class="check-item"><h3>Output wiring</h3><p>Confirm that the load is wired to the correct output terminals.</p></div>
-            <div class="check-item check-item--warning"><h3>Load behavior</h3><p>Check for open load, shorted load, inrush current, or incompatible load type.</p></div>
-            <div class="check-item check-item--danger"><h3>Failure mode</h3><p>SSR outputs can fail open or shorted. Always isolate power before inspection.</p></div>
-          </div>
-        </section>
-
-        <section class="section-card" id="summary">
-          <h2>Summary</h2>
-          <p>An SSR is a solid state relay that switches a load electronically without mechanical contacts. It is useful for silent operation, frequent switching, and applications where contact wear is a concern.</p>
-          <p>At the same time, SSRs require checks that beginners often miss: heat dissipation, leakage current, load type, input/output rating, and proper mounting. A safe replacement means matching the actual circuit, not only matching the appearance.</p>
-          <div class="field-highlight"><h3>Field-friendly way to remember it</h3><p>SSR means no moving contact, but not no caution. Always check heat, leakage current, AC/DC load compatibility, current rating, and wiring before using or replacing one.</p></div>
-        </section>
-
-        <section class="section-card" aria-labelledby="related-title">
-          <h2 id="related-title">Related articles</h2>
-          <div class="related-grid">
+<section class="section-card" id="overview"><span id="ssr-vs-relay" class="b13-anchor" aria-hidden="true"></span><span id="what-is-ssr" class="b13-anchor" aria-hidden="true"></span><h2>The control signal and the load supply are separate</h2><p class="b13-scan-point"><strong>The input command and the load supply are separate circuits.</strong></p><p><strong>A solid-state relay (SSR) controls a load with a semiconductor output. The <span class="b13-prose-blue">input signal does not supply the load power</span>.</strong> Read the input specification and the separate load-side rating. A PLC output must satisfy the SSR's specified input conditions.</p><p> Check voltage, current, polarity where applicable, and what happens when the PLC output is nominally off. Refer to both manufacturers' data.</p><p class="b13-figure-guide">In the figure, the <strong class="cue-blue">control signal</strong> (left) gives the command; the separate <strong class="cue-amber">load supply</strong> (right) provides the power.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/ssr-basic-en/ssr-circuits-v2.webp" alt="Input command and separate load supply" loading="lazy"></div><figcaption><strong>Input command and separate load supply</strong><br>A PLC output tells the SSR what to do; the switched load gets its energy from the load supply. This is a functional diagram, not a wiring diagram.</figcaption></figure></section>
+<section class="section-card" id="load-side"><span id="selection-check" class="b13-anchor" aria-hidden="true"></span><span id="heat" class="b13-anchor" aria-hidden="true"></span><h2>Select an AC or DC output to match the load, not the input</h2><p class="b13-scan-point"><strong>An input voltage does not tell you whether the load is AC or DC.</strong></p><p><span class="b13-prose-blue">AC-output and DC-output</span> describe the <strong>load-side</strong> circuit. Some devices cover more than one case, but only within the ratings stated for that model.</p><p>A zero-cross AC SSR waits for an appropriate point near AC voltage zero before turn-on; turn-off behavior depends on the output technology and load.</p><p>With a typical thyristor output, current must fall sufficiently for it to turn off. Inductive loads may not have current and voltage zeros at the same time.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/ssr-basic-en/ssr-load-v2.webp" alt="AC and DC output choices" loading="lazy"></div><figcaption><strong>AC and DC output choices</strong><br>The curves distinguish the load supply types. They are not timing traces or an exact model specification. Heat-sink requirements depend on the model and installation for both AC and DC outputs.</figcaption></figure><p>A mechanical relay and an SSR are not drop-in equivalents. Compare the drive, output voltage and current, switching behavior, allowable off-state leakage, isolation, thermal conditions, and load characteristics.</p><p> A semiconductor has on-state losses. <strong>Heat-sink conditions and ambient temperature affect the usable load current.</strong> Use the model's derating curve, mounting conditions, and enclosure design.</p><h3>Catalog example: identical control voltage, different load</h3><p>Omron’s G3NA-210B-UTU and G3NA-D210B-UTU are both listed with a <strong>5–24 V DC input option</strong>, but the former is rated for a 24–240 V AC load and the latter for a 5–200 V DC load. The DC input option does not tell you which load supply the relay can switch.</p><p><u class="b13-condition">At 40°C ambient</u>, Omron lists 0.1–10 A with the specified heat sink and 0.1–4 A without one for these two models. That is a comparison at one temperature, not an enclosure design limit.</p><p>For a different ambient temperature or mounting arrangement, consult the applicable derating and mounting data rather than carrying over the headline current.</p></section>
+<section class="section-card" id="off-command"><span id="leakage-current" class="b13-anchor" aria-hidden="true"></span><h2>An OFF indication does not rule out leakage or prove isolation</h2><p class="b13-scan-point"><strong>Separate leakage at the SSR input from leakage at its load output.</strong></p><p>An SSR can pass a <span class="b13-prose-amber">small off-state leakage current</span> in normal operation; a sensitive load or indicator may respond. An output also can fail short, allowing continued load operation.</p><p> Neither the PLC display nor a faint indicator can reliably distinguish those cases by itself. Record the command, SSR status indication where provided, and actual load behavior separately.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/ssr-basic-en/ssr-off-v2.webp" alt="Heat while ON, possible leakage while OFF" loading="lazy"></div><figcaption><strong>Heat while ON, possible leakage while OFF</strong><br>An SSR can generate heat while conducting and pass a small leakage current while OFF. OFF is not proof of isolation.</figcaption></figure><h3>Two possible leakage paths</h3><p>With a transistor PLC output, its own off-state leakage may leave enough voltage at the <strong>SSR input</strong> that the relay does not release. Separately, even after the SSR has released, its <strong>load output</strong> may pass the small current specified for the off state.</p><p>These are different possibilities: one concerns whether the SSR actually received an OFF signal within its release conditions; the other concerns what the load sees after release.</p><p>Keep the command history, any input-status indication and what the load actually did as separate observations. A PLC screen reporting OFF does not settle either question.</p><div class="b13-caution b13-scan-caution" aria-label="Safety note" role="note"><strong><span class="b13-prose-amber">An SSR OFF command is not a safe isolation measure.</span></strong> If movement or hazardous energy persists, follow the site's emergency or isolation procedure and escalate. Use independent isolation or safety arrangements as specified by the design; don't improvise changes to the output circuit.</div></section>
+<section class="section-card b13-scan-faq" id="b13-field-faq"><span id="troubleshooting" class="b13-anchor" aria-hidden="true"></span><h2>Field troubleshooting Q&amp;A</h2><h3 class="b13-scan-question">The indicator glows faintly after OFF. Is the SSR defective?</h3><p>Illustrative example: a small indicator remains dim while the intended load is not visibly operating. Some SSRs have enough off-state leakage to affect sensitive loads.</p><p>Check the exact SSR and load instructions and relay the observed behavior to qualified maintenance. This does not prove normal leakage or justify adding a resistor without a design review.</p><h3 class="b13-scan-question">The heater or actuator continues at normal output. Is that just leakage?</h3><p>Treat it as an abnormal condition until qualified staff establish the cause. A failed-short output, another power path, or a continued input command can look similar from the operator station.</p><p>Record the command and the actual behavior, keep clear of the equipment, and follow the site's safe procedure rather than cycling the command.</p></section>
+<section class="section-card" id="summary"><h2>What to remember</h2><ul><li>The input command and the load supply are separate.</li><li>OFF does not prove a circuit is isolated or a load cannot operate.</li></ul></section>
+<section class="section-card b13-sources" id="b13-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://www.ia.omron.com/support/guide/18/explanation_of_terms.html" rel="noopener noreferrer">OMRON｜SSR terminology and zero-cross operation</a></strong><p>Terms for switching conditions, input requirements and output behavior.</p></li><li><strong><a href="https://www.ia.omron.com/support/faq/answer/18/faq02079/" rel="noopener noreferrer">OMRON｜Off-state leakage FAQ</a></strong><p>Explains why a small current can still flow with input OFF.</p></li><li><strong><a href="https://www.ia.omron.com/support/faq/answer/18/faq03628/" rel="noopener noreferrer">OMRON｜SSR output failure and temperature FAQ</a></strong><p>Checks the distinction between a failed output and thermal operating limits.</p></li><li><strong><a href="https://www.ia.omron.com/support/guide/18/further_information.html" rel="noopener noreferrer">OMRON｜Further information and fail-safe design</a></strong><p>Model and load behavior at switch-off, and independent means to remove load power.</p></li><li><a href="https://www.ia.omron.com/products/family/992/specification.html">OMRON | G3NA specifications</a><p>Input choices, AC and DC load ratings, and thermal conditions.</p></li><li><a href="https://www.ia.omron.com/product/cautions/18/safety_precautions.html">OMRON | SSR safety precautions</a><p>Input and output leakage are separate concerns.</p></li></ul></section>
+<section class="section-card" id="related"><h2 id="related-title">Related English articles</h2><div class="related-grid">
             <a class="related-card" href="./relay-basic.html"><h3>Relay Circuit Basics</h3><p>Understand relay coils, contacts, and how relays switch loads and signals.</p></a>
             <a class="related-card" href="./relay-socket-basic.html"><h3>Relay Socket Basics</h3><p>Learn how relay bases make wiring and replacement easier in control panels.</p></a>
             <a class="related-card" href="./no-nc-basic.html"><h3>NO vs NC Contacts</h3><p>Compare normally open and normally closed contacts with practical examples.</p></a>
             <a class="related-card" href="./noise-filter-basic.html"><h3>Noise Filter Basics</h3><p>Review noise reduction checks around power lines, grounding, and control panels.</p></a>
-          </div>
-          <div class="article-footer-nav">
+          </div><div class="article-footer-nav">
             <a class="btn btn-secondary" href="../categories/control-basics.html">Back to control basics</a>
             <a class="btn btn-primary" href="../">Go to English top</a>
-          </div>
-        </section>
-      </div>
+          </div></section>
+</div>
 
       <aside class="side-rail" aria-label="Sidebar">
         <section class="side-card">

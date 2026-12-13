@@ -212,6 +212,7 @@
 | [docs/reference-notes/electrician-knife.md](../reference-notes/electrician-knife.md) — 電工ナイフ：公式参照メモ | 既存記事「電工ナイフ：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/gx-works3-cross-reference-basic.md](../reference-notes/gx-works3-cross-reference-basic.md) — GX Works3 クロスリファレンス：公式参照と教材範囲 | 既存記事「GX Works3 クロスリファレンス：公式参照と教材範囲」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/temperature-sensor-basic.md](../reference-notes/temperature-sensor-basic.md) — 温度センサー：公式参照メモ | 既存記事「温度センサー：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/control-panel-wire-color-basic.md](../reference-notes/control-panel-wire-color-basic.md) — 制御盤の配線色・電線色：公式参照メモ | 既存記事「制御盤の配線色・電線色」の公式資料・配線色の模式例・測定上の注意を確認するとき。 |
 | [docs/reference-notes/wire-number-marker-basic.md](../reference-notes/wire-number-marker-basic.md) — 線番・マークチューブ：公式参照メモ | 既存記事「線番・マークチューブ：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/gxw3-one-shot-rise-fall-detection.md](../reference-notes/gxw3-one-shot-rise-fall-detection.md) — GX Works3の立上り・立下り検出：メーカー根拠と教材の境界 | 既存記事「GX Works3の立上り・立下り検出：メーカー根拠と教材の境界」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/control-panel-outlet-basic.md](../reference-notes/control-panel-outlet-basic.md) — control-panel-outlet-basic 公式参照メモ | 既存記事「control-panel-outlet-basic 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
@@ -299,7 +300,7 @@
 | [docs/reference-notes/field-knowledge-round17-2026-11-08.md](../reference-notes/field-knowledge-round17-2026-11-08.md) — 現場知識調査 第17回 — 世界の故障事例・暗黙知・旧Bの再検証 | 第17回の原典本文・故障経緯・工具適合・A/B/CとJP判定・旧Bの追補・記事別採否を参照する。掲載承認や実機実証ではない。 |
 | [docs/reference-notes/field-knowledge-round18-2026-11-08.md](../reference-notes/field-knowledge-round18-2026-11-08.md) — 現場知識調査 第18回 — 空圧・油圧・搬送同期・低速軸受と再発防止 | 第18回の原典本文・診断過程・測定条件・A/B/CとJP判定・旧B再検証・記事別採否を参照する。掲載承認・実機実証・監視設定ではない。 |
 | [docs/reference-notes/field-knowledge-round19-2026-11-08.md](../reference-notes/field-knowledge-round19-2026-11-08.md) — 第19回：B判定再検証・国内メーカー型式別条件 | FK10〜FK18の現行B集計・優先度・型式別条件・再検証履歴を参照する。原典原因の実証や掲載承認とは区別する。 |
-| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 第5週のFK12-001・FK16-007とPLC出力保持・インバータ漏電の新着追補を参照する。 |
+| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 第5週のFK12-001・FK16-007とPLC出力保持・インバータ漏電の新着追補を参照する。 12/13臨時調査の原点表示、袋の二度印字、出力の読み返し、ロールの送りずれは現場報告と公式根拠を分けて参照する。 |
 | [docs/reference-notes/interlock-basic.md](../reference-notes/interlock-basic.md) — インターロック回路 記事刷新の根拠ノート | インターロック回路記事の技術根拠・画像・安全機能との区別を確認する。 |
 | [docs/reference-notes/mega.md](../reference-notes/mega.md) — mega 公式参照メモ | メガー記事の根拠・安全条件・機種差・画像の採否を確認する。 |
 | [docs/reference-notes/alternate-operation-circuit-basic.md](../reference-notes/alternate-operation-circuit-basic.md) — 交互運転回路の技術参照メモ | 交互運転回路の記事更新・技術根拠・画像説明を確認する。 |
@@ -420,6 +421,56 @@
 | [docs/comic-scripts/din-rail-cutter-yonkoma-01.md](../comic-scripts/din-rail-cutter-yonkoma-01.md) — 同じ35 mmなら、刃も合う？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md](../comic-scripts/sequence-diagram-reading-basic-yonkoma-01.md) — この接点、どのページ？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
 | [docs/comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md](../comic-scripts/gxw3-out-set-rst-coil-usage-yonkoma-01.md) — 条件が切れたら、どっちもOFF？ 四コマ漫画 01 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/electrical-symbol-basic-yonkoma-01.md](../comic-scripts/electrical-symbol-basic-yonkoma-01.md) — 同じ13・14、同じ役割？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/tepra-vs-lettertwin-yonkoma-01.md](../comic-scripts/tepra-vs-lettertwin-yonkoma-01.md) — 同じチューブ、使える？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-counter-up-down-reset-yonkoma-01.md](../comic-scripts/gxw3-counter-up-down-reset-yonkoma-01.md) — 3で止まった。故障？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/anchor-fixing-yonkoma-01.md](../comic-scripts/anchor-fixing-yonkoma-01.md) — M10なら、穴も10 mm？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/charging-tools-yonkoma-01.md](../comic-scripts/charging-tools-yonkoma-01.md) — 最初の1台、どっち？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/cutting-tools-yonkoma-01.md](../comic-scripts/cutting-tools-yonkoma-01.md) — M10のステンレスも切れる？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/tajima-sef-boxes-yonkoma-01.md](../comic-scripts/tajima-sef-boxes-yonkoma-01.md) — 100kgまで入る？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-noise-troubleshooting-guide-yonkoma-01.md](../comic-scripts/control-panel-noise-troubleshooting-guide-yonkoma-01.md) — 同時なら、原因も決まり？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/equipment-maintenance-career-yonkoma-01.md](../comic-scripts/equipment-maintenance-career-yonkoma-01.md) — 故障してないのに、整備する？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gx-works3-force-on-off-basic-yonkoma-01.md](../comic-scripts/gx-works3-force-on-off-basic-yonkoma-01.md) — 画面がOFFなら、安全？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/motor-nameplate-basic-yonkoma-01.md](../comic-scripts/motor-nameplate-basic-yonkoma-01.md) — 銘板のkW、電気の入力？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/ohms-law-basic-yonkoma-01.md](../comic-scripts/ohms-law-basic-yonkoma-01.md) — 電圧2倍なら、電流も？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pe-fg-sg-difference-basic-yonkoma-01.md](../comic-scripts/pe-fg-sg-difference-basic-yonkoma-01.md) — PE・FG・SG、同じアース？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-io-troubleshooting-guide-yonkoma-01.md](../comic-scripts/plc-io-troubleshooting-guide-yonkoma-01.md) — その記録、同じ時刻？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/power-watt-basic-yonkoma-01.md](../comic-scripts/power-watt-basic-yonkoma-01.md) — 同じ100 W、使った量も同じ？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/short-ground-leakage-basic-yonkoma-01.md](../comic-scripts/short-ground-leakage-basic-yonkoma-01.md) — 警報が出たら、遮断した？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/three-phase-induction-motor-basic-yonkoma-01.md](../comic-scripts/three-phase-induction-motor-basic-yonkoma-01.md) — なぜ少し遅れて回る？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fa-engineer-beginner-career-yonkoma-01.md](../comic-scripts/fa-engineer-beginner-career-yonkoma-01.md) — 「OJTあり」、何を聞く？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fa-engineer-career-service-comparison-yonkoma-01.md](../comic-scripts/fa-engineer-career-service-comparison-yonkoma-01.md) — 求人数だけで、選ぶ？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fa-engineer-skill-map-career-yonkoma-01.md](../comic-scripts/fa-engineer-skill-map-career-yonkoma-01.md) — 資格を取ってから、勉強？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/plc-control-engineer-career-yonkoma-01.md](../comic-scripts/plc-control-engineer-career-yonkoma-01.md) — ラダーだけ渡せばOK？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/production-engineering-career-yonkoma-01.md](../comic-scripts/production-engineering-career-yonkoma-01.md) — 検査が遅い。何を測る？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/tester-yonkoma-01.md](../comic-scripts/tester-yonkoma-01.md) — レンジ内なら、使える？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/alternate-operation-circuit-basic-yonkoma-01.md](../comic-scripts/alternate-operation-circuit-basic-yonkoma-01.md) — 次はB。もう動いてる？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/gxw3-one-shot-rise-fall-detection-yonkoma-01.md](../comic-scripts/gxw3-one-shot-rise-fall-detection-yonkoma-01.md) — OFFなら、立下り？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/steel-wire-yonkoma-01.md](../comic-scripts/steel-wire-yonkoma-01.md) — 通線工具、どこで使う？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/star-delta-start-basic-yonkoma-01.md](../comic-scripts/star-delta-start-basic-yonkoma-01.md) — スター始動、電流だけ下がる？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-grounding-basic-yonkoma-01.md](../comic-scripts/control-panel-grounding-basic-yonkoma-01.md) — 金属の蝶番なら、接地できてる？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/shielded-cable-basic-yonkoma-01.md](../comic-scripts/shielded-cable-basic-yonkoma-01.md) — シールドも、信号を通すの？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/selector-switch-basic-yonkoma-01.md](../comic-scripts/selector-switch-basic-yonkoma-01.md) — 手を離すと、つまみは戻る？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/terminal-block-jumper-basic-yonkoma-01.md](../comic-scripts/terminal-block-jumper-basic-yonkoma-01.md) — 同じピッチなら、使える？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/air-cylinder-basic-yonkoma-01.md](../comic-scripts/air-cylinder-basic-yonkoma-01.md) — 戻すのも、空気？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/pilot-lamp-basic-yonkoma-01.md](../comic-scripts/pilot-lamp-basic-yonkoma-01.md) — 緑なら、運転中？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/control-panel-wire-color-basic-yonkoma-01.md](../comic-scripts/control-panel-wire-color-basic-yonkoma-01.md) — 同じ色なら、同じ回路？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/fa-engineer-career-service-comparison-yonkoma-02.md](../comic-scripts/fa-engineer-career-service-comparison-yonkoma-02.md) — 「制御設計」って、どこまで？ 四コマ漫画 | 採用内容・技術ガード・保存先を確認する場合。 |
+| [docs/comic-scripts/a-contact-b-contact-basic-yonkoma-01.md](../comic-scripts/a-contact-b-contact-basic-yonkoma-01.md) — a接点とb接点、押す前はどっち？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/input-output-basic-yonkoma-01.md](../comic-scripts/input-output-basic-yonkoma-01.md) — 光る押しボタン。入力？ 出力？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/fr-d700-fr-d800-replacement-basic-yonkoma-01.md](../comic-scripts/fr-d700-fr-d800-replacement-basic-yonkoma-01.md) — 後継インバータ、そのまま入る？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/fx3gc-fx5uc-replacement-basic-yonkoma-01.md](../comic-scripts/fx3gc-fx5uc-replacement-basic-yonkoma-01.md) — 同じ形なら、つなげる？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/plc-replacement-backup-basic-yonkoma-01.md](../comic-scripts/plc-replacement-backup-basic-yonkoma-01.md) — ラダーだけで、元に戻せる？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md](../comic-scripts/shield-grounding-one-end-both-ends-yonkoma-01.md) — シールド、片端？ 両端？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/crimping-tools-yonkoma-01.md](../comic-scripts/crimping-tools-yonkoma-01.md) — 同じ2でも、別の工具？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/air-valve-basic-yonkoma-01.md](../comic-scripts/air-valve-basic-yonkoma-01.md) — 5ポートなら、5通り？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/home-return-circuit-basic-yonkoma-01.md](../comic-scripts/home-return-circuit-basic-yonkoma-01.md) — センサーが点灯。原点復帰は完了？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/lan-checker-yonkoma-01.md](../comic-scripts/lan-checker-yonkoma-01.md) — LANチェッカー、ランプが光ればOK？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/nipper-yonkoma-01.md](../comic-scripts/nipper-yonkoma-01.md) — 銅線の数字、鉄線にも？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/stripper-yonkoma-01.md](../comic-scripts/stripper-yonkoma-01.md) — 外側と芯線、同じ工具？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/counter-circuit-basic-yonkoma-01.md](../comic-scripts/counter-circuit-basic-yonkoma-01.md) — 押しっぱなしで何回？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/plc-xymd-device-basic-yonkoma-01.md](../comic-scripts/plc-xymd-device-basic-yonkoma-01.md) — Mのリレー、どこにある？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
+| [docs/comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md](../comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md) — きれいに束ねれば、正解？ 四コマ漫画 | 採用した四コマの内容、技術上の要点、掲載元を確認する場合。 |
 
 ## 実装・設定の参照先
 
@@ -683,4 +734,3 @@ catalog.json の reference_exceptions に参照元・元表記・理由を個別
 - `docs/worklogs/air-cylinder-troubleshooting-basic-20260917.md` → `references/character-master.png`：Library上のレビュー用ZIP内部パス。GitHubリポジトリの実在パスではなく、必要時は該当ZIPを取得して確認する。
 - `docs/worklogs/air-cylinder-troubleshooting-basic-20260917.md` → `references/style-reference-only.png`：Library上のレビュー用ZIP内部パス。GitHubリポジトリの実在パスではなく、必要時は該当ZIPを取得して確認する。
 - `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `a_colorful_japanese_manga_style_infographic_comic.png`：画像生成セッション上の採用ファイル名。GitHub常設ファイルではなく、採用画像の転送が完了するまで未取得として扱う。
-- `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `assets/images/comics/npn-pnp-basic/npn-pnp-basic-yonkoma-01.png`：正式採用画像の想定配置先だが、2026-10-05時点ではGitHubへのバイナリ転送未完了。転送完了後にこの例外を削除する。

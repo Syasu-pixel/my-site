@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Motor Breaker Basics: Protecting Motors from Overload and Short Circuits | Denki Control Lab</title>
+  <title>Motor Breakers and Overload Protection | Denki Control Lab</title>
   <meta name="description" content="Learn the basic role of a motor breaker in machine control. This beginner-friendly guide explains overload protection, short-circuit protection, current setting, contactors, thermal relays, and practical field check points.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/motor-breaker-basic.html">
@@ -353,6 +353,50 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+
+<style data-b13-editorial>
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+.b13-anchor{display:block;scroll-margin-top:6rem}
+.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+
+</style>
 </head>
 
 <body>
@@ -408,22 +452,17 @@
 
     <section class="article-hero">
       <div class="article-hero-copy">
-        <span class="hero-label">Circuit Basics</span>
-        <h1>Motor Breaker Basics: Protecting Motors from Overload and Short Circuits</h1>
-        <p class="hero-lead">
-          A motor breaker protects a motor circuit from overload and short-circuit problems. It is used together with contactors, control circuits, and motor wiring, so understanding its role helps when reading panels or checking trip causes in the field.
-        </p>
-        <ul class="hero-points">
-          <li>Motor breakers protect motor circuits, not just wiring</li>
-          <li>Overload and short-circuit protection are different ideas</li>
-          <li>Current setting and trip cause checks are important in the field</li>
-        </ul>
+        <span class="hero-label">Control panel guide</span>
+        <h1>Motor Breakers and Overload Protection</h1>
+        <p class="hero-lead">Read the motor rating and protection device together, and know what opens when it trips.</p>
+        <ul class="hero-points"><li>A motor breaker may open its own main contacts.</li><li>A thermal overload relay commonly signals the contactor to open.</li></ul>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#what-it-does">Understand the role</a>
-          <a class="btn btn-secondary" href="#field-check">Field check points</a>
+          <a class="btn btn-secondary" href="#b13-field-faq">Field check points</a>
         </div>
       </div>
     </section>
+<p class="editorial-byline"><a href="/en/profile/">By the Denki Control Lab operator</a></p>
 
     <section class="top-summary" aria-label="Article summary">
       <div class="summary-card summary-card--fit">
@@ -444,325 +483,25 @@
       </div>
       <div class="summary-card summary-card--conclusion">
         <h2>Key conclusion</h2>
-        <ul>
-          <li>A motor breaker protects the motor circuit from abnormal current</li>
-          <li>Trip cause should be checked before simply resetting it</li>
-          <li>Current setting must match the motor and design conditions</li>
-        </ul>
+        <ul><li>A motor breaker may open its own main contacts.</li><li>A thermal overload relay commonly signals the contactor to open.</li></ul>
       </div>
     </section>
 
     <section class="mini-toc-card" aria-label="Mini table of contents">
       <h2>Mini table of contents</h2>
-      <div class="mini-toc">
-        <a href="#what-it-does">What it does</a>
-        <a href="#overload-short">Overload vs short circuit</a>
-        <a href="#current-setting">Current setting</a>
-        <a href="#contactor-relation">Contactor relation</a>
-        <a href="#trip-flow">Trip flow</a>
-        <a href="#field-check">Field checks</a>
-      </div>
+      <div class="mini-toc"><a href="#what-it-does">A motor breaker can open the motor branch directly</a><a href="#trip-flow">A trip tells you the protection operated, not where the fault was</a><a href="#contactor-relation">A separate overload relay commonly tells the contactor to open</a><a href="#current-setting">Read the motor and starter as a combination, not just an amp rating</a><a href="#b13-field-faq">Field troubleshooting Q&amp;A</a><a href="#summary">What to remember</a><a href="#b13-manufacturer-references">Manufacturer references</a></div>
     </section>
 
     <div class="page-layout">
       <article class="main-column">
-        <section class="section-card" id="what-it-does">
-          <h2>What a motor breaker does</h2>
-          <p class="section-intro-line">
-            A motor breaker is used to protect a motor circuit when abnormal current flows.
-          </p>
-          <p>
-            In a control panel, a motor breaker is often placed on the power side of a motor circuit. Downstream of it, a contactor, thermal relay, inverter, or motor wiring may be connected depending on the circuit design.
-          </p>
-          <p>
-            Its main job is to disconnect the circuit when the current becomes abnormal. This can happen because of a <span class="marker-orange">motor overload</span>, wiring fault, short circuit, locked rotor, wrong setting, or mechanical trouble on the machine side.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-overview-en.png" alt="Overview of a motor breaker in a motor control circuit">
-            </div>
-            <figcaption>
-              A motor breaker is part of the motor power circuit. It should be understood together with the contactor, motor, wiring, and load condition.
-            </figcaption>
-          </figure>
-
-          <div class="point-strip">
-            <strong>Practical point:</strong> When a motor breaker trips, do not only reset it. First check whether the cause is overload, short circuit, motor trouble, wiring trouble, or wrong current setting.
-          </div>
-        </section>
-
-        <section class="section-card" id="overload-short">
-          <h2>Overload protection and short-circuit protection</h2>
-          <p class="section-intro-line">
-            Overload and short circuit are both overcurrent problems, but the meaning is different.
-          </p>
-          <p>
-            Overload means the motor is drawing more current than it should for a period of time. This may happen when the mechanical load is too heavy, the motor is locked, the bearing is damaged, or the machine is jammed.
-          </p>
-          <p>
-            A short circuit is a much more severe fault where current rises very quickly because conductors or phases are connected abnormally. This may happen because of damaged wiring, insulation failure, terminal mistakes, or component failure.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Overload</th>
-                  <th>Short circuit</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-orange">Basic meaning</td>
-                  <td>The motor draws too much current because the load is heavy or abnormal.</td>
-                  <td>Very large fault current flows due to an abnormal electrical connection.</td>
-                </tr>
-                <tr>
-                  <td class="cell-blue">Typical cause</td>
-                  <td>Locked motor, heavy load, jammed machine, wrong motor size, bearing trouble.</td>
-                  <td>Damaged cable, phase-to-phase short, ground fault, wiring mistake, failed device.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Field check</td>
-                  <td>Check motor current, mechanical load, rotation, motor temperature, and setting.</td>
-                  <td>Check insulation, wiring, terminals, damaged parts, and fault marks before reset.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-overload-short-en.png" alt="Comparison between motor overload and short circuit">
-            </div>
-            <figcaption>
-              Overload and short circuit both involve abnormal current, but the troubleshooting direction is different.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="current-setting">
-          <h2>Current setting is important</h2>
-          <p class="section-intro-line">
-            Many motor breakers have a current setting dial. This setting should match the motor and the circuit design.
-          </p>
-          <p>
-            If the setting is too low, the motor breaker may trip even during normal operation or starting. If the setting is too high, the motor may not be protected properly against overload.
-          </p>
-          <p>
-            The correct setting depends on the motor nameplate current, wiring design, load condition, starting method, and manufacturer’s instructions. In the field, the motor nameplate and drawing should be checked before changing the setting.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-current-setting-en.png" alt="Motor breaker current setting dial compared with motor nameplate current">
-            </div>
-            <figcaption>
-              The current setting should not be adjusted casually. It should be checked against the motor nameplate and circuit design.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
-            <h3>Simple way to remember</h3>
-            <p>
-              A motor breaker setting is not a volume knob for stopping nuisance trips. It is part of the motor protection design.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="contactor-relation">
-          <h2>Relation to contactors and thermal relays</h2>
-          <p class="section-intro-line">
-            A motor breaker is often used together with contactors, and sometimes with thermal relays depending on the circuit.
-          </p>
-          <p>
-            A contactor turns the motor circuit on and off by control command. A motor breaker protects the circuit when abnormal current flows. These two parts have different roles.
-          </p>
-          <p>
-            In some circuits, a thermal overload relay is also used for overload protection. In other circuits, the motor breaker provides the motor protection function. The exact arrangement depends on the design and device selection.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-contactor-relation-en.png" alt="Motor breaker, contactor, thermal relay, and motor relationship">
-            </div>
-            <figcaption>
-              The motor breaker protects against abnormal current, while the contactor switches the motor circuit during normal control.
-            </figcaption>
-          </figure>
-
-          <div class="note-box">
-            <h3>Do not mix up switching and protection</h3>
-            <p>
-              A contactor is mainly for switching. A motor breaker is mainly for protection. When checking a motor circuit, separate “command does not turn on” from “protection has tripped.”
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="trip-flow">
-          <h2>What happens when a motor breaker trips</h2>
-          <p class="section-intro-line">
-            When a motor breaker trips, it is telling you that the circuit experienced an abnormal condition or that the setting and operating condition do not match.
-          </p>
-
-          <div class="flow-grid">
-            <div class="flow-card">
-              <h3>1. Abnormal current</h3>
-              <p>The motor circuit draws current outside the expected condition.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Breaker trips</h3>
-              <p>The motor breaker disconnects the circuit to protect the motor circuit.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. Cause check</h3>
-              <p>The field check should confirm the cause before resetting and restarting.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-trip-flow-en.png" alt="Trip flow of a motor breaker from abnormal current to cause check">
-            </div>
-            <figcaption>
-              A trip is not only an inconvenience. It is a signal to check the motor, wiring, load, setting, and circuit condition.
-            </figcaption>
-          </figure>
-
-          <div class="danger-box">
-            <h3>Do not repeatedly reset without checking</h3>
-            <p>
-              Repeatedly resetting a tripped motor breaker without finding the cause can damage equipment or create a dangerous situation. Check the cause first.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="field-check">
-          <h2>Field check points</h2>
-          <p class="section-intro-line">
-            When a motor breaker trips, separate the electrical side, motor side, and mechanical load side.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/motor-breaker-basic-en/motor-breaker-basic-field-check-en.png" alt="Field check points for motor breaker trip causes">
-            </div>
-            <figcaption>
-              Field checks should include breaker state, current setting, motor current, wiring, insulation, and mechanical load condition.
-            </figcaption>
-          </figure>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Trip indication</h3>
-              <p>Confirm whether the motor breaker actually tripped and whether the handle or trip display shows abnormal status.</p>
-            </div>
-            <div class="check-item">
-              <h3>Current setting</h3>
-              <p>Check the setting against the motor nameplate current and the circuit drawing.</p>
-            </div>
-            <div class="check-item">
-              <h3>Motor current</h3>
-              <p>Measure or check current during operation when it is safe and appropriate to do so.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Mechanical load</h3>
-              <p>Check whether the machine is jammed, overloaded, stuck, or mechanically damaged.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Wiring and insulation</h3>
-              <p>Check terminals, cable damage, phase-to-phase faults, and insulation condition before resetting.</p>
-            </div>
-            <div class="check-item">
-              <h3>Downstream devices</h3>
-              <p>Check contactor, thermal relay, inverter, motor terminals, and related alarms if present.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="common-mistakes">
-          <h2>Common beginner mistakes</h2>
-          <p class="section-intro-line">
-            Motor breaker problems become confusing when every trip is treated the same way.
-          </p>
-          <ul>
-            <li>Resetting the motor breaker immediately without checking the cause.</li>
-            <li>Raising the current setting just to stop nuisance trips.</li>
-            <li>Checking only the breaker and ignoring the motor or mechanical load.</li>
-            <li>Confusing a contactor failure with a motor breaker trip.</li>
-            <li>Assuming overload and short circuit are the same problem.</li>
-            <li>Ignoring the motor nameplate current when checking the setting.</li>
-          </ul>
-          <div class="note-box">
-            <h3>Use the actual drawing and manual</h3>
-            <p>
-              Motor breaker size, setting, trip characteristics, and coordination depend on the device and circuit design. Use this article as a basic concept guide, then check the actual drawing and manual.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="conversation">
-          <h2>Short conversation</h2>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>If a motor breaker trips, do not just reset it. First think about why abnormal current flowed.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Kouhai</span>
-                <p>So I should check the motor, wiring, load, and current setting before restarting?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>Exactly. A trip may come from overload, short circuit, mechanical lock, wrong setting, or downstream trouble.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Kouhai</span>
-                <p>And the contactor is for switching, while the motor breaker is for protection, right?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senpai</span>
-                <p>Yes. Separating those roles makes motor circuit troubleshooting much easier.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="summary">
-          <h2>Summary</h2>
-          <p>
-            A motor breaker protects a motor circuit when abnormal current flows. It helps protect against overload and short-circuit conditions, but the field check should always look for the real cause of the trip.
-          </p>
-          <p>
-            When troubleshooting, separate the check into breaker status, current setting, motor current, wiring, insulation, contactor or downstream devices, and mechanical load condition. Do not repeatedly reset a tripped motor breaker without confirming the cause.
-          </p>
-          <div class="related-grid">
+<section class="section-card" id="what-it-does"><h2>A motor breaker can open the motor branch directly</h2><p class="b13-scan-point"><strong>A motor breaker can interrupt the motor branch directly.</strong></p><p><strong>A motor-protective breaker is designed around a motor branch. A device with main-circuit interruption <span class="b13-prose-blue">opens that branch when it trips</span>.</strong> In the arrangement shown, the motor-protective device is upstream of the contactor. The contactor performs routine switching; the motor breaker has a protection role.</p><p> “It provides short-circuit protection” by itself does not distinguish it from a general-purpose breaker.</p><p class="b13-figure-guide">Read the figure from the <strong class="cue-blue">motor breaker</strong>, through the contactor, to the motor. Protection and routine switching are different jobs.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/motor-breaker-basic-en/motor-chain-v2.webp" alt="Motor breaker, contactor and motor" loading="lazy"></div><figcaption><strong>Motor breaker, contactor and motor</strong><br>The motor breaker has a protection role, while the contactor makes routine operating changes.</figcaption></figure></section>
+<section class="section-card" id="trip-flow"><span class="b13-anchor" id="overload-short" aria-hidden="true"></span><h2>A trip tells you the protection operated, not where the fault was</h2><p class="b13-scan-point"><strong>A trip is evidence. It does not locate the fault.</strong></p><p>Overload and short-circuit protection address different conditions, and trip functions and indications differ by model. In a normal run the main contacts are closed.</p><p> An abnormal condition may operate the applicable release. When the unit trips, its main circuit opens. <u>Opening that circuit does not mean that <span class="b13-prose-amber">the entire panel is isolated</span> or the motor and machine have stopped moving.</u> Other supplies, stored energy, and inertia can remain.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/motor-breaker-basic-en/motor-trip-v2.webp" alt="What a trip does and does not stop" loading="lazy"></div><figcaption><strong>What a trip does and does not stop</strong><br>This device interrupts the main circuit when it trips. The rest of the panel or mechanical load may still have energy.</figcaption></figure><h3>Follow four states, not just the handle</h3><div class="b13-compare" role="region" aria-label="Comparison table" tabindex="0"><table><thead><tr><th scope="col">State</th><th scope="col">What it tells you</th></tr></thead><tbody><tr><th scope="row">Running</th><td>In the illustrated starter, the protection device and the contactor both carry motor current.</td></tr><tr><th scope="row">Abnormal condition</th><td>The relevant protection function may respond. The initiating event and the trip indication are separate evidence.</td></tr><tr><th scope="row">Protective device trips</th><td>A breaker that opens its own main contacts can interrupt the branch. In a separate overload-relay arrangement, the overload relay commands the contactor to open instead.</td></tr><tr><th scope="row">After interruption</th><td>Loss of motor supply in that branch is not confirmation of a safe state. Other circuits can remain energized, and moving parts can coast.</td></tr></tbody></table></div><p>The exact handle position or indicator is not universal. Refer to the manufacturer instructions for the actual device. Keep the indicated reason and the operating sequence before an authorized maintenance action changes the evidence.</p></section>
+<section class="section-card" id="contactor-relation"><h2>A separate overload relay commonly tells the contactor to open</h2><p class="b13-scan-point"><strong>An overload relay commonly tells the contactor to open.</strong></p><p>In a common contactor and overload arrangement, the overload relay changes a control contact to release the contactor, so the contactor opens the motor circuit. A motor-protective switching device may open its own main contacts.</p><p> Both arrangements can protect a motor against overload when properly specified; the switching sequence and coordination are different. This does not imply an overload relay alone provides the required short-circuit protection.</p><figure class="article-figure b13-figure"><div class="article-figure-inner"><img width="1536" height="1024" src="/assets/images/motor-breaker-basic-en/motor-comparison-v2.webp" alt="Motor breaker versus thermal overload relay" loading="lazy"></div><figcaption><strong>Motor breaker versus thermal overload relay</strong><br>One device opens its own main contacts; an overload relay can interrupt the contactor control path so that the contactor opens.</figcaption></figure></section>
+<section class="section-card" id="current-setting"><span class="b13-anchor" id="common-mistakes" aria-hidden="true"></span><span class="b13-anchor" id="field-check" aria-hidden="true"></span><h2>Read the motor and starter as a combination, not just an amp rating</h2><p class="b13-scan-point"><strong>Check the motor and starter combination, not just the amps.</strong></p><p>Check the motor nameplate current, supply voltage and phase, duty and starting behavior, and the device's adjustable range, fault rating, and manufacturer-tested combinations where applicable. Motor kW is not enough: two motors with the same power can specify different current.</p><p> An ABB IEC manual motor starter table, for example, separates current range from breaking capacity at the stated voltage. Use the documented coordination with the selected contactor and upstream protection. Terminology and permissible uses are not identical in every jurisdiction.</p><h3>Read the starter as a combination</h3><p>On the approved drawing, identify what operates routinely, what detects motor overload, and what interrupts the branch during a short circuit. Then read the exact motor and starter models against the <u class="b13-condition">manufacturer’s coordination data</u>, not just their individual ampere ratings. <u>If the drawing shows a variable-frequency drive, do not carry over a direct-on-line starter example.</u> Use the drive documentation for upstream protection and motor-protection requirements.</p><p> For a cycle-related trip, compare the last normal cycle with the first abnormal one using the equipment history: note whether the trip followed a start command or a change in load. That record can guide the authorized team’s next test without trying another restart to recreate the event.</p><div class="b13-caution b13-scan-caution" aria-label="Safety note" role="note"><strong>Do not turn the setting up to avoid a trip or reset repeatedly.</strong> Record the event and follow the site procedure. Only authorized personnel should determine settings, check isolation, and make restart decisions.</div></section>
+<section class="section-card b13-scan-faq" id="b13-field-faq"><span class="b13-anchor" id="conversation" aria-hidden="true"></span><h2>Field troubleshooting Q&amp;A</h2><h3 class="b13-scan-question">It tripped as the motor tried to start. What should I record?</h3><p>Illustrative example: the branch trips immediately after a start command. Capture whether the motor moved, which event was first, the operating condition, and available trip indication.</p><p>Starting load, a protection response, and an electrical fault can look similar from the operator station. Leave the next test to qualified maintenance.</p><h3 class="b13-scan-question">It runs for a while, then trips after a heavy cycle. Is the setting too low?</h3><p>Timing and load changes help distinguish suspected overload from other causes. <span class="b13-prose-amber">They are not evidence that the setting should be increased.</span></p><p>Record load changes, recent maintenance, the nameplate data available to you, and the exact device model. Compare those against approved settings, not an assumed rule of thumb.</p></section>
+<section class="section-card" id="summary"><h2>What to remember</h2><ul><li>A motor breaker may open its own main contacts.</li><li>A thermal overload relay commonly signals the contactor to open.</li></ul></section>
+<section class="section-card b13-sources" id="b13-manufacturer-references"><h2>Manufacturer references</h2><ul><li><strong><a href="https://library.e.abb.com/public/e23ec13449274a26a053f345f028a132/05_CC.pdf#page=4" rel="noopener noreferrer">ABB｜IEC manual motor starter catalog</a></strong><p>Thermal release setting ranges and short-circuit breaking capacities under specified conditions.</p></li><li><strong><a href="https://www.lowvoltage-tools.abb.com/soc/Page/CoordinationTable.aspx?Id=5902" rel="noopener noreferrer">ABB｜Example of a coordinated motor-starter combination</a></strong><p>Shows why coordination applies to the listed parts and voltage, not to a breaker in isolation.</p></li></ul></section>
+<section class="section-card" id="related"><h2>Related English articles</h2><div class="related-grid">
             <a class="related-card" href="./relay-basic.html">
               <h3>Relay Basics</h3>
               <p>Review relay fundamentals that support motor control troubleshooting.</p>
@@ -775,13 +514,11 @@
               <h3>Air Breaker Basics</h3>
               <p>Compare motor protection with larger power distribution breaker roles.</p>
             </a>
-          </div>
-          <div class="article-footer-nav">
+          </div><div class="article-footer-nav">
             <a class="btn btn-secondary" href="../categories/circuit-basics.html">Back to Circuit Basics</a>
             <a class="btn btn-primary" href="../index.html">Back to English top</a>
-          </div>
-        </section>
-      </article>
+          </div></section>
+</article>
 
       <aside class="side-rail" aria-label="Side navigation">
         <section class="side-card">

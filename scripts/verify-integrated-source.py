@@ -4,11 +4,123 @@ ROOT=Path(__file__).resolve().parent.parent;PKG=ROOT/'.github/article-components
 sys.path.insert(0,str(PKG/'sidebar'));from html_spans import Parser,text
 def read(p):return p.read_bytes().decode('utf-8')
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
-def reverse_column_reader_additions(source, kind):
- pairs=json.loads((__import__("pathlib").Path(__file__).resolve().parent.parent/'.github/article-components/column-reader-controls-reversible.json').read_text(encoding='utf-8'))[kind]
+def column_reader_pairs(kind):
+ return json.loads(read(PKG/'column-reader-controls-reversible.json'))[kind]
+
+def apply_column_reader_reversal(source, kind, pairs):
  for old,new in reversed(pairs):
   if source.count(new)!=1:raise ValueError('Unexpected approved column reader additions: '+kind)
   source=source.replace(new,old,1)
+ return source
+
+def reverse_column_reader_additions(source, kind):
+ return apply_column_reader_reversal(source,kind,column_reader_pairs(kind))
+
+def b02_admin_mapping_pair(pairs):
+ # #2169 adds five routes to one prior reviewed six-route map; neither
+ # the independent mobile vote proof nor the older six-route proof is relaxed.
+ if len(pairs)!=2:raise ValueError('Unexpected column admin reversal pair count')
+ prior,current=pairs[0]
+ if digest(current)!='24ee2e06e857254a0e78d9fc19986a3ad2feab64d86ffdb2d3349d8cdcaec841':
+  raise ValueError('B02 column admin map differs from approved mapping')
+ prefix='    const approvedColumnFeedback=Object.freeze('
+ lines=current.splitlines(keepends=True)
+ anchors=[i for i,line in enumerate(lines) if line.startswith(prefix)]
+ if len(anchors)!=1:raise ValueError('Expected one B02 column admin map')
+ i=anchors[0];line=lines[i]
+ if not line.endswith(');\n'):raise ValueError('Unexpected B02 column admin map framing')
+ entries=json.loads(line[len(prefix):-3])
+ added=('column-why-bundled-extension-cord-heats','column-why-doorknob-static-in-winter',
+        'column-why-led-bulbs-use-fewer-watts','column-why-outlet-slots-differ','column-why-washing-machine-needs-earth')
+ if len(entries)!=11 or tuple(entries)[-5:]!=added:raise ValueError('B02 admin paths differ from exact approved group')
+ for slug in added:del entries[slug]
+ lines[i]=prefix+json.dumps(entries,ensure_ascii=False,separators=(',',':'))+');\n'
+ previous=''.join(lines)
+ if digest(previous)!='bdc568eeb2c50f077f1d9674ea3370d98862e110a278e918569350e81a4fdfc5':
+  raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
+ return previous,current
+
+def reverse_column_admin_with_b07(source):
+ pairs=column_reader_pairs('b07AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B07 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='23bf9758520df53995c5cc47ba5274428c15b4dcf6e9e26e13f5fd9439609336' or digest(after)!='96b82ae8c51a8b3f157d70cf81f79e830029f474e26203742437ea432977b271':raise ValueError('Unreviewed B07 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='fffa15167699368c67881984c05933c9c4fad1a421a1cc0f50c98a62638d1f8d':raise ValueError('Unexpected B07 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='ef823ab85edddc23ad0b0f04825f58d3113425b9ab4431b07b55ae9102289f1c':raise ValueError('B07 candidate must restore complete B06 admin')
+ return restored
+
+def reverse_column_admin_with_b06(source):
+ pairs=column_reader_pairs('b06AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B06 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='45afc137cdcb17e754518742dc0783691bef32886f290966de46a7d3841c8e19' or digest(after)!='23bf9758520df53995c5cc47ba5274428c15b4dcf6e9e26e13f5fd9439609336':raise ValueError('Unreviewed B06 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='ef823ab85edddc23ad0b0f04825f58d3113425b9ab4431b07b55ae9102289f1c':raise ValueError('Unexpected B06 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='6f52061f5b0cea671bd0ac31f5728d5764501354e85b611e1c21907b8f351113':raise ValueError('B06 candidate must restore complete B05 admin')
+ return restored
+
+def reverse_column_admin_with_b05(source):
+ pairs=column_reader_pairs('b05AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B05 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='a1b52c045913cdee917510ec5570d5161d22edd47dd54a17011f3690f2ac1a02' or digest(after)!='45afc137cdcb17e754518742dc0783691bef32886f290966de46a7d3841c8e19':raise ValueError('Unreviewed B05 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='6f52061f5b0cea671bd0ac31f5728d5764501354e85b611e1c21907b8f351113':raise ValueError('Unexpected B05 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='a24bf144ad804fd6ca7fae54fa14c0b940db2c1e732bc4d13d33d4ce5c5e1a69':raise ValueError('B05 candidate must restore complete B04 admin')
+ return restored
+
+def reverse_column_admin_with_b04(source):
+ pairs=column_reader_pairs('b04AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B04 admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='11759a1446ed255777e9daf7ee4e17a3b51017c51e49866eaf68677235f9a08f' or digest(after)!='a1b52c045913cdee917510ec5570d5161d22edd47dd54a17011f3690f2ac1a02':raise ValueError('Unreviewed B04 mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='a24bf144ad804fd6ca7fae54fa14c0b940db2c1e732bc4d13d33d4ce5c5e1a69':raise ValueError('Unexpected B04 admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='00970e3967ee9c2b7d3a8d60d9d869499a645f1c1532416f032d28f059d63ee3':raise ValueError('B04 must restore the prior complete admin source')
+ return restored
+
+def reverse_column_admin_with_b03(source):
+ pairs=column_reader_pairs('b03AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B03 admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='2344f4bc56eba5fa4107b753546fb4abe9607630f5f06d7ec8ab8fca5cd8411e' or digest(after)!='11759a1446ed255777e9daf7ee4e17a3b51017c51e49866eaf68677235f9a08f':raise ValueError('Unreviewed B03 mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='00970e3967ee9c2b7d3a8d60d9d869499a645f1c1532416f032d28f059d63ee3':raise ValueError('Unexpected B03 admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='afd30e49a4a362dee3187f39c311db3f7388a12a6292f7ca119e64be971b47be':raise ValueError('B03 must restore the prior complete admin source')
+ return restored
+
+def reverse_column_admin_with_b02(source):
+ pairs=column_reader_pairs('adminPairs')
+ older,latest=b02_admin_mapping_pair(pairs)
+ # With or without B02, enforce the prior whole-page mobile SHA before
+ # removing the mobile markup. A B02 source must match both whole-page hashes.
+ if latest in source:
+  if source.count(latest)!=1 or digest(source)!='afd30e49a4a362dee3187f39c311db3f7388a12a6292f7ca119e64be971b47be':
+   raise ValueError('B02 admin vote source differs from reviewed mapping-only change')
+  source=source.replace(latest,older,1)
+  if digest(source)!='41b33e855d5c858332df90fb68ad4408443a04d3c4b14115241d9095362cee2a':
+   raise ValueError('B02 admin reversal does not restore prior mobile vote source')
+ source=reverse_admin_latest_vote(source)
+ return apply_column_reader_reversal(source,'adminPairs',[(pairs[0][0],older),pairs[1]])
+
+def reverse_admin_latest_vote(source):
+ # #2165 is a display-only transition. Validate exact reviewed bytes in both
+ # directions, then still require the older independent inventory below.
+ proof=json.loads(read(PKG/'admin-latest-vote-reversible.json'))
+ if proof['path']!='admin/index.html' or digest(source)!=proof['headSha256']:
+  raise ValueError('Latest admin vote source differs from the reviewed change')
+ for old,new in reversed(proof['pairs']):
+  if not new or source.count(new)!=1:
+   raise ValueError('Unexpected latest admin vote markup')
+  source=source.replace(new,old,1)
+ if digest(source)!=proof['baseSha256']:
+  raise ValueError('Latest admin vote reversal does not restore the prior source')
  return source
 
 def verify_admin_mobile_navigation(page, source, prior_blob):
@@ -154,13 +266,28 @@ service_result={'path':service,'state':'excluded-service-exception-preserved','b
 (build/'preservation.json').write_text(json.dumps({'articles':rows,'serviceException':service_result},ensure_ascii=False,indent=2),encoding='utf-8')
 # Reconcile the whole Git tree, including fixed pages. An untested page never becomes "done" by inference.
 approved_english_shells={'en/index.html','en/contact/index.html','en/privacy-policy/index.html','en/categories/circuit-basics.html','en/categories/control-basics.html'}
-english_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))['pages']
+additional_shell_manifest=json.loads(read(ROOT/'.github/site-shells/additional/manifest.json'))
+english_shell_manifest=additional_shell_manifest['pages']
+home_share_release=additional_shell_manifest.get('homeSharingRelease20261212')
+home_share_assets={'index.html':'assets/share/home-share-ja-20261212.jpg','en/index.html':'assets/share/home-share-en-20261212.jpg'}
+def normalize_reviewed_home_share(page, source):
+ if not home_share_release or page not in home_share_assets:return source
+ if home_share_release.get('approval')!='Sentinel_63be51bbd9248191bbf68fdf70e467b2' or {k:v['asset'] for k,v in home_share_release['pages'].items()}!=home_share_assets:
+  raise ValueError('Unexpected approved home share scope')
+ head, sep, tail=source.partition(b'</head>')
+ if not sep:raise ValueError('Missing home head: '+page)
+ for field in (b'property="og:image"',b'name="twitter:image"'):
+  prefix=b'<meta '+field+b' content="https://denkicontrol.com/'
+  replacement=prefix+home_share_assets[page].encode()+b'">'
+  if head.count(replacement)!=1:raise ValueError('Unexpected home share metadata: '+page)
+  head=head.replace(replacement,prefix+b'assets/images/hero/hero-top.png">')
+ return head+sep+tail
 approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
 if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=(ROOT/page).read_bytes()
+ source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
  git_blob=hashlib.sha1(b'blob '+str(len(source_bytes)).encode()+b'\0'+source_bytes).hexdigest()
  if git_blob!=item['gitBlob']:
   # Keep the historical inventory immutable. For articles only, verify that
@@ -177,7 +304,9 @@ for item in inventory:
     if profile_source.count(alternates)!=1 or hashlib.sha1(b'blob '+str(len(prior)).encode()+b'\0'+prior).hexdigest()!=item['gitBlob']:
      raise ValueError('Unapproved Japanese profile source change: '+page)
    elif page in ('admin/index.html','admin/cases.html'):
-    if page=='admin/index.html':source_bytes=reverse_column_reader_additions(source_bytes.decode('utf-8'),'adminPairs').encode('utf-8')
+    if page=='admin/index.html':
+     admin_source=source_bytes.decode('utf-8')
+     source_bytes=reverse_column_admin_with_b02(reverse_column_admin_with_b03(reverse_column_admin_with_b04(reverse_column_admin_with_b05(reverse_column_admin_with_b06(reverse_column_admin_with_b07(admin_source)))))).encode('utf-8')
     verify_admin_mobile_navigation(page,source_bytes,item['gitBlob'])
    elif page in approved_english_shells:
     if page=='en/privacy-policy/index.html':

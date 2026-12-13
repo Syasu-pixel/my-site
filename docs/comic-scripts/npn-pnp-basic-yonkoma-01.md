@@ -33,3 +33,10 @@
 想定GitHub配置先: `assets/images/comics/npn-pnp-basic/npn-pnp-basic-yonkoma-01.png`
 
 **別生成画像への置換は禁止。採用対象は上記生成IDの最終版。**
+
+## 7. 2026-12-13 採用修正版（現行正本）
+
+上記は初版当時の記録。初版から③を負荷電流の経路に修正。NPNは＋24V → 負荷 → OUT → 0V、PNPは＋24V → OUT → 負荷 → 0V の例。その他のコマは変更なし。独立技術監査と管理者の確認を経て、以下の修正版をトップ掲載・予約用として正式採用。
+
+- 画像: `assets/images/comics/npn-pnp-basic/npn-pnp-basic-yonkoma-01.png`
+- SHA-256: `d292437bcfcea7cc852e92a482bff89c352088194efdbeffbc182780f3ae020a`

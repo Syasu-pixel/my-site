@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Sensor Basics: How Sensors Send Signals to PLCs | Denki Control Lab</title>
-  <meta name="description" content="Learn what sensors do in electrical control. This beginner-friendly guide explains sensor roles, common sensor types, PLC input signals, NPN/PNP and NO/NC basics, wiring checks, mounting points, and troubleshooting steps.">
+  <title>Industrial Sensors and PLC Inputs: Types, Signals and Checks | Denki Control Lab</title>
+  <meta name="description" content="Compare inductive, photoelectric and mechanical sensors. Learn how PNP/NPN, NO/NC and the specified setting distance affect PLC input checks.">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/sensor-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/sensor-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/sensor-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/sensor-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Sensor Basics: How Sensors Send Signals to PLCs">
-  <meta property="og:description" content="A practical beginner-friendly guide to sensors in electrical control, including sensor types, PLC inputs, wiring checks, NPN/PNP, NO/NC, and troubleshooting.">
+  <meta property="og:title" content="Industrial Sensors and PLC Inputs: Types, Signals and Checks">
+  <meta property="og:description" content="Compare inductive, photoelectric and mechanical sensors. Learn how PNP/NPN, NO/NC and the specified setting distance affect PLC input checks.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/sensor-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/sensor-basic-en/sensor-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b17/sensor-basic-ogp-v3.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Sensor Basics: How Sensors Send Signals to PLCs">
-  <meta name="twitter:description" content="Understand what sensors detect, how they send signals to PLC inputs, and how to check them in the field.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/sensor-basic-en/sensor-basic-ogp-en.png">
+  <meta name="twitter:title" content="Industrial Sensors and PLC Inputs: Types, Signals and Checks">
+  <meta name="twitter:description" content="Compare inductive, photoelectric and mechanical sensors. Learn how PNP/NPN, NO/NC and the specified setting distance affect PLC input checks.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b17/sensor-basic-ogp-v3.jpg">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -1549,6 +1549,27 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<style data-b17-reading="">
+
+.article-hero{position:relative;isolation:isolate;overflow:hidden;background-image:none!important}
+.article-hero .article-hero-copy{position:relative;z-index:2;max-width:52%!important}
+.article-hero::before{content:"";display:block!important;inset:0;position:absolute;z-index:1;opacity:1!important;background:linear-gradient(90deg,#fdfefe 0%,#fcfefffc 30%,#f2f9ffc2 44%,transparent 66%)!important;pointer-events:none}
+html[data-dc-theme="dark"] .article-hero::before{background:linear-gradient(90deg,#142235 0%,#142235fa 30%,#142235d9 42%,transparent 65%)!important}
+html[data-dc-theme] main .article-hero::after{content:"";display:block!important;position:absolute;inset:0 0 0 auto;width:100%;height:100%;opacity:1!important;z-index:0;pointer-events:none;background:#f2f9ff url("/assets/images/en-b17/sensor-basic-hero-v3.webp") right center / contain no-repeat!important}
+.main-column .section-card > :is(p,ul,ol,h3){width:auto;max-width:none;max-inline-size:none;text-wrap:wrap;overflow-wrap:anywhere}
+.main-column .section-card > h3{margin-top:1.6em}
+@media(max-width:900px){
+ .article-hero{display:flex!important;flex-direction:column;min-height:0!important;gap:0}
+ .article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+ .article-hero::before{display:none!important}
+ html[data-dc-theme] main .article-hero::after{position:relative;inset:auto;display:block!important;width:100%;height:auto;aspect-ratio:1500/844;background:#f2f9ff url("/assets/images/en-b17/sensor-basic-hero-v3.webp") center center / contain no-repeat!important;flex:none}
+ .article-hero h1{font-size:clamp(1.55rem,4.2vw,2.2rem)!important;line-height:1.18!important;margin:0!important}
+}
+</style>
+<link rel="stylesheet" href="/assets/css/en-b17-article.css">
 </head>
 
 <body>
@@ -1611,547 +1632,47 @@
       <span>Sensor Basics</span>
     </nav>
 
-    <section class="article-hero">
-      <div class="article-hero-copy">
-        <span class="hero-label">Control Basics</span>
-        <h1>What Is a Sensor in Electrical Control?</h1>
-        <p class="hero-lead">
-          A sensor detects a condition in the machine and sends a signal to the control system. For a PLC, a sensor is often the part that tells it <span class="marker-blue">what is happening in the field</span>.
-        </p>
+    <section class="article-hero"><div class="article-hero-copy"><span class="hero-label">PLC &amp; control basics</span><h1>Industrial Sensors and PLC Inputs: Types, Signals and Checks</h1><p class="hero-lead">Match the sensing principle to the target and the output to the receiving input. The sensor indicator and the PLC bit are two separate checks.</p><ul class="hero-points"><li>Choose a detection method for the actual target.</li><li>Keep NO/NC and PNP/NPN separate.</li><li>Check the specified mounting and setting distance.</li></ul><div class="hero-actions"><a class="btn btn-primary" href="#understanding">Read the explanation</a><a class="btn btn-secondary" href="#practical-check">See the practical example</a></div></div></section>
 
-        <ul class="hero-points">
-          <li>Understand what sensors do from a PLC input point of view.</li>
-          <li>Learn common sensor types such as proximity, photoelectric, limit, pressure, level, flow, and temperature sensors.</li>
-          <li>Use power, output, wiring, mounting, and PLC input checks to troubleshoot sensor problems.</li>
-        </ul>
+    <section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>For readers selecting, identifying or checking a sensor connected to a PLC.</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Conceptual training only, not a site-specific wiring, safety or commissioning procedure.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>Verify the target, output mode and receiving input for the exact model.</li></ul></div></section>
 
-        <div class="hero-actions">
-          <a href="#basic-idea" class="btn btn-primary">Start with the basic idea</a>
-          <a href="#troubleshooting" class="btn btn-secondary">Jump to troubleshooting</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="top-summary" aria-label="Article summary">
-      <div class="summary-card summary-card--fit">
-        <h2>Good fit for</h2>
-        <ul>
-          <li>Beginners learning PLC inputs, sensors, and control panel wiring.</li>
-          <li>People who know sensor names but are unsure what the PLC actually reads.</li>
-          <li>Electricians checking why a sensor LED is on but the machine does not respond.</li>
-        </ul>
-      </div>
-
-      <div class="summary-card summary-card--notyet">
-        <h2>Not necessary yet</h2>
-        <ul>
-          <li>If you need a model-specific sensor manual, teach procedure, or IO-Link settings.</li>
-          <li>If the device is part of a safety circuit that must follow site rules and safety documentation.</li>
-          <li>If the sensor uses special analog scaling or network communication that requires a separate guide.</li>
-        </ul>
-      </div>
-
-      <div class="summary-card summary-card--conclusion">
-        <h2>Key takeaway</h2>
-        <ul>
-          <li>A sensor detects a physical condition.</li>
-          <li>The PLC reads the sensor through an input signal.</li>
-          <li>Good troubleshooting separates detection, wiring, and PLC input status.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="mini-toc-card" aria-labelledby="mini-toc-title">
-      <h2 id="mini-toc-title">Mini TOC</h2>
-      <div class="mini-toc">
-        <a href="#basic-idea">Basic idea</a>
-        <a href="#plc-view">PLC view</a>
-        <a href="#sensor-types">Sensor types</a>
-        <a href="#signals">Signal types</a>
-        <a href="#mounting">Mounting points</a>
-        <a href="#wiring-checks">Wiring checks</a>
-        <a href="#common-mistakes">Common mistakes</a>
-        <a href="#troubleshooting">Troubleshooting</a>
-        <a href="#related">Related articles</a>
-      </div>
-    </section>
+    <section class="mini-toc-card" aria-labelledby="mini-toc-title"><h2>On this page</h2><div class="mini-toc-links"><a href="#understanding">What it means</a><a href="#structured-diagram">Technical diagram</a><a href="#details">Detection mode is not output polarity</a><a href="#case-sensor-led">Diagnose the first place the indication changes</a><a href="#practical-check">Practical example</a><a href="#questions">Common questions</a><a href="#references">Primary references</a></div></section>
 
     <div class="page-layout">
       <article class="main-column">
-        <section class="section-card" id="basic-idea">
-          <h2>1. The basic idea: a sensor tells the PLC what is happening</h2>
-          <p class="section-intro-line">A sensor changes a physical condition into an electrical signal that the control system can use.</p>
-
-          <p>
-            In factory equipment, the PLC cannot “see” the machine directly. It needs signals. A sensor detects something in the machine, such as a part arriving, a cylinder reaching the end position, pressure rising, liquid level changing, or temperature going above a set value.
-          </p>
-
-          <p>
-            The sensor then sends an electrical signal to the PLC input. The PLC program uses that signal to decide the next action, such as turning on a lamp, moving a cylinder, starting a conveyor, stopping an operation, or showing an alarm.
-          </p>
-
-          <p class="point-strip">
-            <strong>Short version:</strong> physical condition → sensor detection → electrical signal → PLC input → machine logic.
-          </p>
-
-          <ul class="keyword-pills" aria-label="Main sensor ideas">
-            <li>Detection</li>
-            <li>Signal</li>
-            <li>PLC input</li>
-            <li>Field device</li>
-            <li>Wiring check</li>
-            <li>Input monitor</li>
-          </ul>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/sensor-basic-en/sensor-basic-overview-en.png" alt="Sensor role in electrical control" loading="lazy">
-            </div>
-            <figcaption>
-              A sensor is the bridge between the physical machine condition and the PLC input signal.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
-            <h3>The first question to ask</h3>
-            <p>
-              When a machine does not respond, do not ask only “is the sensor broken?” Ask whether the sensor detects, whether its output changes, and whether the PLC input receives the signal.
-            </p>
-          </div>
-
-          <div class="talk-thread" aria-label="Conversation example">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
-              </div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Senior</span><br>A sensor is not just a part with a light on it. It is a signal source for the PLC.</p>
-              </div>
-            </div>
-
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character">
-              </div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Junior</span><br>So if the sensor lamp is on, I still need to check whether the PLC input is on?</p>
-              </div>
-            </div>
-
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
-              </div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Senior</span><br>Exactly. Detection, output, wiring, and PLC input status are separate checkpoints.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="plc-view">
-          <h2>2. How the PLC sees a sensor</h2>
-          <p class="section-intro-line">The PLC usually reads the sensor as an input signal, not as the physical object itself.</p>
-
-          <p>
-            From the PLC side, a sensor is often just an ON/OFF input. The PLC does not know whether the object is metal, light is blocked, pressure is high, or a float moved unless the wiring and program give that input a meaning.
-          </p>
-
-          <div class="flow-grid" aria-label="Sensor to PLC signal flow">
-            <div class="flow-card">
-              <h3>1. Detect</h3>
-              <p>The sensor detects a target, position, level, pressure, flow, or temperature condition.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Output</h3>
-              <p>The sensor output changes state, such as ON/OFF or an analog value.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. Input</h3>
-              <p>The PLC input receives the signal and the program uses it as a condition.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/sensor-basic-en/sensor-basic-plc-signal-flow-en.png" alt="Sensor signal flow to PLC input" loading="lazy">
-            </div>
-            <figcaption>
-              The PLC input monitor is one of the most useful places to confirm whether the sensor signal is actually reaching the PLC.
-            </figcaption>
-          </figure>
-
-          <div class="field-highlight">
-            <h3>Field-friendly view</h3>
-            <p>
-              If the sensor detects but the PLC input does not change, the problem may be output type, power supply, common wiring, terminal connection, cable damage, or input unit compatibility.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="sensor-types">
-          <h2>3. Common sensor types in control work</h2>
-          <p class="section-intro-line">Different sensors detect different physical conditions, but they all become signals for the control system.</p>
-
-          <p>
-            Beginners often try to memorize sensor names first. A better approach is to ask what the sensor detects and what signal it sends. Once you know the detection target, the wiring and PLC input check become easier to understand.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Sensor type</th>
-                  <th>What it detects</th>
-                  <th>Typical use</th>
-                  <th>Common check point</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Proximity sensor</td>
-                  <td>Object near the sensing face, often metal depending on sensor type.</td>
-                  <td>Part detection, cylinder position, jig position.</td>
-                  <td>Distance, mounting position, target material, output type.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Photoelectric sensor</td>
-                  <td>Light received, reflected, or blocked.</td>
-                  <td>Workpiece passing, object presence, conveyor detection.</td>
-                  <td>Lens dirt, alignment, reflection, sensitivity setting.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Limit switch</td>
-                  <td>Mechanical contact by lever, roller, or actuator.</td>
-                  <td>End position, door position, mechanical confirmation.</td>
-                  <td>Actuator movement, contact wear, mounting looseness.</td>
-                </tr>
-                <tr>
-                  <td>Pressure switch</td>
-                  <td>Pressure reaching a set point.</td>
-                  <td>Air pressure confirmation, vacuum confirmation.</td>
-                  <td>Set value, actual pressure, tubing, response delay.</td>
-                </tr>
-                <tr>
-                  <td>Float / level switch</td>
-                  <td>Liquid level or float movement.</td>
-                  <td>Tank level, overflow prevention, low-level detection.</td>
-                  <td>Float movement, sticking, orientation, cable condition.</td>
-                </tr>
-                <tr>
-                  <td>Temperature sensor</td>
-                  <td>Temperature value or temperature threshold.</td>
-                  <td>Heater control, cooling check, abnormal temperature detection.</td>
-                  <td>Sensor type, scaling, broken wire, controller setting.</td>
-                </tr>
-                <tr>
-                  <td>Flow switch</td>
-                  <td>Flow present, stopped, or above a set point.</td>
-                  <td>Cooling water, air flow, pump confirmation.</td>
-                  <td>Actual flow, clogging, direction, set point.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/sensor-basic-en/sensor-basic-types-en.png" alt="Common sensor types in electrical control" loading="lazy">
-            </div>
-            <figcaption>
-              Sensor types differ, but troubleshooting always comes back to detection condition, output signal, and PLC input status.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="signals">
-          <h2>4. Sensor signal types: ON/OFF, analog, NPN, PNP, NO, and NC</h2>
-          <p class="section-intro-line">A sensor name alone is not enough. You also need to know what kind of signal it sends.</p>
-
-          <p>
-            Many basic sensors send a digital ON/OFF signal. Other sensors send analog values such as 0-10V or 4-20mA. In practical PLC input work, you also need to check whether the output is NPN or PNP, and whether the contact behavior is NO or NC.
-          </p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Signal / output idea</th>
-                  <th>What it means</th>
-                  <th>Why it matters</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Digital ON/OFF</td>
-                  <td>The signal is mainly ON or OFF.</td>
-                  <td>Used for many PLC input checks and ladder conditions.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Analog signal</td>
-                  <td>The signal changes as a value, such as voltage or current.</td>
-                  <td>Used for pressure, temperature, level, flow, and position values.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">NPN / PNP</td>
-                  <td>How the sensor output switches the PLC input circuit.</td>
-                  <td>A mismatch can make the PLC input stay off even when the sensor detects.</td>
-                </tr>
-                <tr>
-                  <td>NO / NC</td>
-                  <td>Whether the contact is open or closed in the normal state.</td>
-                  <td>Important for stop signals, interlocks, alarms, and input logic.</td>
-                </tr>
-                <tr>
-                  <td>2-wire / 3-wire</td>
-                  <td>How the sensor power and output are wired.</td>
-                  <td>Wiring method affects voltage checks and replacement work.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="note-box">
-            <h3>Do not replace only by shape</h3>
-            <p>
-              Two sensors may look similar but have different output type, sensing distance, power supply, wiring method, or signal behavior. Always check the model and specifications.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="mounting">
-          <h2>5. Mounting and adjustment points</h2>
-          <p class="section-intro-line">Many sensor problems are caused by position, distance, dirt, vibration, or mechanical changes rather than a broken sensor.</p>
-
-          <p>
-            Before assuming the sensor has failed, check whether the target reaches the detection area correctly. In actual equipment, brackets can loosen, workpieces can shift, air cylinders can stop slightly short, reflective surfaces can change, and dust or oil can cover the sensing face.
-          </p>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Detection distance</h3>
-              <p>Is the target close enough, and is the sensor type suitable for the target material or surface?</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Mounting position</h3>
-              <p>Has the bracket moved, bent, loosened, or been replaced at a slightly different angle?</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Environment</h3>
-              <p>Is there dust, oil, water, metal chips, vibration, light interference, or cable stress?</p>
-            </div>
-            <div class="check-item">
-              <h3>Adjustment setting</h3>
-              <p>Does the sensitivity, threshold, teach setting, or pressure set point match the actual process?</p>
-            </div>
-          </div>
-
-          <div class="field-highlight">
-            <h3>Practical view</h3>
-            <p>
-              If a sensor problem appears after maintenance, setup change, product change, or mechanical work, check alignment and mechanical position before replacing electrical parts.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="wiring-checks">
-          <h2>6. Practical wiring checks</h2>
-          <p class="section-intro-line">Sensor troubleshooting becomes easier when you separate power supply, output signal, and PLC input monitor.</p>
-
-          <p>
-            A common mistake is checking only the sensor indicator light. The indicator is useful, but it does not prove that the PLC input is receiving the correct signal. The signal must pass through wiring, terminals, common wiring, and the input unit.
-          </p>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>1. Check sensor power</h3>
-              <p>Confirm that the sensor has the correct power supply, such as DC24V, and that polarity is correct.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>2. Check detection state</h3>
-              <p>Confirm whether the sensor indicator changes when the target is present or absent.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>3. Check output signal</h3>
-              <p>Measure the output wire or contact state while the sensor is ON and OFF.</p>
-            </div>
-            <div class="check-item">
-              <h3>4. Check PLC input</h3>
-              <p>Compare the measured signal with the PLC input monitor and the program condition.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/sensor-basic-en/sensor-basic-wiring-check-en.png" alt="Sensor wiring and PLC input check procedure" loading="lazy">
-            </div>
-            <figcaption>
-              A practical check order: power, detection, output signal, terminal wiring, and PLC input monitor.
-            </figcaption>
-          </figure>
-
-          <div class="danger-box">
-            <h3>Be careful with live measurements</h3>
-            <p>
-              Follow site rules and safe measurement procedures. If the circuit involves moving machinery, safety devices, or hazardous energy, do not bypass sensors casually.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="common-mistakes">
-          <h2>7. Common beginner mistakes</h2>
-          <p class="section-intro-line">Sensor checks become unreliable when the physical detection and electrical signal are mixed together.</p>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Mistake 1: sensor lamp ON means PLC input ON</h3>
-              <p>The sensor may detect correctly, but wiring, output type, input common, or terminal connection can still prevent the PLC input from turning on.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Mistake 2: replacing by appearance only</h3>
-              <p>The same shape may have different output type, cable length, sensing distance, response, connector pinout, or NO/NC behavior.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Mistake 3: ignoring mechanical position</h3>
-              <p>The sensor may be normal, but the target may not reach the detection range due to bracket movement, cylinder stroke, or workpiece variation.</p>
-            </div>
-            <div class="check-item">
-              <h3>Mistake 4: checking only the field side</h3>
-              <p>Always compare the physical sensor status with the PLC input monitor and the program logic.</p>
-            </div>
-          </div>
-
-          <div class="note-box">
-            <h3>Small difference, big effect</h3>
-            <p>
-              A sensor problem can look like a PLC problem, a wiring problem, a mechanical problem, or a process problem. That is why separating the checks is important.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="troubleshooting">
-          <h2>8. Troubleshooting sensor problems</h2>
-          <p class="section-intro-line">When a sensor-related problem happens, move from the field condition toward the PLC input step by step.</p>
-
-          <div class="flow-grid" aria-label="Sensor troubleshooting flow">
-            <div class="flow-card">
-              <h3>Field condition</h3>
-              <p>Is the target, pressure, level, flow, position, or temperature condition actually present?</p>
-            </div>
-            <div class="flow-card">
-              <h3>Sensor response</h3>
-              <p>Does the indicator or output status change when the condition changes?</p>
-            </div>
-            <div class="flow-card">
-              <h3>PLC input</h3>
-              <p>Does the PLC input monitor change in the same way the drawing expects?</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/sensor-basic-en/sensor-basic-troubleshooting-en.png" alt="Sensor troubleshooting checklist" loading="lazy">
-            </div>
-            <figcaption>
-              Sensor troubleshooting is more reliable when physical condition, sensor output, wiring, and PLC input are checked separately.
-            </figcaption>
-          </figure>
-
-          <div class="talk-thread">
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character">
-              </div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Junior</span><br>The sensor light turns on, but the machine still waits. Should I replace the sensor?</p>
-              </div>
-            </div>
-
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character">
-              </div>
-              <div class="talk-bubble">
-                <p><span class="talk-name">Senior</span><br>Not yet. Check the output wire, terminal, common wiring, PLC input monitor, and the program condition first.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="safety-notes">
-          <h2>9. Practical safety notes</h2>
-          <p class="section-intro-line">Sensors can be part of machine operation, interlocks, alarms, and safety-related systems.</p>
-
-          <p>
-            Some sensors only provide process information. Others may be used in stop conditions, interlocks, position confirmation, vacuum confirmation, pressure confirmation, or safety-related functions. Always check the drawing and site procedure before changing wiring, bypassing a signal, or replacing a sensor.
-          </p>
-
-          <div class="danger-box">
-            <h3>Do not bypass casually</h3>
-            <p>
-              Temporarily forcing or bypassing a sensor can move equipment unexpectedly. Follow lockout/tagout rules, machine-specific procedures, and instructions from responsible personnel.
-            </p>
-          </div>
-
-          <div class="note-box">
-            <h3>Keep learning in layers</h3>
-            <p>
-              Sensor checks become easier when you understand PLC inputs, NO/NC contacts, NPN/PNP output types, DC24V wiring, and how to use the PLC input monitor.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="related">
-          <h2>10. Related articles</h2>
-          <p class="section-intro-line">These are good next steps after learning sensor basics.</p>
-
-          <div class="related-grid">
-            <a href="./npn-pnp-basic.html" class="related-card">
+<div role="note" class="b17-state-cards" aria-label="Three ideas to keep separate"><div><strong>Target</strong><p>Select the sensing principle and the rated setting conditions.</p></div><div><strong>Output</strong><p>Check electrical type and operating mode for the exact suffix.</p></div><div><strong>PLC reading</strong><p>Confirm the receiving input configuration and the actual mapped state.</p></div></div>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="understanding"><span class="b17-legacy-anchor" id="basic-idea" aria-hidden="true"></span><h2>First, decide what must be sensed</h2><p>A roller-lever limit switch operates when the machine or part physically moves it. An inductive proximity sensor can detect a suitable metal target without contact. Capacitive devices use a different sensing principle and may respond to other materials, subject to their specifications.</p><p>Photoelectric sensors use light: a through-beam pair detects beam interruption, a retro-reflective type uses a reflector, and a diffuse-reflective type relies on light returning from the target. Transparent parts, dark surfaces, dirt, background and mounting alignment all matter. A pressure transmitter may instead report a measured value; an encoder can report pulses; an IO-Link device needs a compatible master.</p></section>
+<section class="section-card" id="structured-diagram"><span class="b17-legacy-anchor" id="plc-view" aria-hidden="true"></span><span class="b17-legacy-anchor" id="sensor-types" aria-hidden="true"></span><h2>What the hardware is actually sensing</h2><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-illustration href="/assets/images/en-b17/sensor-basic-physical.webp" aria-label="Enlarge figure: An inductive proximity sensor, a photoelectric sensor with reflector, and a roller-lever limit switch on a bench."><img src="/assets/images/en-b17/sensor-basic-physical.webp" alt="An inductive proximity sensor, a photoelectric sensor with reflector, and a roller-lever limit switch on a bench." loading="lazy" decoding="async"></a><figcaption>Sensing examples, not product recommendations. The artwork does not specify a rated distance, detected state or wiring.</figcaption></figure><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b17/sensor-basic-technical-lossless.webp" aria-label="Enlarge diagram: Three ways to sense a part and the separate electrical path to a PLC input."><img src="/assets/images/en-b17/sensor-basic-technical-lossless.webp" alt="Three ways to sense a part and the separate electrical path to a PLC input." loading="lazy" decoding="async"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: Three ways to sense a part and the separate electrical path to a PLC input.">Enlarge diagram</button><figcaption>Metal target, light path, and physical touch are different detection principles. The signal type still needs its own check.</figcaption></figure></section>
+<section class="section-card b17-editorial-section" data-editorial-role="distinction" id="details"><span class="b17-legacy-anchor" id="signals" aria-hidden="true"></span><h2>Detection mode is not output polarity</h2><p>PNP sources and NPN sinks DC signal current in their intended circuits. Check the receiving input and common. NO and NC describe operating state, not transistor polarity. On a photoelectric sensor, <strong class="b17-term">Light-ON and Dark-ON</strong> depend on received light; the words do not alone tell whether a part is present.</p><p>Two-wire and three-wire describe wiring arrangements, not equivalent pin maps. Two-wire devices can have <strong class="b17-term">leakage when off</strong> or a voltage drop when on. Verify the <strong class="b17-term">exact suffix</strong>, supply, output mode, load and connector arrangement. Never substitute by housing shape or wire colour alone.</p><p>Before replacing a sensor, record the full part number, mounting form, supply, output type, operating mode, connection and <strong class="b17-term">rated target conditions</strong>. On a machine with vibration or repeatable travel, take the worst normal gap and alignment into account. A replacement that fits the bracket may still be electrically or optically unsuitable.</p><div class="b17-table"><table><thead><tr><th scope="col">What you are deciding</th><th scope="col">Check in the manual</th></tr></thead><tbody><tr><th scope="row">Detection method</th><td>Target material, size, approach and environment</td></tr><tr><th scope="row">Electrical output</th><td>On/off, analogue, pulse or digital communication; exact operating mode</td></tr><tr><th scope="row">PLC receiver</th><td>Input model, common, thresholds, timing or IO-Link master</td></tr></tbody></table></div></section>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="sensor-selection-evidence"><h2>Describe the real target before ordering a sensor</h2><p>Begin with a target description: material, smallest relevant size, motion, angle, background and the condition that must count as detected. A photoelectric sensor that reliably sees a cardboard box should not be assumed to see a clear bottle of the same size. For a moving metal flag, compare the real approach path with the manufacturer’s reference: sliding past the side of a sensing face is not the same as approaching squarely from the front.</p><p>The <a href="https://www.ia.omron.com/support/guide/43/further_information.html">OMRON photoelectric technical guide</a> describes loss of operating margin from lens dirt, optical misalignment and background effects. Also check connector orientation, bracket clearance, vibration, washdown conditions and ambient temperature against the exact model. One good response to a clean test target does not establish repeatability in service.</p></section>
+<section class="section-card b17-editorial-section" data-editorial-role="example" id="practical-check"><span class="b17-legacy-anchor" id="mounting" aria-hidden="true"></span><h2>Worked example: the 5 mm number is not the setting gap</h2><p>An Omron E2E NEXT E2E-X5[]18 single-distance DC three-wire family specifies a 5 mm nominal sensing distance (±10%) and a separate 0–4 mm <strong class="b17-term">setting distance</strong> under stated conditions. Those figures are not interchangeable. Check the target material and size, mounting and motion clearances before applying the setting recommendation.</p><p>If the sensor indicator changes but the PLC bit does not, compare the output type and mode, field supply and input common, tag mapping, and pulse/filter timing. A general-purpose presence sensor is not a guard or safety device. Do not bypass safeguards or reach into moving machinery.</p><p>For measured values, check the electrical range separately from the engineering units shown on screen. A transmitter and analogue module must share a supported signal range, and the program must interpret that range correctly. Indicating a value on the sensor does not show that the scaled PLC value is correct.</p></section>
+<section class="section-card b17-editorial-section" data-editorial-role="explanation" id="signals-separate"><span class="b17-legacy-anchor" id="wiring-checks" aria-hidden="true"></span><h2>Compare three ways to report the same process</h2><p>A tank is a useful conceptual example. A point-level switch reports whether liquid has reached one location. A continuous level transmitter can provide a measurement over a span rather than a switch state. A compatible digital sensor can additionally report parameters or diagnostic information. For example, the <a href="https://www.ia.omron.com/products/family/3542/specification.html">OMRON E3Z IO-Link specifications</a> list operating mode and diagnostic functions beyond the basic switch output; the article’s tank example does not imply that an E3Z is a level sensor.</p><p>For an illustrative linear 4–20 mA transmitter scaled from 0 to 100 units, 12 mA represents 50 units. The receiving module must actually be configured for the compatible current range. One example is the <a href="https://cache.industry.siemens.com/dl/files/791/109997791/att_1350879/v1/S71200_G2_system_manual_en-US_en-US.pdf#page=433">Siemens SM 1231 G2 specification</a>, which lists both 0–20 mA and 4–20 mA. Use the actual instrument’s fault and overrange specification rather than calling every abnormal value ‘empty’.</p></section>
+<section class="section-card b17-editorial-section" data-editorial-role="example" id="case-sensor-led"><span class="b17-legacy-anchor" id="common-mistakes" aria-hidden="true"></span><span class="b17-legacy-anchor" id="troubleshooting" aria-hidden="true"></span><h2>Diagnose the first place the indication changes</h2><p>On a conveyor, a photoelectric sensor’s green stability LED and its orange operation LED can communicate different things. The <a href="https://www.ia.omron.com/products/family/407/specification.html">OMRON E3Z specifications</a> identify those indicators separately. Learn exactly what the indicator means before using it as evidence that the sensor has switched.</p><p>If the sensor registers a passing part but the program does not, the next distinction is between the sensor output, the module’s received state and the actual tag. A fast passing part may give a signal that is not captured with the current filter or sampling configuration. If the PLC sees it but the equipment does not respond, move the investigation to logic and independent feedback, not straight to sensor replacement. Inspect or adjust only under the applicable safe procedure.</p><figure data-dc-no-image-zoom="" class="article-figure b17-figure"><a class="b17-zoom-trigger" data-illustration href="/assets/images/en-b17/sensor-basic-insight-v5.webp" aria-label="Enlarge figure: Color-pencil scene of a part passing a photoelectric sensor on a conveyor, with a separate PLC input module on a training stand."><img src="/assets/images/en-b17/sensor-basic-insight-v5.webp" alt="Color-pencil scene of a part passing a photoelectric sensor on a conveyor, with a separate PLC input module on a training stand." loading="lazy" decoding="async"></a><figcaption>A sensor’s operation light is not proof that the PLC received the signal. Check the first point that differs: the sensor output, the received input, or the tag.<ol class="b17-sketch-reading" aria-label="Reading the illustration"><li><strong>Sensor at the conveyor</strong> In this diffuse-reflective example, the part returns the light; there is no separate reflector.</li><li><strong>PLC input module</strong> In this example the passing event is not captured.</li><li><strong>Program tag</strong> No change reaches the tag in this example.</li></ol></figcaption></figure></section>
+<div role="note" class="b17-editorial-pair" aria-label="Field note"><div><img src="/assets/images/en-b17/senior.webp" alt=""><p><strong>Senior</strong>Trace the electrical output, the receiving input and the mapped bit separately.</p></div><div><img src="/assets/images/en-b17/junior.webp" alt=""><p><strong>Junior</strong>The sensor light changed. Why did the PLC not see it?</p></div></div>
+<section id="questions" class="section-card"><h2>Common questions</h2><h3>Does PNP mean normally open?</h3><p>No. PNP identifies the output’s electrical behaviour. NO/NC is a separate operating-mode specification.</p><h3>Can a nominal 5 mm sensor be installed with a 5 mm gap?</h3><p>Do not use the nominal figure alone. Check the manufacturer’s setting-distance specification and the stated target and mounting conditions.</p></section>
+<section id="references" class="section-card"><span class="b17-legacy-anchor" id="safety-notes" aria-hidden="true"></span><h2>Primary references</h2><ul><li><a href="https://www.ia.omron.com/support/guide/41/introduction.html">OMRON proximity sensors</a> · Inductive and capacitive sensing principles.</li><li><a href="https://www.ia.omron.com/support/guide/43/introduction.html">OMRON photoelectric sensors</a> · Through-beam, retro-reflective and diffuse-reflective forms.</li><li><a href="https://www.ia.omron.com/products/family/3790/specification.html">OMRON E2E NEXT specifications</a> · Model-family sensing versus setting distance.</li><li><a href="https://www.ia.omron.com/support/guide/41/explanation_of_terms.html">OMRON proximity-sensor terms</a> · Meaning of setting distance and standard object.</li><li><a href="https://cache.industry.siemens.com/dl/files/791/109997791/att_1350879/v1/S71200_G2_system_manual_en-US_en-US.pdf#page=433">Siemens S7-1200 G2 system manual, SM 1231 analog input specifications</a> · The 0–20 mA and 4–20 mA input ranges, with the exact module specification.</li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/plc-basic.html"><h3>PLC basics</h3><p>For readers moving from relays and push buttons to programmable machine control.</p></a>
+<a class="related-card" href="/en/articles/ladder-reading.html"><h3>Ladder logic</h3><p>For readers who can recognise a contact symbol but want to follow a complete rung.</p></a>
+<a class="related-card" href="/en/articles/a-contact-b-contact-basic.html"><h3>A-contact and B-contact</h3><p>For readers switching between wiring drawings, device manuals and PLC programs.</p></a>
+<a class="related-card" href="/en/articles/plc-io-unit-basic.html"><h3>PLC I/O modules</h3><p>For readers identifying PLC input and output modules in a control panel.</p></a>
+<a href="./npn-pnp-basic.html" class="related-card">
               <h3>NPN vs PNP Sensors</h3>
               <p>Learn how sensor output wiring must match the PLC input unit.</p>
             </a>
-
-            <a href="./no-nc-basic.html" class="related-card">
+<a href="./no-nc-basic.html" class="related-card">
               <h3>NO vs NC Contacts</h3>
               <p>Understand contact behavior before reading sensor and relay input circuits.</p>
             </a>
-
-            <a href="./input-output-basic.html" class="related-card">
+<a href="./input-output-basic.html" class="related-card">
               <h3>PLC Input and Output Basics</h3>
               <p>Review how PLC inputs receive field signals and outputs control devices.</p>
-            </a>
-          </div>
-
-          <div class="article-footer-nav">
-            <a href="../categories/control-basics.html" class="btn btn-primary">Back to Control Basics</a>
-            <a href="../" class="btn btn-secondary">Back to English Home</a>
-          </div>
-        </section>
-      </article>
+            </a></div></section>
+</article>
 
       <aside class="side-rail" aria-label="Article sidebar">
-        <section class="side-card">
-          <h3>On this page</h3>
-          <ul>
-            <li><a href="#basic-idea">Basic idea</a></li>
-            <li><a href="#plc-view">PLC view</a></li>
-            <li><a href="#sensor-types">Sensor types</a></li>
-            <li><a href="#signals">Signal types</a></li>
-            <li><a href="#mounting">Mounting points</a></li>
-            <li><a href="#wiring-checks">Wiring checks</a></li>
-            <li><a href="#common-mistakes">Common mistakes</a></li>
-            <li><a href="#troubleshooting">Troubleshooting</a></li>
-          </ul>
-        </section>
 
-        <section class="side-card">
-          <h3>Quick reminder</h3>
-          <p class="side-note">
-            A sensor detects a physical condition. The PLC only uses it after the sensor output reaches the PLC input correctly.
-          </p>
-        </section>
-
-        <section class="side-card support-card" aria-label="Support this site">
+<section class="side-card"><h3>Key idea</h3><p>Verify the target, output mode and receiving input for the exact model.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/plc-basic.html">PLC basics</a></li><li><a href="/en/articles/ladder-reading.html">Ladder logic</a></li><li><a href="/en/articles/a-contact-b-contact-basic.html">A-contact and B-contact</a></li><li><a href="/en/articles/plc-io-unit-basic.html">PLC I/O modules</a></li></ul></section>
+<section class="side-card support-card" aria-label="Support this site">
           <h3 class="support-card-title">Support this site</h3>
           <p class="support-card-text">
             Your support helps me continue creating practical guides and improving Denki Control Lab.
@@ -2161,8 +1682,7 @@
             <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
           </div>
         </section>
-
-        <section class="side-card">
+<section class="side-card">
           <h3>Category links</h3>
           <ul class="side-link-list">
             <li><a href="../categories/control-basics.html">Control Basics</a></li>
@@ -2170,7 +1690,7 @@
             <li><a href="../">English home</a></li>
           </ul>
         </section>
-      </aside>
+</aside>
     </div>
   </main>
 
@@ -2221,5 +1741,7 @@
       });
     }
   </script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

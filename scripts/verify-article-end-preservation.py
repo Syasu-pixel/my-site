@@ -110,6 +110,24 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   b12_layout_routes=set(['en/articles/control-panel-grounding-basic.html', 'en/articles/noise-filter-basic.html', 'en/articles/panel-heater-basic.html', 'en/articles/shielded-cable-basic.html', 'en/articles/surge-protection-basic.html'])
   check(b12_layout_routes<=previous and len(b12_layout_routes)==5,target,'b12-layout-routes')
   previous-=b12_layout_routes
+  b13_layout_routes=set(["en/articles/air-breaker-basic.html","en/articles/dc24v-power-troubleshooting-basic.html","en/articles/fuse-holder-basic.html","en/articles/motor-breaker-basic.html","en/articles/ssr-basic.html"])
+  check(b13_layout_routes<=previous and len(b13_layout_routes)==5 and not (b12_layout_routes & b13_layout_routes),target,'b13-layout-routes')
+  previous-=b13_layout_routes
+  b14_layout_routes=set(["en/articles/control-panel-label-basic.html","en/articles/control-panel-light-basic.html","en/articles/control-panel-outlet-basic.html","en/articles/control-panel-wire-color-basic.html","en/articles/lamp-indicator-circuit-basic.html"])
+  check(b14_layout_routes<=previous and len(b14_layout_routes)==5,target,'b14-layout-routes')
+  previous-=b14_layout_routes
+  b15_layout_routes=set(["en/articles/alarm-hold-circuit-basic.html", "en/articles/flicker-circuit-basic.html", "en/articles/one-shot-circuit-basic.html", "en/articles/reset-circuit-basic.html", "en/articles/timer-circuit-basic.html"])
+  check(b15_layout_routes<=previous and len(b15_layout_routes)==5,target,"b15-layout-routes")
+  previous-=b15_layout_routes
+  b16_layout_routes=set(["en/articles/counter-circuit-basic.html", "en/articles/jog-operation-circuit-basic.html", "en/articles/manual-auto-selector-circuit-basic.html", "en/articles/start-stop-circuit-basic.html", "en/articles/upper-lower-limit-circuit-basic.html"])
+  check(b16_layout_routes<=previous and len(b16_layout_routes)==5,target,"b16-layout-routes")
+  previous-=b16_layout_routes
+  b17_layout_routes=set(["en/articles/a-contact-b-contact-basic.html", "en/articles/ladder-reading.html", "en/articles/plc-basic.html", "en/articles/plc-io-unit-basic.html", "en/articles/sensor-basic.html"])
+  check(b17_layout_routes<=previous and len(b17_layout_routes)==5,target,"b17-layout-routes")
+  previous-=b17_layout_routes
+  b18_layout_routes=set(["en/articles/dc-motor-control-basic.html", "en/articles/iai-robocylinder-basic.html", "en/articles/inverter-basic.html", "en/articles/magnetic-switch-basic.html", "en/articles/servo-motor-basic.html"])
+  check(b18_layout_routes<=previous and len(b18_layout_routes)==5,target,"b18-layout-routes")
+  previous-=b18_layout_routes
   added=sorted(english_feedback-previous)
   old_tail="    '/en/articles/proximity-sensor-basic.html'"
   new_tail=old_tail+',\n'+',\n'.join("    '/"+p+"'" for p in added)

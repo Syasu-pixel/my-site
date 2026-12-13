@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Reset Circuit Basics: How to Release a Hold Circuit Safely | Denki Control Lab</title>
-  <meta name="description" content="Learn the basics of reset circuits used in PLC control panels. This beginner-friendly guide explains reset buttons, hold release logic, alarm recovery, simple ladder logic, reset conditions, and field troubleshooting points.">
+  <title>PLC Reset Circuit: Clearing a Fault Latch Is Not a Restart | Denki Control Lab</title>
+  <meta name="description" content="A PLC reset can clear a fault latch once the fault is gone. A ladder diagram shows what blocks the reset and why clearing the latch does not issue a start.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/reset-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/reset-circuit-basic.html">
@@ -13,16 +13,16 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/reset-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Reset Circuit Basics: How to Release a Hold Circuit Safely">
-  <meta property="og:description" content="Understand how reset buttons, hold circuits, alarm recovery, and reset conditions work together in basic PLC control.">
+  <meta property="og:title" content="PLC Reset Circuit: Clearing a Fault Latch Is Not a Restart">
+  <meta property="og:description" content="A PLC reset can clear a fault latch once the fault is gone. A ladder diagram shows what blocks the reset and why clearing the latch does not issue a start.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/reset-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/reset-circuit-basic-en/reset-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b15/reset-circuit-basic-approved-share-b15.png">
   <meta property="og:site_name" content="Denki Control Lab">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Reset Circuit Basics: How to Release a Hold Circuit Safely">
-  <meta name="twitter:description" content="Learn how reset circuits clear held states, restore alarm circuits, and return control logic to a normal condition.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/reset-circuit-basic-en/reset-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="PLC Reset Circuit: Clearing a Fault Latch Is Not a Restart">
+  <meta name="twitter:description" content="A PLC reset can clear a fault latch once the fault is gone. A ladder diagram shows what blocks the reset and why clearing the latch does not issue a start.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b15/reset-circuit-basic-approved-share-b15.png">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -252,7 +252,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:url("../../assets/images/reset-circuit-basic-en/reset-circuit-basic-hero-en.png") right center / auto 100% no-repeat;
+      background:url("/assets/images/en-b15/reset-circuit-basic-approved-hero-b15.png") right center / auto 100% no-repeat;
       opacity:.34;
       pointer-events:none;
       z-index:0;
@@ -433,7 +433,7 @@
       .header-search{flex:1 1 auto;min-height:40px;}
       .container{width:min(100%,calc(100% - 20px));}
       .article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/reset-circuit-basic-en/reset-circuit-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
+      .article-hero::before{background:url("/assets/images/en-b15/reset-circuit-basic-approved-hero-b15.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
       .article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start;}
       h1{font-size:30px;}
       .hero-lead{font-size:14px;max-width:34ch;}
@@ -443,7 +443,7 @@
 
     @media (min-width:744px) and (max-width:1100px){
       .article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/reset-circuit-basic-en/reset-circuit-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.30;}
+      .article-hero::before{background:url("/assets/images/en-b15/reset-circuit-basic-approved-hero-b15.png") right center / auto 92% no-repeat;opacity:.30;}
       .article-hero-copy{width:min(100%,640px);min-height:360px;padding:38px 32px;}
       h1{font-size:34px;}
       .hero-lead{max-width:42ch;}
@@ -468,7 +468,7 @@
       .search-box-panel{right:-48px;width:min(340px,94vw);}
       .breadcrumb{font-size:11px;margin:14px 0 10px;}
       .article-hero{border-radius:22px;}
-      .article-hero::before{background:url("../../assets/images/reset-circuit-basic-en/reset-circuit-basic-hero-en.png") right -48px bottom -8px / 190% auto no-repeat;opacity:.16;}
+      .article-hero::before{background:url("/assets/images/en-b15/reset-circuit-basic-approved-hero-b15.png") right -48px bottom -8px / 190% auto no-repeat;opacity:.16;}
       .article-hero-copy{min-height:340px;padding:28px 18px;}
       h1{font-size:26px;}
       .hero-label{font-size:11px;}
@@ -484,7 +484,97 @@
       .talk-avatar img{width:62px;}
       .talk-bubble{max-width:100%;}
     }
-  </style>
+  </style><style data-b15-reading="">
+
+.main-column .b13-caution{margin:1.06rem 0;padding:.75rem .95rem;border-inline-start:4px solid #a35d16;background:#fff0d8;color:#5e370d;border-radius:.45rem;line-height:1.65}
+html[data-dc-theme=dark] .main-column .b13-caution{background:#3b2a1c;color:#ffe4b4;border-color:#ffcb70}
+.main-column .b13-caution strong{color:inherit}
+.main-column u{text-underline-offset:.2em;text-decoration-color:#9e681c;text-decoration-thickness:.11em}
+html[data-dc-theme=dark] .main-column u{text-decoration-color:#f6c979}
+.b13-sources ul{padding-inline-start:1.22rem}.b13-sources li{margin-bottom:.8rem}.b13-sources a{overflow-wrap:anywhere}.b13-sources li p{margin:.15rem 0 .55rem}
+.b13-figure .article-figure-inner{display:block;border-radius:.65rem;overflow:hidden}.b13-figure img{display:block;width:100%;height:auto;object-fit:contain;background:#faf5e9}
+.b13-figure figcaption{padding:.62rem .72rem;line-height:1.55}
+
+
+.b13-anchor{display:block;scroll-margin-top:6rem}.b13-compare{max-width:100%;overflow-x:auto;margin:1rem 0 1.2rem;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.45rem}.b13-compare table{width:100%;min-width:30rem;border-collapse:collapse;line-height:1.5;font-size:.93em}.b13-compare th,.b13-compare td{border:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.55rem;text-align:left;vertical-align:top}.b13-compare thead,.b13-compare tbody th{background:color-mix(in srgb,currentColor 9%,transparent)}.b13-compare:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.main-column{--scan-ink:#123f61;--scan-bg:#eaf5ff;--scan-line:#2178b2;--scan-u:#006d84;--scan-question:#24567f}
+html[data-dc-theme=dark] .main-column{--scan-ink:#e3f4ff;--scan-bg:#18374f;--scan-line:#75c9ff;--scan-u:#7cd7e9;--scan-question:#acd8ff}
+.main-column .b13-scan-point{margin:.45rem 0 1rem;padding:.56rem .78rem;background:var(--scan-bg);border-inline-start:.24rem solid var(--scan-line);border-radius:0 .38rem .38rem 0;color:var(--scan-ink);line-height:1.52}
+.main-column .b13-scan-point strong{color:inherit;font-weight:800}
+.main-column .b13-condition{text-decoration-color:var(--scan-u);text-decoration-thickness:.12em;text-underline-offset:.21em;font-weight:650}
+.main-column .b13-scan-question{color:var(--scan-question);border-inline-start:.18rem solid var(--scan-line);padding-inline-start:.55rem;margin-block-start:1.1rem;margin-block-end:.4rem;line-height:1.45}
+.main-column .b13-scan-caution{border-inline-start-width:.3rem}
+.main-column .b13-compare thead th{color:var(--scan-ink);background:var(--scan-bg)}
+.main-column .section-card>h3:not(.b13-scan-question){margin-block-start:1.15rem;margin-block-end:.35rem;font-weight:800}
+.main-column .section-card>p:not(.b13-scan-point){margin-block-end:.9em}
+@media(forced-colors:active){.main-column .b13-scan-point,.main-column .b13-scan-caution{border:1px solid CanvasText}}
+
+.main-column{--cue-amber:#804307;--cue-teal:#086859}
+html[data-dc-theme=dark] .main-column{--cue-amber:#ffd18c;--cue-teal:#90e4d6}
+.main-column .b13-scan-point{margin:.25rem 0 .85rem;padding:0;border:0;border-radius:0;background:transparent;color:var(--scan-ink)}
+.main-column .b13-figure-guide{margin:.85em 0 .45rem;font-size:.94em;line-height:1.5}
+.main-column .b13-figure-guide .cue-blue{color:var(--scan-question)}
+.main-column .b13-figure-guide .cue-amber{color:var(--cue-amber)}
+.main-column .b13-figure-guide .cue-teal{color:var(--cue-teal)}
+.main-column .section-card>h2:first-of-type{margin-block-end:.3rem;text-wrap:balance}
+
+.main-column{--prose-blue:#08567f;--prose-amber:#784507}
+html[data-dc-theme="dark"] .main-column{--prose-blue:#a0ddff;--prose-amber:#ffd379}
+.main-column .section-card>p:not(.b13-scan-point){line-height:1.72;margin-block:0 1em;max-inline-size:72ch}
+.main-column :is(.b13-prose-blue,.b13-prose-amber){font-weight:750}
+.main-column .b13-prose-blue{color:var(--prose-blue)}
+.main-column .b13-prose-amber{color:var(--prose-amber)}
+.main-column .b13-prose-steps{list-style:none;padding:0;margin:.8em 0 1.05em;max-inline-size:72ch}
+.main-column .b13-prose-steps li{position:relative;padding:0 0 .58em 1.7em;line-height:1.68}
+.main-column .b13-step-index{font-weight:800;color:var(--prose-blue);position:absolute;inset-inline-start:0}
+@media(max-width:340px){body{min-width:0}}
+/* Article prose only. Keep shared header, contents and image zoom unchanged. */
+.main-column .section-card>p:not(.b13-scan-point){max-inline-size:63ch;line-height:1.72;margin-block:.15em .9em}
+.main-column .section-card>h2:first-of-type{margin-block-end:.65rem;text-wrap:pretty}
+.main-column .section-card>h3{margin-block:1.05em .4em}
+.main-column .section-card>ol>li+li,.main-column .section-card>ul>li+li{margin-block-start:.42em}
+.main-column .b14-exchange{margin:1.15rem 0;display:grid;gap:.75rem;max-inline-size:64ch}
+.main-column .b14-voice{display:grid;align-items:start;grid-template-columns:clamp(2.45rem,7vw,3.25rem) minmax(0,1fr);gap:.65rem;--voice-edge:#236d9e;--voice-ink:#195276}
+.main-column .b14-voice--junior{grid-template-columns:minmax(0,1fr) clamp(2.45rem,7vw,3.25rem);--voice-edge:#a75f1f;--voice-ink:#77400d}
+.main-column .b14-voice img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:.65rem;background:#eaf2f8}
+.main-column .b14-voice--junior img{grid-column:2;grid-row:1}
+.main-column .b14-voice>div{border-inline-start:3px solid var(--voice-edge);padding-inline:.6rem 0}
+.main-column .b14-voice--junior>div{grid-column:1;grid-row:1;border-inline-start:0;border-inline-end:3px solid var(--voice-edge);padding-inline:0 .6rem}
+.main-column .b14-speaker{font-weight:800;color:var(--voice-ink);font-size:.84rem}
+.main-column .b14-voice p{margin:.04rem 0 0;line-height:1.55}
+html[data-dc-theme=dark] .main-column .b14-voice{--voice-edge:#79c9f9;--voice-ink:#b3deff}
+html[data-dc-theme=dark] .main-column .b14-voice--junior{--voice-edge:#ffc674;--voice-ink:#ffd18d}
+html[data-dc-theme=dark] .main-column .b14-voice img{background:#203446}
+@media(max-width:480px){.main-column .b14-exchange{gap:.62rem}.main-column .b14-voice{gap:.45rem}}
+
+
+
+
+</style>
+<style id="b15-v5-figure-dialogue">
+.b15-figure-notes{display:grid;gap:.58rem;margin:.85rem .15rem .1rem;padding-top:.7rem;border-top:1px solid #9aadc64a;line-height:1.55;text-align:left}
+.b15-figure-voice{display:flex;align-items:center;gap:.62rem;width:fit-content;max-width:min(90%,36rem);min-width:0;margin:0!important;--voice:#136093}
+.b15-figure-voice--junior{justify-self:end;flex-direction:row-reverse;--voice:#865010}
+.b15-figure-voice strong{display:block;font-size:.83rem;line-height:1.2;color:var(--voice);margin-bottom:.2rem}
+.b15-figure-voice-text{min-width:0;overflow-wrap:break-word}
+.b15-figure-avatar{display:block;flex:0 0 clamp(2rem,8vw,3.25rem);aspect-ratio:1;background-position:center;background-size:contain;background-repeat:no-repeat}
+.b15-figure-voice--senior .b15-figure-avatar{background-image:url('/assets/columns/dc-chibi-senior-20261130.webp')}
+.b15-figure-voice--junior .b15-figure-avatar{background-image:url('/assets/columns/dc-chibi-junior-20261130.webp')}
+html[data-dc-theme=dark] .b15-figure-voice{--voice:#99d6ff}
+html[data-dc-theme=dark] .b15-figure-voice--junior{--voice:#ffd391}
+</style>
+<style id="b15-reading-width">
+.main-column .section-card > p:not(.b13-scan-point), .main-column .b13-prose-steps{max-inline-size:none}
+.b15-figure-notes.b15-figure-transcript{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block}
+</style>
+<style id="b15-responsive-cover">
+@media(max-width:767px){
+.article-hero{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden;gap:0}
+.article-hero::before{display:none!important}
+html[data-dc-theme] main .article-hero::after{content:"";display:block!important;position:relative;inset:auto;order:2;width:100%;aspect-ratio:1500/675;background:url("/assets/images/en-b15/reset-circuit-basic-approved-hero-b15.png") center/contain no-repeat!important;flex:none}
+.article-hero .article-hero-copy{min-height:0!important;width:100%!important;max-width:none!important;padding:24px 18px 18px!important}
+}
+</style>
 </head>
 
 <body>
@@ -548,12 +638,10 @@
       <section class="article-hero" id="top">
         <div class="article-hero-copy">
           <span class="hero-label">PLC Circuit Basics</span>
-          <h1>Reset Circuit Basics: How to Release a Hold Circuit Safely</h1>
-          <p class="hero-lead">
-            A reset circuit clears a held state and returns the control logic to a normal condition. This guide explains reset buttons, hold release logic, alarm recovery, and field checks.
-          </p>
+          <h1>PLC Reset Circuit: Clearing a Fault Latch Is Not a Restart</h1>
+          <p class="hero-lead">In this PLC example, a fresh reset request can clear a stored fault only after the fault input is OFF. Clearing that flag does not issue a start command.</p>
           <ul class="hero-points">
-            <li>Understand how reset logic releases a self-hold or alarm hold state.</li>
+            <li>Separate clearing a fault latch from issuing a start command</li>
             <li>Learn why reset should not hide an unresolved abnormal condition.</li>
             <li>Check common reasons a reset button does not clear the circuit.</li>
           </ul>
@@ -609,7 +697,7 @@
         <article class="main-column">
           <section class="section-card" id="overview">
             <h2>What is a reset circuit?</h2>
-            <p class="section-intro-line">A reset circuit clears a held state and returns the circuit to its normal condition.</p>
+            <p class="section-intro-line"><strong class="b13-prose-blue">A reset clears a stored state when the required conditions are met. It neither repairs the cause nor starts the machine in this example.</strong></p>
             <p>
               A <span class="marker-blue">reset circuit</span> is used when a circuit must release a state that has been held ON. In PLC control, this often means clearing an internal relay, an alarm hold bit, a latch, or a self-hold condition.
             </p>
@@ -617,22 +705,13 @@
               Reset is not just “turning something OFF.” In real equipment, reset timing matters. If the original problem still exists, clearing the held state too early may hide the fault or make troubleshooting harder.
             </p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/reset-circuit-basic-en/reset-circuit-basic-overview-en.png" alt="Reset circuit overview showing hold state, reset button, fault removed condition, and restored normal state">
-              </div>
-              <figcaption>
-                A reset circuit clears a held state only when the reset condition is valid. In alarm circuits, the original abnormal condition should also be checked.
-              </figcaption>
-            </figure>
-
-            <div class="key-highlight">
+            <figure class="article-figure b13-figure b15-context-scene"><div class="article-figure-inner"><img src="/assets/images/en-b15/reset-workbench-v9.webp" alt="Separate blue and green momentary pushbuttons on a gray training panel." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Does pressing Reset also start the machine?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>Not in this example. Reset and start are separate requests.</span></p></div><figcaption>The two buttons illustrate separate requests. When the fault latch clears in the ladder example below, the reset logic issues no start command.</figcaption></figure><figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/reset-overview-v9.webp" alt="Current fault, stored state and restart permission are separate." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>What exactly does Reset clear?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>The stored fault state, if the logic permits it. It does not fix the original fault.</span></p></div><figcaption>Ordinary internal logic example. Do not use it as a safety reset circuit.</figcaption></figure><div class="key-highlight">
               <h3>Think of it as: release the memory at the right timing</h3>
               <p>
                 Hold logic remembers a state. Reset logic decides when that memory can be cleared safely and intentionally.
               </p>
             </div>
-          </section>
+          <p class="b13-scan-point"><strong>Clearing a stored fault does not issue a start command.</strong></p><p>Check the reset request, current condition, stored state and restart permission separately. A message disappearing from a display may be acknowledgement or a normal view change; it does not prove a physical device has moved, the fault has been corrected, or the machine is ready.</p></section>
 
           <section class="section-card" id="parts">
             <h2>Main parts of a reset circuit</h2>
@@ -687,16 +766,7 @@
               A reset circuit is often paired with a hold circuit. The hold condition keeps an internal bit ON, and the reset condition clears it. In ladder logic, this may be written as a reset instruction, a seal-in circuit with a reset contact, or a separate rung depending on the PLC and programming style.
             </p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/reset-circuit-basic-en/reset-circuit-basic-control-flow-en.png" alt="Simple ladder flow for a reset circuit showing hold bit, reset button, permissive condition, and cleared output">
-              </div>
-              <figcaption>
-                A beginner-friendly reset flow: held state ON → reset input turns ON → permissive condition is checked → held state clears → output returns to normal.
-              </figcaption>
-            </figure>
-
-            <div class="flow-grid" aria-label="Reset circuit operation flow">
+            <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/reset-ladder-v9.webp" alt="M4 equals M1 and not M3; M2 equals M0 or held M2 and not M4; M3 copies M1." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>Which rung turns a press into a new request?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>The top rung. It compares M1 with its previous state in M3.</span></p></div><figcaption>M4 detects a new request. M2 is calculated with an OUT coil, not an RST instruction.</figcaption></figure><div class="flow-grid" aria-label="Reset circuit operation flow">
               <div class="flow-card">
                 <h3>1. State is held</h3>
                 <p>A self-hold or alarm hold bit remains ON.</p>
@@ -721,14 +791,14 @@
                 In many circuits, reset should work only after the cause has been removed. If reset clears the state while the original condition remains, the circuit may immediately set again or hide an important fault.
               </p>
             </div>
-          </section>
+          <p>The Japanese teaching example uses internal M bits, initially OFF. M0 is the fault, M1 the reset request, M2 the alarm memory, M3 the previous request and M4 the newly detected request. Read from top to bottom: compute M4 from M1 and not M3; update M2 with M0 taking priority; copy M1 to M3 only after processing the current request. The ordinary output coil in the picture calculates that memory state. A distinct RST instruction clears its specified device when executed; it does not detect a fresh request by itself.</p></section>
 
           <section class="section-card" id="alarm-reset">
             <h2>Reset in alarm recovery</h2>
-            <p class="section-intro-line">Alarm reset should clear the held alarm, not hide the real problem.</p>
+            <p class="section-intro-line"><strong class="b13-prose-amber">Alarm reset should clear the held alarm, not hide the real problem.</strong></p>
             <p>
               In alarm circuits, reset is often used after the operator has checked the cause of the alarm. If the alarm input is still active, the alarm hold may stay ON or turn ON again immediately after reset.
-            </p>
+            </p><p>A lit Reset button does not confirm that the PLC saw the request or cleared the latch. Check the request and reset conditions separately.</p>
             <p>
               Some systems separate <span class="marker-green">acknowledge</span>, <span class="marker-orange">buzzer silence</span>, and <span class="marker-blue">alarm reset</span>. This is useful because silencing a buzzer and clearing an alarm record are different actions.
             </p>
@@ -803,16 +873,7 @@
             <h2>Field check points when reset does not work</h2>
             <p class="section-intro-line">Trace the reset path from the physical button to the held bit.</p>
 
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/reset-circuit-basic-en/reset-circuit-basic-check-flow-en.png" alt="Field check flow for a reset circuit that does not clear a held state">
-              </div>
-              <figcaption>
-                When troubleshooting reset logic, check the reset input, permissive conditions, original fault state, held bit, and output recovery in order.
-              </figcaption>
-            </figure>
-
-            <ol>
+            <figure class="article-figure b13-figure"><div class="article-figure-inner"><img src="/assets/images/en-b15/reset-checkpoints-v9.webp" alt="Memory remains after the fault clears while the button is held. A later press can clear it." width="1536" height="1024" loading="lazy" decoding="async"></div><div class="b15-figure-notes b15-figure-transcript"><p class="b15-figure-voice b15-figure-voice--junior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Junior</strong>The fault cleared while I held Reset. Why is memory still ON?</span></p><p class="b15-figure-voice b15-figure-voice--senior"><span class="b15-figure-avatar" aria-hidden="true"></span><span class="b15-figure-voice-text"><strong>Senior</strong>Look at scan 3: there is no new edge. The fresh press at scan 5 clears memory.</span></p></div><figcaption>Values are shown after each execution of the example logic.</figcaption></figure><ol>
               <li>Check whether the reset button or reset command actually turns ON.</li>
               <li>Check whether the PLC input monitor changes when reset is pressed.</li>
               <li>Check whether the original fault or stop condition is still active.</li>
@@ -822,31 +883,8 @@
               <li>Check rung order or set/reset priority if both happen in the same scan.</li>
             </ol>
 
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>
-                    When reset does not work, do not stop at the reset button. Check whether the PLC sees the input and whether the circuit allows reset at that moment.
-                  </p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>
-                    So I should trace the reset input, the original fault condition, the permissive logic, and the held bit instead of checking only the button.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+
+          <p>If M0 is active, M2 stays ON even when the reset button is pressed. If the fault later clears while the button is still held, M4 does not repeat and the memory remains ON. Once the request has been released and sampled OFF, a new request can clear the memory while the fault is absent. The paper example does not describe a safety reset or E-stop circuit.</p><h3 class="b13-scan-question">The operator says reset did nothing. What should I check?</h3><p>Review the logged time and fault code, whether the request was accepted, the active fault versus stored memory and any separate restrictions on restart. Do not repeatedly reset an unresolved stop or infer energy isolation from the monitor.</p></section>
 
           <section class="section-card" id="summary">
             <h2>Summary</h2>
@@ -877,11 +915,11 @@
 
             <div class="article-footer-nav">
               <a class="btn btn-primary" href="#top">Back to top</a>
-              <a class="btn btn-secondary" href="../categories/circuit-basics.html">More circuit basics</a>
+              <a class="btn btn-secondary" href="https://denkicontrol.com/en/categories/circuit-basics.html">More circuit basics</a>
             </div>
           </section>
 
-          <section class="section-card" aria-label="Related articles">
+          <section class="section-card b13-sources" id="b15-references"><h2>Manufacturer and safety references</h2><ul><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d22101/jy997d22101e.pdf#page=82">Mitsubishi Electric · FX Series Training Manual, §4.1.7 SET / RST</a><p>See how SET latches an internal bit and RST clears it. This does not define a safety reset or a restart sequence.</p></li><li><a href="https://www.pilz.com/en-US/support/faq/standards/articles/180045">Pilz · Resetting an emergency stop</a><p>Resetting the operated device does not automatically restart the machine.</p></li></ul></section><section class="section-card" aria-label="Related articles">
             <h2>Related articles</h2>
             <div class="related-grid">
               <a class="related-card" href="alarm-hold-circuit-basic.html">
@@ -935,7 +973,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+        <nav class="side-card" aria-label="Read next"><h3>Read next</h3><ul class="side-link-list"><li><a href="/en/articles/timer-circuit-basic.html">Timer Circuit Basics</a></li><li><a href="/en/articles/flicker-circuit-basic.html">Flicker Circuit Basics</a></li></ul></nav></aside>
       </div>
     </div>
   </main>

@@ -212,6 +212,7 @@
 | [docs/reference-notes/electrician-knife.md](../reference-notes/electrician-knife.md) — 電工ナイフ：公式参照メモ | 既存記事「電工ナイフ：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/gx-works3-cross-reference-basic.md](../reference-notes/gx-works3-cross-reference-basic.md) — GX Works3 クロスリファレンス：公式参照と教材範囲 | 既存記事「GX Works3 クロスリファレンス：公式参照と教材範囲」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/temperature-sensor-basic.md](../reference-notes/temperature-sensor-basic.md) — 温度センサー：公式参照メモ | 既存記事「温度センサー：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
+| [docs/reference-notes/control-panel-wire-color-basic.md](../reference-notes/control-panel-wire-color-basic.md) — 制御盤の配線色・電線色：公式参照メモ | 既存記事「制御盤の配線色・電線色」の公式資料・配線色の模式例・測定上の注意を確認するとき。 |
 | [docs/reference-notes/wire-number-marker-basic.md](../reference-notes/wire-number-marker-basic.md) — 線番・マークチューブ：公式参照メモ | 既存記事「線番・マークチューブ：公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/gxw3-one-shot-rise-fall-detection.md](../reference-notes/gxw3-one-shot-rise-fall-detection.md) — GX Works3の立上り・立下り検出：メーカー根拠と教材の境界 | 既存記事「GX Works3の立上り・立下り検出：メーカー根拠と教材の境界」のメーカー資料と技術判断を確認するとき。 |
 | [docs/reference-notes/control-panel-outlet-basic.md](../reference-notes/control-panel-outlet-basic.md) — control-panel-outlet-basic 公式参照メモ | 既存記事「control-panel-outlet-basic 公式参照メモ」のメーカー資料と技術判断を確認するとき。 |
@@ -732,4 +733,3 @@ catalog.json の reference_exceptions に参照元・元表記・理由を個別
 - `docs/worklogs/air-cylinder-troubleshooting-basic-20260917.md` → `references/character-master.png`：Library上のレビュー用ZIP内部パス。GitHubリポジトリの実在パスではなく、必要時は該当ZIPを取得して確認する。
 - `docs/worklogs/air-cylinder-troubleshooting-basic-20260917.md` → `references/style-reference-only.png`：Library上のレビュー用ZIP内部パス。GitHubリポジトリの実在パスではなく、必要時は該当ZIPを取得して確認する。
 - `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `a_colorful_japanese_manga_style_infographic_comic.png`：画像生成セッション上の採用ファイル名。GitHub常設ファイルではなく、採用画像の転送が完了するまで未取得として扱う。
-- `docs/comic-scripts/npn-pnp-basic-yonkoma-01.md` → `assets/images/comics/npn-pnp-basic/npn-pnp-basic-yonkoma-01.png`：正式採用画像の想定配置先だが、2026-10-05時点ではGitHubへのバイナリ転送未完了。転送完了後にこの例外を削除する。

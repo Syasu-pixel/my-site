@@ -284,10 +284,29 @@ def normalize_reviewed_home_share(page, source):
  return head+sep+tail
 approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
 if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
+# #2166 pattern: restore only the two reviewed navigation additions on each
+# historical admin page. Both original inventory checks below remain mandatory.
+def reverse_affiliate_navigation(page, source, proof):
+ marker='<a href="./affiliate.html">アフィリエイト</a>'.encode('utf-8')
+ if source.count(marker)!=2 or hashlib.sha256(source).hexdigest()!=proof['head']:
+  raise ValueError('Unexpected affiliate navigation change: '+page)
+ before=source.replace(marker,b'')
+ if hashlib.sha256(before).hexdigest()!=proof['base']:
+  raise ValueError('Affiliate navigation must restore the exact prior page: '+page)
+ return before
+
+affiliate_proof=read(PKG/'admin-affiliate-nav-reversible.json')
+if digest(affiliate_proof)!='7e55adaece368567b61c26a67cbe3fc7f4694d071a44095cdf18553d8aeb7a5d':
+ raise ValueError('Unreviewed affiliate navigation proof')
+affiliate_navigation=json.loads(affiliate_proof)
+if set(affiliate_navigation)!={'admin/index.html','admin/cases.html'}:
+ raise ValueError('Unexpected affiliate navigation scope')
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
+ if page in affiliate_navigation:source_bytes=reverse_affiliate_navigation(page,source_bytes,affiliate_navigation[page])
  git_blob=hashlib.sha1(b'blob '+str(len(source_bytes)).encode()+b'\0'+source_bytes).hexdigest()
  if git_blob!=item['gitBlob']:
   # Keep the historical inventory immutable. For articles only, verify that

@@ -16,6 +16,8 @@ const additionalPaths=additionalConfig.pages.map(p=>p.path),additionalBuild=reso
 const additionalProof=JSON.parse(await readFile(resolve(additionalBuild,'preservation.json'),'utf8'));
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
 const sha=b=>createHash('sha256').update(b).digest('hex');
+import {footerAccounts} from './footer-accounts.mjs';
+const accounts=await footerAccounts(root);
 const pending=[];
 const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
 const legacyArticleProfile='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
@@ -58,6 +60,15 @@ for(const path of [...targets,...additionalPaths,...assets]){
     assert(localized.replace(englishArticleProfile,legacyArticleProfile)===html,'Unexpected change outside the profile link: '+path);
     published=Buffer.from(localized);
     englishArticleRoutes.add(path);
+  }
+  if(targets.includes(path)){
+    const article=published.toString('utf8'),anchor='<p class="dc-affiliate-disclosure"';
+    const footer=article.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)||[];
+    assert(footer.length===1 && footer[0].includes(anchor) && article.split(anchor).length===2 &&
+      article.split('</head>').length===2 && !article.includes('dc-footer-social'),'Invalid article footer: '+path);
+    const pair=path.startsWith('en/')?accounts.en:accounts.ja;
+    published=Buffer.from(article.replace('</head>','<style data-shell-extension="accounts">'+accounts.css+'</style></head>')
+      .replace(anchor,pair+'\n'+anchor));
   }
   pending.push({path,bytes:published});
 }

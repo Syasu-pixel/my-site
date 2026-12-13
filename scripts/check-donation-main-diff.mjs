@@ -1,3 +1,4 @@
+import {beforeReviewedAccounts,verifyColumnAssets} from './reviewed-home-accounts.mjs';
 import {reviewedShell} from './arcade-entrance.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -384,7 +385,13 @@ for(const path of headPaths){
   }
   const prior=await file(resolve(baseOut,'candidate'),path);
   const before=prior.includes('data-arcade')?reviewedShell(path,prior):prior;
-  const proposed=await file(resolve(headOut,'candidate'),path);
+  let proposed=await file(resolve(headOut,'candidate'),path);
+  // Only the first transition from the Instagram-only shell needs inversion.
+  // Later comparisons retain the account markup on both sides.
+  if (prior.includes('class="dc-footer-instagram-mark"') && proposed.includes('id="footer-accounts-')) {
+    if(path==='index.html')await verifyColumnAssets(headRoot);
+    proposed=beforeReviewedAccounts(path,proposed);
+  }
   // Preserve original comparison for pre-arcade snapshots. Never permit removal.
   const after=prior.includes('data-arcade')||proposed.includes('data-arcade')?reviewedShell(path,proposed):proposed;
   const beforeSource=await file(baseRoot,path);
@@ -679,4 +686,4 @@ assert.equal(afterArticle,beforeArticle,'Article donation visibility CSS must re
 const beforeCategory=await file(baseRoot,'.github/site-shells/additional/category.css');
 const afterCategory=await file(headRoot,'.github/site-shells/additional/category.css');
 assert.equal(afterCategory,beforeCategory,'Category donation visibility CSS must remain unchanged');
-console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX/Japanese policy transitions only; donation and shared shell preserved',pages:headPaths.length,reviewedEnglishTransition:addingApprovedEnglishService,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));
+console.log(JSON.stringify({result:'PASS',mainVsPr:'unchanged pages or exact reviewed navigation/GX/Japanese policy/account and home rail transitions only; donation and shared shell preserved',pages:headPaths.length,reviewedEnglishTransition:addingApprovedEnglishService,homes,categories,unchangedOtherPages:other,updatedServiceLinks,navigationChanges,articleCss:'unchanged',categoryCss:'unchanged',screenshots:'not covered'},null,2));

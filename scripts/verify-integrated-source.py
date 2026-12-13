@@ -40,6 +40,17 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_column_admin_with_b09(source):
+ pairs=column_reader_pairs('b09AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B09 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='54dcc09ce07f10eb65d7514b2c2987a5be0480f843e13207e12d13b8e55cefa4' or digest(after)!='9e19afbdf4d68e017bd8fc210d7f6bc1c0386de0c52d1805ce7e4cdc2128b86d':raise ValueError('Unreviewed B09 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='15bc420f187dc343a537673046f3da94956f2804bb29c96ba13c7dfa159c6f79':raise ValueError('Unexpected B09 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='f4609fe0a1b55c2099951ec5b8977ba7189ef7cfce3a787edd9daaf8efbd1a8e':raise ValueError('B09 candidate must restore complete B08 admin')
+ return restored
+
 def reverse_column_admin_with_b08(source):
  pairs=column_reader_pairs('b08AdminPairs')
  if len(pairs)!=1:raise ValueError('Expected exactly one B08 candidate admin mapping pair')
@@ -317,6 +328,7 @@ inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b09(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b08(source_bytes.decode('utf-8')).encode('utf-8')
  if page in affiliate_navigation:source_bytes=reverse_affiliate_navigation(page,source_bytes,affiliate_navigation[page])
  git_blob=hashlib.sha1(b'blob '+str(len(source_bytes)).encode()+b'\0'+source_bytes).hexdigest()

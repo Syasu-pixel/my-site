@@ -324,10 +324,37 @@ affiliate_navigation=json.loads(affiliate_proof)
 if set(affiliate_navigation)!={'admin/index.html','admin/cases.html'}:
  raise ValueError('Unexpected affiliate navigation scope')
 
+# Restore only these exact, reversible Step 2-A navigation inserts before
+# checking the pre-existing home share, column and historical inventory proofs.
+clamp_nav={
+ "index.html": [
+  "b019944a0d16682e448e355e95202efb470dc20293e0d5f54cf74deae62b72df",
+  "dd438d3aeb5fdf58b02f4e91a9e78c51bea5bd18df7d8ed82b0d89377f916d46"
+ ],
+ "categories/tools-guide.html": [
+  "c39acc9e99174d1fa2354cd2ff010c63e5cfe1ae38a6de57d0032506fbb959ab",
+  "51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337"
+ ],
+ "categories/comparison-guide.html": [
+  "c8332bc91192979a145ecd200134e423d8ce17fec318f66de6e2d85bf5af36c5",
+  "979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f"
+ ]
+}
+def restore_clamp_navigation(page, source):
+ if page not in clamp_nav:return source
+ old,new=clamp_nav[page]
+ rows=[r for r in json.loads(read(ROOT/'.github/site-shells/additional/reviewed-navigation-deltas.json'))['changes'] if r['path']==page and r['beforeSourceSha256']==old and r['afterSourceSha256']==new]
+ if len(rows)!=1 or hashlib.sha256(source).hexdigest()!=new:raise ValueError('Unexpected clamp navigation: '+page)
+ r=rows[0];after=r['after'].encode()
+ if source.count(after)!=1:raise ValueError('Ambiguous clamp navigation: '+page)
+ prior=source.replace(after,r['before'].encode(),1)
+ if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
+ return prior
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
+ source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,(ROOT/page).read_bytes()))
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b09(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b08(source_bytes.decode('utf-8')).encode('utf-8')
  if page in affiliate_navigation:source_bytes=reverse_affiliate_navigation(page,source_bytes,affiliate_navigation[page])
@@ -401,8 +428,14 @@ for item in inventory:
  if article:entry.update(asideCount=coverage[page]['asideCount'],endAdapter=coverage[page]['endAdapter'],knownSelfLinks=coverage[page].get('knownSelfLinks',[]))
  ledger.append(entry)
 counts=dict(collections.Counter(r['state'] for r in ledger))
-if len(ledger)!=315 or sum(r['article'] for r in ledger)!=292 or sum(counts.values())!=315:raise ValueError('Inventory reconciliation failed')
-(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':315,'articles':292,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
+# Preserve the full historical 315/292 sets and add exactly one Japanese route.
+def check_clamp_addition(paths, old_count, old_hash):
+ if paths.count('articles/clamp-meter.html')!=1 or len(paths)!=len(set(paths)) or len(paths)!=old_count+1 or digest('\n'.join(sorted(p for p in paths if p!='articles/clamp-meter.html')))!=old_hash:
+  raise ValueError('Unexpected scope outside clamp-meter')
+check_clamp_addition([r['path'] for r in ledger],315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c')
+check_clamp_addition(targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97')
+if len(ledger)!=316 or sum(r['article'] for r in ledger)!=293 or sum(counts.values())!=316:raise ValueError('Inventory reconciliation failed')
+(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':316,'articles':293,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
 with (build/'coverage-ledger.csv').open('w',encoding='utf-8-sig',newline='') as f:
  fields=['path','article','state','kind','strategy','productionApplied'];writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');writer.writeheader();writer.writerows(ledger)
 print(json.dumps({'preservedArticles':len(rows),'serviceByteIdentical':True,'ledgerCounts':counts},ensure_ascii=False))

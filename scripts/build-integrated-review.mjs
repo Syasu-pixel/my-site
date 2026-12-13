@@ -27,7 +27,9 @@ const approvedB04Feedback=new Set(["en/articles/pilot-lamp-basic.html", "en/arti
 const approvedB03Feedback=new Set(["en/articles/electromagnetic-contactor-vs-switch.html","en/articles/relay-basic.html","en/articles/relay-socket-basic.html","en/articles/thermal-relay-basic.html","en/articles/timer-relay-basic.html"]);
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 if(englishFeedback.size!==config.englishFeedbackRoutes.length||[...englishFeedback].some(p=>!targets.includes(p)||!/^en\/articles\/[a-z0-9-]+\.html$/.test(p)))throw Error('Invalid approved English feedback scope');
-if(historicalEnglishRefresh.size!==85||[...historicalEnglishRefresh].some(p=>!englishFeedback.has(p)))throw Error('Historical English refresh scope changed');
+const approvedB18Layout=new Set(["en/articles/dc-motor-control-basic.html", "en/articles/iai-robocylinder-basic.html", "en/articles/inverter-basic.html", "en/articles/magnetic-switch-basic.html", "en/articles/servo-motor-basic.html"]);
+if(approvedB18Layout.size!==5||[...approvedB18Layout].some(p=>!historicalEnglishRefresh.has(p)))throw Error("Invalid approved B18 layout routes");
+if(historicalEnglishRefresh.size!==90||[...historicalEnglishRefresh].some(p=>!englishFeedback.has(p)))throw Error('Historical English refresh scope changed');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});

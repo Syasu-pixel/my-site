@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>DC Motor Control Basics: ON/OFF, Forward/Reverse, and Speed Control | Denki Control Lab</title>
-  <meta name="description" content="Learn the basics of DC motor control, including ON/OFF control, forward/reverse rotation, speed control, motor drivers, PLC outputs, and field checks.">
+  <title>Brushed DC Motor Control: PWM Speed and Reversing | Denki Control Lab</title>
+  <meta name="description" content="See how an H-bridge reverses a brushed DC motor, how PWM affects speed, and why braking or regeneration changes what the drive and power supply must handle.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/dc-motor-control-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/dc-motor-control-basic.html">
@@ -13,17 +13,21 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/dc-motor-control-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="DC Motor Control Basics: ON/OFF, Forward/Reverse, and Speed Control">
-  <meta property="og:description" content="Understand how DC motors are turned on and off, reversed, and speed-controlled through a motor driver and control signals.">
+  <meta property="og:title" content="Brushed DC Motor Control: PWM Speed and Reversing">
+  <meta property="og:description" content="See how an H-bridge reverses a brushed DC motor, how PWM affects speed, and why braking or regeneration changes what the drive and power supply must handle.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/dc-motor-control-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/dc-motor-control-basic-en/dc-motor-control-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b18/dc-motor-control-basic-og-v4.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DC Motor Control Basics: ON/OFF, Forward/Reverse, and Speed Control">
-  <meta name="twitter:description" content="A practical beginner guide to DC motor control, motor drivers, ON/OFF control, forward/reverse rotation, speed control, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/dc-motor-control-basic-en/dc-motor-control-basic-ogp-en.png">
+  <meta name="twitter:title" content="Brushed DC Motor Control: PWM Speed and Reversing">
+  <meta name="twitter:description" content="See how an H-bridge reverses a brushed DC motor, how PWM affects speed, and why braking or regeneration changes what the drive and power supply must handle.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b18/dc-motor-control-basic-og-v4.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta content="Brushed DC motors — The driver switches motor power. A PLC run command does not supply motor current." property="og:image:alt">
+  <meta content="Brushed DC motors — The driver switches motor power. A PLC run command does not supply motor current." name="twitter:image:alt">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -127,7 +131,7 @@
     .breadcrumb a{color:#1d4ed8;}
 
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate;}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-hero-en.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0;}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("/assets/images/en-b18/dc-motor-control-basic-desktop-v4.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0;}
     .article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.20) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1;}
     .article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2;}
     .hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px;}
@@ -284,7 +288,7 @@
       .header-search{flex:1 1 auto;min-height:40px;}
       .container{width:min(100%,calc(100% - 20px));}
       .article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
+      .article-hero::before{background:url("/assets/images/en-b18/dc-motor-control-basic-desktop-v4.webp") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
       .article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start;}
       h1{font-size:30px;}
       .hero-lead{font-size:14px;max-width:34ch;}
@@ -294,7 +298,7 @@
 
     @media (min-width:744px) and (max-width:1100px){
       .article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.24;}
+      .article-hero::before{background:url("/assets/images/en-b18/dc-motor-control-basic-desktop-v4.webp") right center / auto 92% no-repeat;opacity:.24;}
       .article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center;}
       h1{font-size:34px;}
       .hero-lead{max-width:38ch;font-size:14px;}
@@ -302,7 +306,7 @@
     }
 
     @media (max-width:640px){
-      .article-hero::before{background:url("../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
+      .article-hero::before{background:url("/assets/images/en-b18/dc-motor-control-basic-desktop-v4.webp") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
       h1{font-size:28px;}
       .hero-actions,.btn{width:100%;}
       .section-card h2{font-size:20px;}
@@ -314,6 +318,7 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<link rel="stylesheet" href="/assets/css/en-b18-article.css">
 </head>
 <body>
   <header class="site-header">
@@ -364,296 +369,67 @@
         <span aria-hidden="true">/</span>
         <a href="../categories/control-basics.html">Control Basics</a>
         <span aria-hidden="true">/</span>
-        <span>DC Motor Control Basics</span>
+        <span>Brushed DC Motor Control: PWM Speed and Reversing</span>
       </nav>
 
-      <section class="article-hero" id="top">
-        <div class="article-hero-copy">
-          <span class="hero-label">Control Basics</span>
-          <h1>DC Motor Control Basics: ON/OFF, Forward/Reverse, and Speed Control</h1>
-          <p class="hero-lead">A DC motor turns when DC power is applied, but real equipment usually needs a motor driver, control signals, wiring protection, and feedback. This guide explains the basic control patterns before you design or troubleshoot a circuit.</p>
-          <ul class="hero-points">
-            <li>Understand the basic parts of a DC motor control system</li>
-            <li>Compare ON/OFF, forward/reverse, and speed control</li>
-            <li>Trace PLC or switch signals through a motor driver to the motor</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#what-is-dc-motor-control">Start with the basics</a>
-            <a class="btn btn-secondary" href="#field-checks">Field checkpoints</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="top-summary" aria-label="Article summary">
-        <article class="summary-card summary-card--fit">
-          <h2>Good fit for</h2>
-          <ul>
-            <li>Beginners who see DC motors, drivers, or small actuators in equipment</li>
-            <li>Electricians learning how output signals become motor motion</li>
-            <li>People who want to separate ON/OFF, direction, and speed control</li>
-          </ul>
-        </article>
-        <article class="summary-card summary-card--notyet">
-          <h2>Not enough by itself for</h2>
-          <ul>
-            <li>Selecting actual motor capacity, driver rating, fuse size, or cable size</li>
-            <li>Changing a live machine circuit without drawings and manufacturer manuals</li>
-            <li>Replacing safety design, braking design, or risk assessment</li>
-          </ul>
-        </article>
-        <article class="summary-card summary-card--conclusion">
-          <h2>Main point</h2>
-          <ul>
-            <li>The motor receives power, but the driver controls how it is applied.</li>
-            <li>Direction usually depends on polarity or driver direction inputs.</li>
-            <li>Speed control is often handled by the driver, not by the PLC alone.</li>
-          </ul>
-        </article>
-      </section>
-
-      <section class="mini-toc-card" aria-label="Table of contents">
-        <h2>What this guide covers</h2>
-        <div class="mini-toc">
-          <a href="#what-is-dc-motor-control">What it is</a>
-          <a href="#main-parts">Main parts</a>
-          <a href="#control-patterns">Control patterns</a>
-          <a href="#signal-flow">Signal flow</a>
-          <a href="#conversation">Senpai / kouhai</a>
-          <a href="#field-checks">Field checks</a>
-          <a href="#related">Related articles</a>
-        </div>
-      </section>
-
-      <div class="page-layout">
-        <article class="main-column">
-          <section class="section-card" id="what-is-dc-motor-control">
-            <h2>1. What is DC motor control?</h2>
-            <p class="section-intro-line">DC motor control means controlling when the motor runs, which direction it turns, and how fast it rotates.</p>
-            <p>A <span class="marker-blue">DC motor</span> rotates when direct-current power is applied. In simple equipment, it may be switched ON and OFF directly. In practical control systems, however, a <span class="marker-green">motor driver</span> is commonly used between the control signal and the motor.</p>
-            <p>The driver receives commands such as run, stop, direction, or speed reference. It then applies the proper voltage and current to the motor. This separation is important because a PLC output or small switch is usually not meant to drive the motor current directly.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-overview-en.png" alt="Basic overview of DC motor control with power supply, motor driver, control signal, and DC motor">
-              </div>
-              <figcaption>Think of the driver as the power-control part between the signal side and the motor side.</figcaption>
-            </figure>
-
-            <div class="key-highlight">
-              <h3>Beginner-friendly idea</h3>
-              <p>The PLC or switch gives an instruction. The motor driver handles the motor power. The DC motor moves as a result.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="main-parts">
-            <h2>2. Main parts of a DC motor control system</h2>
-            <p class="section-intro-line">A DC motor circuit is easier to read when you separate power, driver, signal, and motor.</p>
-            <p>Many beginner mistakes come from mixing up the signal circuit and the motor power circuit. The command signal may be only a small ON/OFF or analog reference, while the motor side carries the current that actually drives the load.</p>
-
-            <div class="flow-grid" aria-label="Main parts of DC motor control">
-              <div class="flow-card">
-                <h3>DC power supply</h3>
-                <p>Provides the voltage and current used by the motor and driver.</p>
-              </div>
-              <div class="flow-card">
-                <h3>Motor driver</h3>
-                <p>Controls output to the motor based on command signals.</p>
-              </div>
-              <div class="flow-card">
-                <h3>DC motor</h3>
-                <p>Converts electrical power into rotation or mechanical motion.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-main-parts-en.png" alt="Main parts of a DC motor control system including DC power supply, motor driver, PLC output, switch, and motor">
-              </div>
-              <figcaption>Separate the control signal path from the motor power path when reading a drawing.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="control-patterns">
-            <h2>3. ON/OFF, forward/reverse, and speed control</h2>
-            <p class="section-intro-line">The control method changes depending on what the machine needs the motor to do.</p>
-            <p>ON/OFF control is the simplest idea: the motor runs or stops. Forward/reverse control changes the rotation direction. Speed control adjusts how fast the motor rotates, often through a driver setting or speed reference signal.</p>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Control type</th>
-                    <th>What it does</th>
-                    <th>Beginner viewpoint</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">ON/OFF control</td>
-                    <td>Runs or stops the motor</td>
-                    <td>Start with the run signal, driver enable, and power supply</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Forward/reverse control</td>
-                    <td>Changes the motor rotation direction</td>
-                    <td>Check direction input, polarity control, and interlock logic</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Speed control</td>
-                    <td>Adjusts motor speed</td>
-                    <td>Check the driver setting, speed command, and load condition</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-control-patterns-en.png" alt="Comparison of ON/OFF control, forward reverse control, and speed control for a DC motor">
-              </div>
-              <figcaption>The same motor can be controlled in different ways depending on the driver and wiring.</figcaption>
-            </figure>
-
-            <div class="danger-box">
-              <h3>Do not reverse direction carelessly</h3>
-              <p>Forward/reverse control may require stop timing, interlock, braking, or driver-specific conditions. Always check the machine drawing and driver manual.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="signal-flow">
-            <h2>4. Signal flow from PLC or switch to motor motion</h2>
-            <p class="section-intro-line">Troubleshooting becomes easier when you trace the command and power flow separately.</p>
-            <p>A simple control chain may be: PLC output or switch contact → motor driver input → driver output → DC motor rotation. If the system includes speed control, there may also be a speed reference, setting dial, analog input, or communication signal.</p>
-            <p>When the motor does not run, do not check only the motor. Check whether the command reached the driver, whether the driver is ready, whether power is present, and whether the motor or load is mechanically blocked.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-signal-flow-en.png" alt="Signal flow from PLC output or switch through a motor driver to DC motor rotation">
-              </div>
-              <figcaption>Trace control command, driver status, motor output, and mechanical load as one connected chain.</figcaption>
-            </figure>
-
-            <div class="field-highlight">
-              <h3>Field viewpoint</h3>
-              <p>A driver can receive a command but still not rotate the motor if it is disabled, faulted, missing power, overloaded, or blocked by the load.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="conversation">
-            <h2>5. Senpai / kouhai conversation: where should I check first?</h2>
-            <p class="section-intro-line">A short conversation helps separate the signal side from the power side.</p>
-
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
-                  <p>When a DC motor does not run, do not jump straight to replacing the motor. First check whether the driver has power, whether it is ready, and whether the run command is reaching the input.</p>
-                </div>
-              </div>
-
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Kouhai</span>
-                  <p>So even if the PLC output is ON, the motor may not move because the driver or power side has a problem?</p>
-                </div>
-              </div>
-
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senpai</span>
-                  <p>Exactly. Check the command, driver status, motor output, wiring, and mechanical load in order.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="field-checks">
-            <h2>6. Field checkpoints around DC motor control</h2>
-            <p class="section-intro-line">A motor problem can come from the signal side, power side, driver, motor, wiring, or mechanical load.</p>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>1. Is power supplied correctly?</h3>
-                <p>Check DC supply voltage, polarity, fuse, breaker, terminal looseness, and driver power input.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>2. Is the command reaching the driver?</h3>
-                <p>Check PLC output, switch contact, input common, direction input, enable input, and speed reference.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>3. Is the driver ready?</h3>
-                <p>Check alarm, fault, enable state, setting switches, protective functions, and manual reset conditions.</p>
-              </div>
-              <div class="check-item">
-                <h3>4. Can the motor and load move?</h3>
-                <p>Check motor wiring, connector, rotation direction, load jam, gear mechanism, belt, and mechanical resistance.</p>
-              </div>
-            </div>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/dc-motor-control-basic-en/dc-motor-control-basic-field-check-en.png" alt="Field checklist for DC motor control including power supply, command input, driver status, motor wiring, and mechanical load">
-              </div>
-              <figcaption>Check from the command side to the motor side, instead of guessing from the symptom alone.</figcaption>
-            </figure>
-
-            <div class="note-box">
-              <h3>Practical note</h3>
-              <p>For real equipment, always confirm the driver manual. Terminal names, input logic, alarm behavior, braking, and speed reference methods differ by model.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="related">
-            <h2>7. Related articles</h2>
-            <p class="section-intro-line">These articles help connect DC motor control with basic control signals and PLC output logic.</p>
-            <div class="related-grid">
-              <a class="related-card" href="./plc-basic.html">
+      <section class="article-hero" id="top" style="--b18-card-art:url(/assets/images/en-b18/dc-motor-control-basic-narrow-v5.webp)"><div class="article-hero-copy"><span class="hero-label">Motor control</span><h1>Brushed DC Motor Control: PWM Speed and Reversing</h1><p class="hero-lead">See how an H-bridge reverses a brushed DC motor, how PWM affects speed, and why braking or regeneration changes what the drive and power supply must handle.</p><div class="hero-actions"><a class="btn btn-primary" href="#understanding">Read the explanation</a><a class="btn btn-secondary" href="#practical-check">See the practical example</a></div></div><picture class="b18-hero-picture b18-top"><source media="(min-width:1025px) and (hover:hover) and (pointer:fine)" srcset="/assets/images/en-b18/dc-motor-control-basic-desktop-v4.webp" type="image/webp"><img class="b16-hero-art" src="/assets/images/en-b18/dc-motor-control-basic-narrow-v5.webp" width="2172" height="724" alt="A senior and junior examine the straight shaft and housing of a brushed DC motor on a workbench." decoding="async"></picture></section><section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>At 50% duty, is the speed exactly half?</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Conceptual training only, not a site-specific wiring, safety or commissioning procedure.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>The driver switches motor power. A PLC run command does not supply motor current.</li></ul></div></section><section class="mini-toc-card" aria-label="Mini table of contents"><h2>On this page</h2><div class="mini-toc-links mini-toc"><a href="#understanding">How a motor driver controls speed and direction</a><a href="#lesson-1">What changes when the shaft reverses?</a><a href="#structured-diagram">One period at 50% duty</a><a href="#lesson-2">What does 50% duty mean?</a><a href="#lesson-3">How does a duty change show up on the machine?</a><a href="#practical-check">Which observation separates a command fault from a load fault?</a><a href="#questions">Common questions</a><a href="#references">Manufacturer references</a></div></section><div class="page-layout">
+      <article class="main-column"><div role="note" class="b17-state-cards" aria-label="Three ideas to keep separate"><div><strong>Enable</strong><p>Allow drive output</p></div><div><strong>Direction</strong><p>Torque direction</p></div><div><strong>Speed</strong><p>Reference and feedback</p></div></div><section id="understanding" class="section-card b17-editorial-section" data-editorial-role="distinction"><span class="b17-legacy-anchor" id="main-parts" aria-hidden="true"></span><span class="b17-legacy-anchor" id="what-is-dc-motor-control" aria-hidden="true"></span><h2>How a motor driver controls speed and direction</h2><p>A motor turns forward correctly but only crawls in reverse. A direction fault is not the only possibility. Read the <strong class="b17-term">direction request</strong> and the <strong class="b17-term">speed request</strong> separately. A driver can accept the first while limiting the second.</p>
+<p>In this example the PLC sends a low-power command. A separate DC supply delivers motor current through the driver. Starting and stall currents can exceed normal running current, and the winding stores energy. A general PLC output is not a substitute for the rated power stage and its current paths.</p>
+<p>This guide uses a permanent-magnet brushed motor. Its field is fixed, so reversing armature current reverses torque. A series-wound motor is different: reversing the supply reverses both field and armature current, so reversing the supply alone does not reverse the torque. Check the motor type before applying this explanation. <a href="https://www.4qd.co.uk/docs/4qd-series-use-with-series-wound-motors/">4QD: series-wound motor field and armature</a>.</p></section><section id="lesson-1" class="section-card b17-editorial-section" data-editorial-role="example"><span class="b17-legacy-anchor" id="control-patterns" aria-hidden="true"></span><h2>What changes when the shaft reverses?</h2><p>In a permanent-magnet brushed DC motor, the direction of torque follows armature current. Reversing the applied polarity changes the direction of current once the electrical transient has passed. A full bridge can select opposite polarities while the supply polarity stays fixed. Keep the same view of the shaft when comparing directions. If you turn the drawing around, clockwise changes meaning even when nothing electrical has changed.</p>
+<div class="b17-table"><table>
+<thead>
+<tr class="header">
+<th>Request</th>
+<th>Driver function</th>
+<th>What to observe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Start or stop</td>
+<td>Enable the output or select a stop mode</td>
+<td>Coasting and braking need not look alike</td>
+</tr>
+<tr class="even">
+<td>Reverse</td>
+<td>Change the polarity applied to the armature</td>
+<td>The shaft must lose its original speed before it reverses</td>
+</tr>
+<tr class="odd">
+<td>Change speed</td>
+<td>Vary the effective drive applied to the motor</td>
+<td>Speed also depends on load and feedback</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b18/dc-motor-control-basic-example-lossless.webp" aria-label="Enlarge diagram: The same shaft, opposite polarity"><img src="/assets/images/en-b18/dc-motor-control-basic-example-lossless.webp" alt="The same shaft, opposite polarity" loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: The same shaft, opposite polarity">Enlarge diagram</button><figcaption>Viewed from the same shaft end, changing the applied polarity changes the steady direction of rotation for this permanent-magnet brushed motor. The polarity labels are examples, not wiring instructions.</figcaption></figure><p>For a driver with an H-bridge, the bridge reverses the voltage across the two motor leads while the driver supply keeps the same polarity. Never reverse the driver supply to command direction. A drive may require time at zero speed before it accepts reverse. The device manual distinguishes coast, electrical braking and any separate holding function; <strong class="b18-boundary">braking does not prove a stationary load is held.</strong></p></section><section id="structured-diagram" class="section-card b17-editorial-section"><h2>One period at 50% duty</h2><figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b18/dc-motor-control-basic-lossless.webp" aria-label="Enlarge diagram: One period at 50% duty"><img src="/assets/images/en-b18/dc-motor-control-basic-lossless.webp" alt="One period at 50% duty" loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: One period at 50% duty">Enlarge diagram</button><figcaption>The area under the 24 V pulse equals the area under a constant 12 V level over this period. This is a voltage comparison, not a speed curve.</figcaption></figure></section><section id="lesson-2" class="section-card b17-editorial-section" data-editorial-role="distinction"><h2>What does 50% duty mean?</h2><p>In a simplified waveform alternating between 24 V and 0 V for equal times, the average applied voltage is 12 V. That is not a promise of half speed. The winding current does not instantly fall to zero at each off edge. Drive mode, current limiting and mechanical load all affect the result. A different switching pattern, such as alternating positive and negative supply voltages, has a different average.</p>
+<p><a href="https://ww1.microchip.com/downloads/en/appnotes/00905a.pdf#page=4">Microchip AN905: bridge arrangements and PWM, pp. 4–5</a></p>
+<p><strong class="b18-principle">A speed reference is not necessarily the motor PWM.</strong> The reference can be a number from a PLC, an analog voltage, or a pulse input defined by the driver. Inside the driver, the switching bridge applies PWM to the motor. These are different signals: changing the PLC value does not tell you what PWM the driver is actually applying, and duty alone is not a speed measurement. <a href="https://www.ti.com/tool/TIDA-00620">TI: brushed-DC H-bridge speed and direction</a>.</p></section><section id="lesson-3" class="section-card b17-editorial-section" data-editorial-role="example"><span class="b17-legacy-anchor" id="signal-flow" aria-hidden="true"></span><h2>How does a duty change show up on the machine?</h2><p>For the same ideal 24 V to 0 V pulse pattern, changing from 25% to 75% duty changes average voltage from 6 V to 18 V. In a recorded trend the speed may rise more slowly. Rotor inertia resists a sudden change in speed. If current is already limited, the motor cannot supply an arbitrarily large accelerating torque. In a closed speed loop the driver can also change duty on its own to hold the same speed as the load changes.</p>
+<p>Two very different effects can raise measured voltage. A short <strong class="b18-evidence">switching transient</strong> comes from interrupting inductive current. During <strong class="b18-evidence">regeneration</strong>, the moving load drives the motor and energy can return to the DC bus. If the supply cannot absorb that energy, bus voltage can rise and the drive can trip. Check the manufacturer’s supply and regenerative-energy requirements; a suppression part for a fast spike is not a substitute for the designed energy path. <a href="https://support.maxongroup.com/hc/en-us/articles/360006243333-Measures-in-case-of-energy-recovery-and-overvoltage-error-states">maxon: energy recovery and overvoltage</a>.</p></section><section id="practical-check" class="section-card b17-editorial-section" data-editorial-role="distinction"><span class="b17-legacy-anchor" id="field-checks" aria-hidden="true"></span><h2>Which observation separates a command fault from a load fault?</h2><p class="b17-caution">Compare the controller request, the driver's accepted reference, current-limit indication and measured speed over the same interval. If the driver's reference drops only in reverse, investigate the command selection first. If the references match but the drive limits current in one direction, document the load condition before assuming the driver has failed. Use stored diagnostics; never stall or reverse a running machine as a test.</p>
+<p>Compare nameplate voltage and expected start or stall current with continuous and peak current limits and their allowed duration. Check the driver’s fault, current-limit and supply status before treating a motion problem as a controller problem. Watch the same command, reported output and physical feedback in one log; confirm machine isolation before inspecting connections.</p></section><div role="note" class="b17-editorial-pair" aria-label="Field note"><div><img src="/assets/images/en-b17/senior.webp" alt=""><p><strong>Senior</strong> Not necessarily. Look at the load and actual speed.</p></div><div><img src="/assets/images/en-b17/junior.webp" alt=""><p><strong>Junior</strong> At 50% duty, is the speed exactly half?</p></div></div><section id="questions" class="section-card b17-editorial-section"><span class="b17-legacy-anchor" id="conversation" aria-hidden="true"></span><h2>Common questions</h2><h3>Can I swap the wires on a brushless motor in the same way?</h3><p>No. Its electronic commutation and feedback depend on the drive. Use the manufacturer's direction command.  </p><h3>Does OFF mean the shaft is stationary?</h3><p>No. Inertia can keep it turning after the command changes.</p></section><section id="references" class="section-card b17-editorial-section"><h2>Manufacturer references</h2><ul><li><a href="https://ww1.microchip.com/downloads/en/appnotes/00905a.pdf#page=4">Microchip AN905: bridge arrangements and PWM, pp. 4–5</a></li></ul></section>
+<section class="section-card" id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/magnetic-switch-basic.html"><h3>Magnetic contactors</h3><p>A switching command, contact feedback and motor rotation are three different observations.</p></a>
+<a class="related-card" href="/en/articles/inverter-basic.html"><h3>Variable frequency drives</h3><p>Read the accepted speed reference separately from the run command and shaft speed.</p></a>
+<a class="related-card" href="/en/articles/servo-motor-basic.html"><h3>Servo positioning</h3><p>An encoder reports motion where it is mounted, not necessarily at the fixture.</p></a>
+<a class="related-card" href="/en/articles/iai-robocylinder-basic.html"><h3>IAI RoboCylinder</h3><p>Match a new start request with the completed position number, not just a high signal.</p></a>
+<a class="related-card" href="./plc-basic.html">
                 <h3>What Is a PLC?</h3>
                 <p>Review how PLC inputs and outputs control field devices.</p>
               </a>
-              <a class="related-card" href="./input-output-basic.html">
+<a class="related-card" href="./input-output-basic.html">
                 <h3>PLC Input and Output Basics</h3>
                 <p>Understand the difference between input signals and output commands.</p>
               </a>
-              <a class="related-card" href="./relay-basic.html">
+<a class="related-card" href="./relay-basic.html">
                 <h3>Relay Circuit Basics</h3>
                 <p>Learn how contacts and coils are used in basic control circuits.</p>
-              </a>
-            </div>
-            <div class="article-footer-nav">
+              </a></div><div class="article-footer-nav">
               <a class="btn btn-secondary" href="../categories/control-basics.html">Back to Control Basics</a>
               <a class="btn btn-primary" href="./input-output-basic.html">Review input and output basics</a>
-            </div>
-          </section>
-        </article>
-
-        <aside class="side-rail" aria-label="Sidebar">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ol>
-              <li><a href="#what-is-dc-motor-control">What it is</a></li>
-              <li><a href="#main-parts">Main parts</a></li>
-              <li><a href="#control-patterns">Control patterns</a></li>
-              <li><a href="#signal-flow">Signal flow</a></li>
-              <li><a href="#field-checks">Field checks</a></li>
-            </ol>
-          </section>
-
-          <section class="side-card">
-            <h3>Quick reminder</h3>
-            <p class="side-note">A control signal tells the driver what to do. The motor driver handles the motor power and makes the DC motor run, reverse, or change speed.</p>
-          </section>
-
-          <section class="side-card support-card">
+            </div></section>
+</article>
+<aside class="side-rail" aria-label="Side navigation">
+<section class="side-card"><h3>Key idea</h3><p>The driver switches motor power. A PLC run command does not supply motor current.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/magnetic-switch-basic.html">Magnetic contactors</a></li><li><a href="/en/articles/inverter-basic.html">Variable frequency drives</a></li><li><a href="/en/articles/servo-motor-basic.html">Servo positioning</a></li><li><a href="/en/articles/iai-robocylinder-basic.html">IAI RoboCylinder</a></li></ul></section>
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.</p>
             <div class="support-card-actions">
@@ -661,16 +437,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-
-          <section class="side-card">
-            <h3>Category links</h3>
-            <ul class="side-link-list">
-              <li><a href="../categories/control-basics.html">Control Basics</a></li>
-              <li><a href="../categories/circuit-basics.html">Circuit Basics</a></li>
-              <li><a href="../index.html#category">All English categories</a></li>
-            </ul>
-          </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>
@@ -710,5 +477,7 @@
     })();
   </script>
   <script src="../../assets/js/site-search.js" defer></script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

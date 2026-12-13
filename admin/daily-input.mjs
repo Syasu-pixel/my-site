@@ -1,3 +1,4 @@
+export const inputRevision='fees26b-scope-20261213';
 import {normalize} from './normalized-import.mjs';
 const labels={amazon:'Amazon',rakuten:'楽天',yahoo:'Yahoo!ショッピング'};
 const stageNames={estimated:'速報',finalized:'確定',payout:'入金'};
@@ -9,7 +10,7 @@ function observed(s){
  return new Date(ms).toISOString().replace('.000Z','Z');
 }
 export function parseRows({provider,grain,stage,when,lines}, now){
- if(provider==='yahoo'||stage!=='estimated'||grain!=='day')throw Error('daily-estimates-only');
+ if(stage!=='estimated'||grain!=='day')throw Error('daily-estimates-only');
  if(!Object.hasOwn(labels,provider)||!Object.hasOwn(stageNames,stage)||!['day','month','period'].includes(grain))throw Error('source');
  if(typeof lines!=='string'||lines.length>1200)throw Error('format');
  const observedAt=observed(when),entries=lines.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');

@@ -1,12 +1,16 @@
-import {bindDaily} from './daily.mjs';
-import {parseRows} from './daily-input.mjs';
-import {mountAffiliateHistory} from './import-history.mjs';
+import * as adapter from './daily.mjs?rev=fees26b-scope-20261213';
+import * as input from './daily-input.mjs?rev=fees26b-scope-20261213';
+import * as historyUI from './import-history.mjs?rev=fees26b-scope-20261213';
+const release=Object.freeze({ui:'fees26b-scope-20261213',adapter:adapter.adapterRevision,
+ input:input.inputRevision,history:historyUI.historyRevision});
+const complete=Object.values(release).every(x=>x===release.ui);
+const compatible=p=>p==='rakuten'||complete;
 const names={amazon:'Amazon',rakuten:'楽天',yahoo:'Yahoo!ショッピング'};
-const metrics={amazon:'紹介料レポートの全トラッキングID、日付と紹介料合計（日本時間）。オンサイトとの関係は未確認です。別レポートは合算しません。売上・ボーナス・非表示の金額は対象外です。',rakuten:'楽天市場のみ。期間別成果レポートの日別「成果報酬」。「楽天市場」／「全て」で再表示し、選択を確認後に、発生日をそのまま使います。日付の時間帯は未確認です。最大12時間の反映遅れがあります。',yahoo:'成果分析の日別の成果報酬。売上ではありません。'};
+const metrics={amazon:'Amazon.co.jp 選択中のストア／全トラッキングID。初回と同じストアの日付別「紹介料合計」のみ。別のオンサイト用ストア・売上・イベント・ボーナス・非表示の金額は含めません。更新時刻は日本時間ですが、日付の区切りは未確認です。',rakuten:'楽天市場のみ。期間別成果レポートの日別「成果報酬」。「楽天市場」／「全て」で再表示し、選択を確認後に、発生日をそのまま使います。日付の時間帯は未確認です。最大12時間の反映遅れがあります。',yahoo:'Yahoo!ショッピング 分析・日別（サイト絞り込み表示なし）。分析→詳細「日付」「成果報酬」のみ。全サイトの合計かは未確認です。日付の区切りは未確認です。'};
 const jp=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',minimumFractionDigits:0,maximumFractionDigits:2});
 const jst=()=>new Date(Date.now()+32400000).toISOString().slice(0,16);
 export function mountDaily(root,client,active,revalidate){
- const api=bindDaily(client,active,revalidate);
+ const api=adapter.bindDaily(client,active,revalidate,Date.now,release);
  root.className='aff-history aff-import';root.hidden=false;
  const add=(parent,name,s='',attrs={})=>{
   const el=document.createElement(name);el.textContent=s;parent.append(el);
@@ -15,14 +19,14 @@ export function mountDaily(root,client,active,revalidate){
  };
  const status=add(root,'p','本人限定の保存先を確認しています…',{role:'status',id:'state'});
  const graph=add(root,'div','',{id:'daily-chart'});
- const chart=mountAffiliateHistory(graph,true);
+ const chart=historyUI.mountAffiliateHistory(graph,true);
  const reload=add(root,'button','更新（保存済みの集計を再読込）',{type:'button',id:'reload'});
  const form=add(root,'section','',{hidden:'',class:'aff-import'});
  add(form,'h3','公式レポートから日別の速報を記録');
  add(form,'p','注文番号や個人情報は入力しないでください。報酬額だけを転記します。日本時間の昨日まで30日間、1社ずつ。未取得の日は行ごと省略します。');
  const grid=add(form,'div','',{class:'imp-fields'});
  const provider=add(add(grid,'label','公式レポート'),'select','',{id:'source'});
- for(const [key,name] of Object.entries(names))if(key!=='yahoo')add(provider,'option',name,{value:key});
+ for(const [key,name] of Object.entries(names))add(provider,'option',name,{value:key});
  const when=add(add(grid,'label','確認日時（日本時間）'),'input','',{type:'datetime-local',autocomplete:'off',id:'checked'});
  const hint=add(form,'p','',{id:'metric'});
  const rows=add(add(form,'label','対象日と報酬額（円）を1行ずつ記入'),'textarea','',{id:'entries',rows:3,placeholder:'YYYY-MM-DD 金額',autocomplete:'off',spellcheck:'false',maxlength:1200});
@@ -59,19 +63,22 @@ export function mountDaily(root,client,active,revalidate){
   for(const e of [reload,review,commit,provider,when,rows,confirm,pick,voidReview,checkedVoid,voidSave])e.disabled=b;
  }
  function show(result){
+  if(!complete&&result.records.some(x=>x.item.provider!=='rakuten'))throw Error();
   current=result;chart.view(result.graph);
-  const amazon=provider.querySelector('option[value="amazon"]');
-  amazon.disabled=!result.amazonEnabled;
-  amazon.textContent=result.amazonEnabled?'Amazon':'Amazon（登録保留）';
-  if(!result.amazonEnabled&&provider.value==='amazon')provider.value='rakuten';
+  for(const key of ['amazon','yahoo']){
+   const opt=provider.querySelector('option[value="'+key+'"]');
+   opt.disabled=!complete||result[key+'Enabled']!==true;
+   opt.textContent=names[key]+(opt.disabled?'（登録保留）':'');
+   if(opt.disabled&&provider.value===key)provider.value='rakuten';
+  }
   hint.textContent=metrics[provider.value];
   if(graph.hidden)throw Error();
   add(pick,'option','取り消す記録を選択',{value:''});
   result.records.forEach(({item,revision},i)=>{
-   if(item.amountJpy!==null)add(pick,'option',names[item.provider]+' '+item.from+' 第'+revision+'版',{value:String(i)});
+   if(compatible(item.provider)&&item.amountJpy!==null&&(item.provider==='rakuten'||result[item.provider+'Enabled']===true))add(pick,'option',names[item.provider]+' '+item.from+' 第'+revision+'版',{value:String(i)});
   });
   correct.hidden=pick.options.length===1;
-  form.hidden=false;root.hidden=false;status.textContent='本人専用の記録です。公式レポートからの自動取得は行いません。';
+  form.hidden=false;root.hidden=false;status.textContent=!complete?'更新前の部品が残っています。楽天市場以外を使う前にページを再読み込みしてください。':'本人専用の記録です。公式レポートからの自動取得は行いません。';
   clearTimeout(timer);
   const today=jst().slice(0,10);
   timer=setTimeout(()=>{if(live()){blank();status.textContent='日付が変わりました。再読込してください。'}},Math.max(1,Date.parse(today+'T00:00:00+09:00')+86400000-Date.now()));
@@ -79,7 +86,7 @@ export function mountDaily(root,client,active,revalidate){
  async function run(write){
   if(!live()||busy)return;
   const request=draft;
-  if(write&&(!request||!(request.batch.voidReason?checkedVoid.checked:confirm.checked)))return;
+  if(write&&(!request||!compatible(request.batch.provider)||!(request.batch.voidReason?checkedVoid.checked:confirm.checked)))return;
   lock(true);
   if(!write)blank();
   try{
@@ -104,6 +111,7 @@ export function mountDaily(root,client,active,revalidate){
   if(pick.value==='')return;
   try{
    const entry=current.records[Number(pick.value)],r=entry.item;
+   if(!compatible(r.provider))throw Error();
    draft=api.reviewVoid(entry);
    detail.textContent=names[r.provider]+' '+r.from+' 速報 第'+entry.revision+'版 '+jp.format(Number(r.amountJpy))+' → 未取得';
    voidLabel.hidden=false;
@@ -115,7 +123,8 @@ export function mountDaily(root,client,active,revalidate){
   const ok=confirm.checked;invalidate();
   if(!ok){note.textContent='対象と集計範囲を確認してください。';return}
   try{
-   const raw=parseRows({provider:provider.value,stage:'estimated',grain:'day',when:when.value,lines:rows.value},Date.now());
+   if(!compatible(provider.value)||hint.textContent!==metrics[provider.value])throw Error();
+   const raw=input.parseRows({provider:provider.value,stage:'estimated',grain:'day',when:when.value,lines:rows.value},Date.now());
    draft=api.review(raw);
    for(const {record:r,action} of draft.changes){
     const before=current.records.find(v=>v.key===r.key);

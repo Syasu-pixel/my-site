@@ -1,8 +1,9 @@
+export const historyRevision='fees26b-scope-20261213';
 // Private normalized preview only. Integer plot units = hundredths of JPY.
 const vendors={
- amazon:{name:'Amazon',metric:'紹介料合計（ボーナス除外）',source:'Amazon 紹介料レポート（全ID）',symbol:'■',line:'破線',dash:'9 5',zone:'Asia/Tokyo',note:'日本時間。オンサイトとの関係は未確認です。'},
+ amazon:{name:'Amazon',metric:'紹介料合計（ボーナス除外）',source:'Amazon.co.jp 選択中のストア／全トラッキングID',symbol:'■',line:'破線',dash:'9 5',zone:null,note:'別のオンサイト用ストアは含みません。日本時間は更新時刻の表示です。集計日界は未確認です。'},
  rakuten:{name:'楽天市場',metric:'成果報酬',source:'楽天市場／全て（期間別成果）',symbol:'●',line:'実線',dash:'none',zone:null,note:'発生日の時間帯は未確認です。'},
- yahoo:{name:'Yahoo!',metric:'成果報酬',source:'Yahoo!ショッピング アフィリエイト分析',symbol:'▲',line:'点線',dash:'2 4',zone:null,note:'集計範囲と時間帯が未確認のため登録を停止しています。'}
+ yahoo:{name:'Yahoo!',metric:'成果報酬',source:'Yahoo!ショッピング 分析・日別（サイト絞り込み表示なし）',symbol:'▲',line:'点線',dash:'2 4',zone:null,note:'全サイト合計か、また日付の区切りが何時かは未確認です。'}
 };
 const minor=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',minimumFractionDigits:0,maximumFractionDigits:2});
 const jp={format:v=>minor.format(v/100)};

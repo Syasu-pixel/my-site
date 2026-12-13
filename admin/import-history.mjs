@@ -1,8 +1,8 @@
 // Private normalized preview only. Integer plot units = hundredths of JPY.
 const vendors={
- amazon:{name:'Amazon',metric:'紹介料合計（ボーナス除外）',source:'Amazon 紹介料レポート（全ID）',color:'#c16a00'},
- rakuten:{name:'楽天',metric:'成果報酬',source:'楽天市場／全て（期間別成果）',color:'#c33760'},
- yahoo:{name:'Yahoo!',metric:'成果報酬',source:'Yahoo!ショッピング アフィリエイト分析',color:'#1973ad'}
+ amazon:{name:'Amazon',metric:'紹介料合計（ボーナス除外）',source:'Amazon 紹介料レポート（全ID）',symbol:'■',line:'破線',dash:'9 5',zone:'Asia/Tokyo',note:'日本時間。オンサイトとの関係は未確認です。'},
+ rakuten:{name:'楽天市場',metric:'成果報酬',source:'楽天市場／全て（期間別成果）',symbol:'●',line:'実線',dash:'none',zone:null,note:'発生日の時間帯は未確認です。'},
+ yahoo:{name:'Yahoo!',metric:'成果報酬',source:'Yahoo!ショッピング アフィリエイト分析',symbol:'▲',line:'点線',dash:'2 4',zone:null,note:'集計範囲と時間帯が未確認のため登録を停止しています。'}
 };
 const minor=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',minimumFractionDigits:0,maximumFractionDigits:2});
 const jp={format:v=>minor.format(v/100)};
@@ -30,27 +30,93 @@ function element(doc,parent,name,text,attrs={}){
  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
  parent.append(el);return el;
 }
-function plot(doc,parent,m){
- if(!m.some){element(doc,parent,'p',m.kind==='final'?'日別の確定額は取得していません。':'この区分のデータはまだありません。');return}
+export function summarize(m){
+ const groups=Object.entries(vendors).map(([provider,v])=>{
+  const rows=m.records.filter(r=>r.provider===provider);
+  const known=rows.filter(r=>r.record);
+  return {provider,v,rows,count:known.length,total:known.length?known.reduce((s,x)=>s+x.record.yen,0):null,
+   coverage:known.map(x=>x.day).join(','),zone:v.zone};
+ });
+ const used=groups.filter(g=>g.count);
+ const sameDates=used.every(g=>g.coverage===used[0].coverage);
+ const sameZone=used.every(g=>g.zone&&g.zone===used[0].zone);
+ const combined=used.length===1||(used.length>1&&sameDates&&sameZone);
+ return {groups,count:used.length,total:combined?used.reduce((s,g)=>s+g.total,0):null,
+  days:combined?used[0].count:0,sameDates,sameZone};
+}
+function plot(doc,parent,m,summary){
+ const stage=m.kind==='estimate'?'速報':'日別確定';
+ const tile=element(doc,parent,'div',null,{class:'fee-total'});
+ const title=summary.count===0?'3社の合計':summary.total===null?'会社別の小計（合算保留）':
+  (summary.count===3?'3社の合計':'取得済み'+summary.count+'社の合計');
+ element(doc,tile,'div',stage+' ｜ '+title,{class:'fee-title'});
+ if(summary.total!==null){
+  element(doc,tile,'div',jp.format(summary.total),{class:'fee-sum'});
+  element(doc,tile,'div',summary.days+' / '+m.n+'日分'+(summary.days<m.n?' ・ 未取得の日は除外':'')+(summary.count<3?' ・ 未取得の会社は除外':''));
+ }else if(!summary.count){
+  element(doc,tile,'div','未取得',{class:'fee-sum'});
+  element(doc,tile,'div',m.kind==='final'?'日別の確定額は取得していません。':'この期間の記録はありません。');
+ }else{
+  const why=[!summary.sameDates?'取得した日付に差があります。':'',!summary.sameZone?'各社の集計時間帯が一致するか未確認です。':''];
+  element(doc,tile,'div',why.join('')+'会社間の合計は表示しません。');
+ }
+ const legend=element(doc,parent,'ul',null,{class:'fee-series','aria-label':'会社別の小計・記録日数・凡例'});
+ for(const {provider,v,count,total} of summary.groups){
+  const li=element(doc,legend,'li',null,{'data-vendor':provider});
+  element(doc,li,'div',v.symbol+' '+v.name,{class:'fee-label'});
+  element(doc,li,'div',count?jp.format(total):'未取得',{class:'fee-value'});
+  element(doc,li,'small',count+' / '+m.n+'日 ・ '+v.line);
+ }
+ if(!m.some)return;
+ element(doc,parent,'h3','日別の推移（'+stage+'）');
+ element(doc,parent,'p','公式レポートの表示日で比較します。未取得日は線をつなぎません。同じ日付でも集計時刻が異なることがあります。');
  const range=element(doc,parent,'div',null,{class:'aff-history-axis'});
  element(doc,range,'span','上端 '+jp.format(m.max));element(doc,range,'span','下端 '+jp.format(m.min));
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');parent.append(svg);
- svg.setAttribute('viewBox','0 0 640 172');svg.setAttribute('role','img');
- svg.setAttribute('aria-label','取得済み日だけの3社の日別報酬。数値・取得日は下の詳細表に記載。');
+ svg.setAttribute('viewBox','0 0 640 224');svg.setAttribute('role','img');
+ svg.setAttribute('aria-label',stage+'の日別報酬。'+summary.groups.map(g=>g.v.name+' '+g.count+'日').join('、')+'。数値は下の会社別表に記載。');
  const make=(name,attrs)=>{const e=doc.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
- const x=i=>20+i*600/(m.n-1),y=v=>m.max===m.min?86:12+(m.max-v)*140/(m.max-m.min);
- make('line',{x1:20,x2:620,y1:y(0),y2:y(0),stroke:'currentColor','stroke-opacity':'.35','stroke-dasharray':'5 4'});
- for(const [provider,v] of Object.entries(vendors)){
+ const x=i=>20+i*600/(m.n-1),y=v=>m.max===m.min?112:12+(m.max-v)*200/(m.max-m.min);
+ make('line',{x1:20,x2:620,y1:y(0),y2:y(0),stroke:'currentColor','stroke-opacity':'.45','stroke-dasharray':'5 4'});
+ for(const {provider,v,rows,count} of summary.groups){
+  if(!count)continue;
   let prev=null;
-  for(const [i,r] of m.records.filter(r=>r.provider===provider).entries()){
+  for(const [i,r] of rows.entries()){
    if(!r.record){prev=null;continue}
-   const pt=[x(i),y(r.record.yen)];
-   if(prev)make('line',{x1:prev[0],y1:prev[1],x2:pt[0],y2:pt[1],stroke:v.color,'stroke-width':3});
-   make('circle',{cx:pt[0],cy:pt[1],r:4,fill:v.color});prev=pt;
+   const a=x(i),b=y(r.record.yen);
+   const attrs={'data-vendor':provider,stroke:'currentColor','stroke-width':3,'vector-effect':'non-scaling-stroke'};
+   if(prev)make('line',{...attrs,x1:prev[0],y1:prev[1],x2:a,y2:b,'stroke-dasharray':v.dash});
+   const mark={'data-vendor':provider,fill:'currentColor'};
+   if(provider==='rakuten')make('circle',{...mark,cx:a,cy:b,r:5});
+   else if(provider==='amazon')make('rect',{...mark,x:a-7,y:b-7,width:14,height:14});
+   else make('path',{...mark,d:'M'+a+' '+(b-5)+'l5 10h-10Z'});
+   prev=[a,b];
   }
  }
  const axis=element(doc,parent,'div',null,{class:'aff-history-axis'});
  for(const i of [0,Math.floor(m.n/2),m.n-1])element(doc,axis,'span',m.dates[i].slice(5).replace('-','/'));
+}
+function tables(doc,parent,m,summary){
+ element(doc,parent,'h3','会社別の明細');
+ element(doc,parent,'p','確認日時は日本時間です。未取得と0円は区別しています。');
+ const grid=element(doc,parent,'div',null,{class:'fee-tables'});
+ for(const {provider,v,rows} of summary.groups){
+  const box=element(doc,grid,'div',null,{'data-vendor':provider});
+  element(doc,box,'h4',v.symbol+' '+v.name,{class:'fee-label'});
+  element(doc,box,'p',v.source+' ／ '+v.metric+'。'+v.note);
+  const t=element(doc,box,'table',null,{role:'table'});
+  element(doc,t,'caption',v.name+' ｜ '+(m.kind==='estimate'?'速報':'日別確定')+'（'+m.n+'日）');
+  const h=element(doc,element(doc,t,'thead',null,{role:'rowgroup'}),'tr',null,{role:'row'});
+  const fields=['表示日','報酬','確認日時'];
+  for(const f of fields)element(doc,h,'th',f,{scope:'col',role:'columnheader'});
+  const body=element(doc,t,'tbody',null,{role:'rowgroup'});
+  for(const x of [...rows].reverse()){
+   const r=x.record,tr=element(doc,body,'tr',null,{role:'row'});
+   element(doc,tr,'th',x.day,{scope:'row',role:'rowheader'});
+   const cells=[r?jp.format(r.yen):'未取得',r?time.format(new Date(r.seen)):'—'];
+   cells.forEach((value,i)=>element(doc,tr,'td',value,{role:'cell','data-field':fields[i+1]}));
+  }
+ }
 }
 export function mountAffiliateHistory(root,daily=false){
  const doc=root.ownerDocument;let last=null,n=7,kind='estimate';
@@ -62,7 +128,6 @@ export function mountAffiliateHistory(root,daily=false){
   root.hidden=false;
   element(doc,root,'h2',daily?'日別報酬':'試算 ｜ 日別報酬',{id:'dry-run-title'});
   root.setAttribute('aria-labelledby','dry-run-title');
-  element(doc,root,'p',daily?'日本時間の昨日までの表示日で集計。各社の取得済み分だけを別々に合計します。未取得は0円ではありません。当サイト単独の金額ではありません。Amazonは紹介料レポートの全ID（日本時間、オンサイトの扱いは未確認）。楽天は楽天市場のみです。発生日の表記どおりで時間帯は未確認です。Yahoo!は集計範囲が未確認のため登録を停止しています。':'入力した最新の対象日までの試算です。月次精算・入金額・サイト別の内訳は含みません。未取得は0円ではありません。');
   const controls=element(doc,root,'div',null,{class:'aff-history-options'});
   function buttons(title,options,value,set){
    const group=element(doc,controls,'div',null,{role:'group','aria-label':title});
@@ -75,26 +140,10 @@ export function mountAffiliateHistory(root,daily=false){
   buttons('報酬の区分',[['estimate','速報'],['final','日別確定']],kind,v=>kind=v);
   element(doc,root,'p',m.dates[0]+' ～ '+m.dates.at(-1)+'（レポート表示日）');
   if(kind==='estimate')element(doc,root,'p','速報は後から変わることがあります。');
-  const legend=element(doc,root,'ul',null,{class:'aff-history-legend','aria-label':'凡例と取得件数'});
-  for(const [provider,v] of Object.entries(vendors)){
-   const rows=m.records.filter(x=>x.provider===provider&&x.record);
-   const li=element(doc,legend,'li',v.name+' '+(rows.length?jp.format(rows.reduce((s,x)=>s+x.record.yen,0)):'未取得')+'（'+rows.length+'/'+n+'日）');
-   li.style.setProperty('--series',v.color);
-  }
-  plot(doc,root,m);
-  if(!m.some&&kind==='final')return;
-  const details=element(doc,root,'details',null,{class:'aff-history-detail'});details.open=true;element(doc,details,'summary','対象日別の詳細表');
-  const t=element(doc,details,'table',null,{role:'table'});element(doc,t,'caption','公式レポートの日付別の詳細（確認時刻は日本時間）');
-  const h=element(doc,element(doc,t,'thead',null,{role:'rowgroup'}),'tr',null,{role:'row'});
-  const fields=['対象日・会社','出典・指標','報酬',daily?'対象期間（日別）':'公式レポート期間','確認時刻'];
-  for(const f of fields)element(doc,h,'th',f,{scope:'col',role:'columnheader'});
-  const body=element(doc,t,'tbody',null,{role:'rowgroup'});
-  for(const x of [...m.records].sort((a,b)=>b.day.localeCompare(a.day))){
-   const v=vendors[x.provider],r=x.record,tr=element(doc,body,'tr',null,{role:'row'});
-   element(doc,tr,'th',x.day+' '+v.name,{scope:'row',role:'rowheader','data-field':fields[0]});
-   const cells=[v.source+'／'+v.metric,r?jp.format(r.yen):'未取得',r?r.from+' ～ '+r.to:'—',r?time.format(new Date(r.seen))+(r.rechecked===true?'（再確認）':''):'—'];
-   cells.forEach((value,i)=>element(doc,tr,'td',value,{role:'cell','data-field':fields[i+1]}));
-  }
+  const summary=summarize(m);
+  plot(doc,root,m,summary);
+  element(doc,root,'p','日本時間の昨日までのレポート表示日が対象です。当サイト単独の金額や入金額ではありません。');
+  tables(doc,root,m,summary);
  }
  root.hidden=true;
  return Object.freeze({view(snapshot){last=snapshot;render()},clear(){last=null;n=7;kind='estimate';render()}});

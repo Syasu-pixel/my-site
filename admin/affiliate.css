@@ -32,3 +32,40 @@ button{cursor:pointer}
 .aff-import #period-preview ul{padding:0}
 .aff-import .aff-history-options button{width:auto}
 .aff-import [hidden]{display:none!important}
+
+/* Scope all report styles to the authenticated panel. */
+#daily-chart{padding:0;border:0}
+#daily-chart [data-vendor=amazon]{--mark:#985000}
+#daily-chart [data-vendor=rakuten]{--mark:#b1204b}
+#daily-chart [data-vendor=yahoo]{--mark:#006e9c}
+html[data-dc-theme=dark] #daily-chart [data-vendor=amazon]{--mark:#ffbf65}
+html[data-dc-theme=dark] #daily-chart [data-vendor=rakuten]{--mark:#ff8fa9}
+html[data-dc-theme=dark] #daily-chart [data-vendor=yahoo]{--mark:#70cdfc}
+#daily-chart .fee-label,#daily-chart svg [data-vendor]{color:var(--mark);font-weight:750}
+.fee-total,.fee-series li,.fee-tables>div{padding:clamp(.5rem,1.3vw,.95rem);border:1px solid var(--line);border-radius:12px;min-width:0}
+.fee-total{color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.fee-title,.fee-value{font-size:1.1rem;font-weight:700}
+.fee-sum{font-size:clamp(1.45rem,3.6vw,2rem);font-weight:800}
+.fee-series,.fee-tables{display:grid;gap:.6rem;list-style:none;padding:0;font-variant-numeric:tabular-nums}
+.fee-series{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.fee-series li,.fee-tables>div{border-top:4px solid var(--mark)}
+.fee-series small{color:var(--sub)}
+#daily-chart h3,#daily-chart h4{margin:.9rem 0 .3rem}
+#daily-chart h4{margin-top:0;font-size:1.1rem}
+#daily-chart .fee-tables p{font-size:.86rem}
+#daily-chart .fee-tables th,#daily-chart .fee-tables td{font-size:.86rem;padding:.4rem .2rem}
+#daily-chart .fee-tables tr>:nth-child(2){text-align:right;font-weight:650;padding-right:.5rem}
+#daily-chart .fee-tables tr>:last-child{color:var(--sub);text-align:right}
+#daily-chart .fee-tables table{width:100%;table-layout:fixed;display:table}
+#daily-chart .fee-tables :is(th,td){display:table-cell}
+#daily-chart .fee-tables td::before{content:none}
+#daily-chart .fee-tables thead{display:table-header-group;position:static;clip-path:none;height:auto;width:auto}
+#daily-chart .fee-tables tbody{display:table-row-group}
+#daily-chart .fee-tables tbody tr{display:table-row;border:0;border-bottom:1px solid var(--line)}
+#daily-chart .fee-tables thead th:nth-child(1){width:30%}
+#daily-chart .fee-tables thead th:nth-child(2){width:34%}
+#daily-chart .fee-tables thead th:nth-child(3){width:36%}
+#daily-chart .aff-history-options{margin-block:.5rem}
+#daily-chart .aff-history-options button[aria-pressed=true]{background:var(--accent);color:var(--card)}
+@media(min-width:1460px){.reports:has(#daily-chart){max-width:88rem}.fee-tables{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:445px){.fee-series li{display:flex;gap:.25rem .6rem;justify-content:space-between;flex-wrap:wrap;align-items:center}.fee-series small{width:100%}}

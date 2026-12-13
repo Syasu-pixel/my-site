@@ -29,6 +29,8 @@ export const B05_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/bicycle-dynamo-li
 export const B05_COLUMN_COMMENT_RELEASE="c57f80befa377d815c4975fc2a5198e899f8b75c913a8c73eddac85e47a0c25f";
 export const B06_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/why-digital-kitchen-scale-knows-weight.html","/columns/why-electric-toothbrush-bristles-move.html","/columns/why-hair-dryer-makes-warm-air.html","/columns/why-motion-sensor-light-turns-on.html","/columns/why-wifi-weakens-through-walls.html"]);
 export const B06_COLUMN_COMMENT_RELEASE="bc1c7d007a9e696881f1714cee4c89a6842ff98e55b0db223fd4e0015ca5ec29";
+export const B07_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/how-heat-pumps-warm-a-room-in-winter.html","/columns/how-radio-clocks-set-the-time.html","/columns/why-a-fan-swings-side-to-side.html","/columns/why-noise-cancelling-headphones-get-quiet.html","/columns/why-phone-screens-miss-gloved-fingers.html"]);
+export const B07_COLUMN_COMMENT_RELEASE="a980fc000c59e67c76d84935faaf109ce5a7045b029a2e674ac91a11d2d0fc8b";
 export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B02_COLUMN_COMMENT_PATHS,release:B02_COLUMN_COMMENT_RELEASE}),
@@ -36,7 +38,8 @@ export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:B04_COLUMN_COMMENT_PATHS,release:B04_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B05_COLUMN_COMMENT_PATHS,release:B05_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B06_COLUMN_COMMENT_PATHS,release:B06_COLUMN_COMMENT_RELEASE}),
+ Object.freeze({paths:B07_COLUMN_COMMENT_PATHS,release:B07_COLUMN_COMMENT_RELEASE}),
 ]);
-export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS]);
+export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS,...B07_COLUMN_COMMENT_PATHS]);
 export const isColumnCommentPath=path=>ALL_COLUMN_COMMENT_PATHS.includes(path);
 export const isColumnCommentRelease=(path,release)=>columnCommentReleaseGroups.some(group=>group.release===release&&group.paths.includes(path));

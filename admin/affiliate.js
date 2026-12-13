@@ -4,8 +4,49 @@
   const shell=document.getElementById('commentShell');
   const status=document.getElementById('commentLoginCheck');
   let generation=0, expiry, owner, closed=false, away=false;
+  let historyUI, pendingHistory;
+  const connection=document.getElementById('affiliate-connection');
+  const chart=document.getElementById('affiliate-history');
+  async function displayHistory(id,current){
+    const request=new AbortController();
+    pendingHistory=request;
+    const active=()=>valid(id)&&!request.signal.aborted;
+    try{
+      const [{mountAffiliateHistory},{readHistory}]=await Promise.all([
+        import('./affiliate-history.mjs'),import('./affiliate-source.mjs')
+      ]);
+      if(!active())return;
+      historyUI??=mountAffiliateHistory(chart);
+      const report=await readHistory({signal:request.signal});
+      if(!active())return;
+      if(report===null){
+        connection.textContent='収益データは未接続です。金額は各社の公式レポートで確認できます。';
+        return;
+      }
+      const check=await client.auth.getSession();
+      if(!active())return;
+      const next=check.data?.session;
+      if(check.error||next?.user?.id!==owner||next.user.is_anonymous!==false||
+         next.access_token!==current.access_token||!(next.expires_at*1000>Date.now()))return unavailable();
+      if(report?.scope!=='account'||report.timezone!=='Asia/Tokyo'||report.currency!=='JPY')throw Error();
+      historyUI.view({to:report.to,days:report.days});
+      if(chart.hidden)throw Error();
+      connection.hidden=true;
+    }catch{
+      if(active()){
+        historyUI?.clear();
+        connection.textContent='収益データを確認できません。各社の公式レポートをご確認ください。';
+      }
+    }finally{
+      if(pendingHistory===request)pendingHistory=undefined;
+    }
+  }
   function conceal(message='管理者権限を確認しています…'){
     ++generation;
+    pendingHistory?.abort();
+    historyUI?.clear();
+    connection.hidden=false;
+    connection.textContent='収益データの接続状況を確認しています。';
     clearTimeout(expiry);
     shell.hidden=true;
     status.hidden=false;
@@ -54,6 +95,7 @@
       expiry=setTimeout(recheck,Math.min(ttl,2147483647));
       status.hidden=true;
       shell.hidden=false;
+      void displayHistory(id,current);
     }catch{if(valid(id))unavailable();}
   }
   // Defer Supabase calls until its auth-event lock has been released.

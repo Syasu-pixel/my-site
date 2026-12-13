@@ -78,6 +78,42 @@
       if(pendingSmoke===req)pendingSmoke=undefined;
     }
   }
+  // One explicit owner action, isolated trial only. The server enforces the trial window.
+  let attemptedDaily=false;
+  function offerDaily(id,current){
+    const active=()=>valid(id)&&location.origin==='https://denkicontrol.com'&&
+      location.hash==='#rakuten-check'&&current.expires_at*1000>Date.now();
+    if(!active()||attemptedDaily)return;
+    trial.hidden=false;
+    trial.textContent='楽天の日別速報を想定した合成テストです。実際の報酬は取得しません。';
+    smoke.hidden=false;
+    smoke.onclick=async()=>{
+      if(!active()||attemptedDaily||pendingSmoke)return;
+      attemptedDaily=true;
+      smoke.hidden=true;
+      smoke.onclick=null;
+      const req=new AbortController();
+      pendingSmoke=req;
+      const sameSession=async()=>{
+        const latest=await client.auth.getSession();
+        const s=latest.data?.session;
+        return active()&&!req.signal.aborted&&!latest.error&&s?.user?.id===owner&&
+          s.user.is_anonymous===false&&s.access_token===current.access_token&&s.expires_at*1000>Date.now();
+      };
+      trial.textContent='一時記録の照合中です。';
+      try{
+        if(!await sameSession()||!active()){if(active())unavailable();return}
+        const {data,error}=await client.rpc('dc_rkt_probe_once').abortSignal(req.signal);
+        if(!await sameSession()||!active()){if(active())unavailable();return}
+        if(error||data!==true)throw Error();
+        trial.textContent='合成値の記録・読み取り・訂正・重複防止・取り消しを確認しました。実額は未接続です。';
+      }catch{
+        if(active())trial.textContent='テスト結果を確認できません。再実行せず、検証状態を確認してください。';
+      }finally{
+        if(pendingSmoke===req)pendingSmoke=undefined;
+      }
+    };
+  }
   let pendingTrial;
   async function verifyTrial(id,current){
     if(location.origin!=='https://denkicontrol.com'||location.hash!=='#connection-test')return;
@@ -170,6 +206,7 @@
       status.hidden=true;
       shell.hidden=false;
       void displayHistory(id,current);
+      offerDaily(id,current);
       void verifyTrial(id,current);
     }catch{if(valid(id))unavailable();}
   }

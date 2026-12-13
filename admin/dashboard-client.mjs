@@ -40,7 +40,9 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null,o
   const matching=rows.filter(r=>!q||[titleFor(r.path),r.path,r.nickname,r.body].some(s=>s.normalize('NFKC').toLocaleLowerCase('ja').includes(q)));
   for(const row of matching){
    const card=el('article');card.className='comment-card';
-   const article=el('h4'), link=el('a',titleFor(row.path));link.href=row.path;article.append(link);card.append(article,el('small',row.path.startsWith('/en/articles/')?'英語記事':'日本語記事'));
+   const article=el('h4'), link=el('a',titleFor(row.path));link.href=row.path;article.append(link);
+   const head=el('div'),subject=el('div');head.className='comment-row-head';subject.className='comment-row-subject';
+   card.append(head);head.append(subject);subject.append(article,el('small',row.path.startsWith('/en/articles/')?'英語記事':'日本語記事'));
    const info=el('p');info.className='comment-meta';
    const badge=el('span',row.state==='pending'?'承認待ち':'公開中');badge.className='comment-badge';info.append(badge,el('span',row.nickname),el('span',row.isReply?'返信':'コメント'));
    if(row.editedByOperator)info.append(el('span','運営が編集'));
@@ -65,7 +67,28 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null,o
     else group.append(approve);
     group.append(reviewButton('見送る','この版を見送りします。記事には表示されません。',()=>op('decline',{rev:row.rev})));
    }
-   if(row.state==='published')group.append(reviewButton('非表示にする','この投稿を記事から非表示にします。親コメントの場合、返信も表示されなくなります。',()=>op('hide')));
+   if(row.state===state&&(state==='pending'||state==='published')){
+    const remove=button('削除（非表示）',()=>{
+     if(opened||busy||!valid)return;
+     const panel=el('div');panel.className='comment-confirm';panel.setAttribute('role','group');panel.setAttribute('aria-label','削除の確認');
+     const cancel=button('キャンセル',()=>closePanel(panel,remove));
+     const confirm=button('削除（非表示）を確定',()=>{
+      if(opened===panel&&panel.isConnected&&!busy&&valid)void op('hide');
+     });
+     confirm.className='comment-remove';
+     const kind=row.isReply?'返信':'コメント';
+     const effect=row.isReply?'':'親コメントを非表示にすると、公開中の返信も記事から見えなくなります。';
+     panel.append(el('strong','この'+kind+'を削除（非表示）しますか？'),
+      el('p','この投稿の公開版と承認待ちの版があれば、どちらも記事と管理一覧から外れます。'+effect),
+      el('p','記録は残ります。この画面では元に戻せません。'),cancel,confirm);
+     panel.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!busy&&opened===panel){event.preventDefault();cancel.click();}
+     });
+     openPanel(card,panel,cancel);
+    });
+    remove.className='comment-remove';
+    head.append(remove);
+   }
    const edit=button('編集する',()=>{
     if(opened)return;
     const form=el('form');form.className='comment-edit';
@@ -106,10 +129,11 @@ export function mountDashboard({root,client,doc=document,articleTitle=()=>null,o
   if(busy||!valid)return;busy=true;controls(true);const stamp=generation;
   try{
    if(action){
-    await client.apply(action);
+    const result=await client.apply(action);
+    if(action.action==='hide'&&result?.ok!==true)throw new Error('処理結果を確認できません。一覧を更新してください。');
     if(stamp!==generation)return;
     onMutation();
-    const labels={approve:'承認しました。',decline:'見送りました。',hide:'非表示にしました。',edit:'修正版を承認待ちに保存しました。'};
+    const labels={approve:'承認しました。',decline:'見送りました。',hide:'削除（非表示）しました。記録は残っています。',edit:'修正版を承認待ちに保存しました。'};
     try{await reload(labels[action.action],stamp);}
     catch(e){if(stamp===generation){onListError(e);status.textContent=labels[action.action]+' 一覧を更新できません。';}}
    }else await reload(undefined,stamp,append);

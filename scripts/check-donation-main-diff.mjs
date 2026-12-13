@@ -606,6 +606,26 @@ for(const path of headPaths){
       assert.equal(sha256(await readFile(resolve(headRoot,asset))),digest,'Category artwork or scoped CSS differs: '+asset);
     }
     // Main-vs-PR checks above already enforce untouched common shell and donation visibility.
+  }else if(beforeSource!==afterSource&&['categories/tools-guide.html','categories/comparison-guide.html'].includes(path)){
+    const clampTransitions={
+    "categories/tools-guide.html": [
+        "c39acc9e99174d1fa2354cd2ff010c63e5cfe1ae38a6de57d0032506fbb959ab",
+        "51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337"
+    ],
+    "categories/comparison-guide.html": [
+        "c8332bc91192979a145ecd200134e423d8ce17fec318f66de6e2d85bf5af36c5",
+        "979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f"
+    ]
+};
+    assert.deepEqual([sha256(beforeSource),sha256(afterSource)],clampTransitions[path],'Non-reviewed category change');
+    const matches=navigation.changes.filter(x=>x.path===path&&x.beforeSourceSha256===sha256(beforeSource)&&x.afterSourceSha256===sha256(afterSource));
+    assert.equal(matches.length,1,'Expected a single exact category navigation contract');
+    const c=matches[0];
+    for(const [from,to] of [[beforeSource,afterSource],[before,after]]){
+      assert.equal(from.split(c.before).length,2,'Category anchor not unique');
+      assert.equal(from.replace(c.before,c.after),to,'Non-navigation bytes changed');
+    }
+    navigationChanges++;
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
   }else if(beforeSource!==afterSource&&path===policyPath){

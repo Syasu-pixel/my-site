@@ -268,8 +268,48 @@
       errorBanner.classList.add('show');
     }
 
+    const reportLinks=document.getElementById('reportLinks');
+    let reportGeneration=0,reportExpiry,reportOwner=null,reportClosed=false,reportAway=false;
+    function concealReports(){
+      ++reportGeneration;
+      clearTimeout(reportExpiry);
+      reportLinks.hidden=true;
+      reportLinks.open=false;
+    }
+    function closeReports(){reportClosed=true;concealReports();}
+    document.getElementById('logoutButton').addEventListener('click',closeReports,true);
+    window.addEventListener('pagehide',()=>{reportAway=true;concealReports();});
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted){
+        reportAway=false;
+        concealReports();
+        if(!reportClosed)void loadDashboard();
+      }
+    });
+    sb.auth.onAuthStateChange((event,session)=>{
+      if(event==='SIGNED_OUT'||(reportOwner&&session?.user?.id!==reportOwner))closeReports();
+      else if(event!=='INITIAL_SESSION'&&event!=='SIGNED_IN')concealReports();
+    });
+
+    async function revealReports(generation,session){
+      if(reportClosed||reportAway||generation!==reportGeneration)return;
+      try{
+        const verified=await sb.auth.getUser();
+        const latest=await sb.auth.getSession();
+        const now=latest.data?.session;
+        const ttl=now?.expires_at*1000-Date.now();
+        if(reportClosed||reportAway||generation!==reportGeneration||verified.error||latest.error||
+           !reportOwner||verified.data?.user?.id!==reportOwner||verified.data.user.is_anonymous!==false||
+           now?.user?.id!==reportOwner||now.user.is_anonymous!==false||session.user?.id!==reportOwner||
+           !Number.isFinite(ttl)||ttl<=0)return;
+        reportLinks.hidden=false;
+        reportExpiry=setTimeout(concealReports,Math.min(ttl,2147483647));
+      }catch{if(generation===reportGeneration)concealReports();}
+    }
+
     async function loadDashboard(){
-      document.getElementById("reportLinks").hidden=true;
+      concealReports();
+      const generation=reportGeneration;
       errorBanner.classList.remove('show');
       const {data:sessionData,error:sessionError}=await sb.auth.getSession();
       if(sessionError){
@@ -280,12 +320,14 @@
       }
       const session=sessionData?.session;
       if(!session){location.replace('./login.html');return;}
+      if(generation===reportGeneration&&!reportOwner)reportOwner=session.user?.id;
       document.getElementById('userEmail').textContent=session.user?.email||'管理者';
 
       const {data,error}=await sb.rpc('admin_article_feedback_dashboard');
       if(error){
         console.error('[admin dashboard]',error);
         if(isAuthorizationError(error)){
+          closeReports();
           await sb.auth.signOut();
           location.replace('./login.html?unauthorized=1');
           return;
@@ -296,7 +338,7 @@
       }
 
       render(data||{});
-      document.getElementById("reportLinks").hidden=false;
+      void revealReports(generation,session);
       document.getElementById('loading').classList.add('hidden');
     }
 

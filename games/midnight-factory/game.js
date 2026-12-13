@@ -40,6 +40,7 @@ let started=s.seen.length>0||!!s.started;
 function save(){if(!started)return;try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}}
 function mark(k){if(!s.seen.includes(k))s.seen.push(k);save()}
 const has=k=>s.seen.includes(k);
+const hasFragment=()=>s.stars.length>0;
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2500)}
 setInterval(()=>{if(active&&!document.hidden&&!s.done){s.seconds++;if(s.seconds%5===0)save()}},1000);
 window.addEventListener('pagehide',save);
@@ -147,7 +148,7 @@ function inspect(a,heading,text,after='',i='search'){modal(a,heading,line(text)+
 function help(){
  modal('help','遊び方',
  speech(false,'光る場所をタップして、二人で工場の出口を探しましょう！')+
- '<div class="guide-list">'+[['search','調べる','絵の中の光を選んで調べます。手がかりを手に入れた場所にチェックが付きます。'],['bag','持ち物','手に入れた道具やメモを確認できます。使える場所で道具のボタンが出ます。'],['hint','困ったとき','ヒントは段階式。最後の段階で解き方を確認できます。時間制限はありません。'],['star','寄り道','各部屋に星のかけらがひとつ。全部集めると、最後に特別な思い出が開きます。']].map(([i,t,p])=>`<div>${icon(i)}<p><b>${t}</b>　${p}</p></div>`).join('')+'</div>'+
+ '<div class="guide-list">'+[['search','調べる','絵の中の光を選んで調べます。手がかりを手に入れた場所にチェックが付きます。'],['bag','持ち物','手に入れた道具やメモを確認できます。使える場所で道具のボタンが出ます。'],['hint','困ったとき','ヒントは段階式。最後の段階で解き方を確認できます。時間制限はありません。'],['star','寄り道','各部屋に星のかけらが1つずつ。どれか1つを持って脱出すると「朝の記憶」が始まります。']].map(([i,t,p])=>`<div>${icon(i)}<p><b>${t}</b>　${p}</p></div>`).join('')+'</div>'+
  line(canSave?'進み具合はこのブラウザに自動で保存されます。':'このブラウザでは保存を利用できません。ページを閉じると記録が消えます。')+row(primary('close','わかった','check')),'','book')
 }
 function start(){
@@ -193,7 +194,11 @@ function peek(a){
  if(x!==-1){
   const fragments=['「最初の夜勤。窓辺の葉に、夜空を映した露が一粒。」','「一人で上った階段を、今は二人で上っている。」','「あの朝の約束。遅くまで働いた仲間に、いつか満天の星を贈ろう。」'];
   if(s.stars.includes(x))return inspect('memory','星のかけら　'+(x+1),fragments[x],'','star');
-  s.stars.push(x);mark(a);return reward('星のかけら　'+s.stars.length+' / 3','star',fragments[x],'思い出を発見',x===1,line(s.stars.length===3?'三つの星が重なった。脱出したあと、特別な記憶を見られそうだ。':'金色の小さな星だ。ほかの部屋にもあるかもしれない。'))
+  s.stars.push(x);mark(a);
+  const message=s.stars.length===1?'星のかけらを1つ発見！ 脱出後に「朝の記憶」が始まります。':
+   s.stars.length===memories.length?'星のかけらを全部見つけた！ 3つの光が、手のひらで重なった。':
+   'これで、脱出後に「朝の記憶」が始まります。ほかのかけらは集めなくても大丈夫です。';
+  return reward('星のかけら　'+s.stars.length,'star',fragments[x],'思い出を発見',x===1,line(message))
  }
  switch(a){
  case 'letter':mark(a);update();return modal(a,'机の封筒',labNote+doneBtn(),'','mail');
@@ -263,7 +268,7 @@ function submit(){
  }
  if(typed!=='5386'){typed='';slots();return fail('番号が違う。日誌の旅と星の数を照らし合わせよう。')}
  
- return modal('last','朝が来る',speech(false,'扉の向こうが明るくなってきた……。先輩、行きましょう！')+line(s.stars.length<3?'まだ集めていない星のかけらがあります。このままでも脱出できます。':'三つの星のかけらが、手の中でひとつになった。')+row(btn('close','まだ調べる'),primary('finish','扉を開ける','door')),'talk','star')
+ return modal('last','朝が来る',speech(false,'扉の向こうが明るくなってきた……。先輩、行きましょう！')+line(!hasFragment()?'このままでも脱出できます。星のかけらを1つ見つけてから脱出すると「朝の記憶」が始まります。':'星のかけらが光っている。扉を開けると、二人の「朝の記憶」がよみがえる。')+row(btn('close','まだ調べる'),primary('finish','扉を開ける','door')),'talk','star')
 }
 
 // Light tiles use four bits for north, east, south and west.
@@ -341,7 +346,7 @@ function hint(level=0){
 function inventory(){
  const things=[['box','真鍮の鍵','key','locker'],['locker','星の原板','star','insert'],['ring','月の輪','moon','insert']].filter(([k])=>has(k));
  const notes=[['letter','工場長の手紙',labNote],['board','煙突の図面',drawing()],['parcel','夜間便の伝票',ticket],['phone','電話の録音',line(phoneText)],['book','観測日誌',diary],['screen','星座の記録',projection()]].filter(([k])=>has(k));
- modal('items','持ち物とメモ','<h3>道具</h3><div class="things">'+(things.length?things.map(([,n,i,use])=>`<div class="${has(use)?'used':''}">${icon(i)}<strong>${n}</strong><small>${has(use)?'使用済み':'所持中'}</small></div>`).join(''):line('まだ道具はありません。'))+'</div><h3>手がかり</h3>'+(notes.length?notes.map(([,n,c])=>memo(n,c)).join(''):line('調べた手紙や図面が、ここに残ります。'))+'<h3>星のかけら　'+s.stars.length+' / 3</h3>'+line(rooms.map((r,i)=>(s.stars.includes(i)?'★ ':'☆ ')+r).join('　'))+doneBtn(),'','bag')
+ modal('items','持ち物とメモ','<h3>道具</h3><div class="things">'+(things.length?things.map(([,n,i,use])=>`<div class="${has(use)?'used':''}">${icon(i)}<strong>${n}</strong><small>${has(use)?'使用済み':'所持中'}</small></div>`).join(''):line('まだ道具はありません。'))+'</div><h3>手がかり</h3>'+(notes.length?notes.map(([,n,c])=>memo(n,c)).join(''):line('調べた手紙や図面が、ここに残ります。'))+'<h3>星のかけら　'+s.stars.length+' / 3</h3>'+line('星のかけらを1つ持って脱出すると「朝の記憶」が始まります。')+line(rooms.map((r,i)=>(s.stars.includes(i)?'★ ':'☆ ')+r).join('　'))+doneBtn(),'','bag')
 }
 function map(){
  modal('map','部屋を移動',rooms.map((r,i)=>{
@@ -356,17 +361,19 @@ function menu(){
 function reset(){
  modal('reset','はじめから遊びますか？',line('今の記録が消えます。最初の整備室からやり直しますか？')+row(btn('close','キャンセル'),primary('new','はじめから','restart')),'','restart')
 }
-function ending(){
+function ending(playMemory=false){
  active=false;close();toolbar();game.dataset.page='ending';
- const all=s.stars.length===3,m=Math.floor(s.seconds/60),sec=String(s.seconds%60).padStart(2,'0');
+ const unlocked=hasFragment(),m=Math.floor(s.seconds/60),sec=String(s.seconds%60).padStart(2,'0');
  view.innerHTML=`<div class="cover end"><div class="back sunrise"></div><div class="final">
  <h1>脱出成功</h1>
  <p>零時の針が動き出す。二人で迎えた朝は、星よりも眩しかった。</p>
- <div class="stats"><span>${icon('clock')}${m}分${sec}秒</span><span>${icon('hint')}ヒント ${s.hintCount}回</span><span>${icon('star')}${s.stars.length} / 3</span></div>
- ${row(btn('title','タイトルへ','moon'),all?primary('memory','朝の記憶','star'):primary('new','もう一度遊ぶ','restart'))}
- ${all?'':'<small>三つの星のかけらを集めると、もうひとつの思い出が開きます。</small>'}</div></div>`
+ <div class="stats"><span>${icon('clock')}${m}分${sec}秒</span><span>${icon('hint')}ヒント ${s.hintCount}回</span><span>${icon('star')}× ${s.stars.length}</span></div>
+ ${row(btn('title','タイトルへ','moon'),unlocked?primary('memory','朝の記憶','star'):primary('new','もう一度遊ぶ','restart'))}
+ ${unlocked?'':'<small>星のかけらを1つ持って脱出すると「朝の記憶」が始まります。</small>'}</div></div>`
+ if(playMemory&&unlocked)memory();
 }
 function memory(){
+ if(!s.done||!hasFragment())return;
  modal('memory','朝の記憶','<div class="memory-pic" role="img" aria-label="二人が初めて会った、朝の整備室"></div>'+speech(true,'覚えてるか？　初めて会った日、夜勤の工場でも星が見たいって、君が言ってたんだ。')+speech(false,'覚えてます。……でも次の夜勤は、屋上まで普通の階段で行きましょうね。')+row(primary('close','記録に戻る','star')),'','star')
 }
 
@@ -413,7 +420,7 @@ function act(a){
  case 'hint':hintReturn=current;hintFor=current==='panel'||current==='projector'?current:next()[0];return hint();
  case 'more':return hint(n);
  case 'backHint':if(hintReturn){const oldTyped=typed,oldCode=code;peek(hintReturn);typed=oldTyped;code=oldCode;if($('#slots'))slots()}else close();return;
- case 'finish':s.done=true;save();chime();tone(1318,.95,.035,.5);return ending();
+ case 'finish':s.done=true;save();chime();tone(1318,.95,.035,.5);return ending(true);
  case 'ending':return ending();
  case 'memory':return memory()
  }
@@ -463,7 +470,7 @@ function restoreSwitch(){
  try{t=JSON.parse(sessionStorage.getItem(switchKey));sessionStorage.removeItem(switchKey)}catch{return}
  if(!t||t.to!==document.documentElement.lang||Date.now()-t.time>60000)return;
  if(t.page==='ending'&&s.done){
-  ending();if(t.current==='memory'&&s.stars.length===3)memory();
+  ending(t.current==='memory');
  }else if(t.page==='room'&&started&&!s.done){
   room();
   if(t.current==='intro')intro([0,1,2].includes(t.storyIndex)?t.storyIndex:0);

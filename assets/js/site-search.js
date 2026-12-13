@@ -11,7 +11,7 @@
 
   const MIN_QUERY_LENGTH = 2;
   const MAX_RESULTS = 6;
-  const isEnglishPage = location.pathname.startsWith('/en/') || (/^\/games\/(?:index\.html)?$/.test(location.pathname) && document.documentElement.lang === 'en');
+  const isEnglishPage = () => location.pathname.startsWith('/en/') || (location.pathname.startsWith('/games/') && document.documentElement.lang === 'en');
 
   const ensureHiddenStyle = () => {
     if (document.getElementById('site-search-hidden-style')) return;
@@ -170,7 +170,7 @@
     else if (hasMatch(synonyms, (v, q) => v.includes(q))) score += 60;
 
     const entryIsEnglish = entry.lang === 'en' || entry.url.startsWith('/en/');
-    if (entryIsEnglish === isEnglishPage) score += 25;
+    if (entryIsEnglish === isEnglishPage()) score += 25;
 
     return score;
   };

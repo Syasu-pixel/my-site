@@ -1,0 +1,277 @@
+import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE} from './shift.js';
+import {copy} from './locales.js';
+import {Line} from './line.js';
+import {unlock,sfx} from './sound.js';
+
+const $=id=>document.getElementById(id);
+const docks=[...document.querySelectorAll('.dock')];
+const board=new Line($('board'),docks,$('hud'));
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+let text=copy[document.documentElement.lang];
+const format=n=>n.toLocaleString(text.lang);
+let lastResult;
+const storage={
+ get(key,def){try{return localStorage.getItem('denki.line.v1.'+key)??def}catch{return def}},
+ set(key,value){try{localStorage.setItem('denki.line.v1.'+key,value)}catch{}}
+};
+let best=Number(storage.get('best','0'))||0,soundOn=storage.get('sound','on')!=='off';
+let state='title',shift,origin=0,frame=0,first=true,previousSecond,noticeUntil=0;
+const gauge=Array.from({length:CHARGE},()=>$('gauge').appendChild(document.createElement('i')));
+const ring=$('timeBubble').querySelector('circle');
+const write=(e,str)=>{if(e.textContent!==String(str))e.textContent=str};
+const beep=(...args)=>{if(soundOn)sfx(...args)};
+function activate(){if(soundOn)unlock()}
+function audioButton(){
+  $('sound').innerHTML=icon(soundOn?'volume':'silent');
+  $('sound').setAttribute('aria-pressed',String(soundOn));
+  $('sound').setAttribute('title',soundOn?text.mute:text.unmute);
+}
+$('sound').onclick=()=>{
+  soundOn=!soundOn;storage.set('sound',soundOn?'on':'off');activate();beep('tap');audioButton();$('sound').blur();
+};
+audioButton();
+for(const [x,y,s] of [[31,23,3.5],[77,24,2.3],[61,8,4],[41,48,3],[74,55,3],[20,80,2],[82,76,2],[9,12,2.6],[28,65,3],[57,54,2]]){
+  const star=document.createElement('i');
+  star.style.cssText='left:'+x+'%;top:'+y+'%;width:'+s+'%;animation-delay:-'+(x%14*.27)+'s';
+  $('stars').append(star);
+}
+function changeScreen(name){
+  state=name;$('game').dataset.screen=name;
+  const title=name==='title';
+  $('home').hidden=!title;$('floor').hidden=title;
+  if(title)write($('record'),format(best));
+}
+function close(){if($('overlay').open)$('overlay').close()}
+function modal(name,title){
+  cancelAnimationFrame(frame);
+  changeScreen(name);
+  $('home').hidden=name!=='guide';$('floor').hidden=name==='guide';
+  write($('dialogTitle'),title);
+  for(const id of ['guide','report','pauseInfo'])$(id).hidden=name!==id;
+  $('closeGuide').hidden=name!=='guide';
+  $('backHome').hidden=name==='guide';
+  $('secondAction').hidden=name==='report'&&!shift.practice;
+  if(!$('overlay').open)$('overlay').showModal();
+  $('mainAction').focus({preventScroll:true});
+  $('overlay').scrollTop=0;
+}
+function home(){
+  cancelAnimationFrame(frame);close();changeScreen('title');shift=null;first=true;
+  $('floor').classList.remove('hot');
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+}
+function guide(){
+  activate();beep('tap');modal('guide',text.how);
+  guideActions();
+}
+function guideActions(){
+  write($('dialogTitle'),text.how);
+  $('mainAction').innerHTML=icon('practice')+text.tryPractice;
+  $('secondAction').innerHTML=icon('timer')+text.challenge;
+}
+function start(practice){
+  activate();beep('start');close();cancelAnimationFrame(frame);
+  shift=createShift(practice);first=true;noticeUntil=0;previousSecond=60;
+  changeScreen('ready');
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  board.reset();board.resize();
+  for(const btn of docks)btn.classList.remove('pressed','hint');
+  render();
+}
+function render(){
+  const s=shift,t=s.elapsed;
+  const hot=t<s.feverUntil,wrong=t<s.lockedUntil;
+  const remain=Math.ceil((DURATION-t)/1000),countdown=(s.feverUntil-t)/FEVER;
+  const tr=s.practice?(PRACTICE_GOAL-s.hits)/PRACTICE_GOAL:(DURATION-t)/DURATION;
+  const time=s.practice?PRACTICE_GOAL-s.hits:remain;
+  write($('score'),format(s.score));write($('combo'),s.combo);
+  write($('time'),time);
+  write($('timerLabel'),s.practice?text.practiceClock:text.clock);
+  write($('chainLabel'),hot?text.double:text.combo);
+  $('timeBubble').classList.toggle('urgent',!s.practice&&remain<=10);
+  ring.style.strokeDashoffset=100*(1-tr);
+  $('floor').classList.toggle('hot',hot);
+  const fill=hot?Math.ceil(countdown*CHARGE):s.charge;
+  gauge.forEach((bar,i)=>bar.classList.toggle('lit',i<fill));
+  if(!s.practice&&remain!==previousSecond&&remain<=5&&remain>0)beep('tick');
+  previousSecond=remain;
+  const next=s.queue[0];
+  const tip=$('tip');
+  write($('target'),text.target(text.shapes[next]));
+  const note=$('announcement');
+  if(wrong){
+    write(note,text.wrong(text.shapes[next]));note.className='warn';
+  }else if(first){
+    write(note,s.practice?text.training(PRACTICE_GOAL):text.ready);note.className='';
+  }else if(hot){
+    write(note,text.fever((Math.ceil(countdown*FEVER/100)/10).toFixed(1)));note.className='bonus';
+  }else if(t<noticeUntil){
+    write(note,text.comboNote(s.combo));note.className='bonus';
+  }else write(note,'');
+  for(let n=0;n<3;n++)docks[n].classList.toggle('hint',n===next&&(wrong||first||(s.practice&&s.hits<4)));
+  write(tip,first?text.tip:
+    s.practice?text.left(PRACTICE_GOAL-s.hits):
+    hot?text.bonus:text.shipped(s.hits,CHARGE-s.charge));
+  board.paint(s,t,first,text.next);
+}
+function update(now){
+  if(state!=='active')return;
+  advance(shift,now-origin);
+  if(shift.done){end();return}
+  render();frame=requestAnimationFrame(update);
+}
+function tap(lane){
+  if(state!=='active'&&state!=='ready')return;
+  const now=performance.now();activate();
+  if(first){
+    origin=now;changeScreen('active');first=false;
+    frame=requestAnimationFrame(update);
+  }
+  const res=sort(shift,lane,now-origin);
+  if(!res){if(shift.done)end();return}
+  const key=docks[lane];key.classList.add('pressed');
+  clearTimeout(key.release);key.release=setTimeout(()=>key.classList.remove('pressed'),95);
+  board.dispatch(res,shift.elapsed);
+  if(res.wrong){beep('miss');noticeUntil=0}
+  else{
+    beep(res.triggered?'bonus':'ship',lane,shift.combo);
+    if(shift.combo%5===0)noticeUntil=shift.elapsed+480;
+  }
+  if(shift.done){end();return}
+  render();
+}
+function end(){
+  const s=shift;
+  if(state==='report')return;
+  cancelAnimationFrame(frame);
+  render();
+  const old=best,fresh=!s.practice&&s.score>best;
+  if(fresh){best=s.score;storage.set('best',String(best))}
+  lastResult={fresh,old};
+  showResults();
+  modal('report',s.practice?text.practiceResult:text.report);
+  beep('end');
+}
+// Redrawing a translated result must not recalculate the saved score.
+function showResults(){
+  const s=shift,{fresh,old}=lastResult;
+  const rank=ranks.findLastIndex(v=>s.score>=v);
+  const next=ranks[rank+1];
+  write($('dialogTitle'),s.practice?text.practiceResult:text.report);
+  $('honor').innerHTML=icon('trophy')+(s.practice?text.complete:text.ranks[rank]);
+  write($('total'),format(s.score));
+  const stamp=$('better');stamp.classList.toggle('fresh',fresh);
+  write(stamp,s.practice?text.unranked:fresh?(old?text.newBest(format(s.score-old)):text.firstBest):text.personal(format(best)));
+  write($('sent'),text.count(s.hits));
+  const accuracy=s.hits/(s.hits+s.misses||1);
+  write($('accuracy'),(accuracy===1?100:Math.floor(accuracy*1000)/10)+'%');
+  write($('streak'),s.top);
+  write($('feedback'),s.practice?text.nextGame:
+    next?text.nextRank(format(next-s.score),text.ranks[rank+1]):text.topRank);
+  $('mainAction').innerHTML=s.practice?icon('timer')+text.challenge:icon('again')+text.playAgain;
+  $('secondAction').innerHTML=icon('practice')+text.repeat;
+}
+function pause(){
+  if(state!=='active'&&state!=='ready')return;
+  if(!first){
+    advance(shift,performance.now()-origin);
+    if(shift.done){end();return}
+  }
+  pauseActions();
+  modal('pauseInfo',text.pause);
+}
+function pauseActions(){
+  write($('dialogTitle'),text.pause);
+  write($('soFar'),text.paused(shift.practice,Math.ceil((DURATION-shift.elapsed)/1000),format(shift.score)));
+  $('mainAction').textContent=text.resume;
+  $('secondAction').innerHTML=icon('again')+text.restart;
+}
+function resume(){
+  activate();beep('tap');close();
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  origin=performance.now()-shift.elapsed;
+  changeScreen(first?'ready':'active');board.resize();render();
+  if(!first)frame=requestAnimationFrame(update);
+}
+$('mainAction').onclick=()=>state==='pauseInfo'?resume():start(state==='guide');
+$('secondAction').onclick=()=>start(state==='guide'?false:shift.practice);
+$('backHome').onclick=$('closeGuide').onclick=home;
+$('instructions').onclick=guide;
+$('training').onclick=()=>start(true);
+$('challenge').onclick=()=>start(false);
+$('pauseGame').onclick=pause;
+$('overlay').addEventListener('cancel',ev=>{ev.preventDefault();state==='pauseInfo'?resume():home()});
+docks.forEach((btn,i)=>{
+  btn.addEventListener('pointerdown',ev=>{
+    if(drawerOpen()||ev.button!==0||!ev.isPrimary)return;
+    ev.preventDefault();tap(i);
+  });
+  btn.onclick=ev=>{if(!drawerOpen()&&ev.detail===0)tap(i)};
+});
+// Opening a site drawer suspends the run without covering the search field
+// with a modal. Closing the last drawer brings up the normal resume dialog.
+const drawers=[...parent.document.querySelectorAll('.dc-shell .dc-drawer, .game-help')];
+const drawerOpen=()=>drawers.some(el=>el.matches('dialog')?el.open:!el.hidden);
+const watchDrawers=new MutationObserver(()=>{
+  if(drawerOpen()){
+    if(state==='active'){
+      cancelAnimationFrame(frame);
+      advance(shift,performance.now()-origin);
+      if(shift.done){end();return}
+      changeScreen('browsing');
+    }
+  }else if(state==='browsing'){
+    origin=performance.now()-shift.elapsed;
+    changeScreen('active');
+    pause();
+  }
+});
+for(const drawer of drawers)watchDrawers.observe(drawer,{attributes:true,attributeFilter:['hidden','open']});
+const keys={KeyA:0,KeyS:1,KeyD:2,Digit1:0,Digit2:1,Digit3:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2,Numpad1:0,Numpad2:1,Numpad3:2};
+window.addEventListener('keydown',ev=>{
+  if(ev.defaultPrevented||ev.isComposing||drawerOpen()||ev.target.closest?.('header,footer,input,textarea,select,[contenteditable]'))return;
+  if(ev.metaKey||ev.altKey||ev.ctrlKey||ev.repeat)return;
+  if(ev.code==='Space'&&state==='pauseInfo'&&document.activeElement===$('mainAction')){
+    ev.preventDefault();resume();return;
+  }
+  if(state!=='ready'&&state!=='active')return;
+  if(ev.code in keys){ev.preventDefault();tap(keys[ev.code])}
+  if(ev.code==='Escape'||ev.code==='KeyP'||(ev.code==='Space'&&document.activeElement.tagName!=='BUTTON')){
+    ev.preventDefault();pause();
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='active')pause()});
+window.addEventListener('blur',()=>{if(state==='active')pause()});
+const resize=new ResizeObserver(()=>{if(shift){board.resize();render()}});
+resize.observe($('game'));resize.observe($('docks'));resize.observe($('hud'));
+window.addEventListener('storage',ev=>{if(ev.key==='denki.line.v1.best'){best=Math.max(best,Number(ev.newValue)||0);write($('record'),format(best))}});
+
+// Translate the view in place so switching never discards an active shipment.
+function localize(){
+  const lang=parent.gamePref.current();
+  const root=document.documentElement;
+  text=copy[lang];
+  root.lang=lang;
+  document.title=copy[lang].title;
+  for(const node of document.querySelectorAll('[data-t]'))write(node,text[node.dataset.t]);
+  for(const node of document.querySelectorAll('[data-html]'))node.innerHTML=text[node.dataset.html];
+  for(const attr of ['aria-label','href','placeholder','content']){
+    for(const node of document.querySelectorAll('[data-'+attr+']')){
+      node.setAttribute(attr,text[node.getAttribute('data-'+attr)]);
+    }
+  }
+  for(const btn of document.querySelectorAll('[data-switch]'))btn.lang=text.other;
+  audioButton();
+  write($('record'),format(best));
+  if(shift){board.resize();render()}
+  if(state==='pauseInfo')pauseActions();
+  if(state==='guide')guideActions();
+  if(state==='report')showResults();
+  document.dispatchEvent(new CustomEvent('game-language',{detail:lang}));
+}
+for(const btn of document.querySelectorAll('[data-switch]')){
+  btn.onclick=()=>parent.gamePref.select(text.other);
+}
+window.addEventListener('arcade-language',localize);
+home();
+localize();

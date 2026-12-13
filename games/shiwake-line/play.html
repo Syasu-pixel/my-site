@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>仕分け名人！出荷ライン</title>
+<link rel="stylesheet" href="style.css">
+<script src="../stage.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v4q0 8-6 8T6 8zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v4m-5 1h10"/></symbol>
+  <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/></symbol>
+  <symbol id="practice" viewBox="0 0 24 24"><path d="M3 9q.6-3.5 4-3.5h10q3.5 0 4 3.5l1.6 7.5q-.4 4-4 2l-3.3-3.2H8.7l-3.3 3.2q-3.6 2-4-2Z"/><path d="M6 10.7h4m-2-2v4m7-1h.2M18 10h.2"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 20Q7 17 2 18V4q5-1 10 2 5-3 10-2v14q-5-1-10 2Zm0-14v14"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
+  <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 0v3m6.5 2.5 2-2M12 9v4.5l3 1.5"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2h8l-5 8h7L7 23l3-10H4z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.5 7M3 4v7h7"/></symbol>
+  <symbol id="circle" viewBox="0 0 72 64"><circle cx="36" cy="32" r="28"/></symbol>
+  <symbol id="triangle" viewBox="0 0 72 64"><path d="M33 6Q36 1 39 6L68 55Q70 60 65 60H7Q2 60 4 55Z"/></symbol>
+  <symbol id="square" viewBox="0 0 72 64"><rect x="9" y="5" width="54" height="54" rx="5"/></symbol>
+</defs></svg>
+<main id="game" data-screen="title">
+  <h1 class="sr" data-t="title">仕分け名人！出荷ライン</h1>
+  <section id="home" data-aria-label="startScreen" aria-label="タイトル">
+    <div class="artboard">
+      <div class="keyVisual" aria-hidden="true"></div>
+      <div id="stars" aria-hidden="true"></div>
+    </div>
+    <div class="best"><svg><use href="#trophy"/></svg><div><span data-t="best">自己ベスト</span><b id="record">0</b><small data-t="points">点</small></div></div>
+    <button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button>
+    <div class="menu">
+      <button class="primary" id="challenge"><svg><use href="#timer"/></svg><span data-t="challenge">60秒チャレンジ</span></button>
+      <div class="subrow">
+        <button id="training" class="lite"><svg><use href="#practice"/></svg><span data-t="practice">練習</span></button>
+        <button id="instructions" class="lite"><svg><use href="#book"/></svg><span data-t="how">遊び方</span></button>
+      </div>
+    </div>
+  </section>
+  <section id="floor" data-aria-label="floor" aria-label="出荷ライン" hidden>
+    <div class="background"></div><div class="aura"></div>
+    <canvas id="board" aria-hidden="true"></canvas>
+    <div id="hud">
+      <div class="readout score"><span data-t="score">スコア</span><b id="score">0</b></div>
+      <div id="timeBubble"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span id="timerLabel" data-t="clock">残り</span><b id="time">60</b></div>
+      <div class="readout chain"><span id="chainLabel" data-t="combo">コンボ</span><b id="combo">0</b><div class="gauge" id="gauge"></div></div>
+    </div>
+    <button class="knob" id="pauseGame" data-aria-label="pause" aria-label="一時停止"><svg><use href="#pause"/></svg></button>
+    <div id="announcement" role="status"></div>
+    <div class="sr" id="target" aria-live="polite"></div>
+    <div id="docks" data-aria-label="docks" aria-label="出荷口">
+      <button class="dock red" data-lane="0" data-aria-label="red" aria-label="赤い丸の出荷口" aria-keyshortcuts="A 1 ArrowLeft"><svg><use href="#circle"/></svg><kbd>A</kbd></button>
+      <button class="dock blue" data-lane="1" data-aria-label="blue" aria-label="青い三角の出荷口" aria-keyshortcuts="S 2 ArrowDown"><svg><use href="#triangle"/></svg><kbd>S</kbd></button>
+      <button class="dock green" data-lane="2" data-aria-label="green" aria-label="緑の四角の出荷口" aria-keyshortcuts="D 3 ArrowRight"><svg><use href="#square"/></svg><kbd>D</kbd></button>
+    </div>
+    <div id="tip" aria-live="polite"></div>
+  </section>
+  <button id="sound" class="knob" data-aria-label="sound" aria-label="効果音" aria-pressed="true"><svg><use href="#volume"/></svg></button>
+</main>
+<dialog id="overlay" aria-labelledby="dialogTitle">
+  <div class="panel">
+    <div class="ribbon"><h2 id="dialogTitle"></h2></div>
+    <button id="closeGuide" class="knob" data-aria-label="close" aria-label="閉じる"><svg><use href="#x"/></svg></button>
+    <div id="guide">
+      <div class="marks" aria-hidden="true">
+        <div class="red"><svg><use href="#circle"/></svg><kbd>A</kbd></div>
+        <div class="blue"><svg><use href="#triangle"/></svg><kbd>S</kbd></div>
+        <div class="green"><svg><use href="#square"/></svg><kbd>D</kbd></div>
+      </div>
+      <p data-html="guide1">手前の箱と<strong>同じマーク</strong>のボタンを押そう。最初の1個で時計が動き出すよ。</p>
+      <p data-html="guide2">1個につき<strong>100点</strong>。10個連続で正解すると、<strong>5秒間は得点が2倍！</strong> ミスするとコンボとフィーバーが終わるよ。</p>
+      <p class="foot" data-html="guide3">パソコンでは A・S・D または 1・2・3 で仕分け。スペースキーで一時停止。</p>
+    </div>
+    <div id="pauseInfo" hidden><p id="soFar"></p><button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button></div>
+    <div id="report" hidden>
+      <div id="honor"></div>
+      <div class="points"><b id="total"></b> <span data-t="points">点</span></div>
+      <div id="better"></div>
+      <dl>
+        <div><dt data-t="sent">出荷成功</dt><dd id="sent"></dd></div>
+        <div><dt data-t="accuracy">正解率</dt><dd id="accuracy"></dd></div>
+        <div><dt data-t="streak">最大コンボ</dt><dd id="streak"></dd></div>
+      </dl>
+      <p id="feedback"></p>
+    </div>
+    <div class="actions">
+      <button id="mainAction" class="primary"></button>
+      <button id="secondAction" class="lite"></button>
+      <button id="backHome" class="textBtn" data-t="back">タイトルに戻る</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="game.js"></script>
+</body></html>

@@ -39,3 +39,18 @@ for(const lang of ['ja','en']){
 if(process.argv[3]==='--write')await writeFile(target,page);
 else assert.ok(source===page,'Refresh games/index.html common shell slots with --write');
 
+
+// Game pages use the same generated header, footer and theme as the arcade.
+// Keep this list tied to real catalogue links, with no effect on game-specific copy.
+const gamePages=new Set([...page.matchAll(/class="launch" href="(\/games\/[a-z0-9-]+\/)"/g)].map(m=>m[1]));
+const catalogue=page;
+for(const path of gamePages){
+  const file=new URL('..'+path+'index.html',import.meta.url);
+  const original=await readFile(file,'utf8');
+  page=original;
+  for(const [,name,body] of catalogue.matchAll(/<!-- shell:([a-z-]+) -->\n([\s\S]*?)\n<!-- \/shell:\1 -->/g)){
+    slot(name,body.replaceAll('data-arcade href="#games" aria-current="page"','data-arcade href="/games/"'));
+  }
+  if(process.argv[3]==='--write')await writeFile(file,page);
+  else assert.equal(page===original,true,'Refresh common shell slots on '+path);
+}

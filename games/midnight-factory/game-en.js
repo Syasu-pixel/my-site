@@ -40,6 +40,7 @@ let started=s.seen.length>0||!!s.started;
 function save(){if(!started)return;try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}}
 function mark(k){if(!s.seen.includes(k))s.seen.push(k);save()}
 const has=k=>s.seen.includes(k);
+const hasFragment=()=>s.stars.length>0;
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2500)}
 setInterval(()=>{if(active&&!document.hidden&&!s.done){s.seconds++;if(s.seconds%5===0)save()}},1000);
 window.addEventListener('pagehide',save);
@@ -147,7 +148,7 @@ function inspect(a,heading,text,after='',i='search'){modal(a,heading,line(text)+
 function help(){
  modal('help','How to play',
  speech(false,'See those little glints? Tap them to help us find a way out!')+
- '<div class="guide-list">'+[['search','Explore','Tap a glowing spot to take a closer look. A check mark means you’ve collected the clue there.'],['bag','Bag','Review your items and notes. When you find a place to use an item, a button will appear.'],['hint','Stuck?','Reveal one hint at a time. The last one gives you the solution. There’s no time limit.'],['star','A little extra','Each room hides a star fragment. Collect all three to unlock a bonus scene after you escape.']].map(([i,t,p])=>`<div>${icon(i)}<p><b>${t}</b> ${p}</p></div>`).join('')+'</div>'+
+ '<div class="guide-list">'+[['search','Explore','Tap a glowing spot to take a closer look. A check mark means you’ve collected the clue there.'],['bag','Bag','Review your items and notes. When you find a place to use an item, a button will appear.'],['hint','Stuck?','Reveal one hint at a time. The last one gives you the solution. There’s no time limit.'],['star','A little extra','Each room hides a star fragment. Escape with any one of them to see “A morning memory”.']].map(([i,t,p])=>`<div>${icon(i)}<p><b>${t}</b> ${p}</p></div>`).join('')+'</div>'+
  line(canSave?'Your progress is saved automatically in this browser.':'This browser can’t save your game. Closing the page will erase your progress.')+row(primary('close','Got it','check')),'','book')
 }
 function start(){
@@ -193,7 +194,11 @@ function peek(a){
  if(x!==-1){
   const fragments=['“My first night shift. A single dewdrop on a leaf by the window held the entire night sky.”','“I used to climb these stairs alone. Now there are two of us.”','“That morning I made a promise. Someday, I’d give everyone on the night shift a sky full of stars.”'];
   if(s.stars.includes(x))return inspect('memory','Star fragment '+(x+1),fragments[x],'','star');
-  s.stars.push(x);mark(a);return reward('Star fragment '+s.stars.length+' / 3','star',fragments[x],'A memory found',x===1,line(s.stars.length===3?'The three stars fit together. A special memory awaits you after you escape.':'A tiny golden star. Maybe the other rooms have one too.'))
+  s.stars.push(x);mark(a);
+  const message=s.stars.length===1?'You found a star fragment! “A morning memory” will play after you escape.':
+   s.stars.length===memories.length?'You found every fragment! Three points of light merge in your palm.':
+   'You’ve unlocked “A morning memory”. It will play after you escape. The other fragments are optional.';
+  return reward('Star fragment '+s.stars.length,'star',fragments[x],'A memory found',x===1,line(message))
  }
  switch(a){
  case 'letter':mark(a);update();return modal(a,'Envelope',labNote+doneBtn(),'','mail');
@@ -263,7 +268,7 @@ function submit(){
  }
  if(typed!=='5386'){typed='';slots();return fail('That code didn’t work. Check the star counts against the journey in the journal.')}
  
- return modal('last','Daybreak',speech(false,'There’s light coming through the door… Come on, let’s go!')+line(s.stars.length<3?'You can escape now or go back to collect the remaining star fragments.':'The three star fragments join together in your hand.')+row(btn('close','Keep looking'),primary('finish','Open the door','door')),'talk','star')
+ return modal('last','Daybreak',speech(false,'There’s light coming through the door… Come on, let’s go!')+line(!hasFragment()?'You can escape now, or find one star fragment first to see “A morning memory” after you escape.':'The star glows in your hand. Open the door to relive “A morning memory”.')+row(btn('close','Keep looking'),primary('finish','Open the door','door')),'talk','star')
 }
 
 // Light tiles use four bits for north, east, south and west.
@@ -341,7 +346,7 @@ function hint(level=0){
 function inventory(){
  const things=[['box','Brass key','key','locker'],['locker','Star plate','star','insert'],['ring','Moon ring','moon','insert']].filter(([k])=>has(k));
  const notes=[['letter','Manager’s letter',labNote],['board','Chimney drawing',drawing()],['parcel','Delivery slip',ticket],['phone','Phone recording',line(phoneText)],['book','Journal',diary],['screen','Star chart',projection()]].filter(([k])=>has(k));
- modal('items','Bag & notes','<h3>Items</h3><div class="things">'+(things.length?things.map(([,n,i,use])=>`<div class="${has(use)?'used':''}">${icon(i)}<strong>${n}</strong><small>${has(use)?'Used':'In bag'}</small></div>`).join(''):line('No items yet.'))+'</div><h3>Clues</h3>'+(notes.length?notes.map(([,n,c])=>memo(n,c)).join(''):line('Letters and drawings you find will appear here.'))+'<h3>Star fragment '+s.stars.length+' / 3</h3>'+line(rooms.map((r,i)=>(s.stars.includes(i)?'★ ':'☆ ')+r).join(' '))+doneBtn(),'','bag')
+ modal('items','Bag & notes','<h3>Items</h3><div class="things">'+(things.length?things.map(([,n,i,use])=>`<div class="${has(use)?'used':''}">${icon(i)}<strong>${n}</strong><small>${has(use)?'Used':'In bag'}</small></div>`).join(''):line('No items yet.'))+'</div><h3>Clues</h3>'+(notes.length?notes.map(([,n,c])=>memo(n,c)).join(''):line('Letters and drawings you find will appear here.'))+'<h3>Star fragment '+s.stars.length+' / 3</h3>'+line('Escape with one star fragment to unlock “A morning memory”.')+line(rooms.map((r,i)=>(s.stars.includes(i)?'★ ':'☆ ')+r).join(' '))+doneBtn(),'','bag')
 }
 function map(){
  modal('map','Map',rooms.map((r,i)=>{
@@ -356,17 +361,19 @@ function menu(){
 function reset(){
  modal('reset','Start over?',line('This erases your current game and takes you back to the Workshop.')+row(btn('close','Cancel'),primary('new','New game','restart')),'','restart')
 }
-function ending(){
+function ending(playMemory=false){
  active=false;close();toolbar();game.dataset.page='ending';
- const all=s.stars.length===3,m=Math.floor(s.seconds/60),sec=String(s.seconds%60).padStart(2,'0');
+ const unlocked=hasFragment(),m=Math.floor(s.seconds/60),sec=String(s.seconds%60).padStart(2,'0');
  view.innerHTML=`<div class="cover end"><div class="back sunrise"></div><div class="final">
  <h1>You escaped!</h1>
  <p>The clock ticks past midnight. Together, you watch the dawn outshine the stars.</p>
- <div class="stats"><span>${icon('clock')}${m}m ${sec}s</span><span>${icon('hint')}Hints ${s.hintCount}</span><span>${icon('star')}${s.stars.length} / 3</span></div>
- ${row(btn('title','Title screen','moon'),all?primary('memory','A morning memory','star'):primary('new','Play again','restart'))}
- ${all?'':'<small>Collect all three star fragments to unlock a special memory.</small>'}</div></div>`
+ <div class="stats"><span>${icon('clock')}${m}m ${sec}s</span><span>${icon('hint')}Hints ${s.hintCount}</span><span>${icon('star')}× ${s.stars.length}</span></div>
+ ${row(btn('title','Title screen','moon'),unlocked?primary('memory','A morning memory','star'):primary('new','Play again','restart'))}
+ ${unlocked?'':'<small>Escape with one star fragment to unlock “A morning memory”.</small>'}</div></div>`
+ if(playMemory&&unlocked)memory();
 }
 function memory(){
+ if(!s.done||!hasFragment())return;
  modal('memory','A morning memory','<div class="memory-pic" role="img" aria-label="The morning the two first met in the Workshop"></div>'+speech(true,'Remember the day we met? You said you wished you could see the stars, even on the night shift.')+speech(false,'I do. But next time, let’s take the regular stairs to the roof.')+row(primary('close','Back to results','star')),'','star')
 }
 
@@ -413,7 +420,7 @@ function act(a){
  case 'hint':hintReturn=current;hintFor=current==='panel'||current==='projector'?current:next()[0];return hint();
  case 'more':return hint(n);
  case 'backHint':if(hintReturn){const oldTyped=typed,oldCode=code;peek(hintReturn);typed=oldTyped;code=oldCode;if($('#slots'))slots()}else close();return;
- case 'finish':s.done=true;save();chime();tone(1318,.95,.035,.5);return ending();
+ case 'finish':s.done=true;save();chime();tone(1318,.95,.035,.5);return ending(true);
  case 'ending':return ending();
  case 'memory':return memory()
  }
@@ -463,7 +470,7 @@ function restoreSwitch(){
  try{t=JSON.parse(sessionStorage.getItem(switchKey));sessionStorage.removeItem(switchKey)}catch{return}
  if(!t||t.to!==document.documentElement.lang||Date.now()-t.time>60000)return;
  if(t.page==='ending'&&s.done){
-  ending();if(t.current==='memory'&&s.stars.length===3)memory();
+  ending(t.current==='memory');
  }else if(t.page==='room'&&started&&!s.done){
   room();
   if(t.current==='intro')intro([0,1,2].includes(t.storyIndex)?t.storyIndex:0);

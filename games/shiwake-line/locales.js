@@ -1,10 +1,7 @@
-const origin='https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/';
-const site='https://denkicontrol.com/';
 export const copy={
   ja:{
     lang:'ja',other:'en',switchTo:'English',locale:'ja_JP',alternateLocale:'en_US',
-    title:'仕分け名人！出荷ライン',pageTitle:'仕分け名人！出荷ライン｜電気コントロール',
-    profileUrl:site+'profile/',profile:'運営者・編集方針',social:'SNS',instagram:'電気コントロール Instagram',
+    title:'仕分け名人！出荷ライン',
     startScreen:'タイトル',best:'自己ベスト',points:'点',challenge:'60秒チャレンジ',practice:'練習',how:'遊び方',
     floor:'出荷ライン',score:'スコア',clock:'残り',practiceClock:'練習',combo:'コンボ',double:'得点2倍',pause:'一時停止',
     docks:'出荷口',red:'赤い丸の出荷口',blue:'青い三角の出荷口',green:'緑の四角の出荷口',
@@ -28,9 +25,7 @@ export const copy={
   },
   en:{
     lang:'en',other:'ja',switchTo:'日本語',locale:'en_US',alternateLocale:'ja_JP',
-    title:'Sort Master! Shipping Line',pageTitle:'Sort Master! Shipping Line | Denki Control Lab',
-    support:site+'en/services/gxworks2-online-support.html',consult:'Online Consultation',
-    profileUrl:site+'en/profile/',profile:'About & editorial policy',social:'Social media',instagram:'Denkicontrol Instagram',
+    title:'Sort Master! Shipping Line',
     startScreen:'Title screen',best:'Best score',points:'pts',challenge:'60-Second Challenge',practice:'Practice',how:'How to play',
     floor:'Shipping line',score:'Score',clock:'Time',practiceClock:'Left',combo:'Combo',double:'2× points',pause:'Pause',
     docks:'Shipping chutes',red:'Red circle chute',blue:'Blue triangle chute',green:'Green square chute',

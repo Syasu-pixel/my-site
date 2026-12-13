@@ -72,6 +72,13 @@
     @media(max-width:620px){
       .mobile-latest{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin-top:9px;font-size:.8rem}
     }
+
+    #reportLinks{margin:0 0 14px;font-size:14px}
+    #reportLinks summary,#reportLinks a{cursor:pointer;padding:10px 4px;min-height:44px;color:#1754a7;font-weight:700}
+    #reportLinks a{display:inline-block;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+    #reportLinks nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+    #reportLinks :focus-visible{outline:2px solid currentColor;outline-offset:1px}
+    html[data-dc-theme=dark] #reportLinks :is(summary,a){color:#9dccff}
   </style>
   <link rel="stylesheet" href="./admin-shell.css">
 </head>
@@ -113,6 +120,18 @@
 
         <div id="errorBanner" class="error-banner" role="status" aria-live="polite"></div>
 
+
+        <details id="reportLinks" hidden>
+          <summary>アフィリエイト・検索管理の公式リンク</summary>
+          <nav aria-label="公式レポート（すべて別タブ）">
+            <b>アフィリエイト</b>
+            <a href="https://affiliate.amazon.co.jp/p/reporting/earnings" target="_blank" rel="noopener noreferrer">Amazon 紹介料 ↗</a>
+            <a href="https://affiliate.rakuten.co.jp/report/" target="_blank" rel="noopener noreferrer">楽天 成果報酬 ↗</a>
+            <a href="https://affiliate.shopping.yahoo.co.jp/report/analysis" target="_blank" rel="noopener noreferrer">Yahoo! 成果報酬 ↗</a>
+          </nav>
+          <div>検索管理　<a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Google Search Console ↗</a></div>
+          <small>別タブで開きます。各サービスへのログインが必要な場合があります。</small>
+        </details>
         <section class="panel latest-feedback" id="latestFeedback" aria-labelledby="latestFeedbackTitle" hidden>
           <h3 id="latestFeedbackTitle">最新の投票</h3>
           <div id="latestFeedbackBody"></div>
@@ -250,6 +269,7 @@
     }
 
     async function loadDashboard(){
+      document.getElementById("reportLinks").hidden=true;
       errorBanner.classList.remove('show');
       const {data:sessionData,error:sessionError}=await sb.auth.getSession();
       if(sessionError){
@@ -276,6 +296,7 @@
       }
 
       render(data||{});
+      document.getElementById("reportLinks").hidden=false;
       document.getElementById('loading').classList.add('hidden');
     }
 

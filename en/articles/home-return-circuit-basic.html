@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Home Return Circuit Basics: Move Equipment Back to the Reference Position | Denki Control Lab</title>
-  <meta name="description" content="Learn what a home return circuit is, how equipment moves back to a reference position, how home sensors and limit switches relate, and what to check in ladder logic and field troubleshooting.">
+  <title>PLC homing explained: why the home sensor is on but Home Done is off | Denki Control Lab</title>
+  <meta name="description" content="The sensor reports a location or zone. The axis controller establishes a position reference. A machine sequence decides whether the station is ready. All three can be in different states at the same time.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/home-return-circuit-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/home-return-circuit-basic.html">
@@ -13,17 +13,21 @@
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/home-return-circuit-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Home Return Circuit Basics: Move Equipment Back to the Reference Position">
-  <meta property="og:description" content="Understand home return circuits, reference positions, home sensors, return direction, completion conditions, interlocks, and field checks.">
+  <meta property="og:title" content="PLC homing explained: why the home sensor is on but Home Done is off">
+  <meta property="og:description" content="The sensor reports a location or zone. The axis controller establishes a position reference. A machine sequence decides whether the station is ready. All three can be in different states at the same time.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/home-return-circuit-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/home-return-circuit-basic-en/home-return-circuit-basic-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b19/home-return-og.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Home Return Circuit Basics: Move Equipment Back to the Reference Position">
-  <meta name="twitter:description" content="A beginner-friendly guide to home return circuits, home sensors, reference positions, ladder logic, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/home-return-circuit-basic-en/home-return-circuit-basic-ogp-en.png">
+  <meta name="twitter:title" content="PLC homing explained: why the home sensor is on but Home Done is off">
+  <meta name="twitter:description" content="The sensor reports a location or zone. The axis controller establishes a position reference. A machine sequence decides whether the station is ready. All three can be in different states at the same time.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b19/home-return-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta content="PLC home return — A sensor transition and a successful command are different events." property="og:image:alt">
+  <meta content="PLC home return — A sensor transition and a successful command are different events." name="twitter:image:alt">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -149,7 +153,7 @@
     }
     .article-hero::before{
       content:"";position:absolute;inset:0;
-      background:url("../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-hero-en.png") right center / auto 100% no-repeat;
+      background:url("/assets/images/en-b19/home-return-desktop.webp") right center / auto 100% no-repeat;
       opacity:.34;pointer-events:none;z-index:0;
     }
     .article-hero::after{
@@ -319,7 +323,7 @@
       .header-search{flex:1 1 auto;min-height:40px;}
       .container{width:min(100%,calc(100% - 20px));}
       .article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
+      .article-hero::before{background:url("/assets/images/en-b19/home-return-desktop.webp") right -34px bottom -14px / 162% auto no-repeat;opacity:.20;}
       .article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start;}
       h1{font-size:30px;}
       .hero-lead{font-size:14px;max-width:34ch;}
@@ -329,7 +333,7 @@
 
     @media (min-width:744px) and (max-width:1100px){
       .article-hero{min-height:360px;border-radius:28px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 42%,rgba(255,255,255,.78) 64%,rgba(255,255,255,.42) 82%,rgba(255,255,255,.16) 100%),#f8fbff;}
-      .article-hero::before{background:url("../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-hero-en.png") right center / auto 92% no-repeat;opacity:.24;}
+      .article-hero::before{background:url("/assets/images/en-b19/home-return-desktop.webp") right center / auto 92% no-repeat;opacity:.24;}
       .article-hero-copy{width:min(100%,600px);min-height:360px;padding:40px 34px;justify-content:center;}
       h1{font-size:34px;}
       .hero-lead{max-width:38ch;font-size:14px;}
@@ -337,7 +341,7 @@
     }
 
     @media (max-width:640px){
-      .article-hero::before{background:url("../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-hero-en.png") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
+      .article-hero::before{background:url("/assets/images/en-b19/home-return-desktop.webp") right -46px bottom -20px / 178% auto no-repeat;opacity:.14;}
       h1{font-size:28px;}
       .hero-actions,.btn{width:100%;}
       .section-card h2{font-size:20px;}
@@ -349,6 +353,8 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<link rel="stylesheet" href="/assets/css/en-b18-article.css">
+<link rel="stylesheet" href="/assets/css/b19.css"><script defer src="/assets/js/b19.js"></script>
 </head>
 
 <body>
@@ -399,372 +405,49 @@
       <span>›</span>
       <a href="../categories/circuit-basics.html">Circuit Basics</a>
       <span>›</span>
-      <span>Home Return Circuit Basics</span>
+      <span>PLC homing explained: why the home sensor is on but Home Done is off</span>
     </nav>
 
-    <section class="article-hero">
-      <div class="article-hero-copy">
-        <span class="hero-label">Circuit Basics</span>
-        <h1>Home Return Circuit Basics: Move Equipment Back to the Reference Position</h1>
-        <p class="hero-lead">
-          A home return circuit moves equipment back to a known reference position. It is used before automatic operation, after maintenance, or when the machine needs to know where its starting point is.
-        </p>
-        <ul class="hero-points">
-          <li>Understand what “home position” means in equipment control</li>
-          <li>Learn how home sensors, return direction, and completion conditions relate</li>
-          <li>Check inputs, outputs, interlocks, and mechanical movement separately</li>
-        </ul>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#what-is">Understand the basics</a>
-          <a class="btn btn-secondary" href="#field-check">Field check points</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="top-summary" aria-label="Article summary">
-      <div class="summary-card summary-card--fit">
-        <h2>Good fit for</h2>
-        <ul>
-          <li>Beginners learning basic machine movement circuits</li>
-          <li>People who want to understand origin return and reference positions</li>
-          <li>Field workers checking home sensors, limits, and return direction</li>
-        </ul>
-      </div>
-      <div class="summary-card summary-card--notyet">
-        <h2>Not the focus here</h2>
-        <ul>
-          <li>Detailed servo homing parameters</li>
-          <li>Manufacturer-specific motion instructions</li>
-          <li>Full automatic sequence programming</li>
-        </ul>
-      </div>
-      <div class="summary-card summary-card--conclusion">
-        <h2>Key conclusion</h2>
-        <ul>
-          <li>Home return brings the machine back to a known reference point</li>
-          <li>The home sensor and limit conditions must be checked carefully</li>
-          <li>Return complete should be separated from just “sensor ON”</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="mini-toc-card" aria-label="Mini table of contents">
-      <h2>Mini table of contents</h2>
-      <div class="mini-toc">
-        <a href="#what-is">What it is</a>
-        <a href="#home-sensor">Home sensor</a>
-        <a href="#return-flow">Return flow</a>
-        <a href="#complete">Completion condition</a>
-        <a href="#interlock">Interlocks</a>
-        <a href="#field-check">Field checks</a>
-      </div>
-    </section>
-
-    <div class="page-layout">
-      <article class="main-column">
-        <section class="section-card" id="what-is">
-          <h2>What is a home return circuit?</h2>
-          <p class="section-intro-line">
-            A home return circuit moves a machine part back to a known reference position.
-          </p>
-          <p>
-            In many machines, an axis, table, cylinder, conveyor stopper, or moving unit needs a known starting point. This known point is often called the home position, origin position, or reference position.
-          </p>
-          <p>
-            The purpose of home return is to make the machine state clear before automatic operation. If the machine does not know where the moving part is, the next automatic step may move in the wrong direction or stop at the wrong position.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-overview-en.png" alt="Overview of a home return circuit moving equipment back to a reference position">
-            </div>
-            <figcaption>
-              Home return moves equipment back to a known reference position before the next operation starts.
-            </figcaption>
-          </figure>
-
-          <div class="point-strip">
-            <strong>Simple idea:</strong> Start home return → move toward home → detect home sensor → stop movement → set home return complete.
-          </div>
-        </section>
-
-        <section class="section-card" id="home-sensor">
-          <h2>The role of the home sensor</h2>
-          <p class="section-intro-line">
-            The home sensor tells the PLC that the moving part has reached the reference area.
-          </p>
-          <p>
-            A home sensor may be a limit switch, proximity sensor, photoelectric sensor, reed switch, or other position detection device. The important point is not the sensor type itself, but what the signal means in the sequence.
-          </p>
-          <p>
-            In a simple circuit, the machine moves in the return direction until the home sensor turns ON. Then the movement output turns OFF and a home complete bit may be set.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-home-sensor-en.png" alt="Home sensor detecting the reference position of a moving mechanism">
-            </div>
-            <figcaption>
-              The home sensor is the signal that tells the control system the moving part has reached the reference area.
-            </figcaption>
-          </figure>
-
-          <div class="key-highlight">
-            <h3>Sensor ON is not always the same as complete</h3>
-            <p>
-              In some machines, the home complete condition may require the sensor to turn ON, movement to stop, a timer to finish, or a confirmation bit to be set. Do not assume that sensor ON alone always means the sequence is complete.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="return-flow">
-          <h2>Basic home return flow</h2>
-          <p class="section-intro-line">
-            A home return circuit is easier to understand when you separate command, movement, detection, and completion.
-          </p>
-
-          <div class="flow-grid">
-            <div class="flow-card">
-              <h3>1. Start command</h3>
-              <p>The operator or sequence starts the home return operation.</p>
-            </div>
-            <div class="flow-card">
-              <h3>2. Move to home</h3>
-              <p>The machine moves in the return direction while conditions are safe.</p>
-            </div>
-            <div class="flow-card">
-              <h3>3. Complete</h3>
-              <p>The home sensor is detected and the home complete condition is set.</p>
-            </div>
-          </div>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-return-flow-en.png" alt="Home return flow from command to movement to home complete">
-            </div>
-            <figcaption>
-              Home return is a sequence: command, movement, sensor detection, stop, and complete confirmation.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="section-card" id="complete">
-          <h2>Home return complete condition</h2>
-          <p class="section-intro-line">
-            The complete condition should tell the rest of the program that the machine is ready to continue.
-          </p>
-          <p>
-            The home complete bit is often used as a permission for automatic operation. If home return has not been completed, the automatic cycle may be blocked or an alarm may be shown.
-          </p>
-          <p>
-            A clear complete condition helps the next person troubleshoot the machine. It also prevents a sequence from starting while the machine position is unknown.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-complete-condition-en.png" alt="Home return complete condition in a PLC sequence">
-            </div>
-            <figcaption>
-              A home complete bit is often used as a condition for automatic operation or the next sequence step.
-            </figcaption>
-          </figure>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Signal / condition</th>
-                  <th>Role</th>
-                  <th>Typical check</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-blue">Home return command</td>
-                  <td>Starts the return operation.</td>
-                  <td>Check push button, HMI command, or internal sequence bit.</td>
-                </tr>
-                <tr>
-                  <td class="cell-green">Home sensor</td>
-                  <td>Detects the reference position.</td>
-                  <td>Check sensor signal, wiring, PLC input, and mechanical position.</td>
-                </tr>
-                <tr>
-                  <td class="cell-orange">Home complete bit</td>
-                  <td>Confirms the machine is ready for the next operation.</td>
-                  <td>Check whether it is set after movement stops and conditions are satisfied.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section-card" id="interlock">
-          <h2>Interlocks and limit conditions</h2>
-          <p class="section-intro-line">
-            A home return circuit should not move blindly toward the reference position.
-          </p>
-          <p>
-            Even during home return, the machine should respect safety conditions, mode conditions, limit switches, and direction interlocks. For example, movement may be allowed only in manual mode or only when an emergency stop condition is cleared.
-          </p>
-          <p>
-            A lower limit, upper limit, mechanical stopper, or overtravel condition may also affect the return direction. If the wrong direction is commanded, the machine may move away from the home sensor instead of toward it.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-interlock-safety-en.png" alt="Interlock and limit conditions for a home return circuit">
-            </div>
-            <figcaption>
-              Home return should include mode conditions, safe movement conditions, direction checks, and limit-related interlocks.
-            </figcaption>
-          </figure>
-
-          <div class="danger-box">
-            <h3>Return direction matters</h3>
-            <p>
-              If the machine moves in the wrong direction during home return, do not only check the sensor. Check the output direction, motor direction, valve direction, wiring, and mechanical movement together.
-            </p>
-          </div>
-        </section>
-
-        <section class="section-card" id="field-check">
-          <h2>Field check points</h2>
-          <p class="section-intro-line">
-            When home return does not finish, separate the command, movement, sensor, and complete bit.
-          </p>
-
-          <figure class="article-figure">
-            <div class="article-figure-inner">
-              <img src="../../assets/images/home-return-circuit-basic-en/home-return-circuit-basic-field-check-en.png" alt="Field check points for home return circuit troubleshooting">
-            </div>
-            <figcaption>
-              Check the home return command, movement output, return direction, home sensor input, and complete condition in order.
-            </figcaption>
-          </figure>
-
-          <div class="check-grid">
-            <div class="check-item check-item--important">
-              <h3>Home return command</h3>
-              <p>Confirm the command turns ON from the button, HMI, or sequence condition.</p>
-            </div>
-            <div class="check-item">
-              <h3>Return movement output</h3>
-              <p>Check whether the PLC output, relay, valve, motor driver, or servo command turns ON.</p>
-            </div>
-            <div class="check-item">
-              <h3>Return direction</h3>
-              <p>Confirm the machine actually moves toward the home sensor, not away from it.</p>
-            </div>
-            <div class="check-item check-item--field">
-              <h3>Home sensor input</h3>
-              <p>Check the physical sensor, signal lamp, wiring, and PLC input monitor.</p>
-            </div>
-            <div class="check-item check-item--warning">
-              <h3>Limit and safety conditions</h3>
-              <p>Check emergency stop, guards, limit switches, overtravel signals, and mode conditions.</p>
-            </div>
-            <div class="check-item">
-              <h3>Home complete bit</h3>
-              <p>Confirm the complete bit is set only after the correct conditions are satisfied.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="conversation">
-          <h2>Short conversation</h2>
-          <div class="talk-thread">
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Home return is used to bring the machine back to a known reference position.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>So it is not just moving backward. It has to detect the home sensor and confirm completion?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Exactly. The direction, sensor, and complete condition all need to be checked separately.</p>
-              </div>
-            </div>
-            <div class="talk-row is-reverse">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Junior</span>
-                <p>If home return does not finish, I should not look only at the sensor?</p>
-              </div>
-            </div>
-            <div class="talk-row">
-              <div class="talk-avatar">
-                <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-              </div>
-              <div class="talk-bubble">
-                <span class="talk-name">Senior</span>
-                <p>Right. Check command, output, movement direction, sensor input, interlocks, and the home complete bit in order.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-card" id="summary">
-          <h2>Summary</h2>
-          <p>
-            A home return circuit moves equipment back to a known reference position. It is important before automatic operation because the machine needs to know where the starting point is.
-          </p>
-          <p>
-            When troubleshooting, separate the home return command, movement output, return direction, home sensor input, interlocks, and home complete bit. This makes the problem much easier to trace.
-          </p>
-          <div class="related-grid">
-            <a class="related-card" href="./jog-operation-circuit-basic.html">
+    <section class="article-hero" id="top" style="--b18-card-art:url(/assets/images/en-b19/home-return-narrow.webp)"><div class="article-hero-copy"><span class="hero-label">PLC · Circuit basics</span><h1>PLC homing explained: why the home sensor is on but Home Done is off</h1><p class="hero-lead">The sensor reports a location or zone. The axis controller establishes a position reference. A machine sequence decides whether the station is ready. All three can be in different states at the same time.</p><div class="hero-actions"><a class="btn btn-primary" href="#what-is">Read the explanation</a><a class="btn btn-secondary" href="#trace">Explore the trace</a></div></div><picture class="b18-hero-picture"><source media="(min-width:1025px) and (hover:hover) and (pointer:fine)" srcset="/assets/images/en-b19/home-return-desktop.webp" type="image/webp"><img class="b16-hero-art" src="/assets/images/en-b19/home-return-narrow.webp" width="2172" height="724" alt="Two technicians observe a linear slide and a fixed detector." decoding="async"></picture></section><section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>Sensor ON, Home Done OFF?</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Conceptual training only, not a machine operating procedure.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>A sensor transition and a successful command are different events.</li></ul></div></section><section class="mini-toc-card" aria-label="Mini table of contents"><h2>On this page</h2><div class="mini-toc-links mini-toc"><a href="#what-is">What does “home return” mean on this machine?</a><a href="#home-sensor">Read a reference sequence, not just the sensor LED</a><a href="#complete">What does completion actually prove?</a><a href="#request-memory">How does the ladder know the reply is new?</a><a href="#field-check">Where did the sequence stop progressing?</a><a href="#interlock">Should you repeat a failed return?</a><a href="#references">Manufacturer references</a></div></section><div class="page-layout"><article class="main-column"><div role="note" class="b17-state-cards" aria-label="Three ideas to keep separate"><div><strong>Sensor</strong><p>Target detected</p></div><div><strong>Axis</strong><p>Reference set</p></div><div><strong>Station</strong><p>Ready to run?</p></div></div><section id="what-is" class="section-card b17-editorial-section"><h2>What does “home return” mean on this machine?</h2><p>An axis may need a relationship between encoder counts and machine coordinates. A station recovery routine may instead return a clamp, carriage and other mechanisms to a defined starting arrangement. The operator screen may call either function Home.</p>
+<p>Moving to coordinate zero using an established reference is another distinct task. A carriage can be referenced and away from zero, or physically near the home flag without a valid reference. A part left in the station may block automatic operation even after the axis has homed.</p>
+</section>
+<section id="home-sensor" class="section-card b17-editorial-section"><span class="b17-legacy-anchor" id="return-flow" aria-hidden="true"></span><h2>Read a reference sequence, not just the sensor LED</h2><p>Imagine a carriage with a metal flag passing a fixed sensor. The input stays high across a finite distance. Which point in that distance should count as the reference? A chosen transition can identify a more specific position than the whole active zone.</p>
+<p>In Beckhoff’s EL72x1 reference example, the axis approaches the cam, reverses when the cam is reached and reacts to the falling cam signal on the way back. The example describes stopping and setting the reference. Seeing the input high is only an intermediate event in that sequence.</p>
+<p>Other methods may use an encoder index, an absolute position or a different reference procedure. The direction, active polarity, search pattern and use of travel limits depend on the configured method. <strong class="b18-principle">Do not infer a direction from the word Home.</strong></p>
+<figure class="e19-live" id="trace" data-key="home-return" data-steps="[[&quot;Approach&quot;, &quot;000&quot;, &quot;The metal flag on the carriage is clear of the fixed detector.&quot;], [&quot;Cam detected&quot;, &quot;100&quot;, &quot;The flag reaches the sensor. The controller detects the active zone.&quot;], [&quot;Reverse&quot;, &quot;110&quot;, &quot;Travel reverses. The cam is still detected.&quot;], [&quot;Falling edge&quot;, &quot;000&quot;, &quot;The flag leaves the sensor. This is the reference event in this example.&quot;], [&quot;Stopped and referenced&quot;, &quot;001&quot;, &quot;This example stops and sets the reference. Station readiness is a separate question.&quot;]]"><figcaption><small>STEP THROUGH · SIMULATION</small><h3>Watch the flag cross the sensor</h3></figcaption><div class="ld-board"><div class="ld-motion"><svg viewBox="0 0 440 148" aria-hidden="true"><rect x="12" y="60" width="416" height="14" rx="3" fill="#7997b3"/><rect x="230" y="90" width="24" height="25" rx="4" fill="#324f69"/><circle cx="242" cy="96" r="6" class="glow" data-led="0"/><g data-car data-anim=""><rect x="24" y="20" width="100" height="48" rx="8" fill="#1667a5"/><rect x="94" y="68" width="30" height="18" fill="#c0792f"/><circle cx="42" cy="36" r="5" fill="#bcd7ef"/><circle cx="106" cy="36" r="5" fill="#bcd7ef"/></g><text x="242" y="137" text-anchor="middle">Fixed sensor</text></svg><div class="e19-trace"><span>X4 · Cam input<b>OFF</b></span><span>M20 · Reverse step<b>OFF</b></span><span>M21 · Reference set<b>OFF</b></span></div><div hidden data-controls><label for="e19-range">Approach</label><input type="range" id="e19-range" min="0" max="4" value="0" step="1"><div class="e19-ctrl"><button type="button" data-prev>Previous</button><button type="button" data-next>Next step →</button></div></div><output for="e19-range">The metal flag on the carriage is clear of the fixed detector.</output></div><div class="ld-panel"><strong>Three monitor lamps only</strong><svg class="ld-sheet" viewBox="0 0 332 248" role="img" aria-label="X4 cam drives indicator Y0. M20 reversal phase drives Y1. M21 reference set drives Y2."><title>X4 cam drives indicator Y0. M20 reversal phase drives Y1. M21 reference set drives Y2.</title><path d="M8 44H117"/><g data-test="X4"><path d="M117 34v20 M129 34v20"/><text x="123" y="25" >X4</text></g><path d="M129 44H238"/><g data-coil="Y0" data-op=""><path d="M238 44H251 M257 32q-12 12 0 24 M275 32q12 12 0 24 M281 44H324"/><text x="266" y="24" >Y0</text><text class="ld-mark" x="266" y="75"></text></g><path d="M8 123H117"/><g data-test="M20"><path d="M117 113v20 M129 113v20"/><text x="123" y="104" >M20</text></g><path d="M129 123H238"/><g data-coil="Y1" data-op=""><path d="M238 123H251 M257 111q-12 12 0 24 M275 111q12 12 0 24 M281 123H324"/><text x="266" y="103" >Y1</text><text class="ld-mark" x="266" y="154"></text></g><path d="M8 202H117"/><g data-test="M21"><path d="M117 192v20 M129 192v20"/><text x="123" y="183" >M21</text></g><path d="M129 202H238"/><g data-coil="Y2" data-op=""><path d="M238 202H251 M257 190q-12 12 0 24 M275 190q12 12 0 24 M281 202H324"/><text x="266" y="182" >Y2</text><text class="ld-mark" x="266" y="233"></text></g><path d="M8 6V242M324 6V242"/></svg><p><b>Read this rung:</b> Y0 follows the cam input X4. M20 marks the reversal step on Y1. Only a reported reference state M21 lights Y2. A cam transition alone does not drive Y2.</p><p class="ld-key">Underlined contacts pass their test. These are illustrative monitor tags, not motion commands. Y1 marks the reversal step, not travel direction. The separate six-rung exercise below uses X2 for a reply, not X4.</p></div></div></figure></section>
+<section id="complete" class="section-card b17-editorial-section"><span class="b17-legacy-anchor" id="conversation" aria-hidden="true"></span><h2>What does completion actually prove?</h2><p>In Beckhoff TwinCAT 3 Tc2_MC2, a rising Execute starts an MC_Home command. Read Busy and the terminal result for that request, not just a retained display lamp. The library also notes that the position at standstill can differ from the reference position because of braking distance when the reference is set during travel.</p>
+<div class="e19-table" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr><th scope="col">Signal or observation</th><th scope="col">What it tells you</th></tr></thead><tbody><tr><th scope="row">Home sensor active</th><td data-heading="What it tells you">A detector sees its target under the defined polarity</td></tr><tr><th scope="row">Busy</th><td data-heading="What it tells you">The command is being processed</td></tr><tr><th scope="row">Done</th><td data-heading="What it tells you">This command completed successfully</td></tr><tr><th scope="row">CommandAborted or Error</th><td data-heading="What it tells you">Execution ended without normal completion; inspect the reported reason</td></tr><tr><th scope="row">Station ready</th><td data-heading="What it tells you">Additional sequence conditions have been satisfied as defined by the machine</td></tr></tbody></table></div><div class="e19-talk"><p><b>Junior</b>The axis stopped. Is that the same as Done?</p><p><b>Senior</b>No. Look for the result of this request. An interrupted command can leave the axis stopped too.</p></div><figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b19/home-return-trace.svg" aria-label="Enlarge diagram: Which step establishes a reference?"><img src="/assets/images/en-b19/home-return-trace.svg" alt="Which step establishes a reference? Simplified EL72x1 example, initially unreferenced. Detection is followed by reversal, departure from the cam and reference setting. No claim about other modes or station readiness." loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: Which step establishes a reference?">Enlarge diagram</button><figcaption>Simplified EL72x1 example, initially unreferenced. Detection is followed by reversal, departure from the cam and reference setting. No claim about other modes or station readiness.</figcaption></figure></section>
+<section class="section-card b17-editorial-section" id="request-memory"><h2>How does the ladder know the reply is new?</h2><p>Jog requests manual movement. An alarm reset asks to clear a defined fault state. Neither establishes a position reference. To see what a return request actually records, follow this separate six-rung simulation. It does not move a real axis.</p>
+<div class="e19-table" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr><th scope="col">Signal</th><th scope="col">Role in the simulation</th></tr></thead><tbody><tr><th scope="row">X0 / M0</th><td data-heading="Role in the simulation">Request button / one-scan pulse on its rising edge</td></tr><tr><th scope="row">X1 / X3</th><td data-heading="Role in the simulation">Normal acceptance condition / exercise clear or interrupt</td></tr><tr><th scope="row">X2</th><td data-heading="Role in the simulation">Completion reply for this request, <strong class="b18-principle">not the cam input</strong></td></tr><tr><th scope="row">M100 / M110</th><td data-heading="Role in the simulation">Stored request / stored completion</td></tr></tbody></table></div><p>Start with only X1 on. Run these operations in order every scan with no other writers:</p>
+<figure class="ld-example"><figcaption>Request and reply · six rungs</figcaption><svg class="ld-sheet" viewBox="0 0 332 645" role="img" aria-label="Six-rung sequence. Rung two continues at A on the next line. Exact text equivalent follows."><title>Six-rung sequence. Rung two continues at A on the next line. Exact text equivalent follows.</title><path d="M8 44H102"/><g data-test="X0"><path d="M102 34v20 M114 34v20"/><text x="108" y="25" >X0</text></g><path d="M114 44H208"/><g data-coil="M0" data-op="PLS"><path d="M208 27h100v34H208z M308 44H324"/><text x="258" y="50" class="ld-cmd">PLS M0</text></g><path d="M8 123H35"/><g data-test="M0"><path d="M35 113v20 M47 113v20"/><text x="41" y="104" >M0</text></g><path d="M47 123H102"/><g data-test="X1"><path d="M102 113v20 M114 113v20"/><text x="108" y="104" >X1</text></g><path d="M114 123H169"/><g data-test="!X2"><path d="M169 113v20 M181 113v20 M164 134l22 -22"/><text x="175" y="104" >X2</text></g><path d="M181 123H208"/><path d="M208 123H222"/><text x="251" y="129" >→ A</text><text x="30" y="189" >A →</text><path d="M52 183H72"/><g data-test="!X3"><path d="M72 173v20 M84 173v20 M67 194l22 -22"/><text x="78" y="164" >X3</text></g><path d="M84 183H124"/><g data-test="!M100"><path d="M124 173v20 M136 173v20 M119 194l22 -22"/><text x="130" y="164" >M100</text></g><path d="M136 183H176"/><g data-test="!M110"><path d="M176 173v20 M188 173v20 M171 194l22 -22"/><text x="182" y="164" >M110</text></g><path d="M188 183H208"/><g data-coil="M100" data-op="SET"><path d="M208 166h100v34H208z M308 183H324"/><text x="258" y="189" class="ld-cmd">SET M100</text></g><path d="M8 262H27"/><g data-test="M100"><path d="M27 252v20 M39 252v20"/><text x="33" y="243" >M100</text></g><path d="M39 262H77"/><g data-test="X1"><path d="M77 252v20 M89 252v20"/><text x="83" y="243" >X1</text></g><path d="M89 262H127"/><g data-test="X2"><path d="M127 252v20 M139 252v20"/><text x="133" y="243" >X2</text></g><path d="M139 262H177"/><g data-test="!X3"><path d="M177 252v20 M189 252v20 M172 273l22 -22"/><text x="183" y="243" >X3</text></g><path d="M189 262H208"/><g data-coil="M110" data-op="SET"><path d="M208 245h100v34H208z M308 262H324"/><text x="258" y="268" class="ld-cmd">SET M110</text></g><path d="M8 341H27"/><g data-test="M100"><path d="M27 331v20 M39 331v20"/><text x="33" y="322" >M100</text></g><path d="M39 341H77"/><g data-test="X1"><path d="M77 331v20 M89 331v20"/><text x="83" y="322" >X1</text></g><path d="M89 341H127"/><g data-test="X2"><path d="M127 331v20 M139 331v20"/><text x="133" y="322" >X2</text></g><path d="M139 341H177"/><g data-test="!X3"><path d="M177 331v20 M189 331v20 M172 352l22 -22"/><text x="183" y="322" >X3</text></g><path d="M189 341H208"/><g data-coil="M100" data-op="RST"><path d="M208 324h100v34H208z M308 341H324"/><text x="258" y="347" class="ld-cmd">RST M100</text><text class="ld-mark" x="258" y="375"></text></g><path d="M8 420H61"/><g data-test="!X1"><path d="M61 410v20 M73 410v20 M56 431l22 -22"/><text x="67" y="401" >X1</text></g><path d="M73 420H126"/><path d="M8 470H61"/><g data-test="X3"><path d="M61 460v20 M73 460v20"/><text x="67" y="451" >X3</text></g><path d="M73 470H126"/><path d="M126 420v50 M126 420H208"/><g data-coil="M100" data-op="RST"><path d="M208 403h100v34H208z M308 420H324"/><text x="258" y="426" class="ld-cmd">RST M100</text><text class="ld-mark" x="258" y="454"></text></g><path d="M8 549H61"/><g data-test="!X1"><path d="M61 539v20 M73 539v20 M56 560l22 -22"/><text x="67" y="530" >X1</text></g><path d="M73 549H126"/><path d="M8 599H61"/><g data-test="X3"><path d="M61 589v20 M73 589v20"/><text x="67" y="580" >X3</text></g><path d="M73 599H126"/><path d="M126 549v50 M126 549H208"/><g data-coil="M110" data-op="RST"><path d="M208 532h100v34H208z M308 549H324"/><text x="258" y="555" class="ld-cmd">RST M110</text><text class="ld-mark" x="258" y="583"></text></g><path d="M8 6V639M324 6V639"/></svg><p>Read both A markers as one continuous rung, not a new branch. The slash tests OFF; plain contacts test ON. PLS produces a one-scan pulse. SET stores a bit and RST clears it. The parallel paths on each of the last two rungs mean OR. This is normal sequence logic, not a safety function.</p></figure><div class="e19-code"><small>LOGIC · READ TOP TO BOTTOM</small><code>01   X0 → PLS M0</code><code>02   M0 AND X1 AND NOT X2 AND NOT X3 AND NOT M100 AND NOT M110 → SET M100</code><code>03   M100 AND X1 AND X2 AND NOT X3 → SET M110</code><code>04   M100 AND X1 AND X2 AND NOT X3 → RST M100</code><code>05   NOT X1 OR X3 → RST M100</code><code>06   NOT X1 OR X3 → RST M110</code></div><p>Once accepted, M100 survives button release. When X2 arrives, the third rung stores completion before the fourth drops the request. Losing X1 or asserting X3 clears both memories. With X2 low and the exercise cleared, another start requires a fresh X0 edge.</p>
+<p>Why require X2 to be low at acceptance? An old high would otherwise complete a new request immediately. A delayed reply from an earlier command could still arrive later. The surrounding controller must associate replies with requests and separately handle timeouts, abnormal stops and faults.</p>
+</section><section id="field-check" class="section-card b17-editorial-section"><h2>Where did the sequence stop progressing?</h2><p>Use a recorded trace with a common time base. Start at the home request, find its acceptance, then compare the commanded direction, motion feedback, expected sensor transition, command result and station-ready condition. A lamp already lit before the request may belong to an earlier cycle.</p>
+<div class="e19-table" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr><th scope="col">Last confirmed event</th><th scope="col">What to compare with the approved sequence</th></tr></thead><tbody><tr><th scope="row">Request only</th><td data-heading="What to compare with the approved sequence">Mode, permission, drive state and competing commands</td></tr><tr><th scope="row">Motion starts</th><td data-heading="What to compare with the approved sequence">Expected direction, position feedback and limit status</td></tr><tr><th scope="row">Sensor LED changes</th><td data-heading="What to compare with the approved sequence">PLC mapping, polarity, drive input and the required edge or index</td></tr><tr><th scope="row">Axis completes but station waits</th><td data-heading="What to compare with the approved sequence">Other axes, clamp feedback, part presence and pending faults</td></tr></tbody></table></div></section>
+<section id="interlock" class="section-card b17-editorial-section"><h2>Should you repeat a failed return?</h2><p>Not as a diagnostic shortcut. An unexpected direction, a limit event or a missing transition calls for an authorized review. A normal position switch is not a personnel protection device. Keep clear of motion and do not bypass interlocks, force sensors or alter the homing method. A successful home command alone is not permission to restart.</p>
+</section>
+<section id="references" class="section-card b17-editorial-section"><h2>Manufacturer references</h2><ul><li><a href="https://infosys.beckhoff.com/content/1033/el72x1/1958928523.html">Beckhoff · EL72x1 cam reference example</a></li><li><a href="https://infosys.beckhoff.com/content/1033/tcplclib_tc2_mc2/70117515.html">Beckhoff · TwinCAT 3 Tc2_MC2, MC_Home</a></li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf">Mitsubishi Electric · FX5 Programming Manual, JY997D55801AC, §6.3 · PLS, SET and RST; see also §2.3 on scan order</a></li></ul></section>
+<section class="section-card" id="summary"><div id="related"><h2>Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/while-pressed-circuit-basic.html"><h3>Press and hold</h3><p>A lamp command can follow an input without storing it.</p></a>
+<a class="related-card" href="/en/articles/alternate-operation-circuit-basic.html"><h3>One button, two lamps</h3><p>Each new rising edge changes the stored selection once.</p></a>
+<a class="related-card" href="/en/articles/delayed-start-circuit-basic.html"><h3>PLC on-delay timer</h3><p>A detected interruption resets the elapsed time in this example.</p></a>
+<a class="related-card" href="/en/articles/buzzer-circuit-basic.html"><h3>Alarm buzzer logic</h3><p>Silencing the sound does not clear the fault.</p></a>
+<a class="related-card" href="./jog-operation-circuit-basic.html">
               <h3>Jog Operation Circuit Basics</h3>
               <p>Learn how a machine moves only while the jog button is pressed during manual operation.</p>
             </a>
-            <a class="related-card" href="./upper-lower-limit-circuit-basic.html">
+<a class="related-card" href="./upper-lower-limit-circuit-basic.html">
               <h3>Upper and Lower Limit Circuit Basics</h3>
               <p>Understand how limit switches prevent overtravel and relate to movement direction.</p>
             </a>
-            <a class="related-card" href="./proximity-sensor-basic.html">
+<a class="related-card" href="./proximity-sensor-basic.html">
               <h3>Proximity Sensor Basics</h3>
               <p>Review the sensor basics often used for position detection in control circuits.</p>
-            </a>
-          </div>
-          <div class="article-footer-nav">
+            </a></div><div class="article-footer-nav">
             <a class="btn btn-secondary" href="../categories/circuit-basics.html">Back to Circuit Basics</a>
             <a class="btn btn-primary" href="../index.html">Back to English top</a>
-          </div>
-        </section>
-      </article>
-
-      <aside class="side-rail" aria-label="Side navigation">
-        <section class="side-card">
-          <h3>On this page</h3>
-          <ul class="side-link-list">
-            <li><a href="#what-is">What it is</a></li>
-            <li><a href="#home-sensor">Home sensor</a></li>
-            <li><a href="#return-flow">Return flow</a></li>
-            <li><a href="#complete">Completion condition</a></li>
-            <li><a href="#interlock">Interlocks</a></li>
-            <li><a href="#field-check">Field checks</a></li>
-          </ul>
-        </section>
-
-        <section class="side-card support-card">
+          </div></div></section>
+</article>
+<aside class="side-rail" aria-label="Side navigation"><section class="side-card"><h3>Key idea</h3><p>A sensor transition and a successful command are different events.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/jog-operation-circuit-basic.html">Jog Operation Circuit Basics</a></li><li><a href="/en/articles/upper-lower-limit-circuit-basic.html">Upper and Lower Limit Circuit Basics</a></li><li><a href="/en/articles/proximity-sensor-basic.html">Proximity Sensor Basics</a></li></ul></section>
+<section class="side-card support-card">
           <h3 class="support-card-title">Support Denki Control Lab</h3>
           <p class="support-card-text">
             If this guide helped you, a small support helps keep practical control articles coming.
@@ -774,8 +457,7 @@
             <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
           </div>
         </section>
-
-        <section class="side-card">
+<section class="side-card">
           <h3>Related basics</h3>
           <ul>
             <li><a href="./jog-operation-circuit-basic.html">Jog operation circuit basics</a></li>
@@ -786,7 +468,7 @@
             Home return becomes easier to understand when command, movement, sensor, and complete condition are checked separately.
           </p>
         </section>
-      </aside>
+</aside>
     </div>
   </main>
 
@@ -830,5 +512,7 @@
     })();
   </script>
   <script src="../../assets/js/site-search.js" defer></script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

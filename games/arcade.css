@@ -15,7 +15,7 @@
 .sign h1{font-size:clamp(32px,4.3vw,56px);line-height:1.18;color:white;margin:2px 0 0;letter-spacing:.045em;font-weight:1000;text-shadow:0 4px #2d6fbc}
 .stripe{margin-left:auto;width:33%;height:58px;transform:skew(-24deg);background:linear-gradient(90deg,transparent,#19376340),repeating-linear-gradient(90deg,#183561 0 10px,transparent 10px 31px),linear-gradient(90deg,#6efddb,#66bfff,#c2acfd,#ff9876,#ffdb75);mask-image:linear-gradient(90deg,transparent,black)}
 
-/* The menu works as a plain three-game list when JavaScript is off. */
+/* The menu works as a plain game list when JavaScript is off. */
 #games [hidden]{display:none!important}
 .shelf-filters{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:22px 0 18px}
 .shelf-filters button{font:inherit;font-size:14px;font-weight:750;color:#244469;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 17px;min-height:44px;cursor:pointer;border:1px solid #b8cbe1;background:#fff;border-radius:12px}
@@ -24,14 +24,22 @@
 html[data-dc-theme=dark] .shelf-filters button{background:#172638;border-color:#476181;color:#e1ecff}
 #games .shelf-filters button[aria-pressed=true]{background:#153664;color:white;border-color:#12305c;box-shadow:inset 0 -3px 0 #58e8cc}
 html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{background:#254c78;border-color:#70b8e9}
-.bank{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 24px}
+.bank{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 24px}
 @media(min-width:701px){
  .category:has(.cab + .cab){grid-column:span 2}
  .category:has(.cab + .cab) .genre-cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
 }
 @media(min-width:1121px){
- #games:not(.player){max-width:1320px}
+ #games:not(.player){max-width:1120px}
  #games .game-actions a{padding-inline:9px;gap:5px}
+}
+@media(min-width:1360px){
+ #games:not(.player){max-width:1520px}
+ .bank{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:1360px) and (max-width:1530px){
+ #games .genre-label{font-size:18px}
+ #games .game-actions a{padding-inline:7px}
 }
 .category,.genre-cards{display:grid;gap:14px;min-width:0}
 .category{grid-template-rows:auto 1fr}
@@ -46,6 +54,7 @@ html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{backgro
 .escape{--tone:#94e3ff;--sink:#377cb2}
 .sort{--tone:#79f2cf;--sink:#228c71}
 .rpg{--tone:#ffd289;--sink:#a1532b}
+.management{--tone:#cbb9ff;--sink:#7651bf}
 .marq{margin:0 3px 12px;gap:9px;color:var(--tone);font-size:15px;line-height:1.35}
 .marq small{margin-left:auto;color:#e0edff;font-size:13px;letter-spacing:0;font-weight:600;white-space:nowrap}
 .screen{border:4px solid #09152a;box-shadow:0 2px 0 #4d6483;border-radius:11px;overflow:hidden;background:#0c1932}
@@ -85,6 +94,7 @@ html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{backgro
  .cab{padding:11px}.marq{margin-bottom:9px}.info{padding:12px 4px 6px}.info p{font-size:14px;margin:6px 0 15px}.switch button{padding:4px 9px;font-size:13px}
  .shelf-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:520px;margin:15px auto}
  .shelf-filters button{font-size:14px;padding:6px 2px;gap:5px}
+ .shelf-filters button:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media(max-width:375px){
  .game-actions a{padding-inline:9px!important}.marq{font-size:14px;gap:7px}.marq small{font-size:12px}

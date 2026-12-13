@@ -288,7 +288,15 @@
     });
     sb.auth.onAuthStateChange((event,session)=>{
       if(event==='SIGNED_OUT'||(reportOwner&&session?.user?.id!==reportOwner))closeReports();
-      else if(event!=='INITIAL_SESSION'&&event!=='SIGNED_IN')concealReports();
+      else if(event!=='INITIAL_SESSION'&&event!=='SIGNED_IN'){
+        concealReports();
+        if(event==='TOKEN_REFRESHED'&&session?.user?.id&&!reportClosed&&!reportAway){
+          const generation=reportGeneration;
+          setTimeout(()=>{
+            if(generation===reportGeneration&&!reportClosed&&!reportAway)void loadDashboard();
+          },0);
+        }
+      }
     });
 
     async function revealReports(generation,session){

@@ -20,9 +20,13 @@ def extract(s):
  nodes=Parser(s).nodes;heroes=[n for n in nodes if n.has('article-hero')]
  if len(heroes)!=1:raise ValueError('Expected exactly one article hero')
  h=heroes[0]
- if len(h.children)!=1 or not h.children[0].has('article-hero-copy'):raise ValueError('Unsupported hero wrapper')
+ picture=h.children[1] if len(h.children)==2 and h.children[1].tag=='picture' and h.children[1].has('b18-hero-picture') else None
+ if len(h.children)!=(2 if picture else 1) or not h.children[0].has('article-hero-copy'):raise ValueError('Unsupported hero wrapper')
  c=h.children[0];hclose=closing(s,h);cclose=closing(s,c)
- data={'open':s[h.start:h.open_end],'prefix':whitespace(s[h.open_end:c.start]),'close':s[hclose:h.end],'suffix':whitespace(s[c.end:hclose]),'copyOpen':s[c.start:c.open_end],'copyClose':s[cclose:c.end],'copyPrefix':whitespace(s[c.open_end:c.children[0].start])}
+ data={'open':s[h.start:h.open_end],'prefix':whitespace(s[h.open_end:c.start]),'close':s[hclose:h.end],'suffix':whitespace(s[picture.end if picture else c.end:hclose]),'copyOpen':s[c.start:c.open_end],'copyClose':s[cclose:c.end],'copyPrefix':whitespace(s[c.open_end:c.children[0].start])}
+ if picture:
+  if [x.tag for x in picture.children]!=['source','img'] or not picture.children[1].attrs.get('alt'):raise ValueError('Invalid responsive picture')
+  data['picture']=whitespace(s[c.end:picture.start])+s[picture.start:picture.end]
  order=[]
  for i,n in enumerate(c.children):
   key='label' if n.has('hero-label') or n.has('hero-kicker') else 'title' if n.tag=='h1' else 'lead' if n.has('hero-lead') else 'points' if n.has('hero-points') else 'disclosure' if n.has('ad-note') else 'actions' if n.has('hero-actions') else None
@@ -99,7 +103,7 @@ def plan(initialize=False):
   variant=config.get('pageVariants',{}).get(path)
   if config.get('pageVariants') and variant not in config['variants']:raise ValueError('Unknown hero variant')
   s=read(ROOT/path);hero=extract(s);styles=css_slots(s,config.get('cssExceptions',{}).get(path));expected=[]
-  actual='design-series' if 'plc-drilling-line-design-project-' in path else 'en-points' if path.startswith('en/') else 'ja-disclosure' if hero['data']['disclosure'] else 'ja-no-cta' if not hero['data']['actions'] else 'ja-standard'
+  actual='design-series' if 'plc-drilling-line-design-project-' in path else ('en-responsive' if hero['data'].get('picture') else 'en-points') if path.startswith('en/') else 'ja-disclosure' if hero['data']['disclosure'] else 'ja-no-cta' if not hero['data']['actions'] else 'ja-standard'
   if variant!=actual or (variant=='en-points' and not hero['data']['points']):raise ValueError('Hero variant differs from authored structure: '+path)
   for style in styles:
    for slot in style['slots']:

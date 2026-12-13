@@ -4,24 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-  <title>Inverter Basics: How a VFD Controls Motor Speed | Denki Control Lab</title>
-  <meta name="description" content="Learn what an inverter or VFD does in a control panel. This beginner-friendly guide explains motor speed control, frequency, acceleration and deceleration, PLC commands, wiring checks, and field troubleshooting points.">
+  <title>Inverter Speed Control (VFD): Run Command vs Speed Reference | Denki Control Lab</title>
+  <meta name="description" content="Learn why a VFD can receive a run command without changing speed. Compare its active speed reference, output frequency and actual motor speed.">
+  <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/inverter-basic.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/inverter-basic.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/inverter-basic.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/inverter-basic.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Inverter Basics: How a VFD Controls Motor Speed">
-  <meta property="og:description" content="Understand how an inverter changes motor speed by changing frequency, and what to check in the field before changing settings.">
+  <meta property="og:title" content="Inverter Speed Control (VFD): Run Command vs Speed Reference">
+  <meta property="og:description" content="Learn why a VFD can receive a run command without changing speed. Compare its active speed reference, output frequency and actual motor speed.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/inverter-basic.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/inverter-basic-en/inverter-basic-ogp.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b18/inverter-basic-og-v2.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
+  <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Inverter Basics: How a VFD Controls Motor Speed">
-  <meta name="twitter:description" content="Learn inverter and VFD basics for motor speed control, wiring, PLC commands, and field checks.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/inverter-basic-en/inverter-basic-ogp.png">
+  <meta name="twitter:title" content="Inverter Speed Control (VFD): Run Command vs Speed Reference">
+  <meta name="twitter:description" content="Learn why a VFD can receive a run command without changing speed. Compare its active speed reference, output frequency and actual motor speed.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b18/inverter-basic-og-v2.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta content="Variable frequency drives — Read the accepted speed reference separately from the run command and shaft speed." property="og:image:alt">
+  <meta content="Variable frequency drives — Read the accepted speed reference separately from the run command and shaft speed." name="twitter:image:alt">
   <meta name="theme-color" content="#f8fbff">
 
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
@@ -92,7 +98,7 @@
     .breadcrumb a{color:#1d4ed8}
 
     .article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}
-    .article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/inverter-basic-en/inverter-basic-hero.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
+    .article-hero::before{content:"";position:absolute;inset:0;background:url("/assets/images/en-b18/inverter-basic-desktop-v2.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}
     .article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.20) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}
     .article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}
     .hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}
@@ -266,6 +272,7 @@
     }
   @media (max-width:640px){:root{--header-h:66px;}html{scroll-padding-top:82px;}.site-header{padding:7px 8px;}.site-header-inner{gap:6px;}.brand{gap:7px;}.brand-logo{height:36px;}.brand-title{font-size:13px;letter-spacing:0;}.brand-sub{display:none;}.language-menu-button{width:34px;min-width:34px;min-height:34px;}.header-search{flex:0 1 138px;min-height:36px;}.search-box{padding:0 9px;gap:6px;}.search-box-input{font-size:11px;}.header-search-icon{width:14px;height:14px;}.search-box-panel{right:-48px;width:min(340px,94vw);}}
 </style>
+<link rel="stylesheet" href="/assets/css/en-b18-article.css">
 </head>
 
 <body>
@@ -323,343 +330,53 @@
         <span aria-hidden="true">›</span>
         <a href="../categories/control-basics.html">Control Basics</a>
         <span aria-hidden="true">›</span>
-        <span>Inverter Basics</span>
+        <span>Inverter Speed Control (VFD): Run Command vs Speed Reference</span>
       </nav>
 
-      <section class="article-hero">
-        <div class="article-hero-copy">
-          <span class="hero-label">Control Basics</span>
-          <h1>Inverter Basics: How a VFD Controls Motor Speed</h1>
-          <p class="hero-lead">
-            An inverter, also called a VFD, controls motor speed by changing the output frequency. This guide explains the basic role, PLC commands, wiring points, and field checks.
-          </p>
-          <ul class="hero-points">
-            <li>Understand why an inverter is used between power and a motor.</li>
-            <li>Learn the relationship between frequency and motor speed.</li>
-            <li>Check commands, wiring, parameters, and alarms in a calm order.</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#overview">Start with the overview</a>
-            <a class="btn btn-secondary" href="#checks">Jump to field checks</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="top-summary" aria-label="Article summary">
-        <div class="summary-card summary-card--fit">
-          <h2>Good for</h2>
-          <ul>
-            <li>Beginners learning what an inverter does in a control panel.</li>
-            <li>People who want to understand motor speed control basics.</li>
-            <li>Field workers checking PLC commands, frequency, wiring, and alarms.</li>
-          </ul>
-        </div>
-        <div class="summary-card summary-card--notyet">
-          <h2>Not the first topic if</h2>
-          <ul>
-            <li>You need manufacturer-specific parameter settings.</li>
-            <li>You are changing motor or inverter wiring without site approval.</li>
-            <li>The system is safety-related and requires a formal procedure.</li>
-          </ul>
-        </div>
-        <div class="summary-card summary-card--conclusion">
-          <h2>Main conclusion</h2>
-          <ul>
-            <li>An inverter changes motor speed by changing output frequency.</li>
-            <li>PLC commands may be digital, analog, or communication-based.</li>
-            <li>Always check wiring, parameters, command source, and alarms together.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="mini-toc-card" aria-label="Table of contents">
-        <h2>Quick navigation</h2>
-        <div class="mini-toc">
-          <a href="#overview">Overview</a>
-          <a href="#frequency">Frequency and speed</a>
-          <a href="#plc">PLC commands</a>
-          <a href="#wiring">Wiring checks</a>
-          <a href="#checks">Field troubleshooting</a>
-          <a href="#summary">Summary</a>
-        </div>
-      </section>
-
-      <div class="page-layout">
-        <article class="main-column">
-          <section class="section-card" id="overview">
-            <h2>What is an inverter?</h2>
-            <p class="section-intro-line">An inverter controls a motor by changing the frequency and voltage supplied to the motor.</p>
-            <p>
-              In a control panel, an inverter is usually installed between the power supply and the motor. Instead of simply turning the motor ON and OFF, it can control how fast the motor rotates.
-            </p>
-            <p>
-              This is useful when a machine needs soft starting, speed adjustment, acceleration and deceleration control, or speed commands from a PLC.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/inverter-basic-en/inverter-basic-overview.png" alt="Overview of an inverter between power supply and motor controlled by a PLC">
-              </div>
-              <figcaption>
-                The inverter receives power and commands, then outputs controlled power to the motor.
-              </figcaption>
-            </figure>
-
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Senior</span>
-                  <p>An inverter is used when you want more than just ON/OFF motor control. It lets the motor start gently, stop gently, and run at different speeds.</p>
-                </div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar">
-                  <img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior technician character">
-                </div>
-                <div class="talk-bubble">
-                  <span class="talk-name">Junior</span>
-                  <p>So if the motor does not run, I should not only check the motor. I need to check the inverter command, alarm, wiring, and parameters too.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="note-box">
-              <h3>Always confirm the actual model manual</h3>
-              <p>Terminal names, parameter numbers, wiring methods, braking options, communication settings, and safety functions differ by manufacturer and model. Use the official manual for the actual inverter.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="frequency">
-            <h2>Frequency and motor speed</h2>
-            <p class="section-intro-line">For many AC motors, changing frequency changes the rotation speed.</p>
-            <p>
-              A common way to understand an inverter is: <span class="marker-blue">higher frequency generally means higher motor speed</span>, and lower frequency generally means lower motor speed.
-            </p>
-            <p>
-              The inverter also controls acceleration and deceleration, so the motor does not have to start or stop suddenly.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/inverter-basic-en/inverter-basic-frequency-speed.png" alt="Frequency and motor speed relationship in an inverter">
-              </div>
-              <figcaption>
-                Frequency is one of the key values used to control motor speed. Actual speed and usable range depend on the motor, load, and inverter settings.
-              </figcaption>
-            </figure>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Term</th>
-                    <th>Basic meaning</th>
-                    <th>Field image</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="cell-blue">Frequency</td>
-                    <td>The output frequency sent from the inverter to the motor.</td>
-                    <td>Often shown in Hz on the inverter display.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-green">Acceleration time</td>
-                    <td>How long the motor takes to speed up.</td>
-                    <td>Used to avoid sudden starts or excessive shock.</td>
-                  </tr>
-                  <tr>
-                    <td class="cell-orange">Deceleration time</td>
-                    <td>How long the motor takes to slow down.</td>
-                    <td>Too short a deceleration time can cause overvoltage alarms depending on the system.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="section-card" id="plc">
-            <h2>How a PLC commands an inverter</h2>
-            <p class="section-intro-line">A PLC may command run/stop, direction, speed, or other functions depending on the system.</p>
-            <p>
-              The command method can be simple digital inputs, analog voltage/current, or communication. For example, a PLC may turn ON a run signal and send a speed reference through an analog output or network.
-            </p>
-
-            <div class="flow-grid">
-              <div class="flow-card">
-                <h3>1. Run command</h3>
-                <p>The PLC tells the inverter to run or stop.</p>
-              </div>
-              <div class="flow-card">
-                <h3>2. Speed command</h3>
-                <p>The PLC or panel sets the target frequency or speed.</p>
-              </div>
-              <div class="flow-card">
-                <h3>3. Motor output</h3>
-                <p>The inverter outputs controlled power to the motor.</p>
-              </div>
-            </div>
-
-            <div class="key-highlight">
-              <h3>Command source matters</h3>
-              <p>If the inverter is set to panel operation, PLC commands may not work. If it is set to terminal or communication operation, the panel buttons may not work as expected.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="wiring">
-            <h2>Basic wiring checks</h2>
-            <p class="section-intro-line">Inverter wiring includes main power, motor output, control inputs, speed command, and grounding.</p>
-            <p>
-              Before changing settings, confirm the wiring path. The inverter has a power side, a motor side, and a control side. Mixing these up can lead to dangerous or damaging mistakes.
-            </p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/inverter-basic-en/inverter-basic-wiring-checks.png" alt="Inverter wiring check points including power input motor output control terminals and grounding">
-              </div>
-              <figcaption>
-                Separate the main circuit, motor circuit, and control circuit when checking an inverter.
-              </figcaption>
-            </figure>
-
-            <div class="check-grid">
-              <div class="check-item check-item--important">
-                <h3>Power input</h3>
-                <p>Confirm the correct supply voltage, phase, breaker, and incoming power condition.</p>
-              </div>
-              <div class="check-item">
-                <h3>Motor output</h3>
-                <p>Check motor wiring, terminal looseness, and whether the motor matches the inverter application.</p>
-              </div>
-              <div class="check-item">
-                <h3>Control terminals</h3>
-                <p>Check run command, direction command, common wiring, and input logic.</p>
-              </div>
-              <div class="check-item check-item--field">
-                <h3>Speed reference</h3>
-                <p>Confirm analog command, communication command, or keypad setting source.</p>
-              </div>
-              <div class="check-item check-item--warning">
-                <h3>Grounding and noise</h3>
-                <p>Check grounding, shield treatment, and separation from weak signal wiring.</p>
-              </div>
-              <div class="check-item">
-                <h3>Alarm output</h3>
-                <p>Confirm fault output, reset input, and how the PLC receives alarm status.</p>
-              </div>
-            </div>
-
-            <div class="danger-box">
-              <h3>Do not touch live inverter terminals casually</h3>
-              <p>Inverters can contain dangerous voltages and stored charge. Follow site safety rules, wait for discharge time, and confirm the official manual before working on wiring.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="checks">
-            <h2>Field troubleshooting when a motor does not run</h2>
-            <p class="section-intro-line">Check command, status, alarm, frequency, wiring, and the motor side in order.</p>
-
-            <figure class="article-figure">
-              <div class="article-figure-inner">
-                <img src="../../assets/images/inverter-basic-en/inverter-basic-field-troubleshooting.png" alt="Field troubleshooting flow for inverter motor not running">
-              </div>
-              <figcaption>
-                Separate the problem into command source, inverter status, output condition, and motor or machine side.
-              </figcaption>
-            </figure>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Symptom</th>
-                    <th>Possible area</th>
-                    <th>First check</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Inverter display is OFF</td>
-                    <td>Power supply, breaker, input wiring, control power.</td>
-                    <td>Check incoming power and protection devices.</td>
-                  </tr>
-                  <tr>
-                    <td>Display is ON but motor does not run</td>
-                    <td>Run command, command source, interlock, alarm, parameter setting.</td>
-                    <td>Check run command status and command source setting.</td>
-                  </tr>
-                  <tr>
-                    <td>Motor runs at wrong speed</td>
-                    <td>Frequency command, analog signal, communication setting, limit setting.</td>
-                    <td>Check displayed frequency and speed reference source.</td>
-                  </tr>
-                  <tr>
-                    <td>Alarm occurs during acceleration or deceleration</td>
-                    <td>Load, acceleration time, deceleration time, motor condition, braking condition.</td>
-                    <td>Check alarm code and related manual explanation.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="field-highlight">
-              <h3>Record the status before changing settings</h3>
-              <p>Write down the displayed frequency, command source, alarm code, and key parameters before changing anything. This makes it easier to return to the original condition.</p>
-            </div>
-          </section>
-
-          <section class="section-card" id="summary">
-            <h2>Summary</h2>
-            <p>
-              An inverter controls motor speed by changing the output frequency. It is used when a motor needs speed adjustment, soft starting, controlled stopping, or commands from a PLC.
-            </p>
-            <p>
-              In the field, do not judge the motor or inverter from one symptom. Check power, command source, run command, speed reference, alarm code, wiring, parameters, and machine load in order.
-            </p>
-
-            <div class="key-highlight">
-              <h3>Final takeaway</h3>
-              <p>An inverter is the control point between the electrical command and the motor. Troubleshooting works best when you separate command, inverter status, wiring, and motor-side conditions.</p>
-            </div>
-          </section>
-
-          <section class="section-card" aria-labelledby="related-title">
-            <h2 id="related-title">Related articles</h2>
-            <p class="section-intro-line">Read these next to connect inverter basics with motor switching, PLC I/O checks, and control signal fundamentals.</p>
-            <div class="related-grid">
-              <a class="related-card" href="magnetic-switch-basic.html">
-                <h3>Magnetic Switch Basics</h3>
-                <p>Understand how magnetic contactors are used to switch motors and larger loads.</p>
-              </a>
-              <a class="related-card" href="plc-basic.html">
+      <section class="article-hero" id="top" style="--b18-card-art:url(/assets/images/en-b18/inverter-basic-narrow-v5.webp)"><div class="article-hero-copy"><span class="hero-label">Motor control</span><h1>Inverter Speed Control (VFD): Run Command vs Speed Reference</h1><p class="hero-lead">Learn why a VFD can receive a run command without changing speed. Compare its active speed reference, output frequency and actual motor speed.</p><div class="hero-actions"><a class="btn btn-primary" href="#understanding">Read the explanation</a><a class="btn btn-secondary" href="#practical-check">See the practical example</a></div></div><picture class="b18-hero-picture"><source media="(min-width:1025px) and (hover:hover) and (pointer:fine)" srcset="/assets/images/en-b18/inverter-basic-desktop-v2.webp" type="image/webp"><img class="b16-hero-art" src="/assets/images/en-b18/inverter-basic-narrow-v5.webp" width="2172" height="724" alt="A senior and junior compare an inverter and a separate blue induction motor on a workbench." decoding="async"></picture></section><section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>The display says 30 Hz. Is that shaft speed?</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Conceptual training only, not a site-specific wiring, safety or commissioning procedure.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>Read the accepted speed reference separately from the run command and shaft speed.</li></ul></div></section><section class="mini-toc-card" aria-label="Mini table of contents"><h2>On this page</h2><div class="mini-toc-links mini-toc"><a href="#understanding">What is an inverter in a motor panel?</a><a href="#lesson-1">What would a four-pole motor do at 30 Hz?</a><a href="#structured-diagram">Frequency and field speed</a><a href="#lesson-2">Where does the speed setting come from?</a><a href="#practical-check">Follow an event in the trend</a><a href="#questions">Common questions</a><a href="#references">Manufacturer references</a></div></section><div class="page-layout">
+      <article class="main-column"><div role="note" class="b17-state-cards" aria-label="Three ideas to keep separate"><div><strong>Run</strong><p>Start request</p></div><div><strong>Reference</strong><p>Speed setpoint</p></div><div><strong>Actual</strong><p>Measured shaft speed</p></div></div><section id="understanding" class="section-card b17-editorial-section" data-editorial-role="distinction"><span class="b17-legacy-anchor" id="overview" aria-hidden="true"></span><h2>What is an inverter in a motor panel?</h2><p>The HMI says RUN. The belt is still moving at yesterday’s speed. Before questioning the motor, ask <strong class="b17-term">who owns the run command and who owns the speed reference</strong>. The answers can be different. A controller may start a drive while the drive still takes its speed setting from a local panel.</p>
+<p>In many machine manuals, “inverter” means a complete variable frequency drive (VFD), also called an AC drive. In a conventional AC-input drive, a rectifier converts incoming AC to DC, the DC link stores energy, and a switching stage synthesizes the variable-frequency output. That final stage is the inverter in the narrower sense. The PLC supplies a request; the drive supplies motor power.</p>
+<p><a href="https://library.e.abb.com/public/5212850908d44d979d34b61b703feeaa/ABB_Technical_guide_No_4_REVC.pdf#page=14">ABB Technical Guide No. 4, power conversion, pp. 14–15</a></p>
+<p>A contactor by itself connects or disconnects a supply. A VFD can change the motor's operating speed and apply acceleration and deceleration ramps. The two devices may both appear in the same panel. Read their positions on the power diagram rather than treating one as a direct replacement for the other.</p>
+</section><section id="lesson-1" class="section-card b17-editorial-section" data-editorial-role="example"><h2>What would a four-pole motor do at 30 Hz?</h2><p>For a four-pole induction motor the rotating field travels at 120 × 30 ÷ 4 = 900 rpm at 30 Hz, compared with 1,800 rpm at 60 Hz. These are <strong class="b17-term">field speeds</strong>, not tachometer readings. Under normal motoring load the rotor lags the field. Some drives compensate for slip by altering output frequency. Gearing and pulley size further separate shaft speed from belt speed.</p>
+<p><a href="https://library.e.abb.com/public/5212850908d44d979d34b61b703feeaa/ABB_Technical_guide_No_4_REVC.pdf#page=32">ABB Technical Guide No. 4, slip compensation, p. 32</a></p>
+</section><section id="structured-diagram" class="section-card b17-editorial-section"><span class="b17-legacy-anchor" id="frequency" aria-hidden="true"></span><h2>Frequency and field speed</h2><figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b18/inverter-basic-lossless.webp" aria-label="Enlarge diagram: Frequency and field speed"><img src="/assets/images/en-b18/inverter-basic-lossless.webp" alt="Frequency and field speed" loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: Frequency and field speed">Enlarge diagram</button><figcaption>For four poles, the rotating field travels at 30 times the output frequency in rpm. Actual motor speed can differ.</figcaption></figure></section><section id="lesson-2" class="section-card b17-editorial-section" data-editorial-role="distinction"><span class="b17-legacy-anchor" id="wiring" aria-hidden="true"></span><span class="b17-legacy-anchor" id="plc" aria-hidden="true"></span><h2>Where does the speed setting come from?</h2><p>Imagine the HMI requests 45 Hz while the drive still shows a 30 Hz reference. The drive accepts the PLC run command but takes its reference from the keypad. A higher number on the HMI therefore changes nothing at the motor. If the accepted reference really is 45 Hz and the output is passing through 30 Hz, an acceleration ramp is a different explanation. Record all three values at the same time before choosing between them.</p>
+<figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b18/inverter-basic-example-lossless.webp" aria-label="Enlarge diagram: Which setting won?"><img src="/assets/images/en-b18/inverter-basic-example-lossless.webp" alt="Which setting won?" loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge diagram: Which setting won?">Enlarge diagram</button><figcaption>Example: the PLC requests 45 Hz, but the drive still takes its 30 Hz reference from the keypad. A separate RUN command can already be active.</figcaption></figure><p><strong class="b18-principle">Start source and speed reference are separate selections.</strong> A drive can accept a terminal run command while taking speed from the keypad, an analog input, or a network. Check the active source and the drive’s own monitor first; a changed HMI setpoint may not be the reference in use. <a href="https://literature.rockwellautomation.com/idc/groups/literature/documents/um/520-um001_-en-e.pdf#page=49">Rockwell: PowerFlex start source and speed reference</a>.</p></section><section id="practical-check" class="section-card b17-editorial-section" data-editorial-role="example"><span class="b17-legacy-anchor" id="checks" aria-hidden="true"></span><h2>Follow an event in the trend</h2><div class="b17-table"><table>
+<thead>
+<tr class="header">
+<th>Trend observation</th>
+<th>Next distinction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HMI setpoint changes, accepted reference does not</td>
+<td>Check reference source and scaling</td>
+</tr>
+<tr class="even">
+<td>Accepted reference changes, output rises slowly</td>
+<td>Compare acceleration setting and current limiting</td>
+</tr>
+<tr class="odd">
+<td>Output frequency changes, belt speed does not</td>
+<td>Compare shaft feedback and mechanical transmission</td>
+</tr>
+</tbody>
+</table></div>
+<p class="b17-note">Take a screenshot that includes units. A value of 50 might mean 50 Hz, 50% or a scaled register. Record the operation mode and active alarm before asking for settings to be changed.</p>
+<p>Separate an acceleration trip from a deceleration trip. Torque demand and motor current can rise during acceleration; a decelerating load can feed energy back and raise the DC-bus voltage. Read the exact fault code, the phase of motion and the manufacturer’s guidance before changing ramp parameters. <a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/inv/ib0600503eng/ib0600503engn.pdf#page=806">Mitsubishi FR-A800: acceleration overcurrent example</a>.</p><p><strong class="b18-boundary">Normal stop, STO and electrical isolation are different.</strong> A normal stop follows the configured ramp or coast mode. Where fitted, Safe Torque Off inhibits torque generation; it is not electrical isolation and does not hold a falling load. The DC bus can remain charged after supply isolation; follow the manufacturer’s and site’s isolation and verification procedure before access. <a href="https://download.se.com/files?p_Doc_Ref=0198441113664#page=40">Schneider Electric: STO and the DC bus</a>.</p></section><div role="note" class="b17-editorial-pair" aria-label="Field note"><div><img src="/assets/images/en-b17/senior.webp" alt=""><p><strong>Senior</strong> No. That is an electrical frequency. Check the motor and gearing.</p></div><div><img src="/assets/images/en-b17/junior.webp" alt=""><p><strong>Junior</strong> The display says 30 Hz. Is that shaft speed?</p></div></div><section id="questions" class="section-card b17-editorial-section"><span class="b17-legacy-anchor" id="summary" aria-hidden="true"></span><h2>Common questions</h2><h3>Does 0 Hz mean it is safe to touch the drive?</h3><p>No. Zero output frequency is not electrical isolation. Stored energy may remain in the DC link. Qualified staff must follow the exact manufacturer's isolation, discharge and verification procedure.  </p><h3>Can I infer belt speed from frequency alone?</h3><p>Not reliably. Confirm the motor, transmission and actual load.</p></section><section id="references" class="section-card b17-editorial-section"><h2>Manufacturer references</h2><ul><li><a href="https://library.e.abb.com/public/5212850908d44d979d34b61b703feeaa/ABB_Technical_guide_No_4_REVC.pdf#page=14">ABB Technical Guide No. 4, power conversion, pp. 14–15</a></li><li><a href="https://library.e.abb.com/public/5212850908d44d979d34b61b703feeaa/ABB_Technical_guide_No_4_REVC.pdf#page=32">ABB Technical Guide No. 4, slip compensation, p. 32</a></li></ul></section>
+<section class="section-card" aria-labelledby="related-title"><div id="related"><h2 id="related-title">Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/magnetic-switch-basic.html"><h3>Magnetic contactors</h3><p>A switching command, contact feedback and motor rotation are three different observations.</p></a>
+<a class="related-card" href="/en/articles/dc-motor-control-basic.html"><h3>Brushed DC motors</h3><p>The driver switches motor power. A PLC run command does not supply motor current.</p></a>
+<a class="related-card" href="/en/articles/servo-motor-basic.html"><h3>Servo positioning</h3><p>An encoder reports motion where it is mounted, not necessarily at the fixture.</p></a>
+<a class="related-card" href="/en/articles/iai-robocylinder-basic.html"><h3>IAI RoboCylinder</h3><p>Match a new start request with the completed position number, not just a high signal.</p></a>
+<a class="related-card" href="plc-basic.html">
                 <h3>PLC Basics</h3>
                 <p>Review how PLCs process inputs, execute logic, and drive outputs in control systems.</p>
-              </a>
-              <a class="related-card" href="dc-motor-control-basic.html">
-                <h3>DC Motor Control Basics</h3>
-                <p>Learn core motor control methods and troubleshooting viewpoints for speed and direction control.</p>
-              </a>
-            </div>
-          </section>
-        </article>
-
-        <aside class="side-rail" aria-label="Side navigation">
-          <section class="side-card">
-            <h3>On this page</h3>
-            <ul class="side-link-list">
-              <li><a href="#overview">Overview</a></li>
-              <li><a href="#frequency">Frequency and speed</a></li>
-              <li><a href="#plc">PLC commands</a></li>
-              <li><a href="#wiring">Wiring checks</a></li>
-              <li><a href="#checks">Field troubleshooting</a></li>
-              <li><a href="#summary">Summary</a></li>
-            </ul>
-          </section>
-
-          <section class="side-card support-card">
+              </a></div></div></section>
+</article>
+<aside class="side-rail" aria-label="Side navigation">
+<section class="side-card"><h3>Key idea</h3><p>Read the accepted speed reference separately from the run command and shaft speed.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/magnetic-switch-basic.html">Magnetic contactors</a></li><li><a href="/en/articles/dc-motor-control-basic.html">Brushed DC motors</a></li><li><a href="/en/articles/servo-motor-basic.html">Servo positioning</a></li><li><a href="/en/articles/iai-robocylinder-basic.html">IAI RoboCylinder</a></li></ul></section>
+<section class="side-card support-card">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">
               If this guide helped you, please consider supporting Denki Control Lab. Your support helps keep practical control articles available.
@@ -669,7 +386,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>
@@ -714,5 +431,7 @@
     })();
   </script>
   <script src="../../assets/js/site-search.js"></script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

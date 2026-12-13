@@ -24,7 +24,15 @@
 html[data-dc-theme=dark] .shelf-filters button{background:#172638;border-color:#476181;color:#e1ecff}
 #games .shelf-filters button[aria-pressed=true]{background:#153664;color:white;border-color:#12305c;box-shadow:inset 0 -3px 0 #58e8cc}
 html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{background:#254c78;border-color:#70b8e9}
-.bank{display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 24px}
+.bank{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 24px}
+@media(min-width:701px){
+ .category:has(.cab + .cab){grid-column:span 2}
+ .category:has(.cab + .cab) .genre-cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+}
+@media(min-width:1121px){
+ #games:not(.player){max-width:1320px}
+ #games .game-actions a{padding-inline:9px;gap:5px}
+}
 .category,.genre-cards{display:grid;gap:14px;min-width:0}
 .category{grid-template-rows:auto 1fr}
 .genre-cards{grid-auto-rows:1fr}
@@ -64,7 +72,7 @@ html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{backgro
 .guide-tip{border-left:4px solid var(--sink);border-radius:0 10px 10px 0;background:var(--card,#fff);padding:14px 18px}
 .guide-tip strong{display:inline-block;margin-right:1em}
 #games .breadcrumb{flex-wrap:wrap}
-@media(max-width:1000px){
+@media(max-width:1120px){
  .bank{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.stripe{width:25%}
 }
 @media(max-width:800px){

@@ -72,13 +72,6 @@
     @media(max-width:620px){
       .mobile-latest{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin-top:9px;font-size:.8rem}
     }
-
-    #reportLinks{margin:0 0 14px;font-size:14px}
-    #reportLinks summary,#reportLinks a{cursor:pointer;padding:10px 4px;min-height:44px;color:#1754a7;font-weight:700}
-    #reportLinks a{display:inline-block;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-    #reportLinks nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
-    #reportLinks :focus-visible{outline:2px solid currentColor;outline-offset:1px}
-    html[data-dc-theme=dark] #reportLinks :is(summary,a){color:#9dccff}
   </style>
   <link rel="stylesheet" href="./admin-shell.css">
 </head>
@@ -120,18 +113,6 @@
 
         <div id="errorBanner" class="error-banner" role="status" aria-live="polite"></div>
 
-
-        <details id="reportLinks" hidden>
-          <summary>アフィリエイト・検索管理の公式リンク</summary>
-          <nav aria-label="公式レポート（すべて別タブ）">
-            <b>アフィリエイト</b>
-            <a href="https://affiliate.amazon.co.jp/p/reporting/earnings" target="_blank" rel="noopener noreferrer">Amazon 紹介料 ↗</a>
-            <a href="https://affiliate.rakuten.co.jp/report/" target="_blank" rel="noopener noreferrer">楽天 成果報酬 ↗</a>
-            <a href="https://affiliate.shopping.yahoo.co.jp/report/analysis" target="_blank" rel="noopener noreferrer">Yahoo! 成果報酬 ↗</a>
-          </nav>
-          <div>検索管理　<a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Google Search Console ↗</a></div>
-          <small>別タブで開きます。各サービスへのログインが必要な場合があります。</small>
-        </details>
         <section class="panel latest-feedback" id="latestFeedback" aria-labelledby="latestFeedbackTitle" hidden>
           <h3 id="latestFeedbackTitle">最新の投票</h3>
           <div id="latestFeedbackBody"></div>
@@ -268,56 +249,7 @@
       errorBanner.classList.add('show');
     }
 
-    const reportLinks=document.getElementById('reportLinks');
-    let reportGeneration=0,reportExpiry,reportOwner=null,reportClosed=false,reportAway=false;
-    function concealReports(){
-      ++reportGeneration;
-      clearTimeout(reportExpiry);
-      reportLinks.hidden=true;
-      reportLinks.open=false;
-    }
-    function closeReports(){reportClosed=true;concealReports();}
-    document.getElementById('logoutButton').addEventListener('click',closeReports,true);
-    window.addEventListener('pagehide',()=>{reportAway=true;concealReports();});
-    window.addEventListener('pageshow',event=>{
-      if(event.persisted){
-        reportAway=false;
-        concealReports();
-        if(!reportClosed)void loadDashboard();
-      }
-    });
-    sb.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_OUT'||(reportOwner&&session?.user?.id!==reportOwner))closeReports();
-      else if(event!=='INITIAL_SESSION'&&event!=='SIGNED_IN'){
-        concealReports();
-        if(event==='TOKEN_REFRESHED'&&session?.user?.id&&!reportClosed&&!reportAway){
-          const generation=reportGeneration;
-          setTimeout(()=>{
-            if(generation===reportGeneration&&!reportClosed&&!reportAway)void loadDashboard();
-          },0);
-        }
-      }
-    });
-
-    async function revealReports(generation,session){
-      if(reportClosed||reportAway||generation!==reportGeneration)return;
-      try{
-        const verified=await sb.auth.getUser();
-        const latest=await sb.auth.getSession();
-        const now=latest.data?.session;
-        const ttl=now?.expires_at*1000-Date.now();
-        if(reportClosed||reportAway||generation!==reportGeneration||verified.error||latest.error||
-           !reportOwner||verified.data?.user?.id!==reportOwner||verified.data.user.is_anonymous!==false||
-           now?.user?.id!==reportOwner||now.user.is_anonymous!==false||session.user?.id!==reportOwner||
-           !Number.isFinite(ttl)||ttl<=0)return;
-        reportLinks.hidden=false;
-        reportExpiry=setTimeout(concealReports,Math.min(ttl,2147483647));
-      }catch{if(generation===reportGeneration)concealReports();}
-    }
-
     async function loadDashboard(){
-      concealReports();
-      const generation=reportGeneration;
       errorBanner.classList.remove('show');
       const {data:sessionData,error:sessionError}=await sb.auth.getSession();
       if(sessionError){
@@ -328,14 +260,12 @@
       }
       const session=sessionData?.session;
       if(!session){location.replace('./login.html');return;}
-      if(generation===reportGeneration&&!reportOwner)reportOwner=session.user?.id;
       document.getElementById('userEmail').textContent=session.user?.email||'管理者';
 
       const {data,error}=await sb.rpc('admin_article_feedback_dashboard');
       if(error){
         console.error('[admin dashboard]',error);
         if(isAuthorizationError(error)){
-          closeReports();
           await sb.auth.signOut();
           location.replace('./login.html?unauthorized=1');
           return;
@@ -346,7 +276,6 @@
       }
 
       render(data||{});
-      void revealReports(generation,session);
       document.getElementById('loading').classList.add('hidden');
     }
 

@@ -450,3 +450,5 @@
 - 四コマ追従 — https://denkicontrol.com/articles/counter-circuit-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/counter-circuit-basic-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/plc-xymd-device-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/plc-xymd-device-basic-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/power-signal-wiring-separation-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/interlock-basic.html、2026-12-13 修正版正式採用。トップ掲載対象。記事本文の改稿とは別。台本: docs/comic-scripts/interlock-basic-yonkoma-01.md。
+- 四コマ追従 — https://denkicontrol.com/articles/npn-pnp-basic.html、2026-12-13 修正版正式採用。トップ掲載対象。記事本文の改稿とは別。台本: docs/comic-scripts/npn-pnp-basic-yonkoma-01.md。

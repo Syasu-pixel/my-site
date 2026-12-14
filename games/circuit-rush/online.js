@@ -1,10 +1,71 @@
 "use strict";
 // The network owns one seat. Only input crosses from the device to the server.
 // Local play never opens a connection or sends saved data.
+// Public game endpoint. Serialise taps per tab. The server resolves concurrent
+// player actions with one revision per room, never with client-supplied scores.
+class WorkshopLink{
+ constructor(){
+  this.readyState=0;this.key=crypto.randomUUID();this.box=[];this.sending=false;
+  queueMicrotask(()=>{if(this.readyState===0){this.readyState=1;this.onopen?.()}})
+ }
+ post(lines,keepalive=false,signal){
+  return fetch('https://denko-workshop-online.hushed-ridge-8788.chatgpt.site/v1/workshop',{
+   method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
+   headers:{'Content-Type':'text/plain;charset=UTF-8'},
+   body:JSON.stringify({slot:this.slot,key:this.key,lines}),keepalive,signal
+  })
+ }
+ send(line){
+  if(this.readyState!==1)return;
+  if(line==='{"op":"away"}'||line==='{"op":"leave"}'){
+   if(this.slot)this.post([line],true).catch(()=>{});
+   return
+  }
+  if(this.box.length>45)return this.close();
+  this.box.push(line);this.flush()
+ }
+ async flush(){
+  if(this.sending||this.readyState!==1)return;
+  clearTimeout(this.timer);this.sending=true;
+  const lines=this.box.splice(0,18);
+  const stop=new AbortController(),limit=setTimeout(()=>stop.abort(),7800);
+  const sent=performance.now();
+  try{
+   const r=await this.post(lines,false,stop.signal);
+   if(!r.ok)throw Error('offline');
+   const out=await r.json();
+   if(out.retry){this.box.unshift(...lines);return}
+   this.slot=out.slot;
+   if(this.readyState!==1){
+    if(this.slot&&!this.phase)this.post(['{"op":"leave"}'],true).catch(()=>{});
+    return
+   }
+   this.onmessage?.({data:'{"type":"pong"}'});
+   for(const data of out.messages){
+    if(this.readyState!==1)break;
+    const m=JSON.parse(data);
+    if(m.type==='room')this.phase=m.phase;
+    this.onmessage?.({data})
+   }
+   if(out.closed)this.close()
+  }catch{this.close()}
+  finally{
+   clearTimeout(limit);this.sending=false;
+   const elapsed=performance.now()-sent;
+   const pace=this.phase==='wait'?750:this.phase==='play'?135:300;
+   if(this.readyState===1)this.timer=setTimeout(()=>this.flush(),this.box.length?0:Math.max(16,pace-elapsed))
+  }
+ }
+ close(){
+  if(this.readyState===3)return;
+  this.readyState=3;clearTimeout(this.timer);this.onclose?.()
+ }
+}
+
 const net=(()=>{
  const names=[['Aをお願い！','Take A!'],['Bをお願い！','Take B!'],['検査をお願い！','Handle testing!'],['ありがとう！','Thanks!']];
  let ws=null,room=null,stage=6,mode='',failure='',until=0,connectBy=0,received=0,heartbeat=0,signalUntil=0,
-     token='',round=0,previous=0,lastMotion='',lastMove=0,blendAt=0,retryBy=0,retryTimer=0,clock=0;
+     token='',round=0,previous=0,lastMotion='',lastMove=0,blendAt=0,blendTime=65,retryBy=0,retryTimer=0,clock=0;
  const online=()=>!!mode, active=()=>mode==='play', me=()=>room?.seat??0;
  function send(data){
   if(ws?.readyState===1){try{ws.send(JSON.stringify(data))}catch{}}
@@ -34,11 +95,11 @@ const net=(()=>{
  function connect(resuming){
   const now=Date.now();
   connectBy=now+8000;received=heartbeat=now;
-  const endpoint=location.hostname==='denkicontrol.com'?
-   'wss://denko-circuit-online.syasuta0819.workers.dev':
-   (location.protocol==='https:'?'wss://':'ws://')+location.host;
   let s;
-  try{s=ws=new WebSocket(endpoint+'/v1/workshop')}catch{return finish('unavailable')}
+  try{
+   const protocol=location.protocol==='https:'?'wss://':'ws://';
+   s=ws=location.hostname==='denkicontrol.com'?new WorkshopLink():new WebSocket(protocol+location.host+'/v1/workshop')
+  }catch{return finish('unavailable')}
   s.onopen=()=>{if(s===ws)send(resuming?{op:'resume',token}:{op:'join',stage})};
   s.onmessage=e=>{
    if(s!==ws)return;
@@ -230,6 +291,7 @@ const net=(()=>{
     tasks:v[10].map(k=>Array.isArray(k)?{x:k[0],y:k[1]}:st[k]),route:v[11].map(([x,y])=>({x,y})),
     job:j&&{s:st[j[0]],left:j[1],duration:j[2],rescue:j[3]?g.alert:null},dash:v[13],cool:v[14]})
   }
+  if(ws instanceof WorkshopLink&&previous)blendTime=clamp((now-previous)*.6+blendTime*.4,85,330);
   previous=blendAt=now;
   g.msg=d.note?{text:t(d.note[0],d.note[1]),bad:d.note[2]}:null;
   if(!document.hidden&&state==='play'){
@@ -241,7 +303,7 @@ const net=(()=>{
   if(m.done){mode='result';endShift()}
  }
  function render(dt){
-  const t=clamp((performance.now()-blendAt)/65,0,1);
+  const t=clamp((performance.now()-blendAt)/blendTime,0,1);
   for(const p of game.crew)if(p.lerp){
    const [x,y,X,Y]=p.lerp;p.x=x+(X-x)*t;p.y=y+(Y-y)*t
   }

@@ -436,7 +436,7 @@ function signPanel(){
  let html=showSteps()+'<p class="quiet">'+t('操作体験用です。実際のメール送信や会員登録は行いません。','Interactive preview. No email is sent or account created.')+'</p>';
  if(verifiedDemo){
   return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+
-   '<label class="help"><input type="checkbox" id="shared-device"> '+t('共有端末なので自動引き継ぎを保留する','Shared device — pause automatic transfer')+'</label><p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+   '<p class="help"><a target="_blank" rel="noopener" href="../privacy-policy/#member-terms">'+t('会員利用規約（案）','Membership terms (draft)')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-retention">'+t('保存期間と退会','Retention and closure')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-safety">'+t('画像の公開ルール','Picture rules')+'</a></p><label class="help"><input type="checkbox" id="shared-device"> '+t('共有端末なので自動引き継ぎを保留する','Shared device — pause automatic transfer')+'</label><p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
  }
  if(previewCode){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
@@ -730,7 +730,7 @@ function dataControls(){
  btn('retireSample',t('退会手続きを試す','Preview closure'),'danger'))+'</section>';
 }
 function privacy(){
- return '<section class="card">'+wrap('user',t('公開される情報','Public details'))+
+ return '<section class="card"><a href="../privacy-policy/#member-terms">'+t('会員利用規約・プライバシーポリシー（案）','Member terms and privacy (draft)')+'</a></section><section class="card">'+wrap('user',t('公開される情報','Public details'))+
  '<div class="id-card">'+signature()+hint(t('コメントを投稿すると、表示名と会員番号が表示されます。メールアドレスやお気に入りは非公開です。','Comments show your display name and ID. Email and favorites are private.'))+link('comments',t('表示見本を見る','See an example'))+'</div>'+
  '<div class="line record"><b>'+t('ランキングの表示名','Ranking name')+'</b>'+option('rank',t('順位表に参加する','Join sample ranking'),a.rank)+'</div>'+
  hint(a.rank?esc(a.name)+t(' の名前で順位表の見本に載ります。',' appears in the demo ranking.'):t('現在、順位表に名前は出ません。','You are not listed.'))+link('games',t('ゲーム画面で確認','View sample ranking'))+'</section>'+

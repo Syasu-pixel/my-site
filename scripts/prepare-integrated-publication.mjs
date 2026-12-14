@@ -79,8 +79,9 @@ assert((sitemap.match(/<loc>https:\/\/denkicontrol\.com\/en\/profile\/<\/loc>/g)
 const inventory=JSON.parse(await readFile(resolve(build,'coverage-ledger.json'),'utf8')).pages;
 // Keep every previously registered path and require this one new article exactly once.
 for(const [names,count,priorHash] of [[inventory.map(p=>p.path),315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c'],[targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97']]){
- const prior=names.filter(p=>p!=='articles/clamp-meter.html');
- assert(prior.length===count && names.length===count+1 && new Set(names).size===count+1 && createHash('sha256').update(prior.sort().join('\n')).digest('hex')===priorHash,'Incomplete approved inventory');
+ const additions=['articles/clamp-meter.html','articles/torque-screwdriver-comparison.html'];
+ const prior=names.filter(p=>!additions.includes(p));
+ assert(additions.every(p=>names.filter(n=>n===p).length===1) && prior.length===count && names.length===count+additions.length && new Set(names).size===names.length && createHash('sha256').update(prior.sort().join('\n')).digest('hex')===priorHash,'Incomplete approved inventory');
 }
 for(const p of inventory.filter(p=>!targets.includes(p.path)))assert((await readFile(resolve(site,p.path))).equals(await readFile(resolve(root,p.path))),'Non-article page changed before overlay: '+p.path);
 for(const {path,bytes} of pending){await mkdir(dirname(resolve(site,path)),{recursive:true});await writeFile(resolve(site,path),bytes);assert((await readFile(resolve(site,path))).equals(bytes),'Publication copy differs from candidate');}

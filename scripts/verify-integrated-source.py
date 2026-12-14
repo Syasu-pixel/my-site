@@ -384,10 +384,23 @@ def restore_clamp_navigation(page, source):
  if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
  return prior
 
+# Reverse only the new tool article's fixed navigation fragments; existing proofs still run.
+torque_nav={'index.html': ('dd438d3aeb5fdf58b02f4e91a9e78c51bea5bd18df7d8ed82b0d89377f916d46', '568dfda2001387875b980c5c0b1895d71d0400661a6a304b1c4bbff17b2e4d33'), 'categories/tools-guide.html': ('51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337', '9d0b23a84f5856ebc8a12a08501ad477e570e00d0169d593fbd5cbc1e02e9916'), 'categories/comparison-guide.html': ('979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f', 'cd2d02d0349febed43a6f39035fa633a6856b06a332536c38ab5535044ee4f3f')}
+def restore_torque_navigation(page,source):
+ if page not in torque_nav:return source
+ old,new=torque_nav[page]
+ rows=[r for r in json.loads(read(ROOT/'.github/site-shells/additional/reviewed-navigation-deltas.json'))['changes'] if r['path']==page and r['beforeSourceSha256']==old and r['afterSourceSha256']==new]
+ if len(rows)!=1 or hashlib.sha256(source).hexdigest()!=new:raise ValueError('Unexpected torque navigation: '+page)
+ after=rows[0]['after'].encode()
+ if source.count(after)!=1:raise ValueError('Ambiguous torque navigation: '+page)
+ prior=source.replace(after,rows[0]['before'].encode(),1)
+ if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
+ return prior
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,(ROOT/page).read_bytes()))
+ source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b10(source_bytes.decode('utf-8')).encode('utf-8')
@@ -465,13 +478,14 @@ for item in inventory:
  ledger.append(entry)
 counts=dict(collections.Counter(r['state'] for r in ledger))
 # Preserve the full historical 315/292 sets and add exactly one Japanese route.
-def check_clamp_addition(paths, old_count, old_hash):
- if paths.count('articles/clamp-meter.html')!=1 or len(paths)!=len(set(paths)) or len(paths)!=old_count+1 or digest('\n'.join(sorted(p for p in paths if p!='articles/clamp-meter.html')))!=old_hash:
-  raise ValueError('Unexpected scope outside clamp-meter')
-check_clamp_addition([r['path'] for r in ledger],315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c')
-check_clamp_addition(targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97')
-if len(ledger)!=316 or sum(r['article'] for r in ledger)!=293 or sum(counts.values())!=316:raise ValueError('Inventory reconciliation failed')
-(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':316,'articles':293,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
+def check_exact_article_additions(paths, old_count, old_hash):
+ additions={'articles/clamp-meter.html','articles/torque-screwdriver-comparison.html'}
+ if any(paths.count(p)!=1 for p in additions) or len(paths)!=len(set(paths)) or len(paths)!=old_count+len(additions) or digest('\n'.join(sorted(p for p in paths if p not in additions)))!=old_hash:
+  raise ValueError('Unexpected scope outside the two approved tool articles')
+check_exact_article_additions([r['path'] for r in ledger],315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c')
+check_exact_article_additions(targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97')
+if len(ledger)!=317 or sum(r['article'] for r in ledger)!=294 or sum(counts.values())!=317:raise ValueError('Inventory reconciliation failed')
+(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':317,'articles':294,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
 with (build/'coverage-ledger.csv').open('w',encoding='utf-8-sig',newline='') as f:
  fields=['path','article','state','kind','strategy','productionApplied'];writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');writer.writeheader();writer.writerows(ledger)
 print(json.dumps({'preservedArticles':len(rows),'serviceByteIdentical':True,'ledgerCounts':counts},ensure_ascii=False))

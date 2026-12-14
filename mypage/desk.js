@@ -53,8 +53,18 @@ const avatars = {helmet:t('ヘルメット','Helmet'),bolt:t('電気','Power'),c
 const validName = n => typeof n==='string' && /^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(n);
 const validVer = v => typeof v==='string' && /^\d{1,2}\.\d{1,4}[A-Z]?$/.test(v);
 const has = (o,k) => Object.hasOwn(o,k);
+// Public display examples only. There is no credential or administrative role here.
+const reserved = 'FFFFFFFFFF';
+const isPublicId = n => typeof n==='string' && /^[A-F0-9]{10}$/.test(n) && n!==reserved;
+function sampleNumber(){
+  let id;
+  do {
+    id=Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  }while(!isPublicId(id));
+  return id;
+}
 function newSample(name,icon){
-  return {name,icon,active:true,stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
+  return {number:sampleNumber(),name,icon,active:true,stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
     software:{gx3:{ver:products.gx3[4],notify:true,read:false},gt2:{ver:products.gt2[4],notify:true,read:true}}};
 }
 let blocked = false, limit = 12;
@@ -62,6 +72,10 @@ function load(){
   try {
     const a=JSON.parse(sessionStorage.getItem(key));
     if(!a || !validName(a.name) || !has(avatars,a.icon) || !Array.isArray(a.stars) || !a.software) return null;
+    if (!isPublicId(a.number)) {
+      a.number=sampleNumber();
+      sessionStorage.setItem(key,JSON.stringify(a));
+    }
     a.stars = [...new Set(a.stars.filter(id=>games.has(id)||articles.has(id)))];
     for(const [id,p] of Object.entries(a.software)) if(!has(products,id)||!validVer(p?.ver)) return null;
     return a;
@@ -96,7 +110,7 @@ const tries = t('体験版','Preview');
 function profile(name,icon){
  return '<label for="nickname">'+t('ニックネーム','Nickname')+'</label><div class="field">'+ic('user')+
  '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="12" placeholder="'+t('例　制御のタケ','e.g. Taka')+'" value="'+esc(name)+'" aria-describedby="rule"></div>'+
- '<p id="rule" class="help">'+t('1〜12文字。ランキングに参加するときの表示名です。本名は使わないでください。','1–12 characters. Shown if you join a ranking. Use an alias.')+'</p>'+
+ '<p id="rule" class="help">'+t('1〜12文字。本名は避けてください。コメントにはニックネームと会員番号、ランキングにはニックネームが表示されます。','1–12 characters. Use an alias. Comments show your nickname and member ID. Rankings show your nickname.')+'</p>'+
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div></fieldset>';
 }
 function signup(){
@@ -114,7 +128,7 @@ function signup(){
  (requested?'<p class="banner">'+ic('star')+esc((games.get(requested)||articles.get(requested)).title)+t(' を登録後に保存します。',' will be added after sign-in.')+'</p>':'')+
  (confirm?'<div class="inbox">'+ic('mail',36)+'<b>demo@example.invalid</b>'+hint(t('確認メールの見本です。下のリンクを開くと登録が完了します。','This is a sample message. Open the link below to finish registration.'))+btn('finish',t('メールを確認して登録を完了','Confirm and continue')+ic('next'),'primary wide')+'</div>'+link('join',t('入力内容を修正','Back to details')):
  login?'<div class="inbox">'+avatar(sample?a.icon:'helmet')+'<b>'+esc(sample?a.name:t('制御のタケ','Taka'))+'</b><span>demo@example.invalid</span>'+hint(t('このタブの体験用プロフィールでログインします。','Use the preview profile in this tab.'))+btn('login',t('体験用アカウントでログイン','Sign in to the demo')+ic('next'),'primary wide')+'</div>'+link('join',t('新規登録へ','Create an account')):
- '<form id="join">'+profile(draft?.name||'',draft?.icon||'helmet')+'<label for="mail">'+t('メールアドレス','Email address')+tag(t('体験用・固定','Sample only'))+'</label><div class="field mail">'+ic('mail')+'<input id="mail" value="demo@example.invalid" readonly></div><p class="help">'+t('パスワードは不要です。確認メールのリンクで登録します。','A link in the sample email replaces a password.')+'</p>'+
+ '<form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+'<label for="mail">'+t('メールアドレス','Email address')+tag(t('体験用・固定','Sample only'))+'</label><div class="field mail">'+ic('mail')+'<input id="mail" value="demo@example.invalid" readonly></div><p class="help">'+t('パスワードは不要です。確認メールのリンクで登録します。','A link in the sample email replaces a password.')+'</p>'+
  '<button class="primary wide">'+t('確認メールを試す','Preview confirmation email')+ic('next')+'</button></form>'+
  '<div class="center">'+t('登録済みの方は ','Already registered? ')+link('login',t('ログイン','Sign in'))+'</div>')+
  '<div class="alternatives">'+btn('sample',ic('home')+t('サンプルでマイページを見る','Explore a sample profile'),'secondary wide')+
@@ -177,12 +191,25 @@ function favorites(){
  '<div class="field search">'+ic('search')+'<input id="filter" type="search" value="'+esc(query)+'" aria-label="'+t('絞り込み','Filter')+'" placeholder="'+(favoriteTab==='search'?t('記事名で検索','Search articles'):t('お気に入りを絞り込む','Filter favorites'))+'"></div><div id="list">'+favoriteList()+'</div><div class="tools line">'+hint(t('星を押すと追加・解除できます。','Select a star to add or remove.'))+
  (favoriteTab==='games'?'<a class="more" href="'+arcade+'">'+t('ゲームを探す','Find games')+ic('go')+'</a>':favoriteTab==='articles'?btn('favs:search',ic('add')+t('記事を追加','Add articles'),'more'):btn('favs:articles',t('保存した記事を見る','View saved articles')+ic('go'),'more'))+'</div></section>';
 }
+function signature(owner=false){
+ const number=owner?reserved:a.number;
+ const name=owner?t('電気コントロール','Denki Control'):esc(a.name);
+ const badge=owner?'<span class="seal">'+ic('check',14)+t('運営者','Administrator')+'</span>':'';
+ return '<div class="signature">'+(owner?'<span class="official">'+ic('bolt',19)+'</span>':avatar(a.icon))+
+ '<span class="byline"><span class="author"><b>'+name+'</b>'+badge+'</span><span class="number">'+t('会員番号','Member ID')+' <code>'+number+'</code></span></span></div>';
+}
+function publicPreview(){
+ return '<section class="card compare">'+wrap('note',t('記事でのコメント表示','How comments appear'),tag(t('表示見本','Preview')))+
+ '<div class="example">'+signature()+'<p>'+t('モニタの見方がよく分かりました。関連記事も読みたいです。','The monitor explanation was helpful. Where can I read more?')+'</p></div>'+
+ '<div class="example reply">'+signature(true)+'<p>'+t('ありがとうございます。続けて読むなら、GX Works3のクロスリファレンスの記事がおすすめです。','Thank you! The GX Works3 cross-reference article is a good next step.')+'</p></div>'+
+ hint(t('会員番号はコメントに表示される固定の識別番号です。金色の「運営者」はサイト運営者の返信を示します。','The public member ID stays the same. A gold badge identifies the site owner’s reply.'))+'</section>';
+}
 function comment([index,date,published,ja,eng]){
  const obj=articles.get(ids[index]);
- return '<article class="comment"><div class="row">'+tag(published?t('公開済み','Published'):t('確認中','Pending'),published?'ok':'warn')+'<time>'+date+'</time></div><p>'+esc(t(ja,eng))+'</p><a class="more" href="'+obj.url+'">'+esc(obj.title)+ic('go',15)+'</a></article>';
+ return '<article class="comment">'+(page==='comments'?signature():'')+'<div class="row">'+tag(published?t('公開済み','Published'):t('確認中','Pending'),published?'ok':'warn')+'<time>'+date+'</time></div><p>'+esc(t(ja,eng))+'</p><a class="more" href="'+obj.url+'">'+esc(obj.title)+ic('go',15)+'</a></article>';
 }
 function comments(){
- return '<section class="card">'+wrap('note',t('コメント履歴','Comment history'),tag(t('投稿例','Examples')))+
+ return publicPreview()+'<section class="card">'+wrap('note',t('コメント履歴','Comment history'),tag(t('投稿例','Examples')))+
  tabs('comments',{all:t('すべて','All'),shown:t('公開済み','Published'),waiting:t('確認中','Pending')},commentTab)+
  texts.filter(row=>commentTab==='all'||row[2]===(commentTab==='shown')).map(comment).join('')+
  hint(t('体験用の架空の投稿です。過去の匿名コメントは取り込んでいません。','Sample comments only. Earlier anonymous posts have not been imported.'))+'</section>';
@@ -214,7 +241,8 @@ function play(){
  hint(t('ゲーム本体や公開ランキングには接続していません。ゲームごとの端末内保存は従来どおりです。','Not connected to game saves or public rankings. Games keep their existing device storage behavior.'))+'</section>';
 }
 function settings(){
- return '<form class="card" id="settings">'+wrap('user',t('プロフィール','Profile'))+profile(a.name,a.icon)+
+ return '<form class="card" id="settings-form">'+wrap('user',t('プロフィール','Profile'))+
+ '<div class="id-card">'+signature()+hint(t('ニックネームを変更しても番号は同じです。会員番号はログインには使えません。','Your ID stays the same after a name change and cannot be used to sign in.'))+link('comments',t('コメントの表示を確認','Preview comment appearance'))+'</div>'+profile(a.name,a.icon)+
  '<button class="primary">'+t('変更を保存','Save changes')+'</button></form><section class="card">'+wrap('logout',t('体験を終了','End preview'))+
  hint(t('ログアウト後もこのタブで再ログインできます。リセットすると体験用の変更だけを削除します。','You can sign back in within this tab. Reset clears only this demo.'))+'<div class="line tools">'+btn('logout',t('ログアウト','Sign out'))+btn('reset',t('体験データをリセット','Reset preview'),'danger')+'</div></section>';
 }
@@ -225,7 +253,7 @@ function draw(){
  const caption=active&&page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):navTitle;
  const n=active?unread():0;
  const bells=active?'<a class="alarm" href="#alerts" aria-label="'+t('お知らせ 未読','Unread notifications ')+n+'">'+ic('bell',23)+(n?'<b>'+n+'</b>':'')+'</a>':'';
- const nav=active?'<aside class="card side"><a class="who" href="#settings">'+avatar(a.icon)+'<span><b>'+name+'</b><small>'+t('プロフィールを編集','Edit profile')+'</small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>id!=='alerts').map(([id,[icon,label]])=>'<a href="#'+id+'" '+(page===id?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
+ const nav=active?'<aside class="card side"><a class="who" href="#settings">'+avatar(a.icon)+'<span><b>'+name+'</b><small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>id!=='alerts').map(([id,[icon,label]])=>'<a href="#'+id+'" '+(page===id?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
  const content={home,software,favorites,comments,games:play,settings,alerts:notifications};
  root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span></div></div>'+
  (active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY PAGE</div><h1>'+caption+'</h1></div>'+bells+'</div>'+content[page]()+
@@ -248,7 +276,8 @@ function go(to){
 }
 function complete(){
  a.active=true;
- const dest=requested?'favorites':'home';
+ const target=location.hash.slice(1);
+ const dest=requested?'favorites':has(pages,target)?target:'home';
  if(requested){
    favoriteTab=games.has(requested)?'games':'articles';
    if(!a.stars.includes(requested))a.stars.unshift(requested);
@@ -268,7 +297,7 @@ root.addEventListener('submit',event=>{
  }
  const input=$('#nickname'), name=input.value.trim(), icon=$('input[name="icon"]:checked').value;
  if(!validName(name)){input.setCustomValidity(t('空白を入れず、文字・数字・「_」「-」「・」で入力してください。','Use letters, numbers, underscores or hyphens without spaces.'));input.reportValidity();return}
- if(form.id==='join'){draft={name,icon};go('confirm');return}
+ if(form.id==='join-form'){draft={name,icon};go('confirm');return}
  a.name=name;a.icon=icon;persist();draw();flash(t('登録情報を変更しました','Profile updated'));
 });
 root.addEventListener('input',e=>{

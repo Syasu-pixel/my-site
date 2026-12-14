@@ -16,6 +16,7 @@ export function gameAssets(){
  assets[base+'ranking.js']=readFileSync(new URL('./game-client.mjs',import.meta.url),'utf8');
  assets[base+'game.js']=assets[base+'game.js'].replaceAll('denki.line.v1.','dc.pilot.line.v2.');
  // Keep trial input and results on this origin. The optional soundtrack is excluded.
- assets[base+'sound.js']=assets[base+'sound.js'].replace("fetch('./express.mp3')","Promise.reject(new Error('preview'))");
+ assets[base+'style.css']+='\n#listen,#musicControl{display:none!important}';
+ assets[base+'sound.js']=assets[base+'sound.js'].replace(/export async function playSong[\s\S]*$/,'export async function playSong(){}');
  return assets;
 }

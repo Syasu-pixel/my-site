@@ -60,3 +60,28 @@ test('native assembled Worker serves isolated JA/EN pilot game and rotates 13 we
  }
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
 });
+
+test('client sends only a new best and does not connect to the public board',async t=>{
+ const src=gameAssets(),shift=uri(src['/trial/shiwake/shift.js']);
+ const contest=uri(src['/trial/shiwake/contest.js'].replace('./shift.js',shift));
+ const {rankingUI}=await import(uri(src['/trial/shiwake/ranking.js'].replace('./shift.js',shift).replace('./contest.js',contest)));
+ const ui=new Map(),saved=globalThis.document;
+ globalThis.document={getElementById(id){if(!ui.has(id))ui.set(id,{tBodies:[{}]});return ui.get(id)},querySelectorAll:()=>[],addEventListener(){}};
+ t.after(()=>{if(saved)globalThis.document=saved;else delete globalThis.document});
+ let best=0,posts=0,lang='ja';
+ t.mock.method(globalThis,'fetch',async(path,req)=>{
+  assert.ok(path.startsWith('/member-api/'));assert.equal(req.credentials,'same-origin');
+  if(path.endsWith('/me'))return Response.json({scope:'scope'});
+  if(path.endsWith('/start'))return Response.json({token:'run',seed:42,best});
+  posts++;const body=JSON.parse(req.body);
+  assert.deepEqual(body,{scope:'scope',token:'run',events:[[0,0]],score:100});
+  best=100;return Response.json({status:'best',results:[{mine:1,place:1}]});
+ });
+ const client=rankingUI({get:()=>null,set:()=>true},()=>({lang}));
+ for(const l of ['ja','en']){
+  lang=l;client.reset();const run=await client.start();sort(run,0,0);
+  client.record(0,0);await client.finish(run);client.showEntry(false);
+  assert.match(ui.get('entryStatus').textContent,l==='ja'?/世界1位/:/unchanged/);
+ }
+ assert.equal(posts,1);
+});

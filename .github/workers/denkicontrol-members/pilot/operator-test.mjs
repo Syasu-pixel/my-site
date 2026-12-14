@@ -124,6 +124,10 @@ test('admin build reuses operator review with existing login, no pilot cookie',a
  assert.equal((await call(input)).status,405);
  env.ADMIN_WRITE_ENABLED='1';
  assert.equal((await (await call()).json()).items[0].id,input.id);
+ const legacy=await worker.fetch(new Request(env.MEMBER_ORIGIN+'/admin/members/evidence',{method:'POST',
+  headers:{Origin:'https://denkicontrol.com','Content-Type':'application/json',Authorization:'Bearer simulated-test-token'},
+  body:JSON.stringify({id:input.id,action:'approve'})}),env,{});
+ assert.equal(legacy.status,403);
  assert.equal((await call(input)).status,200);
  assert.equal((await call(input)).status,409);
  assert.equal(db.db.prepare('SELECT actor FROM dc_audit').get().actor,id);

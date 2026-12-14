@@ -90,3 +90,11 @@ node pilot/local-server.mjs
 
 - 試験用 D1 の leaderboard.sql と evidence.sql 適用済み環境を使用する。/ops/scores は試験管理者の承認範囲内。仕分け名人の保留中の記録を古い順に20件まで表示する。受付の変更、会員停止、ゲームの新規記録送信はこの経路では行わない。再計算結果、入力時刻、得点推移を確認して理由を記入する。承認と却下は対応履歴に記録する。記録の採否はアカウント処分と分ける。
 - node --test pilot/operator-test.mjs pilot/recovery-drill-test.mjs で審査と復元を確認する。復元テストは模擬バケットと独立したインメモリ SQLite を利用。復元先は毎回破棄し、現行データを上書きしない。保管先の実接続と定期実行は別途確認が必要。recovery-drill.mjs は Node 専用で Worker に同梱しない。
+
+## 2026-12-15 実接続の範囲
+
+- 試験 Worker に非公開の専用 R2 を PRIVATE_PILOT_BACKUPS として接続。/ops/storage-check は承認済みの試験管理者の POST 専用。合成1件だけを使い、毎回個別のランダムな検証鍵で synthetic-check/ 以下に保存し、直後に読み戻して検証する。鍵を保存せず、会員のバックアップ履歴に加えない。実測156バイトで照合済み。実データの週次処理、保管鍵、定期実行、保存先の期限設定は未有効化。13週の模擬実行では最大12世代を確認した。
+- 既存の試験 D1 に game.sql を追加済み。初回は schema.sql、leaderboard.sql、evidence.sql、operator.sql、game.sql の順。試験ホストに限定し PILOT_GAME_ENABLED と PILOT_EVIDENCE_ENABLED の両方が 1 のときに利用する。仕分け名人の試験版は main 3c35dc81d763fd86b293e15f7a47b6b647214321 を固定。進行とローカル履歴はブラウザ、自己ベストは v2、旧配点は v1 として再計算。試験版のBGMは省略。60秒以上30分以内、1会員1試合、再開始すると古い開始券は無効。10入力が600ms未満に集中した場合は仮基準で保留し、会員は停止しない。実ゲーム側のランキングは変更しない。
+- #2249 の共通メニューには手を加えない。Node で pilot/build-management.mjs を実行すると管理画面の確認用ファイルを新しい management-review ディレクトリに出力する。未反映。既存の管理認証と権限に加え ADMIN_SCORE_ENABLED と PILOT_EVIDENCE_ENABLED で審査を制限する。テストでは認証応答を模擬。実運用の認証との組み合わせは未確認。試験用の30分承認やR2検証ボタンは運営画面には含めない。
+- 試験の確認は node --test pilot/native-test.mjs pilot/operator-test.mjs pilot-test.mjs などで行う。DC_TRIAL_FIXTURES=1 のローカル実行では固定済みゲームのテキスト資産を snapshot/game に置く。試験専用の入力を配信用に使わない。Miniflare と esbuild が利用可能な環境では別途 pilot/weekly-storage-test.mjs、pilot/integrated-test.mjs、d1-test.mjs を再検証する。
+- この変更は一般登録、有料契約、本番反映を許可しない。一般向けメール・登録導線、管理権限、各ゲーム固有の採点、および運用鍵を使う復旧については公開前に個別に実環境と照合する。

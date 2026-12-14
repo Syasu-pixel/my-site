@@ -39,6 +39,8 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''));
       const {id,action}=await readBody(request,512);
       check(['approve','reject','flag'].includes(action));
+      // Once the review desk is enabled, all verdicts must use its audited endpoint.
+      check(action==='flag'||env.ADMIN_SCORE_ENABLED!=='1',403,'access');
       const ok=action==='flag'?await flagProof(db,id):await decideProof(db,id,action==='approve');
       check(ok,409,'stale');
       return Response.json({ok},{headers});

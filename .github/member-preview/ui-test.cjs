@@ -3,7 +3,7 @@ const files=['data','desk'].map(k=>fs.readFileSync(require('path').resolve(__dir
 for(const lang of ['ja','en']){
  const tests=`
  assert.equal(page,"join");assert.ok(articles.size>170);assert.equal(games.size,6);assert.ok(!validName('<img>'));
- a=newSample('テスト','helmet');a.active=true;assert.equal(unread(),1);persist();
+ a=newSample('テスト','helmet');assert.equal(a.number,'0000000010');a.active=true;assert.equal(unread(),1);persist();
  for(const p of Object.keys(pages)){
    location.hash='#'+p;sync();assert.ok(!/undefined|NaN|\\[object Object\\]/.test(root.innerHTML),p);
  }
@@ -66,19 +66,23 @@ for(const lang of ['ja','en']){
  elems['#update-opt'].checked=true;submit('editor');assert.equal(unread(),1);
  action('logout');assert.equal(load().active,false);action('login');assert.equal(load().name,'ふたば');assert.equal(load().number,prev);
  a.number='FFFFFFFFFF';persist();a=load();assert(isPublicId(a.number));assert(!signature().includes('class="seal"'));
- let cycle=0;const fakeCrypto={getRandomValues:v=>{
-    const x=cycle++;if(!x)return v.fill(255);v[4]=x-1;return v;
- }};
  assert.equal(excluded.size,17);
  for(const id of ['00000000000','00000000001','00000000010','000000000','ffffffabcd','1234567@99','FFFFFFFFFFF','FFFFFFFFFF','0000000000',0,1,false,null])assert.equal(isPublicId(id),false);
+ const start=nextDemo;
  const sampled=Array.from({length:10000},()=>sampleNumber());
+ assert(sampled.every((s,i)=>s===(start+i).toString(16).toUpperCase().padStart(10,'0')));
+ assert(numbers().includes('000000000F → 0000000010'));
+ assert(numbers().includes('0000000019 → 000000001A'));
+ assert(numbers().includes('000000001F → 0000000020'));
+ assert(numbers().includes('00000000AF → 00000000B0'));
+ assert(numbers().includes('00000000FF → 0000000100'));
  assert(sampled.every(s=>s.length===10&&isPublicId(s)&&!excluded.has(s)));
  assert.equal(founding[0],'0000000001'); assert.equal(founding.at(-1),'000000000F');
  assert.equal(owners.official,'FFFFFFFFFF'); assert.equal(owners.personal,'0000000000');
  assert.equal(signature('personal').includes('0000000000'),true);
  assert.equal(signature('official').includes('FFFFFFFFFF'),true);
  assert(!signature('founder').includes('class="seal"'));assert.equal(signature('official').includes('class="seal"'),true);
- console.log(document.documentElement.lang,'valid random sample',sampled.length,'reserved',excluded.size,'public ID',a.number.length);
+ console.log(document.documentElement.lang,'sequential IDs',sampled.length,'reserved',excluded.size,'public ID',a.number.length);
  for(let i=0;i<16;i++)assert(!isPublicId(i.toString(16).toUpperCase().padStart(10,'0')));
  assert(isPublicId('0000000010'));assert(!isPublicId('FFFFFFFFFF'));
  for(let i=1;i<=15;i++){
@@ -86,12 +90,12 @@ for(const lang of ['ja','en']){
    assert(!signature().includes('class="founder"'));assert(!signature('personal').includes('class="seal"'));
  }
 
- crypto=fakeCrypto;assert.equal(sampleNumber(),'0000000010');assert.equal(cycle,18);
+ nextDemo=0xFFFFFFFFFE;assert.equal(sampleNumber(),'FFFFFFFFFE');assert.throws(()=>sampleNumber(),/exhausted/);
  console.log('Passed',document.documentElement.lang,articles.size,games.size,Object.keys(pages));
  `;
  const events={},session=new Map(), st={};
  const elems={};const input={classList:{toggle(){}},focus(){},scrollIntoView(){}};
  const el={appendChild(){},addEventListener:(n,h)=>events[n]=h,querySelector:s=>elems[s]||input};
- const ctx={crypto:require("node:crypto").webcrypto,elems,console,assert,events,URLSearchParams,location:{search:'',hash:'',pathname:'/mypage/'},window:{scrollTo(){},addEventListener(){}},document:{createElement:()=>({setAttribute(){},addEventListener(){},showModal(){}}),documentElement:{lang},getElementById:()=>el,querySelector:()=>({classList:{add(){},remove(){}}})},confirm:()=>true,sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)},history:{replaceState(){}},setTimeout(){},clearTimeout(){}};
+ const ctx={elems,console,assert,events,URLSearchParams,location:{search:'',hash:'',pathname:'/mypage/'},window:{scrollTo(){},addEventListener(){}},document:{createElement:()=>({setAttribute(){},addEventListener(){},showModal(){}}),documentElement:{lang},getElementById:()=>el,querySelector:()=>({classList:{add(){},remove(){}}})},confirm:()=>true,sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)},history:{replaceState(){}},setTimeout(){},clearTimeout(){}};
  vm.runInNewContext(files[0]+'\n'+files[1].replace(/\}\)\(\);\s*$/,tests+'})();'),ctx);
 }

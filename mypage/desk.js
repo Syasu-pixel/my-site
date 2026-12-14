@@ -61,12 +61,20 @@ const founding = Object.freeze(Array.from({length:15},(_,i)=>(i+1).toString(16).
 const excluded = new Set([...Object.values(owners),...founding]);
 const isPublicId = n => typeof n==='string' && /^[A-F0-9]{10}$/.test(n) && !excluded.has(n);
 let serial=1;
+// The preview acts as a regular member after the 15 founder examples.
+// This counter only illustrates registrations in this tab, never real identity.
+const sequenceKey=key+'.next';
+let nextDemo=16;
+try{
+ const n=Number(sessionStorage.getItem(sequenceKey));
+ if(Number.isSafeInteger(n)&&n>=16&&n<=0xFFFFFFFFFF)nextDemo=n;
+}catch{}
 function sampleNumber(){
-  let id;
-  do {
-    id=Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
-  }while(!isPublicId(id));
-  return id;
+  if(nextDemo>=0xFFFFFFFFFF)throw Error('Demo numbers exhausted');
+  const code=nextDemo.toString(16).toUpperCase().padStart(10,'0');
+  nextDemo++;
+  try{sessionStorage.setItem(sequenceKey,String(nextDemo))}catch{}
+  return code;
 }
 function newSample(name,icon){
   return {number:sampleNumber(),name,icon,active:true,display:['shelf','watcher','factory'],milestones:[],stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
@@ -462,9 +470,16 @@ function numbers(){
  hint(t('末尾を選ぶと、番号とコメントの見本が変わります。','Pick the final character to preview the ID and byline.'))+
  '<div class="digits">'+founding.map((value,i)=>btn('serial:'+(i+1),value.slice(-1),'digit','aria-pressed="'+(i+1===serial)+'" aria-label="'+(i+1)+t('人目',' · member')+' · '+value+'"')).join('')+'</div>'+
  '<div class="line demo-line">'+signature('founder')+link('comments',t('コメントで見る','View comments'))+'</div></div></section>'+
+ '<section class="card">'+wrap('user',t('会員番号の数え方','How member IDs count up'))+
+ hint(t('登録が完了した順に、10桁の16進数で1つずつ進みます。9の次はA、Fの次は桁が上がります。','IDs follow registration order in ten hexadecimal digits. After 9 comes A. After F the next digit to the left increases.'))+
+ '<div class="line record"><b>'+t('15人目 → 16人目','Members 15 → 16')+'</b><code>000000000F → 0000000010</code></div>'+
+ '<div class="line record"><b>'+t('25人目 → 26人目','Members 25 → 26')+'</b><code>0000000019 → 000000001A</code></div>'+
+ '<div class="line record"><b>'+t('31人目 → 32人目','Members 31 → 32')+'</b><code>000000001F → 0000000020</code></div>'+
+ '<div class="line record"><b>'+t('175人目 → 176人目','Members 175 → 176')+'</b><code>00000000AF → 00000000B0</code></div>'+
+ '<div class="line record"><b>'+t('255人目 → 256人目','Members 255 → 256')+'</b><code>00000000FF → 0000000100</code></div></section>'+
  '<section class="card">'+wrap('user',t('オーナー専用の2枠','Two reserved owner IDs'),tag(t('予約枠の見本','Reserved examples')))+
  '<div class="pairs">'+['official','personal'].map((k,i)=>'<div class="id-card">'+signature(k)+hint(i?t('個人用。運営者バッジなし。','Personal profile without the administrator badge.'):t('公式の返信用。運営者バッジ付き。','Official replies with the administrator badge.'))+'</div>').join('')+'</div>'+
- hint(t('16人目以降は、上の17個を除く10桁のランダムな16進数です。体験版では本物の会員番号や権限は発行されません。','Later members receive a random ten-digit hexadecimal ID excluding the 17 reserved values. This preview issues no actual IDs or privileges.'))+'</section>';
+ hint(t('一般会員の最後の番号は FFFFFFFFFE です。退会した方の番号は再利用しません。体験版では本物の会員番号や権限は発行されません。','The last public ID is FFFFFFFFFE. Retired IDs are never reissued. This preview issues no actual IDs or privileges.'))+'</section>';
 }
 function comment([index,date,published,ja,eng]){
  const obj=articles.get(ids[index]);

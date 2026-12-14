@@ -13,23 +13,40 @@ CREATE TABLE dc_number (
     ELSE 'regular' END),
   subject TEXT UNIQUE CHECK(subject IS NULL OR
     (length(subject) BETWEEN 16 AND 128 AND subject NOT GLOB '*[^a-zA-Z0-9_-]*')),
-  CHECK (kind<>'regular' OR subject IS NOT NULL)
+  -- Indexed integer ordering is independent of the public zero-padded string.
+  ordinal INTEGER UNIQUE,
+  CHECK ((kind='regular' AND subject IS NOT NULL AND ordinal IS NOT NULL
+           AND ordinal BETWEEN 16 AND 0xFFFFFFFFFE AND code=printf('%010X',ordinal))
+         OR (kind<>'regular' AND ordinal IS NULL))
 ) STRICT;
 INSERT INTO dc_number (code,kind) VALUES
   ('0000000000','personal'), ('FFFFFFFFFF','official');
 WITH RECURSIVE s(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM s WHERE n<15)
 INSERT INTO dc_number(code,kind) SELECT printf('%010X',n),'founder' FROM s;
 
+-- The first 15 slots are preallocated. MAX uses the unique ordinal index.
+-- Numbers are never deleted or transferred. Rollback cannot leave a gap.
+CREATE VIEW dc_next_regular AS
+ SELECT coalesce(max(ordinal),15)+1 AS n FROM dc_number;
+CREATE INDEX dc_unassigned ON dc_number(kind,code) WHERE subject IS NULL;
+
 -- No number recycling, including on delete or INSERT OR REPLACE.
 CREATE TRIGGER dc_no_replacement BEFORE INSERT ON dc_number
-WHEN NEW.kind<>'regular' OR EXISTS (
+WHEN NEW.kind<>'regular'
+  OR NEW.ordinal IS NOT (SELECT n FROM dc_next_regular)
+  OR EXISTS (SELECT 1 FROM dc_number WHERE subject IS NULL)
+  OR EXISTS (
   SELECT 1 FROM dc_number WHERE code=NEW.code OR subject=NEW.subject
 )
 BEGIN SELECT RAISE(ABORT,'number unavailable'); END;
 CREATE TRIGGER dc_no_deletion BEFORE DELETE ON dc_number
 BEGIN SELECT RAISE(ABORT,'number permanently allocated'); END;
 CREATE TRIGGER dc_no_reassignment BEFORE UPDATE ON dc_number
-WHEN OLD.subject IS NOT NULL OR NEW.code<>OLD.code OR OLD.kind<>NEW.kind OR
+WHEN OLD.subject IS NOT NULL OR NEW.ordinal IS NOT OLD.ordinal
+  OR (OLD.kind='founder' AND (
+    EXISTS (SELECT 1 FROM dc_number WHERE kind IN ('official','personal') AND subject IS NULL)
+    OR OLD.code<>(SELECT min(code) FROM dc_number WHERE kind='founder' AND subject IS NULL)))
+  OR NEW.code<>OLD.code OR OLD.kind<>NEW.kind OR
   NEW.subject IS NULL OR EXISTS(SELECT 1 FROM dc_number WHERE subject=NEW.subject)
 BEGIN SELECT RAISE(ABORT,'identity is immutable'); END;
 

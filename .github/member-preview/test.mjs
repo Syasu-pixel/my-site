@@ -35,19 +35,34 @@ assert.throws(()=>assign.run(subject('private'),'FFFFFFFFFF'));
 assign.run(subject('official'),'FFFFFFFFFF');
 assert.equal((await member('private').mine()).number,'0000000000');
 assert.equal((await member('official').mine()).number,'FFFFFFFFFF');
+assert.throws(()=>assign.run(subject(2),'0000000002'));
 assert.equal(await first.enroll(),'0000000001');
 assert.equal(await first.enroll(),'0000000001');
-const ids=await Promise.all(Array.from({length:30},(_,i)=>member(i+1).enroll()));
-assert.equal(new Set(ids).size,30);
-for(let i=1;i<=15;i++)assert.equal(ids[i-1],i.toString(16).toUpperCase().padStart(10,'0'));
+const ids=await Promise.all(Array.from({length:257},(_,i)=>member(i+1).enroll()));
+assert.equal(new Set(ids).size,257);
+for(let i=1;i<=ids.length;i++)assert.equal(ids[i-1],i.toString(16).toUpperCase().padStart(10,'0'));
 assert.equal(data.prepare("SELECT count(*) AS n FROM dc_badge_award WHERE badge='founder'").get().n,15);
-for(const code of ids.slice(15)){assert.match(code,/^[A-F0-9]{10}$/);assert(!/^0{9}|^F{10}$/.test(code))}
+for(const [n,expected] of [[9,'09'],[10,'0A'],[15,'0F'],[16,'10'],[17,'11'],[31,'1F'],[32,'20'],[255,'FF'],[256,'100']]){
+ assert.equal(ids[n-1],expected.padStart(10,'0'));
+}
+assert.equal(await member(16).enroll(),'0000000010');
+assert.equal(await member(258).enroll(),'0000000102');
+assert.equal((await member('official').enroll()),'FFFFFFFFFF');
+assert.throws(()=>data.prepare("INSERT INTO dc_number VALUES(?,'regular',?,?)").run('0000000104',subject(259),260));
+assert.throws(()=>data.prepare("INSERT INTO dc_number VALUES(?,'regular',?,?)").run('0000000105',subject(259),259));
+await assert.rejects(db.batch([
+ db.prepare("INSERT INTO dc_number VALUES('0000000103','regular',?1,259)").bind(subject(259)),
+ db.prepare("DELETE FROM dc_number WHERE subject=?1").bind(subject(259))
+]));
+assert.equal(await member(259).enroll(),'0000000103');
+assert.equal(data.prepare("SELECT printf('%010X',0xFFFFFFFFFE) AS code").get().code,'FFFFFFFFFE');
+console.log('OK: 1..259, F → 10, 1F → 20, FF → 100, retries and rollback.');
 assert.throws(()=>data.exec("DELETE FROM dc_number WHERE code='0000000000'"));
 assert.throws(()=>data.exec("UPDATE dc_number SET code='C123456789' WHERE code='0000000002'"));
-assert.throws(()=>data.exec("INSERT OR REPLACE INTO dc_number VALUES('0000000000','personal','internal_preview_user_1')"));
-assert.throws(()=>data.exec("INSERT OR REPLACE INTO dc_number VALUES('1122334455','regular','internal_preview_user_2')"));
+assert.throws(()=>data.exec("INSERT OR REPLACE INTO dc_number VALUES('0000000000','personal','internal_preview_user_1',NULL)"));
+assert.throws(()=>data.exec("INSERT OR REPLACE INTO dc_number VALUES('0000000104','regular','internal_preview_user_2',260)"));
 for(const code of ['00000000000','0','000000000F','FFFFFFFFFF','abcde12345','GGGGGGGGGG']){
- assert.throws(()=>data.prepare("INSERT INTO dc_number VALUES(?,'regular',?)").run(code,subject('test')));
+ assert.throws(()=>data.prepare("INSERT INTO dc_number VALUES(?,'regular',?,260)").run(code,subject('test')));
 }
 const award=data.prepare('INSERT INTO dc_badge_award VALUES(?,?)');
 for(const b of ['shelf','watcher','factory'])award.run(subject(1),b);
@@ -82,4 +97,12 @@ serverTime++;
 assert.equal((await first.saveDisplayName({name:'変更可'})).name,'変更可');
 assert.equal((await first.mine()).number,'0000000001');
 console.log('OK: profile scope, server clock, 72 hours and immutable member number.');
+// Stand in for the last two slots without constructing a trillion records.
+data.exec('DROP VIEW dc_next_regular; CREATE VIEW dc_next_regular AS SELECT coalesce(max(ordinal)+1,0xFFFFFFFFFE) AS n FROM dc_number WHERE ordinal>=0xFFFFFFFFFE');
+assert.equal(await member('last').enroll(),'FFFFFFFFFE');
+assert.equal(await member('last').enroll(),'FFFFFFFFFE');
+await assert.rejects(member('overflow').enroll(),/exhausted/);
+assert.equal((await member('official').mine()).number,'FFFFFFFFFF');
+assert.equal((await member('private').mine()).number,'0000000000');
+console.log('OK: last member, stop before official ID, no wraparound.');
 data.close();

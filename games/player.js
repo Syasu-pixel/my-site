@@ -72,7 +72,10 @@
   function openGuide() {
     if (location.hash === '#how' && !help.open) help.showModal();
   }
+  // Only the catalogue’s How to play link opens a guide before play.
+  if (location.hash === '#how') document.body.setAttribute('data-intro-guide', '');
   help.addEventListener('close', () => {
+    document.body.removeAttribute('data-intro-guide');
     if (location.hash === '#how') history.replaceState(history.state,'',location.pathname+location.search);
     frame.focus();
   });

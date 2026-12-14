@@ -89,7 +89,8 @@ export const pickups=[
  ['冷却ガス','Cryo cell','ボス以外の敵を3.5秒間凍結。','Freeze non-boss foes for 3.5 seconds.'],
  ['加速セル','Sprint cell','7秒間、移動速度が25%上昇。','Run 25% faster for 7 seconds.'],
  ['金貨','Coin','待機画面の強化に使える1コイン。','Earn 1 coin for permanent training.'],
- ['精鋭結晶','Elite crystal','精鋭が落とす紫の結晶。波が進むと獲得経験値が28から76まで増える。電力は2。','Dropped by elites. Grants 28 to 76 combat XP depending on the wave, plus 2 energy.']
+ ['精鋭結晶','Elite crystal','精鋭が落とす紫の結晶。波が進むと獲得経験値が28から76まで増える。電力は2。','Dropped by elites. Grants 28 to 76 combat XP depending on the wave, plus 2 energy.'],
+ ['ストップウォッチ','Stopwatch','2秒間、ボスを含む敵と敵弾を停止。自分とロボは移動・攻撃できる。','Stop all enemies, bosses and enemy shots for 2 seconds. You and your robot can still move and attack.']
 ];
 export const hints=[
  ['1回の出撃で金色の敵を8体撃破','Catch 8 golden foes in one run'],
@@ -97,6 +98,32 @@ export const hints=[
 ];
 export const waves=[
  ['起動','Startup'],['装甲部隊','Armored patrol'],['監視の目','Watchers'],['突進警報','Rush alert'],
- ['中ボス ノイズバロン','Miniboss · Noise Baron'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
- ['最終防衛線','Last defense'],['ラスボス ノイズキング','Final boss · Noise King']
+ ['中ボス','Miniboss'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
+ ['最終防衛線','Last defense'],['ラスボス','Final boss']
+];
+
+// Indices are shared with the simulation. The atlas tracks each map separately.
+function roster(ja,en,mid,last){
+  const names=ja.split(' '),english=en.split('|');
+  return mob.map((m,i)=>[names[i],english[i],...(
+    i===6?mid:i===9?last:i===7?
+      ['紫の輪が精鋭の目印。紫の経験値結晶を落とす。王冠付きは宝箱も落とす。','Look for a violet ring. Drops a violet XP crystal and, if crowned, a chest.']:m.slice(2))])
+}
+export const rosters=[mob,
+  roster('ハコグイ ベルトバチ キャタガード スキャナー リフト突撃隊 ニコイチ ダブルフォーク 重装リフト 黄金ローラー ベルトレックス',
+    'Box Biter|Belt Bee|Tread Guard|Scanner|Lift Charger|Twin Parcel|Double Fork|Heavy Lifter|Gold Roller|Belt Rex',
+    ['搬送ラインの中ボス。両側に大きなフォークを構える。突進は上下に避けよう。','Conveyor miniboss with twin lifting forks. Move up or down to dodge its charge.'],
+    ['搬送ラインのラスボス。鋼のあごと履帯が目印。弾の隙間へ抜けよう。','Conveyor final boss with steel jaws and tracks. Slip between the orbs.']),
+  roster('ヒダネ 火花コウモリ 溶鉱ポット フレアアイ 鋳鉄くさび 双子炭 プレスゴーレム 高炉の番人 黄金の火種 炉心竜イグニス',
+    'Cinder|Spark Bat|Smelter|Flare Eye|Iron Wedge|Twin Coals|Press Golem|Kiln Warden|Gold Ember|Ignis, Core Drake',
+    ['中央工場の中ボス。巨大な拳と燃える炉心を持つ。突進前に退路を探そう。','Main works miniboss with giant fists and a blazing core. Leave room to dodge.'],
+    ['中央工場のラスボス。溶岩の翼を広げる竜。設備を回り込んで弾を避けよう。','Main works final boss with molten wings. Circle machinery to evade its volleys.']),
+  roster('シズクラゲ 氷ヒレ 霜の盾 雪花アイ ツララペンギン 双泡 フロストクラブ 氷結の番人 黄金マンタ 氷晶皇リヴァイア',
+    'Dew Jelly|Frostfin|Ice Shield|Snowflake|Icicle Penguin|Bubble Twins|Frost Crab|Ice Sentinel|Gold Ray|Levia, Ice Empress',
+    ['冷却塔の中ボス。氷のハサミを振り上げて迫る。通路の中央で突進を誘おう。','Cooling tower miniboss with frozen pincers. Bait its dash in the middle of the shaft.'],
+    ['冷却塔のラスボス。氷晶の翼と長い尾が目印。配管の隙間で立ち止まらないように。','Cooling tower final boss with crystal fins and long tails. Keep moving through the pipes.']),
+  roster('バネ坊 ギアホイール ナットガード カムアイ ドリルヘッド 双歯車 ギアスパイダー 歯車騎兵 金の歯車 歯車王クロノス',
+    'Springling|Gear Wheel|Nut Guard|Cam Eye|Drill Head|Twin Cogs|Gear Spider|Cog Knight|Gold Cog|Chronos, Gear King',
+    ['部品倉庫の中ボス。背中の歯車と8本の脚が目印。棚の間で追い込まれないように。','Depot miniboss with eight legs and a cog on its back. Avoid getting trapped between racks.'],
+    ['部品倉庫のラスボス。金の大時計を抱えた機械の王。棚の角で突進をかわそう。','Depot final boss with a golden clock face. Duck around a corner to dodge its charge.'])
 ];

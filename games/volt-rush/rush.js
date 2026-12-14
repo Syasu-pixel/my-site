@@ -7,8 +7,19 @@ import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,K
 import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,robotMk2Face,foeIcons,mapPreviews,supplyIcon} from './art.js?v=10';
 import {cards,kits,mods,mob,rosters,unlock,maps,training,pickups,hints,waves} from './data.js?v=10';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr1.'+k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem('vr1.'+k,JSON.stringify(v));return true}catch{return false}};
+const preview=globalThis.location?.hostname?.endsWith('.pages.dev');
+// The opt-in review link runs entirely in memory on this project's preview
+// origin. It cannot load a player's profile, register scores or save over it.
+const trial=globalThis.location?.hostname?.endsWith('.denkicontrol-preview.pages.dev')&&
+  new URLSearchParams(parent.location.search).get('trial')==='volta'?new Map():null;
+if(trial){
+  const demo=newTeam();
+  for(const pilot of demo.pilots){pilot.xp=threshold(LEVEL_CAP);pilot.ranks.fill(COSTS.length)}
+  demo.parts=31;assemble(demo);demo.botXP=botThreshold(BOT_CAP);demo.evoParts=31;
+  trial.set('book',JSON.stringify({team:demo,mask:255,seen:[],evo:[],mobs:[],runs:0,history:[]}))
+}
+const read=(k,d)=>{try{return JSON.parse(trial?trial.get(k)??'null':localStorage.getItem('vr1.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{if(trial)trial.set(k,JSON.stringify(v));else localStorage.setItem('vr1.'+k,JSON.stringify(v));return true}catch{return false}};
 const prefs=parent.gamePref;
 let lang=prefs.current(),profile=read('book',{mask:0,seen:[],evo:[],mobs:[],runs:0,history:[]});
 let sid=read('sid',null)||crypto.randomUUID();save('sid',sid);
@@ -23,7 +34,6 @@ let runRound=0,foeMap=map,partsPage=false;
 let mode=1,view='',prev='home',book=0,rank=3,local=false,game=null,keys=new Set(),stick=null,log='',paused=false;
 // Speed is fixed at launch. Simulation ticks, input logs and XP use game time.
 let speed=read('speed',1)===2?2:1,boardSpeed=speed;
-const preview=globalThis.location?.hostname?.endsWith('.pages.dev');
 const secondsLeft=ticks=>Math.ceil(ticks/(FPS*speed));
 const elapsed=s=>Math.floor(s.ticks/(FPS*speed));
 let last=0,delta=0,session=null,submit='',fresh=[],best=false,menuTime=0;
@@ -134,7 +144,7 @@ function home(){
  btn('setup',svg('play')+(has?l('新しく始める','New run'):l('ゲームスタート','Start Game')),has?'sub':'primary')+
  '<div class="quick">'+btn('workshop',I(8)+l('キャラ強化','Training')+coin(team.coins),'sub')+btn('daily',I(30)+l('デイリー','Daily'),'sub daily')+'</div>'+
  '<div class="shortcuts">'+robotButton()+btn('rank',I(27)+l('ランキング','Ranking'))+btn('book',I(28)+l('図鑑','Collection'))+btn('help',I(29)+l('遊び方','How to Play'))+'</div></div>'+
- (best?'<div class="best">BEST <b>'+num(best)+'</b></div>':'')+'</div>'
+ (trial?'<div class="best">'+l('Lv.20 試遊版 · 再読み込みでリセット','Lv.20 trial · Reload to reset')+'</div>':best?'<div class="best">BEST <b>'+num(best)+'</b></div>':'')+'</div>'
 }
 function info(){
  const guides=[
@@ -199,7 +209,7 @@ function heroButtons(){
  return '<div class="kits">'+kits.map((o,i)=>btn('kit'+i,pic(faces[i])+'<span>'+T(o)+'</span><small>'+(lockedKit(i)?l('WAVE 4で解放','Wave 4'): 'Lv.'+pilotLevel(team.pilots[i].xp))+'</small>',i===kit?'sel':'',lockedKit(i))).join('')+'</div>'
 }
 function robotButton(){
- return btn('robot',pic(botIcon(team.mk2))+(team.bot?(team.mk2?'Mk.II':robotName())+' Lv.'+botLevel(team.botXP)+(team.escort?'':' OFF'):l('ロボ組立','Assemble')+' '+partCount()+'/5'),'botBtn '+(partMask(team)===31&&!team.mk2?'sel':''))
+ return btn('robot',pic(botIcon(team.mk2))+(team.bot&&!team.mk2&&partMask(team)===31?l('ロボ進化！','Evolve!'):team.bot?(team.mk2?'Mk.II':robotName())+' Lv.'+botLevel(team.botXP)+(team.escort?'':' OFF'):l('ロボ組立','Assemble')+' '+partCount()+'/5'),'botBtn '+(partMask(team)===31&&!team.mk2?'sel':''))
 }
 function workshop(){
  const pilot=team.pilots[kit],n=pilotLevel(pilot.xp),max=n>=LEVEL_CAP,have=pilot.xp-threshold(n),need=threshold(n+1)-threshold(n);
@@ -466,7 +476,7 @@ function result(){
  (s.gold||s.crates?'<p class="fine">'+l('金色の敵 ','Golden foes ')+s.gold+'　·　'+l('整備宝箱 ','Chests ')+s.crates+'</p>':'')+
  '<div class="statline"><b>WAVE '+s.wave+(s.survival?'':'/10')+'</b><b>'+(s.survival?l('ボス ','Bosses ')+s.elites:time(elapsed(s)))+(speed===2?' ×2':'')+'</b><b>Lv.'+s.level+'</b><b>'+l('撃破 ','KOs ')+num(s.kills)+'</b></div>'+belt(s)+report(s)+
  (fresh.length?'<div class="unlocks"><b>'+l('新しく解放','Unlocked')+'</b> '+fresh.map(i=>i===-1?T(kits[3]):T(cards[i])).join(' ・ ')+'</div>':'')+
- '<div class="reg">'+(s.retired?'<p>'+l('途中帰還はランキング対象外です。','Retired runs are unranked.')+'</p>':!session?.id?'<p>'+(preview?l('確認版の記録はこの端末のみです。','Preview runs are saved on this device.'):l('通信できなかったため端末にのみ記録しました。','Offline run. Saved on this device.'))+'</p>':
+ '<div class="reg">'+(s.retired?'<p>'+l('途中帰還はランキング対象外です。','Retired runs are unranked.')+'</p>':!session?.id?'<p>'+(trial?l('試遊記録は再読み込みでリセットされます。','Reloading resets this trial.'):preview?l('確認版の記録はこの端末のみです。','Preview runs are saved on this device.'):l('通信できなかったため端末にのみ記録しました。','Offline run. Saved on this device.'))+'</p>':
  (submit==='ok'||submit==='old')?'<p class="gold">'+(submit==='ok'?l('ランキング登録完了！','Score submitted!'):l('登録済みのベスト記録を維持しました','Your higher record stands.'))+'</p>':
  '<label for="nick">'+l('ランキング用の名前（本名は使わないでください）','Leaderboard nickname (avoid real names)')+'</label><div class="actions"><input id="nick" autocomplete="off" maxlength="10" value="'+escape(nick)+'">'+btn('send',submit==='pending'?l('送信中…','Sending…'):(s.survival?l('タイム登録','Submit time'):l('スコア登録','Submit score')),'sub',submit==='pending')+'</div><p class="fine">'+(submit==='invalid'?l('1〜10文字の文字・数字・「_」「-」「・」が使えます。','Use 1–10 letters, digits or _ - ・'):submit==='expired'?l('登録期限を過ぎました。','This entry has expired.'):submit==='error'?l('登録できませんでした。通信状態をご確認ください。','Could not register. Please check your connection.'):s.survival?l('任意登録。出撃から2時間以内に操作記録を送信し、名前・生存時間・装備を公開します。','Optional. Verify inputs within two hours to publish your nickname, survival time and build.'):l('登録は任意です。出撃から2時間以内に操作記録を送って得点を照合し、名前・得点・装備を公開します。','Optional. Submit within two hours to verify your inputs and publish your nickname, score and gear.'))+'</p>')+'</div>'+
  btn('retry',svg('redo')+l('もう一度挑戦','Play again'),'wide primary',submit==='pending')+

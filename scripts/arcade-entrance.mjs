@@ -33,7 +33,7 @@ export function reviewedShell(path,html) {
   const lang=path.startsWith('en/')?'en':'ja', home=path==='index.html'||path==='en/index.html';
   const styles=html.match(/\/\* Denki Control Arcade: header and home entry only\. \*\/[\s\S]*?(?=<\/style>)/g);
   assert.equal(styles?.length,1,'Arcade style count: '+path);
-  assert.equal(digest(styles[0]),'4dafd52fd92b5326aa7ab3c16ac66826ad433084d48e8c3ca41406b7def14e26','Arcade CSS differs: '+path);
+  assert.equal(digest(styles[0]),'2a2de2a79ee3045d2f71bcaf7c43c96bc103898b04f04b1b6f8987cd03f69fce','Arcade CSS differs: '+path);
   let old=html.replace(styles[0],'');
   const entries=html.match(/<a class="arc-nav [^>]*>[\s\S]*?<\/a>/g);
   assert.equal(entries?.length,2,'Arcade nav count: '+path);

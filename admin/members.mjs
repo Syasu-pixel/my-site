@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+const writable=()=>sandbox||data?.write===true;
 const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hostname);
 const live=location.origin==='https://denkicontrol.com';
 const api='https://denkicontrol-members.syasuta0819.workers.dev/admin/members';
@@ -23,8 +24,19 @@ const link=(name,n)=>button(name,'data-view="'+n+'"');
 function progress(label,val,max,unit){
  return row(label,val==null?null:val.toLocaleString('ja')+' / '+max.toLocaleString('ja')+unit)+(val==null?'':'<progress aria-label="'+label+'" max="'+max+'" value="'+Number(val)+'" class="'+(val>=max*.7?'high':'')+'"></progress>');
 }
+function billing(){
+ const used=[data.daily,data.monthly,data.mb];
+ const near=used.some((x,i)=>x!=null&&x>=[70,2100,350][i]);
+ const tight=used.some((x,i)=>x!=null&&x>=[80,2400,400][i]);
+ const missing=used.some(x=>x==null);
+ const advice=tight?'対象サービスの枠を確認':near?'使用量に注意':missing?'接続待ちの項目があります':data.total>=500?'500人到達・利用実績を確認':'無料枠で継続';
+ return card('運営費の見直し','<b class="'+(near||missing?'warn':'ok')+'">'+advice+'</b>'+row('見直しの目安',data.total+' / 500人')+
+ '<p>500人は点検の目安です。人数で契約は切り替わりません。500人未満でも上限が近い場合は警告します。</p>'+
+ row('メール・サーバーの候補',[data.daily>=80||data.monthly>=2400?'メール':'',data.mb>=400?'DB':''].filter(Boolean).join('・')||(missing?'判定保留':'なし'))+
+ '<p>メールはこの会員サービスの送信受付数です。集計開始前や他サービスの送信は含みません。契約前には提供元の実績を確認してください。</p>');
+}
 function quotas(){
- return card('無料枠の使用状況',progress('認証・通知メール／日',data.daily,100,'通')+progress('メール／月',data.monthly,3000,'通')+progress('会員DB',data.mb,500,' MB')+'<p>70通で注意、80通または月2,400通で新規招待を抑制する目安です。会員DBは350 MBで移行を検討します。</p>');
+ return card('無料枠の使用状況',progress('会員メール／日（UTC）',data.daily,100,'通')+progress('会員メール／月（UTC）',data.monthly,3000,'通')+progress('会員DB',data.mb,500,' MB')+'<p>70通で注意、80通または月2,400通で新規招待を抑制する目安です。会員DBは350 MBで移行を検討します。</p>');
 }
 function forecast(){
  return card('有料化の目安を計算','<p>1日80通・月2,400通を運用の目安とし、残りを復旧などに確保します。</p><div class="line">'+
@@ -36,30 +48,34 @@ function estimate(){
  const [rate,per,size]=values;
  if(!values.every(n=>Number.isFinite(n)&&n>=0.1)||rate>100||per<1||per>100||size>100000){$('estimate').textContent='割合は0.1〜100%、通数は1〜100、容量は0.1〜100,000 kBで入力してください。';return}
  const email=Math.floor(80*100/rate/per),db=Math.floor(350000/size);
- $('estimate').innerHTML='<div class="result">登録 約'+Math.min(email,db).toLocaleString('ja')+'人で検討</div>'+row('メールが目安に届く登録数',email+'人')+row('会員DBが350 MBに届く登録数',db+'人')+'<p>30日換算。1日約'+Math.floor(80/per)+'人の認証が目安です。集中登録や他のメール送信で早まります。自動で課金される設定ではありません。</p>';
+ $('estimate').innerHTML='<div class="result">登録 約'+Math.min(email,db).toLocaleString('ja')+'人で使用量の目安に到達</div>'+row('500人時のメール／日',Math.ceil(500*rate/100*per)+'通')+row('500人時のDB',(size/2).toLocaleString('ja')+' MB')+row('メールが目安に届く登録数',email+'人')+row('会員DBが350 MBに届く登録数',db+'人')+'<p>30日換算。1日約'+Math.floor(80/per)+'人の認証が目安です。集中登録や他のメール送信で早まります。自動で課金される設定ではありません。</p>';
 }
 function list(){
  const q=$('filter').value.trim().toLowerCase();
  $('people').innerHTML=data.people.filter(p=>(p.name+' '+p.number).toLowerCase().includes(q)).map(p=>'<div class="line item"><div class="person"><span class="avatar">'+esc(Array.from(p.name||'？')[0])+'</span><div><b>'+esc(p.name||'未設定')+'</b><br><small>'+esc(p.number)+' ・ 保存 '+Number(p.slots)+'枠</small></div></div><b>'+esc(p.status)+'</b>'+
- (sandbox?button(p.status==='利用中'?'7日間停止':'停止解除','data-person="'+esc(p.number)+'"'):'')+'</div>').join('')||'<p>該当する会員はいません。</p>';
+ (writable()&&p.status!=='退会申請中'?button(p.status==='利用中'?'7日間停止':'停止解除','data-person="'+esc(p.number)+'"'):'')+'</div>').join('')||'<p>該当する会員はいません。</p>';
 }
 function queue(){
- return card('画像審査・通報',data.queue==null?'<p>受付元が未接続です。自動審査と通報の接続後に表示します。</p>':data.queue.map(x=>'<div class="item"><div class="person"><span class="avatar">'+esc(x.icon||'!')+'</span><div><b>'+esc(x.type)+' ・ '+esc(x.number)+'</b><p>'+esc(x.note)+'</p></div></div><div class="choices">'+(x.type==='画像'?['承認','差し戻し']:['警告','7日間停止','問題なし']).map(a=>button(a,'data-case="'+Number(x.id)+'"')).join('')+'</div></div>').join('')||'<p class="ok">確認待ちはありません。</p>');
+ return card('画像審査・通報',data.queue==null?'<p>受付元が未接続です。自動審査と通報の接続後に表示します。</p>':data.queue.map(x=>'<div class="item"><div class="person"><span class="avatar">'+(x.photo?'<canvas width="128" height="128" aria-label="審査対象の画像" data-photo="'+Number(x.id)+'"></canvas>':esc(x.icon||'!'))+'</span><div><b>'+esc(x.type)+' ・ '+esc(x.number)+'</b><p>'+esc(x.note)+'</p></div></div><div class="choices">'+(!writable()?[]:x.type==='画像'?['承認','差し戻し']:['警告','7日間停止','30日間停止','問題なし']).map(a=>button(a,'data-case="'+Number(x.id)+'"')).join('')+'</div></div>').join('')||'<p class="ok">確認待ちはありません。</p>');
 }
 function render(){
  $('board').hidden=false;
- $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.queue?.length,'件');
- $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&data.queue?.length?' '+data.queue.length:''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
- const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>復元履歴は7日、週次コピーは12世代の計画です。未接続は成功を意味しません。</p>');
- const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(sandbox?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
+ $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.pending??data.queue?.length,'件');
+ $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&(data.pending??data.queue?.length)?' '+(data.pending??data.queue.length):''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
+ const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>復元履歴は7日、週次コピーは12世代の計画です。最終成功日時を確認してください。未接続は成功を意味しません。</p>');
+ const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(writable()?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
  $('panel').innerHTML=[
- '<div class="pair">'+overview+quotas()+save+forecast()+'</div>',
- card('会員一覧','<input type="search" id="filter" aria-label="会員検索" placeholder="表示名・会員番号で検索"><div id="people"></div>'),
+ '<div class="pair">'+overview+billing()+quotas()+save+forecast()+'</div>',
+ card('会員一覧','<p>新しい順に100人までを表示・検索します。</p><input type="search" id="filter" aria-label="会員検索" placeholder="表示名・会員番号で検索"><div id="people"></div>'),
  queue(),
  card('ゲーム別のクラウド保存',data.games.map(g=>row(esc(g.game),g.users+'人 ・ '+g.slots+'枠')).join('')||'<p>一般会員の保存記録はありません。</p>')+save,
- '<div class="pair">'+quotas()+forecast()+'</div>',
+ '<div class="pair">'+billing()+quotas()+forecast()+'</div>',
  card('対応履歴',data.log==null?'<p>未接続</p>':data.log.map(x=>row(esc(x.title),x.reason)).join('')||'<p>まだ対応はありません。</p>')
  ][view];
+ for(const canvas of $('panel').querySelectorAll('canvas[data-photo]')){
+  const raw=atob(data.queue.find(x=>x.id===Number(canvas.dataset.photo)).photo);
+  if(raw.length===65536)canvas.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(raw,c=>c.charCodeAt(0)),128,128),0,0);
+ }
  if($('filter')){$('filter').oninput=list;list()}
  estimate();
 }
@@ -68,26 +84,39 @@ $('panel').oninput=estimate;
 $('board').onclick=e=>{
  const b=e.target.closest('button');if(!b||!data)return;
  if(b.dataset.view!=null){view=Number(b.dataset.view);render();return}
- if(!sandbox)return;
+ if(!writable())return;
  const item=data.queue.find(x=>x.id===Number(b.dataset.case));
  const number=item?.number||b.dataset.person;
  const person=data.people.find(p=>p.number===number);
- if(!person&&!b.hasAttribute('data-intake'))return;
+ if(!item&&!person&&!b.hasAttribute('data-intake'))return;
  const title=b.textContent;
- intent={person,item,title};
- $('question').textContent=(person?person.name+' ・ ':'')+title+'しますか？';
- $('detail').textContent='見本にだけ反映します。実際の会員情報や受付状態は変わりません。';
+ intent={person,item,title,number};
+ $('question').textContent=(number?number+' ・ ':'')+title+'しますか？';
+ $('detail').textContent=!sandbox?'招待制環境に反映し、判断理由を記録します。':'見本にだけ反映します。実際の会員情報や受付状態は変わりません。';
  $('reason').value='';$('confirm').returnValue='';$('confirm').showModal();
 };
 $('confirm').onclose=()=>{
- if(!sandbox||!intent||$('confirm').returnValue!=='apply'||!$('reason').value.trim())return;
- const {person,item,title}=intent;intent=null;
+ if(!writable()||!intent||$('confirm').returnValue!=='apply'||!$('reason').value.trim())return;
+ const {person,item,title,number}=intent;intent=null;
+ if(!sandbox){submitDecision({version:data.version,number:number||'',ticket:item?.id||0,action:title,reason:$('reason').value.trim()});return}
  if(item)data.queue=data.queue.filter(x=>x!==item);
- if(!person)data.open=!data.open;
- else if(title==='7日間停止'||title==='停止解除')person.status=title==='停止解除'?'利用中':'停止中';
+ if(!person&&!item)data.open=!data.open;
+ else if(title==='7日間停止'||title==='30日間停止'||title==='停止解除')person.status=title==='停止解除'?'利用中':'停止中';
  data.log.unshift({title:new Date().toLocaleTimeString('ja')+' '+(person?.number||'')+' '+title,reason:$('reason').value.trim()});
  render();
 };
+async function submitDecision(input){
+ const initial=user;
+ clear();const current=epoch;$('notice').textContent='反映中…';
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(current!==epoch||!session||session.user.id!==initial)return;
+  const res=await fetch(api,{method:'POST',body:JSON.stringify(input),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(12000)});
+  if(current!==epoch)return;
+  if(!res.ok)throw Error();
+  await refresh();
+ }catch{if(current===epoch)$('notice').textContent='反映結果を確認できません。更新後、対応履歴を確認してください。'}
+}
 async function refresh(){
  clear();const current=epoch;
  if(sandbox){data=sample;$('notice').textContent='操作確認版 ｜ すべて架空のデータです。操作はこの画面だけに反映され、再読み込みでリセットされます。';render();return}

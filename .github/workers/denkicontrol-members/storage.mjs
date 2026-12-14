@@ -1,5 +1,7 @@
 import {articles,games,products,badges} from './catalog.mjs';
 import {check,shape} from './auth.mjs';
+const canonicalName=value=>value.normalize('NFKC').toLowerCase();
+const reservedNames=new Set(['admin','support','denkiControl'.toLowerCase(),'電気コントロール','公式']);
 const articleKeys=new Set(articles);
 const validRevision=n=>Number.isSafeInteger(n) && n>=0;
 const defaultProfile=()=>({name:'',icon:'helmet',photo:'',stars:[],favorites:[],software:{},display:[],earned:[]});
@@ -43,6 +45,16 @@ const authorized='EXISTS(SELECT 1 FROM dc_session WHERE session_key=? AND scope=
 export async function storage(c,row,route,data) {
   const {stmt,now,sessionKey}=c, {subject,scope}=row;
   const guard=[sessionKey,scope,subject,now];
+  // Owner pilot only: two accounts. Pin the observed peer revision inside
+  // the write so simultaneous claims cannot both win, including legacy names.
+  const peers=async()=>stmt("SELECT revision,json_extract(details,'$.name') AS name FROM dc_profile WHERE subject<>?",subject).all();
+  const taken=(name,others)=>!!name&&(reservedNames.has(canonicalName(name))||
+    others.some(x=>x.name&&canonicalName(x.name)===canonicalName(name)));
+  if(route==='/name-check'){
+    shape(data,['scope','name']);
+    check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(data.name.normalize('NFC')));
+    return {available:!taken(data.name,(await peers()).results)};
+  }
   if(route==='/me' || route==='/profile') {
     const stored=await stmt('SELECT revision,renamed_at,details FROM dc_profile WHERE subject=?',subject).first();
     const details=stored?JSON.parse(stored.details):defaultProfile(), revision=stored?.revision??0;
@@ -57,15 +69,20 @@ export async function storage(c,row,route,data) {
     check(validRevision(data.revision));
     check(data.revision===revision,409,'stale');
     const fresh=validate(data.profile,details);
+    const other=(await peers()).results;
+    check(other.length<=1,409,'stale');
     if(fresh.name!==details.name) {
+      check(!taken(fresh.name,other),409,'duplicate');
       check(renamedAt===null || now-renamedAt>=259200,409,'cooldown');
-      renamedAt=now;
+      renamedAt=details.name?now:null;
     }
     const result=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)
-      SELECT ?,?,?,? WHERE ${authorized} AND (?=0 OR EXISTS(SELECT 1 FROM dc_profile WHERE subject=?))
+      SELECT ?,?,?,? WHERE ${authorized}
+      AND (SELECT COALESCE(SUM(revision+1),0) FROM dc_profile WHERE subject<>?)=?
+      AND (?=0 OR EXISTS(SELECT 1 FROM dc_profile WHERE subject=?))
       ON CONFLICT(subject) DO UPDATE SET revision=excluded.revision,renamed_at=excluded.renamed_at,details=excluded.details
       WHERE dc_profile.revision=? RETURNING revision`,
-      subject,revision+1,renamedAt,JSON.stringify(fresh),...guard,revision,subject,revision).first();
+      subject,revision+1,renamedAt,JSON.stringify(fresh),...guard,subject,other.length?other[0].revision+1:0,revision,subject,revision).first();
     check(result,409,'stale');
     return {revision:result.revision,renamedAt,profile:fresh};
   }

@@ -59,7 +59,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-
 .games p,.medals p{padding:16px;background:var(--field);margin:10px 0 16px;border-radius:10px}
 @media(max-width:620px){header>div{height:56px;font-size:15px}main{padding-top:16px}h1{font-size:20px;margin-bottom:10px}.hero{gap:12px;flex-wrap:wrap;min-height:0}.hero svg{width:72px}.hero .row{width:100%}.hero button{width:100%;padding:8px}.picks{grid-template-columns:minmax(0,1fr);gap:0}nav button{font-size:12px;line-height:1.4;padding:11px 0}nav{gap:2px;padding:4px}.savebar{padding:10px;bottom:6px}.savebar button{padding-inline:13px}.software .row{gap:8px}.software .row label:last-child{font-size:12px}#status{font-size:12px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1521;--panel:#132335;--ink:#edf5fb;--sub:#b0c4d4;--edge:#2a4056;--field:#0f1d2b;--pale:#123c3b;--accent:#67e0c5}#status.error{color:#ffa696}}
-</style><header><div><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></div></header>
+.available{color:#128657}.taken{color:#d4444d} @media(prefers-color-scheme:dark){.available{color:#78e1b5}.taken{color:#ffa1ac}}</style><header><div><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></div></header>
 <template><svg viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <circle cx="60" cy="60" r="58" fill="#173c53" stroke="#538197" stroke-width="2"/>
 <circle cx="60" cy="60" r="50" fill="#235a6b"/>
@@ -110,6 +110,7 @@ function client({titles,games,products,badges}) {
         stale:t('別の画面で更新されました。入力を控えてから再読み込みしてください。','Another page saved changes. Copy your edits and reload.'),
         changed:t('アカウントが変わりました。再読み込みしてください。','Account changed in another tab. Reload this page.'),
         invalid:t('名前・バージョン・バッジの数を確認してください。','Check your name, versions and badge count.'),
+        duplicate:t('この名前は重複しています。別の名前を入力してください。','Display name taken. Choose another.'),
         cooldown:t('表示名は前回の変更から72時間後に変更できます。','You can change your name after 72 hours.')
       };
       message(Object.hasOwn(errors,error.message)?errors[error.message]:t('接続できません。変更は確認できていません。','Could not confirm the change. Try again.'),true);
@@ -203,6 +204,22 @@ function client({titles,games,products,badges}) {
     });
     const details=block(t('プロフィール','Profile'));
     const name=field(details,t('表示名（12文字まで）','Display name (up to 12 characters)'),{value:profile.name});
+    const availability=element(details,'small','',{role:'status'});
+    let ticket=0;
+    name.oninput=()=>{
+      const current=++ticket, proposed=name.value.trim();
+      availability.textContent='';
+      if(!proposed||proposed===profile.name)return;
+      setTimeout(async()=>{
+        if(current!==ticket)return;
+        try{
+          const {available}=await call('name-check',{scope,name:proposed});
+          if(current!==ticket)return;
+          availability.textContent=available?t('✓ 使用できます','✓ Available'):t('× 重複しています','× Already taken');
+          availability.className=available?'available':'taken';
+        }catch{if(current===ticket)availability.textContent=t('名前を確認できません。','Cannot check this name.')}
+      },300);
+    };
     if(renamedAt) element(details,'small',t('次回の変更可能日時　','Next name change available ')+new Date((renamedAt+259200)*1000).toLocaleString(lang));
     if(!renamedAt)element(details,'small',t('表示名を変更すると、次の変更まで72時間かかります。','You can change your display name once every 72 hours.'));
     const picks=element(details,'div',null,{className:'picks'});
@@ -233,6 +250,12 @@ function client({titles,games,products,badges}) {
         if(ver) software[id]={ver,notify:notify.checked};
       }
       const display=pins.filter(pair=>pair[1].checked).map(pair=>pair[0]);
+      if(name.value.trim()!==profile.name){
+        const proposed=name.value.trim();
+        const {available}=await call('name-check',{scope,name:proposed});
+        if(!available)throw new Error('duplicate');
+        if(!confirm(profile.name?t('「'+proposed+'」に変更しますか？ 次の変更は3日（72時間）後です。','Change to '+proposed+'? You must then wait 72 hours to rename again.'):t('「'+proposed+'」で進めますか？ 初回の名前変更はすぐにできます。','Use '+proposed+'? Your first rename is available immediately.'))) {message('');return}
+      }
       const updated=await call('profile',{scope,revision,profile:{name:name.value.trim(),icon:profile.icon,
         photo:profile.photo,stars:stars(),favorites:favorites(),software,display}});
       dirty=false;

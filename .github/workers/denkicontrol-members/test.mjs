@@ -122,7 +122,16 @@ test('server badges, public number protection, version conflict, 72 h cooldown',
     {stars:['unknown']},{photo:'javascript:'},{software:{gx3:{ver:'x',notify:1}}}]) await a.call('profile',post({...details,...change}),400);
   const updated=await a.call('profile',post(details));
   assert.equal(updated.profile.earned.length,5);
-  await a.call('profile',post({...details,name:'再変更'},1),409);
+  assert.equal((await a.call('me')).renamedAt,null);
+  details={...details,name:'Pilot1'};
+  await a.call('profile',post(details,1));
+  const stamp=(await a.call('me')).renamedAt;
+  assert.ok(stamp);
+  advance(2);
+  details={...details,icon:'chip'};
+  await a.call('profile',post(details,2));
+  assert.equal((await a.call('me')).renamedAt,stamp);
+  await a.call('profile',post({...details,name:'再変更'},3),409);
   await b.call('profile',{...post(details),scope:second.scope},409);
 });
 test('save slots, stale revisions, forged subjects and tombstones',async()=>{
@@ -144,6 +153,11 @@ test('switch rotates session, blocks other tabs, separates owner profiles and sa
   const official=await a.call('me');
   assert.equal(official.number,'FFFFFFFFFF');
   assert.equal(official.profile.name,'');
+  const otherName='ＰＩＬＯＴ１';
+  assert.equal((await a.call('name-check',{scope:official.scope,name:otherName})).available,false);
+  assert.equal((await a.call('name-check',{scope:official.scope,name:'Pilot2'})).available,true);
+  const {earned,...edit}=official.profile;
+  assert.equal((await a.call('profile',{scope:official.scope,revision:0,profile:{...edit,name:otherName}},409)).error,'duplicate');
   assert.equal(official.saves.length,0);
   await a.call('save',{scope:user.scope,...sample},409);
   await a.call('save',{scope:official.scope,...sample,payload:{lv:2}});
@@ -163,7 +177,7 @@ test('persistence across DB restart, another device, session cleanup and rename'
   assert.deepEqual(row.profile.display,details.display);
   assert.deepEqual(row.profile.stars,details.stars);
   assert.deepEqual((await fresh.call('load',{scope:row.scope,game:sample.game,slot:1})).payload,sample.payload);
-  await fresh.call('profile',{scope:row.scope,revision:1,profile:{...details,name:'変更後'}});
+  await fresh.call('profile',{scope:row.scope,revision:3,profile:{...details,name:'変更後'}});
   await fresh.call('switch',{scope:row.scope});
   const other=await fresh.call('me');
   assert.equal((await fresh.call('load',{scope:other.scope,game:sample.game,slot:1})).payload.lv,2);

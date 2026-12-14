@@ -61,7 +61,7 @@ export default {
       return Response.json(await api(await context(request,env,ctx,headers),route,data),{headers});
     } catch(error) {
       const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
-        'closed','code','stale','cooldown'].includes(error.message);
+        'closed','code','stale','cooldown','duplicate'].includes(error.message);
       headers.delete('Set-Cookie');
       return Response.json({error:safe?error.message:'unavailable'},{status:safe?error.status:503,headers});
     }

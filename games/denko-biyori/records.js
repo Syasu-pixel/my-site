@@ -16,14 +16,16 @@ function languages(){
  return `<div class="tabbar languages">${[['ja','日本語'],['en','English'],['auto',bilingual('自動','Auto')]].map(([v,t])=>`<button type="button" data-do="language:${v}" data-language="${v}">${t}</button>`).join('')}</div>`;
 }
 function welcome(replay=false){
- const copy=bilingual('町の電気工事店へようこそ！ 新人のあおいを一緒に育てよう。','Welcome! Let’s guide Aoi through her first year on the job.');
- show('welcome',bilingual('春、工房の初日','First Day at the Workshop'),
- `<img src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/season0.webp" class="firstday" alt="">
- <section class="pitch"><b>${bilingual('先輩','Mentor')}</b><p>${copy}</p></section>
- <div class="goalbox"><h3>${bilingual('3月末の仕事を終えたらクリア！','Finish the March job to win!')}</h3><p>${bilingual('週に2回、行動を選べるよ。まずは「研修」で「工具の練習」と「図面の勉強」を試そう。','You get two actions each week. Open Train and try Tool practice and Read drawings.')}</p>
- <p>${bilingual('月末の仕事12回のうち、6回でB以上を取れば一人前。育て方で結末は6通りだよ。','Earn a B or better on 6 of the 12 monthly jobs to qualify. Your choices lead to one of six endings.')}</p></div>
- ${btn(bilingual(replay?'工房に戻る':'工房へ行く',replay?'Back to the workshop':'Enter the workshop'),'enter','orange')}${languages()}`,1,false);
- modal.dataset.view='welcome';markLocale();
+ const monthsBar=rookieGuide.months.map(([m,t,em,et])=>'<div><b>'+bi(m,em)+'</b>'+bi(t,et)+'</div>').join('');
+ const firstButtons=btn(bi('4月から始める','Start in April')+'<small>'+bi('操作ガイド付き','With controls guide')+'</small>','guidedStart','orange')+
+   btn(bi('ガイドをスキップして始める','Start without guide'),'enter','plain');
+ const replayButtons=btn(bi('工房に戻る','Back to workshop'),'enter','orange')+btn(ctext(rookieGuide.label),'tour','plain');
+ show('welcome',bi('電工びより','Spark Days'),'<div class="cupCover">'+arena()+'<div>'+bi('春から始まる、ふたりの約束','A promise made in spring')+'</div></div>'+
+  '<div class="firstPitch"><h2>'+cupName()+'</h2><p>'+ctext(rookieGuide.opening)+'</p></div>'+
+  '<div class="rookieRoute">'+monthsBar+'</div>'+
+  '<p class="startTip">'+ctext(rookieGuide.firstMove)+' '+bi('週に2回行動できます。','You get two actions each week.')+'</p>'+
+  '<div class="twocol startChoices">'+(replay?replayButtons:firstButtons)+'</div>'+
+  '<div class="twocol">'+btn(bi('全国大会を体験','Try nationals'),'demo','plain')+btn(bi('セーブ・ロード','Save & load'),'slots','plain')+'</div>'+languages(),-1,false);
 }
 // A reloaded save can lead to a different ending. Count a run once on
 // the board, and keep every ending it has unlocked for lifetime titles.

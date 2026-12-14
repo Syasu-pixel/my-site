@@ -20,7 +20,7 @@ const icons={
 };
 function ico(key,col='currentColor'){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="${col}">${icons[key]}</svg>`}
 const symbol=i=>ico(['wrench','book','eye','talk'][i]);
-const pic=i=>`<img src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/icon${i}.webp" alt="">`;
+const pic=i=>`<img src="art/icon${i}.webp" alt="">`;
 const money=n=>`<span class="reward"><i class="gold"></i> ${n.toLocaleString()}</span>`;
 const stat=(i,txt='',cls='pill')=>`<span class="${cls}" style="--c:${colors[i]}">${symbol(i)}${stats[i]}${txt}</span>`;
 const bar=(v,max,c)=>`<span class="track"><i style="--w:${Math.min(100,v/max*100)}%;--c:${c}"></i></span>`;
@@ -31,9 +31,9 @@ const actions=[['研修','learn','#6aceff','#187cea'],['現場','work','#ffcc52'
 const key='denko-biyori.v1.';
 let storageOK=true;
 function read(slot){try{return JSON.parse(localStorage.getItem(key+slot))}catch{storageOK=false;return null}}
-function save(slot='auto',value=g){try{localStorage.setItem(key+slot,JSON.stringify(value));return true}catch{storageOK=false;return false}}
-let options=read('audio')||{on:false,music:true};
-let audio,tick,melody=0;
+function save(slot='auto',value=g){if(g.demo&&slot!=='audio')return false;try{localStorage.setItem(key+slot,JSON.stringify(value));return true}catch{storageOK=false;return false}}
+let options=read('audio')||{on:true,music:true,volume:45};
+let audio;
 function play(freq,vol=.04,t=.15,delay=0,type='sine'){
  if(!options.on||!audio)return;
  const at=audio.currentTime+delay,osc=audio.createOscillator(),level=audio.createGain();
@@ -41,18 +41,8 @@ function play(freq,vol=.04,t=.15,delay=0,type='sine'){
  level.gain.exponentialRampToValueAtTime(vol,at+.016);level.gain.exponentialRampToValueAtTime(.0001,at+t);
  osc.connect(level);level.connect(audio.destination);osc.start(at);osc.stop(at+t+.02);
 }
-function tune(){
- clearInterval(tick);
- if(!options.on||!options.music||!audio)return;
- const notes=[64,67,69,0,72,71,69,67,62,64,67,0,64,0,60,0,57,60,64,67,65,64,60,0,62,0,59,62,67,0,0,0];
- tick=setInterval(()=>{
-  if(document.hidden||mini)return;
-  const i=melody++%notes.length,f=n=>440*2**((n-69)/12);
-  if(i%4===0)play(f([48,52,43,48,41,45,43,47][i/4]),.021,1.1,0,'triangle');
-  if(notes[i])play(f(notes[i]),.017,.55);
- },310);
-}
 function unlock(){
+ canPlay=true;tune();
  if(!options.on)return;
  try{if(!audio){audio=new AudioContext();tune()}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
@@ -80,42 +70,43 @@ function home(){
  const s=Math.floor(g.m/3),job=mainJob(),title=job[0],hp=g.energy,cap=Math.max(50,Math.ceil(Math.max(...total())/50)*50);
  $('#scene').dataset.season=s;
  $('#calendar').innerHTML=`${spr(s)}<span class="jpOnly"><strong>${months(g.m)}</strong>月</span><span class="week jpOnly">第<strong>${week()}</strong>週</span><span class="enOnly"><strong>${monthNames[months(g.m)-1]}</strong></span><span class="week enOnly">Week <strong>${week()}</strong></span><div class="phase"><span>${g.phase==='end'?'年度末':g.t===8?'月末':'行動力'}</span>${range(2).map(i=>ico('bolt',g.t>=8||i===1&&g.t%2?'#d5dce0':'#ffcc18')).join('')}</div>`;
- $('#meta').innerHTML=`<button class="currency" data-do="shop" aria-label="所持コイン ${g.coin}、売店へ"><i class="gold"></i>${g.coin.toLocaleString()}</button><button class="circle" data-do="sound" aria-label="音を${options.on?'オフ':'オン'}にする" aria-pressed="${options.on}">${ico(options.on?'sound':'mute')}</button><button class="circle" data-do="settings" aria-label="設定・遊び方">${ico('gear')}</button>`;
+ $('#meta').innerHTML=`<button class="currency" data-do="shop" aria-label="所持コイン ${g.coin}、売店へ"><i class="gold"></i>${g.coin.toLocaleString()}</button><button class="circle quickSave" data-do="slots" aria-label="セーブ・ロード"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3h13l4 4v14H3V3z"/><path d="M8 3v6h8V3M7 21v-8h10v8"/></svg></button><button class="circle" data-do="sound" aria-label="音を${options.on?'オフ':'オン'}にする" aria-pressed="${options.on}">${ico(options.on?'sound':'mute')}</button><button class="circle" data-do="settings" aria-label="設定・遊び方">${ico('gear')}</button>`;
  $('#status').innerHTML=`<div class="profile"><div class="spread"><span class="level">Lv. <b>${g.lv}</b></span><div><div id="name">${esc(g.name)}</div><div class="tiny">${rank()}</div></div></div><div class="xp">EXP ${bar(g.xp,needed(),'#ffda38')} ${g.xp} / ${needed()}</div></div>
  <div class="hp"><div class="spread"><span class="statname">${ico('heart','#fb5265')}体力</span><span class="num">${hp} <small>/ 100</small></span></div>${bar(hp,100,hp<22?'#f66158':'#20c486')}</div>
  ${stats.map((_,i)=>`<div class="row">${stat(i,'','statname')}${bar(effective(i),cap,colors[i])}<span class="num">${effective(i)}</span></div>`).join('')}`;
- $('#side').innerHTML=`<button class="quest" data-do="goal"><div class="scenery" style="--scene:url(https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/place${job[1]}.webp)"></div><div class="flag">${ico('flag')}今月の目標</div><h2 class="questtitle">${title}</h2><div class="pills">${job.slice(2,4).map(i=>stat(i,' '+target(g.m)+(effective(i)>=target(g.m)?ico('check'):''))).join('')}</div></button>`;
+ $('#side').innerHTML=`<button class="quest" data-do="goal"><div class="scenery" style="--scene:url(art/place${job[1]}.webp)"></div><div class="flag">${ico('flag')}今月の目標</div><h2 class="questtitle">${title}</h2><div class="pills">${job.slice(2,4).map(i=>stat(i,' '+target(g.m)+(effective(i)>=target(g.m)?ico('check'):''))).join('')}</div></button>`;
  $('#hero').setAttribute('aria-label',g.name+'と話す');
- const src='https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/'+(hp<22?'face1':suitPic())+'.webp';
+ const src='art/'+(hp<22?'face1':suitPic())+'.webp';
  if($('#actor').getAttribute('src')!==src)$('#actor').src=src;
  $('#speech').innerHTML=speech();
  $('#actions').innerHTML=actions.map(([txt,act,a,b],i)=>`<button data-do="${act}" style="--a:${a};--b:${b}">${pic(i)}<strong>${txt}</strong>${i===3&&g.skills.some(l=>l<4&&spCosts[l]<=g.sp)?'<span class="badge">!</span>':''}</button>`).join('');
 }
 let closable=true,screen='',mini=null,subtab=0;
 function show(keyName,title,body,icon=-1,canClose=true){
- screen=keyName;closable=canClose;modal.dataset.view=screen;
+ clearTimeout(watchTimer);screen=keyName;closable=canClose;tune();modal.dataset.view=screen;
  if(toast.parentNode===modal)document.body.append(toast);
- modal.innerHTML=`<div class="head">${icon===-1?'':pic(icon)}<h2 id="dialogtitle">${title}</h2>${canClose?'<button aria-label="閉じる" class="close" data-do="close">'+ico('close')+'</button>':''}</div><div class="content">${body}</div>`;
+ modal.innerHTML=`<div class="head">${icon===-1?'':pic(icon)}<h2 id="dialogtitle">${title}</h2>${quickUI(keyName)}${canClose?'<button aria-label="閉じる" class="close" data-do="close">'+ico('close')+'</button>':''}</div><div class="content">${body}</div>`;
  markLocale();if(!modal.open)modal.showModal();modal.scrollTop=0;
  if(!canClose)modal.focus({preventScroll:true});
 }
 function close(){if(closable){modal.close();screen=''}}
-modal.addEventListener('cancel',e=>{e.preventDefault();close()});
+modal.addEventListener('cancel',e=>{e.preventDefault();if(screen==='slots')dispatch('slotReturn');else if(screen==='confirm')modal.querySelector('.plain')?.click();else close()});
 modal.addEventListener('click',e=>{
  const r=modal.getBoundingClientRect();if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close()
 });
 function showPhase(){
- talkNum=0;save();home();
+ talkNum=0;save();home();tune();
+ if(g.phase==='cup')return festivalView();
  if(g.phase==='result')return showResult();
  if(g.phase==='episode')return episode();
- if(g.phase==='required')return jobView(-1,true);
- if(g.phase==='end'){rememberRun();return end()}
+ if(g.phase==='required')return jobView(-1,true,g.jobPlan??0);
+ if(g.phase==='end'){rememberCup();rememberRun();return end()}
  closable=true;close()
 }
 const tabs=(words,fn,i)=>`<div class="tabbar">${words.map((w,k)=>`<button data-do="${fn}:${k}" class="${k===i?'on':''}">${w}</button>`).join('')}</div>`;
-const avatar=(text,src='face2')=>`<div class="mention note"><img src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/${src}.webp" class="avatar" alt=""><div>${text}</div></div>`;
+const avatar=(text,src='face2')=>`<div class="mention note"><img src="art/${src}.webp" class="avatar" alt=""><div>${text}</div></div>`;
 const fullCard=(inner,cmd,lock=false,cls='')=>`<button class="card ${cls}" data-do="${cmd}" ${lock?'disabled':''}>${inner}</button>`;
-const field=(n)=>`<img class="heroPic" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/place${n}.webp" alt="${places[n]}">`;
+const field=(n)=>`<img class="heroPic" src="art/place${n}.webp" alt="${places[n]}">`;
 const intro=cost=>`<div class="spread"><div class="flex">${ico('heart','#f45a65')}体力 ${g.energy} / 100</div>${label('1行動'+(cost?'・体力 −'+cost:''),'tip')}</div>`;
 function trainView(){
  const tired=g.energy<learnCost();
@@ -129,13 +120,13 @@ function workView(tab=0){
  show('work','町の仕事',intro(jobCost())+tabs(['依頼 '+available().length,'完了 '+gotJobs()+' / 24'],'work',tab)+btn('実技の練習（行動消費なし）','practice','plain')+
  (list.length?'':'<div class="note">新しい依頼は毎月2件届きます。</div>')+
  `<div class="cards">${list.map(i=>{
- const [name,place,a,b,type]=requests[i];return fullCard(`<div class="mention"><img class="location" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/place${place}.webp" alt=""><div><div class="spread"><h3>${name}</h3>${tab?label('評価 '+g.jobs[i].rank,'tip'):''}</div><div class="sub">${places[place]}・${tests[type]}</div><div class="group">${[a,b].map(n=>stat(n,' '+goals(i))).join('')}</div></div></div>`,'job:'+i)
+ const [name,place,a,b,type]=requests[i];return fullCard(`<div class="mention"><img class="location" src="art/place${place}.webp" alt=""><div><div class="spread"><h3>${name}</h3>${tab?label('評価 '+g.jobs[i].rank,'tip'):''}</div><div class="sub">${places[place]}・${tests[type]}</div><div class="group">${[a,b].map(n=>stat(n,' '+goals(i))).join('')}</div></div></div>`,'job:'+i)
  }).join('')}</div><div class="muted">依頼は翌月にも残ります。月末の仕事は8行動を終えると始まります。</div>`,1);
 }
 let pendingId=-1,plan=0;
 function jobView(id,required=false,p=0){
  const main=id===-1,job=contract(id),[name,place,a,b,type,desc]=job;
- pendingId=id;plan=p;
+ pendingId=id;plan=p;if(required){g.jobPlan=p;save()}
  const preview=main&&!required,done=!main&&g.jobs[id],can=required||g.energy>=jobCost();
  const body=(preview?progressCard():'')+field(place)+`<div class="spread">${label(places[place]+'・'+tests[type])}${done?label('評価 '+done.rank,'good'):money('最大 '+reward(id).toLocaleString())}</div>
  <p>${desc}</p><div class="flex">目安 ${[a,b].map(k=>stat(k,' '+effective(k)+' / '+goals(id))).join('')}</div>`;
@@ -149,13 +140,13 @@ function jobView(id,required=false,p=0){
 }
 function episode(){
  const [title,desc,a,b]=episodes[g.m],photo=g.m%3===0;
- show('episode',title,(photo?`<img class="heroPic" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/season${g.m/3}.webp" alt="${seasonalText[g.m/3]}">`:'')+avatar(desc)+`<div class="cards">${[a,b].map(([answer,k],i)=>fullCard(`<div class="spread"><b>${answer}</b>${stat(k,' ＋5')}</div>`,'choice:'+i)).join('')}</div>${label('今月の出来事・行動消費なし','good')}`,5,false)
+ show('episode',title,(photo?`<img class="heroPic" src="art/season${g.m/3}.webp" alt="${seasonalText[g.m/3]}">`:'')+avatar(desc)+`<div class="cards">${[a,b].map(([answer,k],i)=>fullCard(`<div class="spread"><b>${answer}</b>${stat(k,' ＋5')}</div>`,'choice:'+i)).join('')}</div>${label('今月の出来事・行動消費なし','good')}`,5,false)
 }
 function showResult(){
  const j=g.just;
  const src=j.diffs.includes('仕事着を獲得！')?suitPic():j.rank?(j.rank==='C'?'face2':'face0'):j.icon===2?'aoi':'face0';
- const next=j.finalJob?(g.m===11?'一年を振り返る':months(g.m+1)+'月へ'):g.t===8?'月末の仕事へ':g.t===4&&!j.episode?'今月の出来事へ':'工房に戻る';
- show('result',j.title,`<div class="banner" style="--scene:url(https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/${j.rank?'place'+j.place:'shop'}.webp)"><img src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/${src}.webp" alt="">${j.rank?'<span class="grade">'+j.rank+'</span>':''}</div>
+ const next=j.finalJob&&cupChapters[g.m]?ctext(scenes[cupChapters[g.m]]):j.finalJob?(g.m===11?'一年を振り返る':months(g.m+1)+'月へ'):g.t===8?'月末の仕事へ':g.t===4&&!j.episode?'今月の出来事へ':'工房に戻る';
+ show('result',j.title,`<div class="banner" style="--scene:url(art/${j.rank?'place'+j.place:'shop'}.webp)"><img src="art/${src}.webp" alt="">${j.rank?'<span class="grade">'+j.rank+'</span>':''}</div>
  ${j.rank?'<div class="line">'+label('準備 '+j.base+' ＋ 実技 '+j.mini+(j.extra?' ＋ 特技 '+j.extra:'')+' ＝ '+j.score+'点','tip')+'</div>':''}
  <p class="${j.rank?'':'center'}">${j.copy}</p><div class="line">${j.diffs.map(t=>label(t,t.includes('Lv.')?'tip':t.includes('-')?'warning':'good')).join('')}</div>
  ${j.photo!=null?label('写真「'+seasonalText[j.photo]+'」を手帳に追加！'):''}
@@ -185,49 +176,50 @@ function diary(k=0){
  let r=g.main[m];
  return `<details><summary>${months(m)}月　${m<=g.m?title:'？？？'}　${r?label(r.rank+'・'+r.score+'点','tip'):m===g.m?label('進行中'):ico('lock')}</summary><p>${r?text:m===g.m?story[m][5]:'この月に進むと解放されます。'}</p>${m<=g.m?'<div class="flex">'+stat(a,' '+target(m))+stat(b,' '+target(m))+'</div>':''}</details>`
  }).join('')}</div>`;
- if(k===1)body=`<div class="cards twos">${seasonalText.map((s,i)=>fullCard(g.choices.length>i*3?`<img class="photo" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/season${i}.webp" alt=""><b>${s}</b>`:`<div class="note center">${ico('lock')} ${seasons[i]}の写真</div>`,'photo:'+i,g.choices.length<=i*3)).join('')}</div><div class="muted">4月・7月・10月・1月の出来事で写真が増えます。</div>`+g.choices.map((n,i)=>`<details><summary>${months(i)}月　${episodes[i][0]}</summary><p>${episodes[i][1]}</p><b>${episodes[i][n+2][0]}</b><p>${episodes[i][n+2][2]}</p></details>`).join('');
+ if(k===1)body=`<div class="cards twos">${seasonalText.map((s,i)=>fullCard(g.choices.length>i*3?`<img class="photo" src="art/season${i}.webp" alt=""><b>${s}</b>`:`<div class="note center">${ico('lock')} ${seasons[i]}の写真</div>`,'photo:'+i,g.choices.length<=i*3)).join('')}</div><div class="muted">4月・7月・10月・1月の出来事で写真が増えます。</div>`+g.choices.map((n,i)=>`<details><summary>${months(i)}月　${episodes[i][0]}</summary><p>${episodes[i][1]}</p><b>${episodes[i][n+2][0]}</b><p>${episodes[i][n+2][2]}</p></details>`).join('');
  if(k===2)body=`<div class="spread"><h3>獲得した実績 ${g.awards.length} / ${badges.length}</h3>${money('各50')}</div><div class="cards twos">${badges.map(([t,d],i)=>`<div class="card ${g.awards.includes(i)?'selected':''}"><b>${g.awards.includes(i)?ico('star','#ffad1b'):ico('lock','#9aaebd')} ${t}</b><div class="sub">${d}</div></div>`).join('')}</div>`;
  if(k===3)body=g.log.length?g.log.map((j,i)=>`<details ${i===0?'open':''}><summary><small>${j.date}</small>　${j.title} ${j.rank?'・'+j.rank:''}</summary><p>${j.copy}</p><div class="flex">${j.diffs.map(x=>label(x)).join('')}</div></details>`).join(''):'<div class="note">最初の行動を選ぶと、ここに日誌が残ります。</div>';
- if(k===4)body=`<h3>見つけた結末　${new Set(g.history.map(x=>x.ending)).size} / 6</h3>${endings.map(([t,d,c],i)=>`<div class="card"><b>${g.history.some(h=>h.ending===i)?ico('star','#ffad10')+' '+t:ico('lock')+' ？？？'}</b><div class="sub">${c}</div>${g.history.some(h=>h.ending===i)?d:''}</div>`).join('')}<p class="muted">月末B以上が6回以上なら得意分野に応じた結末になります。全能力・S評価・町の依頼の条件を満たすと特別な結末が優先されます。同点なら技術、知識、観察力、対話力の順です。</p>${g.history.slice().reverse().map(h=>`<div class="note">${h.run}周目　${endings[h.ending][0]}　${h.points}点<br>Lv.${h.lv}　月末S ${h.perfect}回　町の依頼 ${h.side}件</div>`).join('')}`;
+ if(k===4)body=journey()+`<h3>見つけた結末　${unlockedEndings(rememberRun()).length} / 6</h3>${endings.map(([t,d,c],i)=>`<div class="card"><b>${unlockedEndings(rememberRun()).includes(i)?ico('star','#ffad10')+' '+t:ico('lock')+' ？？？'}</b><div class="sub">${c}</div>${unlockedEndings(rememberRun()).includes(i)?d:''}</div>`).join('')}<p class="muted">月末の仕事でB以上が6回あれば、最高の能力と140以上の能力に応じた進路を選べます。特別な条件を満たすと、自分の工事店を目指す道も開きます。進路を選ぶ前にセーブしておこう。</p>${g.history.slice().reverse().map(h=>`<div class="note">${h.run}周目　${endings[h.ending][0]}　${h.points}点<br>Lv.${h.lv}　月末S ${h.perfect}回　町の依頼 ${h.side}件</div>`).join('')}`;
  show('diary','成長手帳',btn(bilingual('称号・自己ランキング','Titles & high scores'),'records','orange')+tabs(['年間記録','思い出','実績','日誌','結末'],'diary',k)+body+(g.phase==='end'?btn('一年のまとめに戻る','end'):''),5,g.phase!=='end')
 }
 function photo(i){
- show('photo',seasonalText[i],`<img class="photo" alt="${seasonalText[i]}" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/season${i}.webp">${btn('写真一覧へ','diary:1','plain')}`,5,g.phase!=='end');
+ show('photo',seasonalText[i],`<img class="photo" alt="${seasonalText[i]}" src="art/season${i}.webp">${btn('写真一覧へ','diary:1','plain')}`,5,g.phase!=='end');
 }
 function end(){
  const [title,copy]=endings[g.ending];
- show('end','一年のまとめ',`<div class="center"><b class="stamp">${g.run}周目　全12章クリア</b><h2>${title}</h2></div>
- <img class="heroPic" src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/season3.webp" alt="雪の日の駅前"><p>${copy}</p>
+ show('end','一年のまとめ',cupSummary()+`<div class="center"><b class="stamp">${g.run}周目　全12章クリア</b><h2>${title}</h2></div>
+ <img class="heroPic" src="art/season3.webp" alt="雪の日の駅前"><p>${copy}</p>
  <div class="note center"><h3>${esc(g.name)}　Lv.${g.lv}　${scoreYear().toLocaleString()} 点</h3>月末S ${perfect()}回　町の依頼 ${gotJobs()}件　実績 ${g.awards.length}個</div>
  <div class="line">${total().map((n,i)=>stat(i,' '+n)).join('')}</div>
  <div class="award-strip">${ico('star','#ef9a00')} ${bilingual('クリア称号','Titles earned')}<br>${runTitles()}</div>
  ${scoreParts()}${btn(bilingual('称号と自己ランキングを見る','Titles & high scores'),'records:1','plain')}
- <div class="line">${btn('手帳を見る','diary:4','plain')}${btn('次の春へ','nextRun','orange')}</div>${btn('この一年をセーブ','slots','plain')}`,3,false);
+ <div class="line">${btn('手帳を見る','diary:4','plain')}${btn('次の春へ','nextRun','orange')}</div>${btn(bi('この一年をセーブ・別の記録をロード','Save this year or load another path'),'slots','plain')}`,3,false);
 }
 function help(){
- show('help','遊び方',avatar('今日からうちの工房の仲間だね。最初は「研修」で工具の練習と図面の勉強をして、4月の仕事に備えよう。')+
- `<div class="cards">
- <div class="card"><h3>春から始まる一年</h3>1週間に2行動、ひと月に8行動。研修・町の仕事・休みから選びます。4行動で会話イベント、8行動で月末の仕事が始まります。3月末の結末は全6種類。</div>
+ const info=rookieGuide.steps.map(([title,body],index)=>
+   '<div class="card"><h3>'+(index+1)+'　'+ctext(title)+'</h3><p>'+ctext(body)+'</p></div>').join('');
+ show('help','遊び方',
+ '<div class="note">'+ctext(rookieGuide.purpose)+'</div><p>'+ctext(rookieGuide.firstMove)+'</p>'+
+ btn(ctext(rookieGuide.label),'tour','orange')+
+ '<div class="cards">'+info+'</div>'+
+ '<p>'+ctext(rookieGuide.saves)+'</p><p>'+ctext(rookieGuide.replay)+'</p>'+
+ `<details><summary>${bi('仕事・スキル・保存のヒント','Job, skill and save tips')}</summary><div class="cards">
  <div class="card"><h3>今月の目標</h3>目標カードの数字は、月末に必要な能力の目安です。カードを押すと現在値と見比べられます。能力のバーは最大値に合わせて目盛りが変わります。</div>
  <div class="card"><h3>現場に挑戦する</h3>町の仕事は毎月2件ずつ増えます。得意な能力を重視すると準備点が上がります。実技を先輩に任せることもできます。C評価でも報酬がもらえ、物語は進みます。月末は体力が30回復します。</div>
  <div class="card"><h3>自分だけの得意分野</h3>経験値をためてレベルアップし、SPでスキルを習得。コインを使って売店で装備をそろえよう。レベル8と18で新しい仕事着が届きます。設定で着替えられます。</div>
- <div class="card"><h3>記録を残す</h3>進行はこのブラウザに自動保存されます。別の育て方も試したいときは設定から3つの保存枠も使えます。ブラウザのデータを削除すると記録は消えます。</div>
- <p class="muted">電気コントロールの創作ゲームです。実技は架空のパズルで、現実の工事手順や資格試験とは異なります。</p></div>${btn('工房へ','close')}`,5)
+ <div class="card"><h3>記録を残す</h3>進行はこのブラウザに自動保存されます。別の育て方も試したいときは設定から10個の保存枠も使えます。ブラウザのデータを削除すると記録は消えます。</div>
+ <p class="muted">電気コントロールの創作ゲームです。実技は架空のパズルで、現実の工事手順や資格試験とは異なります。</p></div></details>${btn('工房へ','close')}`,5)
 }
 function settings(){
- show('settings','設定・遊び方',`${languages()}${btn(bilingual('最初の説明をもう一度','Replay the introduction'),'welcome','plain')}<div class="note">${storageOK?'このブラウザに自動保存中　'+stamp():'保存領域にアクセスできません。開いている間だけ遊べます。'}</div>
- ${btn('遊び方を読む','help')}${btn('仕事着を選ぶ','wardrobe','plain')}${btn('セーブ・ロード','slots','plain')}
+ show('settings','設定・遊び方',`${languages()}<div class="twocol">${btn(ctext(rookieGuide.label),'tour','orange')}${btn('遊び方を読む','help','plain')}</div>${btn(bi('全国大会を体験','Try nationals'),'demo','plain')}${btn(bilingual('最初の説明をもう一度','Replay the introduction'),'welcome','plain')}<div class="note">${storageOK?'このブラウザに自動保存中　'+stamp():'保存領域にアクセスできません。開いている間だけ遊べます。'}</div>
+ ${btn('仕事着を選ぶ','wardrobe','plain')}${btn('セーブ・ロード','slots','plain')}
  <h3>主人公の名前</h3><div class="flex"><input id="rename" aria-label="主人公の名前" value="${esc(g.name)}" maxlength="8">${btn('変更','rename','plain')}</div>
  <div class="line">${btn('音 '+(options.on?'ON':'OFF'),'sound','plain')}${btn('BGM '+(options.music?'ON':'OFF'),'music','plain')}</div>
- <p class="muted">BGMは音がONのときに流れます。</p>${btn('最初から始める','reset','danger')}`)
+ ${controlsAudio()}<p class="muted">BGMは音がONのときに流れます。</p>${btn('最初から始める','reset','danger')}`)
 }
 function slots(){
- let body='<p class="muted">自動保存とは別に、好きな時点の記録を3つ残せます。</p>';
- for(let i=1;i<=3;i++){
-   const d=read(i);
-   body+=`<div class="card"><div class="spread"><b>保存枠 ${i}</b>${d?label(d.run+'周目　Lv.'+d.lv):''}</div><div class="sub">${d?esc(d.name)+'　'+months(d.m)+'月　'+d.t+' / 8行動'+(d.phase==='end'?'　クリア済み':''):'空き'}</div><div class="line">${btn(d?'上書き':'セーブ','save:'+i,'plain')}${btn('ロード','load:'+i,'',!d)}</div></div>`
- }
- show('slots','セーブ・ロード',body+btn('戻る',g.phase==='end'?'end':'settings','plain'),5,g.phase!=='end')
+ if(g.demo)return;
+ slotPanel();
 }
 function confirmView(title,msg,cmd,cancel){
  show('confirm',title,'<p>'+msg+'</p><div class="line">'+btn('やめる',cancel,'plain')+btn('決定',cmd,'orange')+'</div>',-1,false);
@@ -237,17 +229,32 @@ function changed(view,text){
 }
 function dispatch(cmd){
  const [fn,idx]=cmd.split(':'),i=Number(idx||0);
- if(mini){miniClick(fn,i);return}
+ if(mini&&fn!=='sound'){miniClick(fn,i);return}
  switch(fn){
+ case 'watch':watchPaused=!watchPaused;festivalView();break;
+ case 'demo':startDemo();break;
+ case 'exitDemo':stopDemo();break;
+ case 'cupPick':
+   if(g.demo&&g.cup.scene==='letter'){demoFinish();break}
+   if(g.cup.scene==='march')watchPaused=false;cupChoose(i);showPhase();if(g.cup.scene==='conclusion'||g.phase==='end')fanfare();break;
+ case 'cupManual':takeCupTurn(true);break;
+ case 'cupAuto':takeCupTurn(false);break;
+ case 'slotReturn':if(!read('welcome')&&g.m===0&&g.t===0&&g.phase==='home')welcome();else showPhase();break;
  case 'close':close();break;
- case 'enter':save('welcome',true);closable=true;close();break;
+ case 'guidedStart':case 'enter':case 'tour':{
+   if(g.phase!=='home'||g.demo||mini)break;
+   if(fn!=='tour')save('welcome',true);
+   closable=true;close();
+   if(fn!=='enter')workshopTour.start();
+   break;
+ }
  case 'welcome':welcome(true);break;
  case 'records':records(i);break;
  case 'language':chooseLocale(idx);break;
  case 'talk':talkNum++;$('#speech').innerHTML=g.energy<22?'休むか、売店でドリンクを<br>買いましょう…！':voice[(g.m+g.t+talkNum)%voice.length];$('#actor').animate([{translate:'0 0'},{translate:'0 -11px'},{translate:'0 0'}],{duration:310});break;
  case 'sound':case 'music':
   if(fn==='sound')options.on=!options.on;else options.music=!options.music;
-  save('audio',options);unlock();tune();play(740);home();if(screen==='settings')settings();break;
+  save('audio',options);unlock();tune();play(740);home();if(screen==='settings')settings();else if(modal.open&&$('.audioSwitch'))$('.audioSwitch').outerHTML=soundButton();break;
  case 'settings':settings();break;
  case 'wardrobe':wardrobe();break;
  case 'suit':if(g.lv>=[1,8,18][i]){g.suit=i;changed(wardrobe,'仕事着を変更しました')}break;
@@ -279,11 +286,11 @@ function dispatch(cmd){
  case 'photo':photo(i);break;
  case 'choice':choose(i);showPhase();break;
  case 'advance':advance();if(g.phase==='end')fanfare();showPhase();break;
- case 'slots':slots();break;
- case 'save':if(read(i))confirmView('保存枠 '+i+' に上書き','この枠にある記録を現在の記録に置き換えます。','write:'+i,'slots');else dispatch('write:'+i);break;
- case 'write':{const ok=save(i);slots();say(ok?'保存しました':'保存できませんでした');break}
- case 'load':confirmView('保存枠 '+i+' をロード','現在の自動保存を選んだ記録に戻します。','read:'+i,'slots');break;
- case 'read':{const d=read(i);if(d?.version===1){g=d;showPhase()}else{slots();say('読み込めませんでした')}break}
+ case 'slots':if(screen==='festival'&&canWatch(g.cup?.contest))watchPaused=true;slots();break;
+ case 'save':if(read(i))confirmView('保存枠 '+i+' に上書き',checkpointText(read(i))+'<br>↓<br>'+checkpointText(g)+'<br>'+bi('この枠を上書きすると、以前の記録には戻せません。','Overwrite this slot? The previous save will be lost.'),'write:'+i,'slots');else dispatch('write:'+i);break;
+ case 'write':{const ok=save(i,{...g,savedAt:Date.now()});slots();$('[data-do="load:'+i+'"]')?.closest?.('.slotCard')?.scrollIntoView({block:'center'});say(ok?'保存しました':'保存できませんでした');break}
+ case 'load':confirmView('保存枠 '+i+' をロード',bi('現在の自動保存がこの記録に戻ります。手動の10枠と、見つけた結末・称号は残ります。','This replaces the autosave. All ten manual saves, endings and titles stay intact.'),'read:'+i,'slots');break;
+ case 'read':{const d=read(i);if(d?.version===1){watchPaused=true;g=d;if(!g.runID)g.runID=newYear().runID;save('welcome',true);rememberRun();showPhase()}else{slots();say('読み込めませんでした')}break}
  case 'reset':confirmView('最初から始める','現在の自動保存と周回履歴をリセットします。手動の保存枠と称号・自己記録は残ります。','clear','settings');break;
  case 'clear':g=newYear();showPhase();break;
  case 'end':end();break;
@@ -294,7 +301,7 @@ function dispatch(cmd){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');
  if(!b||b.disabled)return;
- unlock();play(480,.023,.085);dispatch(b.dataset.do)
+ if(b.dataset.do!=='sound'){unlock();play(480,.023,.085)}dispatch(b.dataset.do)
 });
 const auto=read('auto');if(auto?.version===1){g=auto;if(!g.runID)g.runID=newYear().runID}
 rememberRun();
@@ -308,7 +315,7 @@ function wardrobe(){
  show('wardrobe','仕事着を選ぶ',`<p class="note">レベルに合わせて工房の仕事着が増えます。能力は変わりません。</p><div class="clothes">
  ${['新人の作業着','青のつなぎ','金のマイスター'].map((title,i)=>{
  let lv=[1,8,18][i],lock=lv>g.lv,selected=(g.suit||0)===i;
- return fullCard(`<img src="https://denko-biyori-kds.hushed-ridge-8788.chatgpt.site/art/${['aoi','suit0','suit1'][i]}.webp" alt=""><b>${title}</b>${label(lock?'Lv.'+lv+' で解放':selected?'着用中':'着替える',selected?'tip':'')}`,'suit:'+i,lock,selected?'selected':'')
+ return fullCard(`<img src="art/${['aoi','suit0','suit1'][i]}.webp" alt=""><b>${title}</b>${label(lock?'Lv.'+lv+' で解放':selected?'着用中':'着替える',selected?'tip':'')}`,'suit:'+i,lock,selected?'selected':'')
  }).join('')}</div>${btn('工房へ','close','orange')}`,4)
 }
 function practiceMenu(){

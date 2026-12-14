@@ -1,11 +1,11 @@
 import {Soundtrack,tracks,theme} from './music.js';
 import {drawRadar} from './radar.js';
-import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=5';
+import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=6';
 import {botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble} from './training.js';
 import {gameControls} from './controllerUI.js';
-import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=5';
-import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews} from './art.js?v=5';
-import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=5';
+import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=6';
+import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews} from './art.js?v=6';
+import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=6';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr1.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('vr1.'+k,JSON.stringify(v));return true}catch{return false}};
@@ -129,7 +129,7 @@ function info(){
  [I(0),l('組み合わせて進化','Evolve your gear'),l('攻撃装備は4枠。Lv.4と対応する補助カードで自動進化します。王冠付きの精鋭が落とす宝箱でも装備を強化できます。','Take up to 4 attack modules. Pair a Lv.4 module with its matching support to evolve it. Crowned elites drop chests that upgrade equipped gear.')],
  [pic(enemies[6]),l('10ウェーブを生き残る','Survive 10 waves'),l('出撃前に通常（10分）か2倍速（5分）を選択。2倍速は1ウェーブ30秒。ボスは第5・10波に登場。カード選択中は時間が止まります。','Choose 1× (10 min) or 2× (5 min) before starting. At 2×, each wave lasts 30 seconds. Bosses appear in waves 5 and 10. Card choices pause the clock.')],
  [pic(pickup[8]),l('紫の精鋭を狙う','Hunt the purple guards'),l('第2波から現れる精鋭は、通常ガードの約8倍のHP。倒して紫の結晶を拾うと、戦闘経験値を28〜76獲得。','Elite guards appear from wave 2 with about 8× normal Guard HP. Their violet crystals give 28–76 combat XP.')],
- [pic(enemies[7]),l('最後の15秒を耐える','Survive the final 15 seconds'),l('精鋭の包囲を抜け、残り0秒でクリア。ボスが残っていてもOK。包囲中（2倍速は7.5秒）はレベルが上がると手持ち装備を自動強化。全て上限ならHPを5回復。','Survive until zero, even if the boss is alive. During the siege (7.5 seconds at 2×), each level automatically upgrades one equipped item or restores 5 HP if all are maxed.')],
+ [pic(enemies[7]),l('最後の15秒を耐える','Survive the final 15 seconds'),l('精鋭の間から押し寄せるノイズを倒し、道を開こう。ボスが残っても残り0秒でクリア。包囲中（2倍速は7.5秒）はレベルが上がると手持ち装備を自動強化。全て上限ならHPを5回復。','Cut through the Noise streaming between elites. Survive until zero, even if the boss is alive. During the siege (7.5 seconds at 2×), each level automatically upgrades one equipped item or restores 5 HP if all are maxed.')],
  [pic(enemies[8]),l('ボーナスタイム','Bonus time'),l('第3・8波の最後の20秒（2倍速は10秒）は金色の敵が登場。倒してコインを集めよう。','Chase golden foes for coins in the last 20 seconds of waves 3 and 8 (10 seconds at 2×).')],
  [pic(robotFace),l('ロボを仲間にする','Build your companion'),l('電力50で部品の方向を表示。各マップの部品を1つずつ集めて組み立てよう。図鑑の「秘密」にもヒントがあります。','At 50 energy, follow the cyan marker. Find one part per map. See Secrets in the Collection for hints.')],
  [I(27),l('次の挑戦へ','Progression'),l('戦闘レベルと装備は出撃ごとにリセット。敗北してもキャラ経験値とコインを獲得し、端末に保存。待機画面で基礎能力を上げよう。','Run levels and gear reset. Even in defeat, pilot XP and coins stay on this device. Spend coins in Training.')]
@@ -306,6 +306,7 @@ function report(s){
  return '<details class="report"><summary>'+l('戦闘レポート','Run stats')+'　'+l('最大','Max ')+s.maxCombo+' COMBO　＋</summary><div>'+
  l('電力','Energy')+' '+num(s.bolts)+'　'+l('ラッシュ','Rush')+' ×'+s.overloads+'　'+l('進化','Evolved')+' '+s.evos+
  (s.revision>=5?'<br>'+l('精鋭撃破 ','Elites ')+num(s.eliteKills)+'　'+l('精鋭結晶 ','Elite crystals ')+num(s.pickups[8])+'　+'+num(Math.floor(s.crystalXP/100))+' XP':'')+
+ (s.siege&&s.revision>=6?'<br>'+l('最終包囲　撃破 ','Final siege　KOs ')+num(s.siegeKills)+l('体（うち精鋭 ',' (elites ')+num(s.siegeElites)+l('体）',')'):'')+
  (s.siegeLevels?'<br>'+l('包囲戦中のレベルアップ ','Siege levels ')+s.siegeLevels:'')+
  (view==='pause'&&s.bonus?'<br>'+l('金色の敵 ','Golden foes ')+s.gold:'')+
  rows.map(([d,i])=>'<div class="dmg">'+(i===9?pic(robotFace):I(i===8?gearIcon(26):i))+'<span>'+(i===9?robotName():i===8?l('追加放電','Extra pulses'):T(cards[i],s.evolved(i)?4:0))+'</span><b>'+num(d)+'</b><i style="width:'+Math.round(100*d/rows[0][0])+'%;background:'+colors[i]+'"></i></div>').join('')+'</div></details>'
@@ -457,9 +458,12 @@ function draw(){
  if(live&&game)art.draw(game,stick,false,reduce);controls.render();
 }
 function fx(ev,a,b,c,d){
- const crowded=game?.siege&&a?.special===1;
+ const swarm=game?.siege&&game.revision>=6&&a?.type!==6;
+ const crowded=game?.siege&&(a?.special===1||swarm);
  if(crowded&&ev==='hit')return;
- if(!crowded||ev!=='kill')art.event(ev,a,ev==='kill'?game?.boost:ev==='heal'?game?.p:b,c,d);
+ if(crowded&&ev==='kill'){
+   if(swarm)art.event('swarmKO',a,game.boost)
+ }else art.event(ev,a,ev==='kill'?game?.boost:ev==='heal'?game?.p:b,c,d);
  if(!game)return;
  const s=game,notify=(v,time=40)=>{note=v;noticeUntil=s.ticks+time};
  switch(ev){

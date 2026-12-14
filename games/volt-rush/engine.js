@@ -16,9 +16,10 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=5, SIEGE_TICKS=15*FPS;
+export const REVISION=6, SIEGE_TICKS=15*FPS;
 const SIEGE_START=WAVE_TICKS-SIEGE_TICKS, GATE_TICKS=20, RING_INTERVAL=75;
 const CAPTAINS=[2,4,7,9];
+const SWARM_CAP=[170,218,248], PACK_INTERVAL=9;
 // These amounts are also used by the item details and the pickup toast.
 export const lootCoins=revision=>revision>=5?{coin:1,chest:8,gold:2,part:10,clear:40}:{coin:5,chest:20,gold:3,part:25,clear:100};
 export const eliteXP=wave=>16+wave*6;
@@ -45,7 +46,8 @@ export class Run {
     this.p={x:W/2,y:H/2,face:1,blink:0};this.wave=0;this.ticks=0;
     this.combo=0;this.maxCombo=0;this.lastKill=-100;this.level=1;this.xp=0;this.kills=0;this.score=0;this.money=0;this.bolts=0;
     // 'elites' in old saves and achievements counts bosses only.
-    this.eliteKills=0;this.crystalXP=0;this.siegeLevels=0;this.coins=lootCoins(revision);
+    this.eliteKills=0;this.crystalXP=0;this.coins=lootCoins(revision);
+    this.siegeLevels=0;this.siegeKills=0;this.siegeElites=0;
     this.elites=0;this.found=0;this.pickups=Array(9).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
     this.gear=Array(LIMITS.length).fill(0);this.gear[KITS[this.kit]]=1;
     this.hp=this.maxHP;this.hand=[];this.uid=0;
@@ -165,6 +167,11 @@ export class Run {
       // closing the ring, not from multiplying contact damage.
       e.speed*=this.siege?[1.58,1.86,2.06][this.d]:1.28;
     }
+    // The final crowd closes faster as the countdown approaches zero.
+    if(this.revision>=6&&this.siege&&!boss){
+      const progress=(this.clock-SIEGE_START)/SIEGE_TICKS;
+      e.speed*=1+progress*(special===1?[.24,.60,.75]:[.19,.39,.52])[this.d]
+    }
     e.max=e.hp;this.seen=(this.seen||0)|(1<<type);this.enemies.push(e);if(special)this.seen|=1<<(6+special);
     if(boss)this.fx('boss')
   }
@@ -185,12 +192,36 @@ export class Run {
     }
     if(t===36*FPS||(w>=6&&w<10&&t===52*FPS))this.gate(2,a,315,1)
   }
+  swarm(lead){
+    // Each packet fans out in small groups. New spawns replace KOs between
+    // the six elite rings, including on maps with blocked or narrow edges.
+    const d=this.d,p=this.p,m=this.world;
+    const reserve=[10,14,18][d];
+    const space=SWARM_CAP[d]-reserve-this.enemies.length-this.gates.length;
+    const packet=lead/PACK_INTERVAL;
+    const amount=[10,15,19][d]+Math.floor(lead/60);
+    const n=Math.min(space,packet===0?amount*3:amount);
+    for(let i=0;i<n;i++){
+      const lane=Math.floor(i/4),slot=i%4;
+      // A small group comes from ahead so a straight sprint still requires dodging.
+      const leadAngle=lane===0&&this.heading!==undefined&&packet%2===1?this.heading-8:this.seed+packet*53+lane*97;
+      const a=(leadAngle+slot*5)&255;
+      const fast=(i+packet)%3===0||lane===0&&packet%2===1;
+      for(let j=0;j<9;j++){
+        const angle=a+41*j,range=280+slot*24+(lane*19+packet*11+j*17)%88;
+        const x=p.x+cos(angle)*range,y=p.y+sin(angle)*range;
+        if(m.inside(x,y,16))continue;
+        this.gates.push({x,y,type:fast?1:0,special:0,ttl:GATE_TICKS,ring:true});break
+      }
+    }
+  }
   surround(round){
     // A rotating break gives moving pilots a way out. Reserve the live
     // enemy budget before placing gates, including those still opening.
     const p=this.p,m=this.world,d=this.d;
-    const size=[19,27,35][d]+round*3;
-    const budget=[104,148,174][d]-this.enemies.length-this.gates.length;
+    const mixed=this.revision>=6;
+    const size=mixed?[4,7,10][d]+round*(d===0?1:2):[19,27,35][d]+round*3;
+    const budget=(mixed?SWARM_CAP:[104,148,174])[d]-this.enemies.length-this.gates.length;
     // The first ring takes priority even when many ordinary foes survived.
     const n=round?Math.min(size,budget):size;
     const arc=[214,226,234][d],start=(this.seed+round*93)&255;
@@ -214,7 +245,10 @@ export class Run {
     if(this.revision>=5){
       if(finale&&t===SIEGE_START)this.fx('siege');
       this.patrols(w,t);
-      if(finale&&lead>=0&&lead%RING_INTERVAL===0&&lead<SIEGE_TICKS)this.surround(lead/RING_INTERVAL)
+      if(finale&&lead>=0&&lead<SIEGE_TICKS){
+        if(lead%RING_INTERVAL===0)this.surround(lead/RING_INTERVAL);
+        if(this.revision>=6&&lead%PACK_INTERVAL===0)this.swarm(lead)
+      }
     }else if(t===450&&CAPTAINS.includes(w))this.gate(2,0,345,1);
     if((w===3||w===8)&&t===GOLD_START){this.bonus=true;this.fx('bonus')}
     if(this.bonus&&t<WAVE_TICKS-18&&t%15===0)this.gate(1,Math.floor(r()*256),272,2);
@@ -263,6 +297,7 @@ export class Run {
     if(e.hp>0)return;
     const k=e.type,boss=k===6;this.kills++;this.waveKills++;
     if(boss)this.elites++;
+    if(this.siege){this.siegeKills++;if(e.special===1)this.siegeElites++}
     if(e.special===2){this.gold++;this.money+=this.coins.gold;if(this.gold===8)this.discover(0)}
     if(g[26]&&this.kills%30===0)this.discharge=true;
     this.score+=boss?2000:[10,12,20,22,24,15][k];

@@ -1,4 +1,4 @@
-import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=5';
+import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=6';
 export const colors=['#53e6ff','#ffde42','#b88dff','#40ffbc','#ffae66','#90faff','#ff7441','#fffbbd','#ffe280','#40ffbc'];
 const pal={K:'#0b0b25',d:'#242144',p:'#502762',l:'#8960c0',w:'#fffde5',r:'#ff3956',R:'#a51f52',a:'#fe8d33',y:'#ffca26',Y:'#fff37b',s:'#ffe0ac',b:'#893e2a',h:'#57212a',x:'#43203b',o:'#d16a2c',g:'#7595b7',v:'#a7dbfc',t:'#17ceef',c:'#547bff',n:'#2345b6',m:'#fc64bd',u:'#64fff4',f:'#16bc83',e:'#a0ff58'};
 const hero=[
@@ -328,6 +328,8 @@ export class Painter{
    const f=this.fx;
    if(name==='hit'&&f.length<130&&(crit||f.length<50))f.push({type:'text',x:a.x,y:a.y-15,t:15,d:b,c:crit?'#ffdf54':'#edf6ff',big:crit});
    if(name==='kill')this.burstAt(a.x,a.y,a.type===6,!!b);
+   // Keep each KO visible without multiplying dust and damage labels.
+   if(name==='swarmKO'&&f.length<90)f.push({type:'pop',x:a.x,y:a.y,t:7,size:a.special?23:14,c:a.special?'#e2aeff':b?'#ffd954':'#75f7ff'});
    if(name==='ring'||name==='zap')f.push({...a,type:name,t:name==='zap'?5:10});
    if(name==='hurt'){this.burst=6;this.red=12}
    if(name==='heal'&&a>0&&b)f.push({type:'text',x:b.x+18,y:b.y-35,t:20,d:'+'+a,c:'#6bffb0',big:true});
@@ -384,6 +386,9 @@ export class Painter{
   }
   paintTrail(c,s.trails,t,reduce,s.evolved(6));
   for(const q of s.gates){
+    if(q.ring&&!q.special){
+      box(q.x-3,q.y-3,6,6,'#210e2c');box(q.x-2,q.y-2,4,4,q.ttl<=6?'#ffdca0':'#fd849f');continue
+    }
     const radius=q.type===6?36:q.special===1?23:13,edge=radius+(reduce?0:q.ttl*.25);
     const tint=q.special===2?'#ffd75c':q.special===1?'#dbafff':'#ee88e8aa';
     for(const sign of [-1,1]){
@@ -410,7 +415,7 @@ export class Painter{
     if(e.delay<=19&&(e.type===4||e.type===6))line(e.x,e.y,e.x+e.dx*202,e.y+e.dy*202,'#ff425b9c',7);
     if(e.type===3&&e.delay<20)circle(e.x,e.y,18,'#f775ac',2);
     const boss=e.type===6;
-    const crowd=s.siege&&e.special===1;
+    const crowd=s.siege&&(e.special===1||s.revision>=6&&!boss);
     if(e.special&&!crowd)circle(ex,ey,e.r+8,e.special===1?'#d28dff':'#ffe539',3);
     if(!crowd&&(e.slow||s.frost&&!boss))circle(e.x,e.y,e.r+5,'#7cecff99',3);
     const bob=sin(t*6+e.phase)*3;

@@ -51,7 +51,7 @@ const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const ids = [...articles.keys()];
 const avatars = {helmet:t('ヘルメット','Helmet'),bolt:t('電気','Power'),chip:t('制御','PLC'),tool:t('工具','Tools'),games:t('ゲーム','Arcade')};
 const validPhoto=v=>typeof v==='string'&&v.length<230000&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+=*$/u.test(v);
-const validName = n => typeof n==='string' && /^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(n);
+const validName = n => typeof n==='string' && /^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(n);
 const validVer = v => typeof v==='string' && /^\d{1,2}\.\d{1,4}[A-Z]?$/.test(v);
 const has = (o,k) => Object.hasOwn(o,k);
 // Number policy for the prototype. These examples grant no access.
@@ -84,7 +84,7 @@ let blocked = false, limit = 12;
 function load(){
   try {
     const a=JSON.parse(sessionStorage.getItem(key));
-    if(!a || !validName(a.name) || typeof a.icon!=='string' || !has(avatars,a.icon) || !Array.isArray(a.stars) || !a.software || typeof a.software!=='object' || Array.isArray(a.software))return null;
+    if(!a || !(validName(a.name)||typeof a.name==='string'&&/^[\p{L}\p{N}]$/u.test(a.name)) || typeof a.icon!=='string' || !has(avatars,a.icon) || !Array.isArray(a.stars) || !a.software || typeof a.software!=='object' || Array.isArray(a.software))return null;
     if(!validPhoto(a.photo))a.photo='';
     if(!Number.isSafeInteger(a.nameChangedAt)||a.nameChangedAt<0||a.nameChangedAt>8640000000000000-259200000)a.nameChangedAt=0;
     if (!isPublicId(a.number)) {
@@ -95,6 +95,7 @@ function load(){
     for(const [id,p] of Object.entries(a.software)) if(!has(products,id)||!validVer(p?.ver)) return null;
     for(const p of Object.values(a.software)){p.notify=p.notify===true;p.read=p.read===true}
     for(const k of ['active','rank','noRecords','secondEmail','deviceRemoved'])a[k]=a[k]===true;
+    if(!Array.isArray(a.holds))a.holds=[];
     if(!Array.isArray(a.milestones))a.milestones=[];
     learn(a);
     return a;
@@ -355,16 +356,18 @@ const normalizeDisplay=value=>value.trim().normalize('NFKC').toLowerCase();
 const sampleNames=new Set(['制御のタケ','Taka','電気コントロール','DenkiControl','公式','support','admin'].map(normalizeDisplay));
 function checkDisplay(){
  const input=$('#nickname');if(!input)return false;
- const name=input.value.trim(),edit=page==='profile',same=edit&&name===a?.name;
- const busy=!same&&name&&(sampleNames.has(normalizeDisplay(name))||(!edit&&a&&normalizeDisplay(a.name)===normalizeDisplay(name)));
- const valid=validName(name)&&!busy;
+ const name=input.value.trim().normalize("NFC"),edit=page==='profile',same=edit&&name===a?.name;
+ const norm=normalizeDisplay(name),reserved=/公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(norm.replace(/[_・-]/g,''));
+ const held=!edit&&a?.holds?.some(h=>h.until>Date.now()&&h.name===norm);
+ const busy=!same&&name&&(reserved||held||sampleNames.has(normalizeDisplay(name))||(!edit&&a&&normalizeDisplay(a.name)===normalizeDisplay(name)));
+ const valid=(same||validName(name))&&!busy;
  const result=$('#name-result'),mark=$('#name-mark');
  input.setAttribute('aria-invalid',String(!!name&&!valid));
  input.parentElement.dataset.check=!name?'':valid?'ok':'bad';
  mark.textContent=!name?'':valid?'✓':'×';
  result.dataset.check=input.parentElement.dataset.check;
  result.textContent=!name?'':busy?t('この名前は重複しています。別の名前を入力してください。','This display name is taken. Try another name.'):
-  !valid?t('空白を含めず、文字・数字・「_」「-」「・」で入力してください。','Use letters, numbers, underscores, hyphens or middle dots without spaces.'):
+  !valid?t('2〜16文字で、空白を含めず、文字・数字・「_」「-」「・」で入力してください。','Use 2–16 characters: letters, numbers, underscores, hyphens or middle dots without spaces.'):
   same?t('現在の表示名です。','Your current display name.'):t('この名前は使用できます。','This name is available.');
  const submit=input.form.querySelector('[data-review]');
  if(submit)submit.disabled=!valid;
@@ -372,7 +375,7 @@ function checkDisplay(){
 }
 function reviewProfile(form){
  if(!checkDisplay())return;
- const create=form.id==='join-form',input=$('#nickname'),name=input.value.trim();
+ const create=form.id==='join-form',input=$('#nickname'),name=input.value.trim().normalize('NFC');
  const icon=$('input[name="icon"]:checked').value,photo=photoDraft;
  const rename=!create&&name!==a.name;
  if(create?!verifiedDemo:!a?.active)return;
@@ -382,7 +385,7 @@ function reviewProfile(form){
  const picture=photo?'<span class="avatar portrait"><img width="72" height="72" alt="" src="'+esc(photo)+'"></span>':avatar(icon);
  const title=create?t('この内容で進めていいですか？','Is everything correct?'):rename?t('表示名を変更しますか？','Change your display name?'):t('プロフィールを保存しますか？','Save your profile?');
  const note=create?t('表示名とプロフィール画像はあとから変更できます。初回の名前変更はすぐにできます。','You can edit your name and picture later. Your first name change is available immediately.'):
- rename?t('変更した時点から3日間（72時間）は、表示名を変更できません。プロフィール画像はいつでも変更できます。','After this change, you’ll need to wait 72 hours (3 days) to rename again. You can change your picture anytime.'):
+ rename?t('元の名前は30日間、あなただけが再利用できます。変更した時点から3日間（72時間）は、表示名を変更できません。プロフィール画像はいつでも変更できます。','Your old name is held for you for 30 days. After this change, you’ll need to wait 72 hours (3 days) to rename again. You can change your picture anytime.'):
  t('画像の変更は、表示名の変更期限に影響しません。','Changing your picture won’t affect the name change timer.');
  d.innerHTML='<h2 id="review-title">'+title+'</h2><div class="review-id">'+picture+'<div><small>'+t('みんなに見える名前','Public display name')+'</small><strong>'+esc(name)+'</strong></div></div><p>'+note+'</p>'+
  (create&&a?'<p>'+t('このタブの以前の見本を置き換えます。','This will replace the previous sample in this tab.')+'</p>':'')+
@@ -391,15 +394,20 @@ function reviewProfile(form){
  d.addEventListener('close',()=>d.remove(),{once:true});
  d.querySelector('.secondary').onclick=()=>d.close();
  d.querySelector('.primary').onclick=()=>{
-   if(!form.isConnected||input.value.trim()!==name||!checkDisplay()||photoDraft!==photo||$('input[name="icon"]:checked').value!==icon){d.close();return}
+   if(!form.isConnected||input.value.trim().normalize('NFC')!==name||!checkDisplay()||photoDraft!==photo||$('input[name="icon"]:checked').value!==icon){d.close();return}
    if(rename&&lockedName()){d.close();flash(nameHelp());return}
    d.close();d.remove();
    if(create){
-     a=newSample(name,icon);a.nameChangedAt=0;a.photo=photo;verifiedDemo=false;
+     a=newSample(name,icon);a.transfer=$('#shared-device').checked?'shared':'copied';a.nameChangedAt=0;a.photo=photo;verifiedDemo=false;
      try{sessionStorage.removeItem(seenKey)}catch{}
      complete();return;
    }
-   if(rename)a.nameChangedAt=Date.now();
+   if(rename){
+     a.nameChangedAt=Date.now();
+     const old=normalizeDisplay(a.name),next=normalizeDisplay(name);
+     a.holds=(a.holds||[]).filter(h=>h.until>Date.now()&&h.name!==next&&h.name!==old);
+     if(old!==next)a.holds.push({name:old,until:Date.now()+30*86400000});
+   }
    a.name=name;a.icon=icon;a.photo=photo;persist();draw();flash(blocked?t('このタブに保存できませんでした。','Could not save in this tab.'):t('プロフィールを保存しました','Profile saved'));
  };
  d.showModal();
@@ -410,8 +418,8 @@ root.addEventListener('keydown',e=>{
 root.addEventListener('compositionend',e=>{if(e.target.id==='nickname')checkDisplay()});
 function profile(name,icon){
  return '<label for="nickname">'+t('みんなに見える名前','Public display name')+'</label><div class="field">'+ic('user')+
- '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="12" placeholder="'+t('例　電工ひろ','e.g. DenkiFan')+'" value="'+esc(name)+'" aria-describedby="name-result rule cooldown" enterkeyhint="done" '+(page==='profile'&&lockedName()?'readonly':'')+'><span id="name-mark" aria-hidden="true"></span></div><div id="name-result" role="status" aria-live="polite"></div>'+
- '<p id="rule" class="help">'+t('1〜12文字。本名は避けてください。コメントには表示名と会員番号、ランキングには表示名が表示されます。','1–12 characters. Use an alias. Comments show your display name and member ID. Rankings show your display name.')+'</p>'+
+ '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="32" placeholder="'+t('例　電工ひろ','e.g. DenkiFan')+'" value="'+esc(name)+'" aria-describedby="name-result rule cooldown" enterkeyhint="done" '+(page==='profile'&&lockedName()?'readonly':'')+'><span id="name-mark" aria-hidden="true"></span></div><div id="name-result" role="status" aria-live="polite"></div>'+
+ '<p id="rule" class="help">'+t('2〜16文字。本名は避けてください。コメントには表示名と会員番号、ランキングには表示名が表示されます。','2–16 characters. Use an alias. Comments show your display name and member ID. Rankings show your display name.')+'</p>'+
  '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録直後も名前を変更できます。変更後は3日間（72時間）、次の変更ができません。','You can rename immediately after signup. Then wait 72 hours (3 days) between changes.'))+'</p>'+
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
@@ -428,13 +436,13 @@ function signPanel(){
  let html=showSteps()+'<p class="quiet">'+t('操作体験用です。実際のメール送信や会員登録は行いません。','Interactive preview. No email is sent or account created.')+'</p>';
  if(verifiedDemo){
   return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+
-   '<p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+   '<label class="help"><input type="checkbox" id="shared-device"> '+t('共有端末なので自動引き継ぎを保留する','Shared device — pause automatic transfer')+'</label><p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
  }
  if(previewCode){
-  return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong>'+
+  return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
     btn('fillDemo',t('コードを自動入力','Fill in code'),'secondary wide')+'</div><form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" maxlength="8" autocomplete="off" required><p role="status" class="help" id="pinNote">'+t('上の見本を押すか、数字を貼り付けてください。10分間有効です。','Use the button above or paste the digits. Valid for 10 minutes.')+'</p><button class="primary wide">'+(login?t('ログイン','Sign in'):t('確認して次へ','Verify and continue'))+ic('next')+'</button></form>'+btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide')+btn('backDemo',t('戻る','Back'),'secondary wide');
  }
- return html+'<h2>'+(login?t('ログイン','Sign in'):t('アカウントを作成','Create an account'))+'</h2><label for="mail">'+t('体験用メールアドレス','Sample email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" value="demo@example.invalid" readonly></div><p class="help">'+t('次の画面に確認メールの見本が届きます。','A sample email will appear on the next screen.')+'</p>'+
+ return html+(login?helpEmail():'')+'<h2>'+(login?t('ログイン','Sign in'):t('アカウントを作成','Create an account'))+'</h2><label for="mail">'+t('体験用メールアドレス','Sample email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" value="demo@example.invalid" readonly></div><p class="help">'+t('次の画面に確認メールの見本が届きます。','A sample email will appear on the next screen.')+'</p>'+
  btn('sendDemo',t('確認コードを送る','Send code')+ic('next'),'primary wide')+
  '<div class="center">'+btn('modeDemo',login?t('新規登録へ','Create an account'):t('登録済みの方はログイン','Already registered? Sign in'),'secondary wide')+'</div><div class="alternatives">'+btn('sample',ic('home')+t('ホームの見本を先に見る','Preview the dashboard'),'secondary wide')+'<a class="guest" href="'+(params.get('from')==='games'?arcade:t('/','/en/'))+'">'+t('登録せずに続ける','Continue as guest')+'</a></div>';
 }
@@ -629,7 +637,7 @@ function home(){
  const updates=watched().filter(id=>diff(id)>0);
  const focus=updates[0]||watched()[0];
  const all=t('すべて見る','View all');
- return '<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
+ return (a.transfer&&!a.dismissed&&!a.noRecords?'<section class="card line">'+tag(t('見本','Demo'))+'<b>'+(['shared','conflict'].includes(a.transfer)?t('引き継ぎの確認待ち','Transfer pending'):t('ゲームの引き継ぎが完了しました','Game transfer complete'))+'</b>'+link('games',t('記録を確認','Review saves'))+btn('dismissTransfer',t('閉じる','Dismiss'),'secondary mini')+'</section>':'')+'<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
  (focus?softwareTile(focus,'summary'):link('software',t('使用中のソフトを追加','Add your software')))+
  (updates.length>1?hint(t('ほかに更新のあるソフト ','More updates ')+(updates.length-1)):'')+
  '</section><section class="card">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
@@ -640,11 +648,25 @@ function home(){
  '<div class="breaklink"><span>'+ic('games')+t('ひと休みしませんか？','Taking a break?')+'</span>'+link('games',t('ゲームの記録とバッジ','Records and badges'))+'</div>';
 }
 
+function transferCard(){
+ if(a.noRecords)return '';
+ const shared=a.transfer==='shared', pending=a.transfer==='conflict', separate=a.transfer==='both';
+ return '<section class="card">'+wrap('games',t('ゲームの引き継ぎ','Game transfer'),tag(t('見本','Demo')))+
+ hint(t('この体験では実際のセーブデータを読み書きしません。','This demo never reads or writes real saves.'))+
+ (shared?'<h3>'+t('共有端末のため保留中','Shared device · paused')+'</h3>'+hint(t('自分の記録であることを確認してから取り込んでください。','Only import records that belong to you.'))+btn('importOwn',t('自分の記録を取り込む','Import my saves')):
+ '<div class="line record"><b>'+t('仕分け名人　自己ベスト','Sorting · best')+'</b><span>8,200 pt</span>'+tag(t('引き継ぎ済み','Copied'),'ok')+'</div>'+
+ (pending?'<h3>'+t('工場王の保存枠 1 に異なる記録があります','Factory Tycoon · slot 1 differs')+'</h3>'+
+ hint(t('端末は Lv. 18、クラウドは Lv. 24 です。保留のままでも元の記録は残ります。','Device Lv. 18, cloud Lv. 24. Both originals stay intact while you decide.'))+
+ '<div class="line">'+btn('both',t('端末の記録を空き枠 2 に保存','Copy device to empty slot 2'),'primary')+btn('cloud',t('クラウドのままにする','Keep cloud'))+'</div>':
+ '<div class="line record"><b>'+t('工場王　保存枠 1','Factory Tycoon · slot 1')+'</b>Lv. 24 '+tag(t('保存済み','Saved'),'ok')+'</div>'+
+ (separate?'<div class="line record"><b>'+t('工場王　保存枠 2','Factory Tycoon · slot 2')+'</b>Lv. 18 '+tag(t('別枠に保存済み','Copied separately'),'ok')+'</div>':'')+
+ btn('conflict',t('記録が重なった場合を試す','Try a save conflict'),'secondary mini')))+'</section>';
+}
 function play(){
  const badge=(id,name)=>btn('inspect:'+id,medal(id,52)+'<b>'+name+'</b>','row');
- return '<section class="card arcade"><img src="/mypage/break.webp" alt=""><div><h2>'+ic('games')+t('ひと休みのゲーム','Break time')+'</h2><p>'+t('ゲームは登録なしで遊べます。ここに表示する記録とバッジは体験用です。','Everyone can play. The records and badges shown here are examples.')+'</p><a class="primary mini" href="'+arcade+'">'+t('ゲームセンターへ','Go to arcade')+ic('go')+'</a></div></section>'+
+ return transferCard()+'<section class="card arcade"><img src="/mypage/break.webp" alt=""><div><h2>'+ic('games')+t('ひと休みのゲーム','Break time')+'</h2><p>'+t('ゲームは登録なしで遊べます。ここに表示する記録とバッジは体験用です。','Everyone can play. The records and badges shown here are examples.')+'</p><a class="primary mini" href="'+arcade+'">'+t('ゲームセンターへ','Go to arcade')+ic('go')+'</a></div></section>'+
  '<div class="pairs"><section class="card">'+wrap('star',t('お気に入りゲーム','Favorite games'))+(saved(games).map(item).join('')||empty(t('一覧で星を押すと追加できます。','Star a game in the arcade.')))+'</section>'+
- (a.noRecords?'<section class="card">'+wrap('trophy',t('記録の保存はオフです','Record saving is off'))+link('privacy',t('保存設定を変更','Edit saving'))+'</section></div><section class="card">':
+ ((a.noRecords||a.transfer==='shared')?'<section class="card">'+wrap('trophy',a.noRecords?t('記録の保存はオフです','Record saving is off'):t('取り込みを保留中','Import paused'))+link('privacy',t('保存設定を変更','Edit saving'))+'</section></div><section class="card">':
  '<section class="card">'+wrap('trophy',t('獲得バッジ','My badges'),tag(t('見本','Sample')))+'<div class="badges">'+badge('factory',t('工場王・初出荷','Factory Tycoon · First shipment'))+badge('rush',t('電工サバイバー・初クリア','Volt Rush · First clear'))+'</div></section></div>'+
  '<section class="card">'+wrap('games',t('セーブと自己ベスト','Save data and personal bests'),tag(t('見本','Sample')))+
  '<div class="line record"><b>'+games.get('factory-tycoon').title+'</b><span>'+t('第2工場　Lv. 24　累計出荷 672個','Factory 2 · Lv. 24 · 672 shipped')+'</span></div>'+
@@ -662,26 +684,32 @@ let changingEmail=false;
 const email=()=>a?.secondEmail?'member@example.invalid':'demo@example.invalid';
 const backSettings=()=>'<div>'+link('settings',pages.settings[1])+'</div>';
 const option=(act,label,flag)=>btn(act,label+'<span class="toggle"></span>','switcher','role="switch" aria-checked="'+!!flag+'"');
+function membership(){
+ return '<section class="dc-pass"><div class="line"><small>DENKI CONTROL　 /　MEMBER</small>'+tag(t('見本','Demo'))+'</div><div class="line">'+userAvatar()+'<strong>'+esc(a.name)+'</strong>'+insignia()+'</div><div class="line"><code>'+a.number+'</code>'+link('catalog',t('バッジ図鑑','Badge collection'))+'</div></section>';
+}
 function settings(){
  const links=[
   ['profile',t('表示名とアイコンを変更','Edit your display name and icon')],
   ['catalog',t('全9種類のデザインと獲得条件','See all 9 designs and how to earn them')],
   ['badges',t('名前の横に最大3個・並べ替え','Choose and reorder up to 3 badges')],
-  ['access',t('確認メールとログイン中の端末','Email and signed-in devices')],
+  ['access',t('メール・ログイン端末・復旧の相談','Email, devices and recovery')],
   ['preferences',t('ソフトごとの更新通知を選択','Choose which products send alerts')],
-  ['privacy',t('ランキング参加・記録の保存','Rankings and record preferences')],
+  ['privacy',t('ランキング・保存・データ出力・退会','Ranking, saves, export and closure')],
   ['numbers',t('初期メンバーの記念番号を確認','Preview early member numbers')],
   ['comments',t('投稿履歴と名前の見え方','Your posts and public byline')]
  ];
- return '<section class="card summary line">'+signature()+link('badges',t('バッジを飾る','Showcase badges'))+'</section>'+
+ return membership()+
  '<div class="pairs account">'+links.map(([key,subtitle])=>'<a class="card row" href="#'+key+'"><span class="square">'+ic(pages[key][0],23)+'</span><span><b>'+pages[key][1]+'</b><small>'+subtitle+'</small></span>'+ic('go',18)+'</a>').join('')+'</div>'+
  '<section class="card">'+wrap('logout',t('体験を終了','End preview'))+
  hint(t('ログアウト後もこのタブで再ログインできます。リセットすると体験用の変更だけを削除します。','You can sign back in within this tab. Reset clears only this demo.'))+'<div class="line tools">'+btn('logout',t('ログアウト','Sign out'))+btn('reset',t('体験データをリセット','Reset preview'),'danger')+'</div></section>';
 }
+function helpEmail(){
+ return '<details class="card"><summary>'+t('メールが受け取れないとき','Can’t receive email?')+'</summary><p>'+t('迷惑メールと入力したアドレスを確認し、再送後は最新のコードを使ってください。','Check spam and the address you entered. Use the latest code after resending.')+'</p><p>'+t('以前のアドレスが使えない場合は、ログイン中の端末を残してサポートにご相談ください。会員番号だけでは登録先を変更できません。確認コードは送らないでください。','Lost access? Stay signed in on any available device and contact support. A member ID alone cannot authorize an email change. Never send a code to support.')+'</p><a href="mailto:support@denkicontrol.com">support@denkicontrol.com</a></details>';
+}
 function access(){
- return '<section class="card">'+wrap('mail',t('ログイン用メールアドレス','Sign-in email'),tag(t('固定の見本','Example')))+
+ return helpEmail()+'<section class="card">'+wrap('mail',t('ログイン用メールアドレス','Sign-in email'),tag(t('固定の見本','Example')))+
  '<div class="line"><b>'+email()+'</b>'+(!changingEmail?btn('changeEmail',t('変更を試す','Preview change')):'')+'</div>'+
- hint(t('メールに届くリンクを使ってログインする想定です。実際のメールは送信しません。','Sign-in would use an email link. This demo sends no email.'))+
+ hint(t('8桁の確認コードでログインします。体験版でメールは送信されません。','Sign in with an eight-digit code. No email is sent in this demo.'))+
  (changingEmail?'<div class="id-card"><b>'+t('変更先のメールアドレス','New address')+'</b><p>'+(a.secondEmail?'demo@example.invalid':'member@example.invalid')+'</p>'+hint(t('新しいアドレスに届く確認リンクを開くと、変更が完了します。','Open the sample link to finish the change.'))+'<div class="line">'+btn('applyEmail',t('確認リンクを開いて変更','Confirm new address'),'primary')+btn('changeEmail',t('キャンセル','Cancel'))+'</div></div>':'')+'</section>'+
  '<section class="card">'+wrap('user',t('ログイン中の端末','Signed-in devices'),tag(t('見本','Sample')))+
  '<div class="line record"><b>'+t('このブラウザー','This browser')+'</b>'+tag(t('使用中','Current'),'ok')+'</div>'+
@@ -693,6 +721,14 @@ function preferences(){
  (watched().map(id=>'<div class="line record"><b>'+products[id][0]+'</b>'+option('notify:'+id,products[id][0]+t(' の通知',' alerts'),a.software[id].notify)+'</div>').join('')||empty(t('ソフトが未登録です。','No products yet.')))+
  link('software',t('ソフトを追加・編集','Manage software'))+'</section>'+backSettings();
 }
+function dataControls(){
+ return '<section class="card">'+wrap('user',t('データの管理','Manage data'),tag(tries))+
+ hint(t('表示名・会員番号・お気に入り・飾っているバッジをJSONで保存できます。ゲームのセーブデータは含みません。','Save your display name, ID, favorites and showcased badges in JSON. Game saves are excluded.'))+btn('exportSample',t('見本データをダウンロード','Download sample data'))+
+ '<hr><h3>'+t('退会の流れ','Closing your account')+'</h3>'+
+ hint(t('確認版では手順だけを試せます。実際の退会や削除は行いません。','This walkthrough does not close an account or delete anything.'))+
+ (a.retireAt?'<p role="status">'+t('取消期限の例　','Example cancellation deadline · ')+new Date(a.retireAt).toLocaleString(en?'en':'ja')+'</p>'+btn('restoreSample',t('退会申請を取り消す','Cancel request'),'primary'):
+ btn('retireSample',t('退会手続きを試す','Preview closure'),'danger'))+'</section>';
+}
 function privacy(){
  return '<section class="card">'+wrap('user',t('公開される情報','Public details'))+
  '<div class="id-card">'+signature()+hint(t('コメントを投稿すると、表示名と会員番号が表示されます。メールアドレスやお気に入りは非公開です。','Comments show your display name and ID. Email and favorites are private.'))+link('comments',t('表示見本を見る','See an example'))+'</div>'+
@@ -700,7 +736,7 @@ function privacy(){
  hint(a.rank?esc(a.name)+t(' の名前で順位表の見本に載ります。',' appears in the demo ranking.'):t('現在、順位表に名前は出ません。','You are not listed.'))+link('games',t('ゲーム画面で確認','View sample ranking'))+'</section>'+
  '<section class="card">'+wrap('games',t('ゲームの記録','Game records'))+
  '<div class="line record">'+option('saveGame',t('記録とバッジをマイページに保存','Save records and badges'),!a.noRecords)+tag(t('体験用','Demo'))+'</div>'+
- hint(t('オフにするとマイページの記録とバッジの見本を非表示にします。ゲーム本体の端末内データは変わりません。','Turn off to hide sample records and badges. Device saves in the games are unaffected.'))+'</section>'+backSettings();
+ hint(t('オフにするとマイページの記録とバッジの見本を非表示にします。ゲーム本体の端末内データは変わりません。','Turn off to hide sample records and badges. Device saves in the games are unaffected.'))+'</section>'+dataControls()+backSettings();
 }
 function draw(){
  if(tourEnd)tourEnd();
@@ -801,7 +837,7 @@ root.addEventListener('click',e=>{
    if(page!=='home'){try{sessionStorage.removeItem(seenKey)}catch{}go('home')}else tour();return
  }
  if(action==='sendDemo'){previewCode=String(10000000+Math.floor(Math.random()*90000000));sentAt=Date.now();refreshPanel();return}
- if(action==='fillDemo'){$('#samplePin').value=previewCode;$('#samplePin').focus();return}
+ if(action==='fillDemo'){$('#samplePin').value=previewCode;$('#samplePin').focus();$('#pinNote').textContent=t('入力しました。下のボタンで確認してください。','Code filled. Confirm using the button below.');return}
  if(action==='backDemo'){previewCode='';refreshPanel();return}
  if(action==='modeDemo'){go(previewMode==='login'?'join':'login');return}
  if(action==='sampleImage'){cropPhoto(null);return}
@@ -875,6 +911,16 @@ root.addEventListener('click',e=>{
   case 'applyEmail':if(!changingEmail)return;changingEmail=false;a.secondEmail=!a.secondEmail;msg=t('見本のメールアドレスを変更しました','Demo address changed');break;
   case 'device':a.deviceRemoved=true;msg=t('見本の端末をログアウトしました','Sample device signed out');break;
   case 'saveGame':a.noRecords=!a.noRecords;msg=t('保存設定を変更しました','Save preference updated');break;
+  case 'dismissTransfer':a.dismissed=true;break;
+  case 'importOwn':if(!confirm(t('見本の工場王 Lv. 24 と仕分け名人 8,200 pt はあなたの記録ですか？','Are the sample Lv. 24 and 8,200 pt records yours?')))return;a.transfer='copied';break;
+  case 'conflict':case 'both':case 'cloud':a.transfer=action;a.dismissed=false;break;
+  case 'exportSample':{
+    const {number,name,stars,display}=a;
+    const file=URL.createObjectURL(new Blob([JSON.stringify({demo:true,number,name,stars,display},null,2)],{type:'application/json'}));
+    const el=document.createElement('a');el.href=file;el.download='denki-demo.json';el.click();setTimeout(()=>URL.revokeObjectURL(file),30000);return;
+  }
+  case 'retireSample':if(!confirm(t('退会申請を体験しますか？ 30日間は取り消せる想定です。実データは削除されません。','Preview closure with a 30-day cancellation window? No data will be deleted.')))return;a.retireAt=Date.now()+30*86400000;break;
+  case 'restoreSample':delete a.retireAt;msg=t('退会申請の見本を取り消しました','Sample request cancelled');break;
   case 'rank':a.rank=!a.rank;break;
   case 'logout':previewCode='';verifiedDemo=false;a.active=false;persist();go('login');return;
   case 'reset':if(!confirm(t('このタブの体験データを消去しますか？','Clear this demo profile?')))return;a=null;persist();go('join');return;

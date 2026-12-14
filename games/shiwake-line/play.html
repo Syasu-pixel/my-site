@@ -9,14 +9,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="仕分け名人！出荷ライン｜電気コントロール">
 <meta property="og:url" content="https://denkicontrol.com/games/shiwake-line/">
-<meta property="og:description" content="流れてくる荷物をマークで仕分け。10個連続で正解して、自己ベストを狙おう！ 遊び方とコツを紹介します。">
+<meta property="og:description" content="流れてくる荷物をマークで仕分け。5コンボごとに得点倍率アップ！ 遊び方とコツを紹介します。">
 <meta property="og:image" content="https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/art/shiwake-ogp.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="先輩と後輩の前を、丸・三角・四角の荷物が流れる出荷ライン。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/art/shiwake-ogp.jpg">
-<link rel="stylesheet" href="style.css?v=score-music">
+<link rel="stylesheet" href="style.css?v=combo-1">
 <script src="../stage.js"></script>
 </head>
 <body>
@@ -67,7 +67,7 @@
       <div id="timeBubble"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span id="timerLabel" data-t="clock">残り</span><b id="time">60</b></div>
       <div class="readout chain"><span id="chainLabel" data-t="combo">コンボ</span><b id="combo">0</b><div class="gauge" id="gauge"></div></div>
       <div class="sideNotice" id="comboNotice" role="status" hidden>
-        <span data-t="combo">コンボ</span><b id="comboValue"></b>
+        <span data-t="multiplier">コンボ倍率</span><b id="comboValue"></b>
       </div>
       <div class="sideNotice" id="feverNotice" hidden>
         <span data-t="feverLabel">フィーバー</span><b id="feverTime" role="timer"></b>
@@ -96,7 +96,8 @@
         <div class="green"><svg><use href="#square"/></svg><kbd>D</kbd></div>
       </div>
       <p data-html="guide1">手前の箱と<strong>同じマーク</strong>のボタンを押そう。最初の1個で時計が動き出すよ。</p>
-      <p data-html="guide2">1個につき<strong>100点</strong>。10個連続で正解すると、<strong>5秒間は得点が2倍！</strong> ミスするとコンボとフィーバーが終わるよ。</p>
+      <p data-html="guide2">基本は1個100点。<strong>5コンボごとに＋0.5倍！</strong> 10連続で2倍、20連続で3倍と、上限なく伸びるよ。</p>
+      <p data-html="guideFever">10個でゲージ満タン。<strong>5秒間さらに2倍！</strong> ミスで倍率は1倍に戻り、フィーバーも終了。</p>
       <p class="foot" data-html="guide3">パソコンでは A・S・D または 1・2・3 で仕分け。スペースキーで一時停止。</p>
     </div>
     <div id="pauseInfo" hidden><p id="soFar"></p>
@@ -108,7 +109,7 @@
       <dl>
         <div><dt data-t="sent">出荷成功</dt><dd id="sent"></dd></div>
         <div><dt data-t="accuracy">正解率</dt><dd id="accuracy"></dd></div>
-        <div><dt data-t="streak">最大コンボ</dt><dd id="streak"></dd></div>
+        <div><dt data-t="streak">最大コンボ</dt><dd><span id="streak"></span> <small id="peakBoost"></small></dd></div>
       </dl>
       <p id="feedback"></p>
       <div id="contest" hidden>
@@ -150,5 +151,5 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="game.js?v=score-music"></script>
+<script type="module" src="game.js?v=combo-1"></script>
 </body></html>

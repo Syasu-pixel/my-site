@@ -7,22 +7,73 @@ export function render(en,nonce) {
   return `<!doctype html><html lang="${en?'en':'ja'}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('マイアカウント｜電気コントロール','My account | Denki Control')}</title>
 <style nonce="${nonce}">
-*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;color:#182e43;background:#f3f7fa;margin:0}
-header,main{width:min(94%,760px);margin:auto}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{justify-content:space-between;padding:24px 0 10px;font-weight:bold}
-a{color:#08706e}h1,h2,p{margin:0 0 12px}h1{font-size:1.48em}h2{font-size:1.1em}
-section{border:1px solid #d6e3ec;background:white;border-radius:14px;padding:clamp(16px,4vw,30px);margin-bottom:16px}
-input,button,select{font:inherit;max-width:100%;min-width:0;padding:10px 13px;border:1px solid #9bb3c5;border-radius:8px;background:transparent;color:inherit}
-button{font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-.primary{background:#066661;border-color:#066661;color:white}label{display:block;margin:10px 0}input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0 12px}
-input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#067c76;margin:0 8px 0 0}
-small,#status{display:block;font-size:.9rem;color:#496278}#status{font-weight:650;position:sticky;bottom:8px;padding:10px;border-radius:8px;background:#e1f5ee;color:#06493d}
-#status:empty{display:none}#status.error{background:#ffebe8;color:#922d15}
-code{font-size:1rem;letter-spacing:.06em}.row>*{flex:1 1 auto}
-@media(prefers-color-scheme:dark){body{color:#eef5fc;background:#101c28}section,option{background:#192e40}small,a{color:#9bdeda}}
-.pin{display:block;width:100%;text-align:center;font:700 clamp(21px,6vw,32px)/1.5 monospace;letter-spacing:.14em;border:2px solid #09877e;background:#f1fffc;color:#133b4c}.pin:focus{outline:3px solid #60c9bc;outline-offset:2px}.pin::placeholder{color:#859b9f}form .primary{width:100%;margin:14px 0;min-height:48px}
-</style><header><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></header>
-<main><h1>${t('マイアカウント','My account')}</h1><p>${t('運営者の確認用です。一般登録はまだ受け付けていません。','Owner access only. Public registration is closed.')}</p>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f1f5f8;--panel:white;--ink:#132d43;--sub:#526b7c;--edge:#d6e1e8;--accent:#007569;--pale:#e6f6f2;--field:#f7fafc}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Yu Gothic UI",sans-serif;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--edge);background:var(--panel)}
+header>div,main{width:min(94%,930px);margin:auto}
+header>div,.row,nav,.savebar,.hero,.meta{display:flex;align-items:center;gap:12px}
+header>div{height:66px;justify-content:space-between;font-weight:800;font-size:17px}
+header span{display:flex;align-items:center;gap:10px}
+header span:before{content:"";background:#009888;width:24px;height:32px;clip-path:polygon(48% 0,100% 0,61% 38%,96% 38%,14% 100%,38% 55%,4% 55%)}
+a{color:var(--accent);font-size:14px;text-decoration:none}
+main{padding:24px 0 48px}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:.02em;margin-bottom:16px}h2{font-size:19px;margin-bottom:15px}
+section,.savebar,nav{background:var(--panel);border:1px solid var(--edge);border-radius:18px;box-shadow:0 5px 18px #0b294207}
+section{padding:clamp(18px,3vw,30px);margin-top:16px}
+section[hidden]{display:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;color:white;background:linear-gradient(113deg,#102841 8%,#123c54 64%,#086461);border:0;gap:22px;min-height:164px}
+.hero:before{position:absolute;inset:0;content:"";background:radial-gradient(#b9fff82b 1px,transparent 1.4px) 0 0/16px 16px;mask-image:linear-gradient(95deg,transparent 30%,black);z-index:-1}
+.hero h2{font-size:clamp(22px,3vw,30px);margin:3px 0 6px;line-height:1.25}
+.hero code{color:#c7e1ef;font:14px monospace;letter-spacing:.095em}
+.hero strong{font-size:12px;letter-spacing:.08em;color:#79efcf}
+.hero strong:before{content:"";display:inline-block;width:8px;height:8px;background:#51e2b5;box-shadow:0 0 0 4px #40d7b31c;border-radius:50%;margin:0 9px 1px 3px}
+.hero svg{width:108px;flex:none}.hero .row{margin-left:auto;flex-wrap:wrap;justify-content:end}
+.hero button{background:#ffffff10;border:1px solid #ffffff60;color:white}
+nav{margin-top:16px;padding:6px;gap:4px;border-radius:14px}
+nav button{flex:1;border-color:transparent;padding:12px 3px;background:none;color:var(--sub)}
+nav button[aria-pressed=true]{background:var(--pale);color:var(--accent)}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%;border:1px solid var(--edge);border-radius:10px;background:var(--field);padding:11px 14px}
+button{font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:#10b7a3}button:disabled{opacity:.65;cursor:wait}
+.primary{background:#00796c;border-color:#00796c;color:#fff;padding-inline:26px}
+.primary:hover{background:#00675c}
+label{display:block;margin-top:14px;font-weight:650;font-size:14px;min-width:0}
+input:not([type=checkbox]),select{display:block;width:100%;margin:6px 0;font-weight:400;font-size:16px;min-height:48px}
+:focus-visible{outline:3px solid #11bfa555;outline-offset:2px;border-color:#00a492}
+small,section p,.meta,#status{font-size:13px;color:var(--sub)}
+small{display:block}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:10px;border-top:1px solid var(--edge);padding-top:6px}
+.picks label:has(input){background:var(--pale);padding:8px 10px;border-radius:10px;font-weight:500}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}
+.software .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;border-top:1px solid var(--edge);margin-top:14px}
+.software .row label:last-child{margin-top:30px;font-size:13px}
+.savebar{position:sticky;bottom:10px;margin:14px 0;background:var(--panel);padding:12px 18px;justify-content:space-between;box-shadow:0 5px 24px #0b294213}
+.savebar button{flex:none}
+#status{font-weight:600;color:var(--accent)}#status.error{color:#cd4b3c}
+.meta{justify-content:end;flex-wrap:wrap}.meta button{border:0;background:none;color:var(--sub);font-size:13px;padding:10px}
+.login{max-width:480px;margin:5vh auto}.login section{margin:0 auto;padding:clamp(20px,5vw,36px)}
+.login section:before{display:block;content:"DENKI CONTROL";letter-spacing:.15em;color:var(--accent);font-size:12px;font-weight:bold;margin-bottom:14px}
+.login section h2{font-size:23px}.login #status{margin-top:14px}
+.login button{width:100%;margin-top:12px}
+.login .pin{text-align:center;font:700 clamp(21px,6vw,32px)/1.5 monospace;letter-spacing:.14em;color:var(--accent)}
+.games p,.medals p{padding:16px;background:var(--field);margin:10px 0 16px;border-radius:10px}
+@media(max-width:620px){header>div{height:56px;font-size:15px}main{padding-top:16px}h1{font-size:20px;margin-bottom:10px}.hero{gap:12px;flex-wrap:wrap;min-height:0}.hero svg{width:72px}.hero .row{width:100%}.hero button{width:100%;padding:8px}.picks{grid-template-columns:minmax(0,1fr);gap:0}nav button{font-size:12px;line-height:1.4;padding:11px 0}nav{gap:2px;padding:4px}.savebar{padding:10px;bottom:6px}.savebar button{padding-inline:13px}.software .row{gap:8px}.software .row label:last-child{font-size:12px}#status{font-size:12px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1521;--panel:#132335;--ink:#edf5fb;--sub:#b0c4d4;--edge:#2a4056;--field:#0f1d2b;--pale:#123c3b;--accent:#67e0c5}#status.error{color:#ffa696}}
+</style><header><div><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></div></header>
+<template><svg viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<circle cx="60" cy="60" r="58" fill="#173c53" stroke="#538197" stroke-width="2"/>
+<circle cx="60" cy="60" r="50" fill="#235a6b"/>
+<path d="M27 94Q60 76 93 94L85 103Q60 117 35 103Z" fill="#1a324a"/>
+<rect x="17" y="57" width="86" height="23" rx="9" fill="#77aaa9"/>
+<rect x="24" y="39" width="72" height="56" rx="23" fill="#dfeff1"/>
+<rect x="31" y="53" width="58" height="33" rx="15" fill="#102b40"/>
+<path d="M47 65v8m26-8v8" stroke="#64ffde" stroke-width="6" stroke-linecap="round"/>
+<path d="M23 48A37 34 0 0 1 97 48Z" fill="#ffbd36"/>
+<path d="M34 37Q37 28 47 26" stroke="#ffe8a4" stroke-width="5" stroke-linecap="round" fill="none"/>
+<rect x="50" y="12" width="20" height="35" rx="6" fill="#ffd660"/>
+<path d="M59 18h8l-6 9h5L54 40l4-10h-5Z" fill="#7e4c13"/>
+<rect x="17" y="44" width="86" height="10" rx="5" fill="#e8981a"/><rect x="17" y="43" width="86" height="7" rx="4" fill="#ffd563"/>
+</svg></template><main><h1>${t('マイアカウント','My account')}</h1>
 <div id="app"></div><p id="status" role="status"></p></main>
 <script nonce="${nonce}">(${client.toString()})(${catalog})</script></html>`;
 }
@@ -77,11 +128,15 @@ function client({titles,games,products,badges}) {
     return json;
   };
   const field=(where,text,props)=>element(element(where,'label',text),'input',null,props);
+  let panel=0;
+  const main=app.parentElement;
   function signIn(verify=false,filled='') {
+    panel=0;main.className='login';main.append(status);
     dirty=false; app.replaceChildren();message('');
     const section=block(verify?t('確認コードの入力','Enter your code'):t('メールでログイン','Sign in by email'));
     if(verify) element(section,'p',filled?t('コードを自動入力しました。「ログイン」を押してください。','Code filled in. Select Sign in to continue.'):t('メールに届いた8桁を下の枠に貼り付けて「ログイン」を押してください。発行から10分間有効です。','Paste the eight digits from your email below and select Sign in within 10 minutes.'));
     else element(section,'p',t('登録済みのメールアドレスに、10分間有効な確認コードを送ります。','We’ll send a code to your registered email. It expires in 10 minutes.'));
+    if(!verify)element(section,'small',t('運営者専用です。一般登録は準備中です。','Owner access only. Public registration is closed.'));
     const form=element(section,'form',null);
     const input=verify?field(form,t('8桁のコード','8-digit code'),{required:true,inputMode:'numeric',pattern:'[0-9]{8}',maxLength:8})
       :field(form,t('メールアドレス','Email'),{type:'email',required:true,autocomplete:'email',maxLength:254});
@@ -125,23 +180,34 @@ function client({titles,games,products,badges}) {
     const {number,kind,profile,scope,revision,saves,renamedAt}=await call('me');
     dirty=false; app.replaceChildren(); message('');
     const personal=kind==='personal';
-    const identity=block(personal?t('個人用','Personal'):t('運営公式用','Official'));
-    element(identity,'code',number);
+    main.className='';
+    const identity=element(app,'section',null,{className:'hero'});
+    identity.append(document.querySelector('template').content.cloneNode(true));
+    const info=element(identity,'div',null);
+    element(info,'strong',personal?t('個人用','Personal'):t('運営公式用','Official'));
+    element(info,'h2',profile.name||t('名前を設定する','Set a display name'));
+    element(info,'code','ID  '+number);
+    const meta=element(app,'div',null,{className:'meta'});
+    const nav=element(app,'nav',null);
+    const bar=element(app,'div',null,{className:'savebar'});
+    bar.append(status);
     const session=element(identity,'div',null,{className:'row'});
     const proceed=()=>!dirty || confirm(t('保存していない入力を破棄しますか？','Discard unsaved edits?'));
     button(session,personal?t('公式用に切替','Switch to official'):t('個人用に切替','Switch to personal'),async()=>{
       if(!proceed()) {message('');return;}
       await call('switch',{scope});await home();window.scrollTo(0,0);
     });
-    for(const all of [false,true]) button(session,all?t('全端末でログアウト','Sign out everywhere'):t('ログアウト','Sign out'),async()=>{
+    for(const all of [false,true]) button(meta,all?t('全端末でログアウト','Sign out everywhere'):t('ログアウト','Sign out'),async()=>{
       if(!proceed()) {message('');return;}
       await call(all?'logout-all':'logout',{scope});signIn();
     });
     const details=block(t('プロフィール','Profile'));
     const name=field(details,t('表示名（12文字まで）','Display name (up to 12 characters)'),{value:profile.name});
     if(renamedAt) element(details,'small',t('次回の変更可能日時　','Next name change available ')+new Date((renamedAt+259200)*1000).toLocaleString(lang));
-    const stars=multi(details,t('お気に入り記事','Favorite articles'),titles,profile.stars);
-    const favorites=multi(details,t('お気に入りゲーム','Favorite games'),games,profile.favorites);
+    if(!renamedAt)element(details,'small',t('表示名を変更すると、次の変更まで72時間かかります。','You can change your display name once every 72 hours.'));
+    const picks=element(details,'div',null,{className:'picks'});
+    const stars=multi(element(picks,'div',null),t('お気に入り記事','Favorite articles'),titles,profile.stars);
+    const favorites=multi(element(picks,'div',null),t('お気に入りゲーム','Favorite games'),games,profile.favorites);
     const software=block(t('使用ソフト','My software'));
     element(software,'small',t('使用中の版と通知の希望を保存します。空欄で登録解除。メーカーの更新情報の配信は準備中です。','Save installed versions and alert preferences. Clear a version to remove it. Release feeds are pending.'));
     const versions={};
@@ -160,7 +226,7 @@ function client({titles,games,products,badges}) {
       pins.push([id,input]);
     }
     if(!pins.length) element(medals,'p',t('記事を3件お気に入りにするか、ソフトを2本登録すると最初のバッジがもらえます。','Save three articles or track two products for your first badge.'));
-    button(medals,t('このアカウントに変更を保存','Save changes to this account'),async()=>{
+    button(bar,t('変更を保存','Save changes'),async()=>{
       const software={};
       for(const [id,{version,notify}] of Object.entries(versions)){
         const ver=version.value.trim().toUpperCase();
@@ -173,6 +239,18 @@ function client({titles,games,products,badges}) {
       await home();message(t('保存しました。','Saved. ')+number+' · '+t('獲得バッジ ','Badges ')+updated.profile.earned.length);
     },true);
     const gamesArea=block(t('ゲームの保存データ','Game saves'));
+    software.className='software';medals.className='medals';gamesArea.className='games';
+    const panels=[details,software,medals,gamesArea];
+    const labels=[t('プロフィール','Profile'),t('使用ソフト','Software'),t('バッジ','Badges'),t('セーブ','Saves')];
+    const show=i=>{
+      panel=i;
+      panels.forEach((node,j)=>{node.hidden=i!==j;nav.children[j].setAttribute('aria-pressed',String(i===j));});
+    };
+    labels.forEach((label,i)=>{
+      element(nav,'button',label,{type:'button'}).onclick=()=>show(i);
+    });
+    show(panel);app.append(bar,meta);
+    message(t('保存済み','Saved'));
     if(!saves.some(v=>v.occupied)) element(gamesArea,'p',t('このアカウントにはまだセーブがありません。','No saves for this account yet.'));
     for(const save of saves.filter(s=>s.occupied)) element(gamesArea,'p',localName(games[save.game])+' #'+save.slot+' · '+new Date(save.written_at*1000).toLocaleString(lang));
     button(gamesArea,t('保存済みデータをダウンロード','Download saved data'),async()=>{
@@ -190,7 +268,7 @@ function client({titles,games,products,badges}) {
       message(t('ダウンロードを開始しました。','Download started.'));
     });
   }
-  app.addEventListener('input',()=>{if(!app.querySelector('form'))dirty=true;});
+  app.addEventListener('input',()=>{if(!app.querySelector('form')){dirty=true;message(t('未保存の変更があります','Unsaved changes'));}});
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
   const fragment=location.hash;
   if(fragment) history.replaceState(null,'',location.pathname);

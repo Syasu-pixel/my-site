@@ -16,7 +16,9 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=6, SIEGE_TICKS=15*FPS;
+export const REVISION=7, SIEGE_TICKS=15*FPS;
+export const BOX_RESPAWN=45*FPS, BOX_CHANCE=[35,25,15];
+const BOX_CELL=480;
 const SIEGE_START=WAVE_TICKS-SIEGE_TICKS, GATE_TICKS=20, RING_INTERVAL=75;
 const CAPTAINS=[2,4,7,9];
 const SWARM_CAP=[170,218,248], PACK_INTERVAL=9;
@@ -51,6 +53,12 @@ export class Run {
     this.elites=0;this.found=0;this.pickups=Array(9).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
     this.gear=Array(LIMITS.length).fill(0);this.gear[KITS[this.kit]]=1;
     this.hp=this.maxHP;this.hand=[];this.uid=0;
+    this.boxes=[];this.boxesBroken=0;this.kitsDropped=0;this.boxHealing=0;
+    if(revision>=7){
+      // Position and loot streams never advance the combat RNG.
+      this.boxRoll=random(seed^0x72bb6e91);
+      this.boxCells=new Map();this.updateBoxes()
+    }
     this.part=false;this.secrets=0;this.gold=0;this.crates=0;this.shield=0;this.frost=0;
     this.bonus=false;this.sprint=0;this.xpRemainder=0;this.boostMax=150;this.barrierCD=0;
     this.enemies=[];this.drops=[];this.hazards=[];this.trails=[];this.orbs=[];this.gates=[];
@@ -172,8 +180,9 @@ export class Run {
       const progress=(this.clock-SIEGE_START)/SIEGE_TICKS;
       e.speed*=1+progress*(special===1?[.24,.60,.75]:[.19,.39,.52])[this.d]
     }
-    e.max=e.hp;this.seen=(this.seen||0)|(1<<type);this.enemies.push(e);if(special)this.seen|=1<<(6+special);
-    if(boss)this.fx('boss')
+    if(boss)e.finalBoss=w===10;
+    e.max=e.hp;this.seen=(this.seen||0)|(1<<(e.finalBoss?9:type));this.enemies.push(e);if(special)this.seen|=1<<(6+special);
+    if(boss)this.fx('boss',e)
   }
   gate(type,a,range=380,special=0,captain=false){
     const p=this.p,m=this.world;
@@ -335,6 +344,10 @@ export class Run {
   }
   collect(q){
     const g=this.gear,v=q.value;this.found|=1<<q.kind;this.pickups[q.kind]++;
+    if(q.boxExpiry){
+      const hp=this.hp;this.heal(14);this.boxHealing+=this.hp-hp;
+      this.fx('kit');return
+    }
     const gained=(q.xp??v)*(100+15*g[25]);
     if(q.kind===8)this.crystalXP+=gained;
     this.xpRemainder+=gained;
@@ -355,8 +368,56 @@ export class Run {
       let z=sq(e.x-x,e.y-y);if(e.type===6&&z<r*r*.61)return e;if(z<d){d=z;best=e}}
     return best
   }
+  // Rebuild a local window only on cell changes. Cells are stable even
+  // on the endless conveyor. Only visited cells need state for respawns.
+  updateBoxes(){
+    const p=this.p,m=this.world,now=this.ticks;
+    const a=Math.round((p.x-W/2)/BOX_CELL),b=Math.round((p.y-H/2)/BOX_CELL);
+    if(this.boxX!==a||this.boxY!==b){
+      this.boxX=a;this.boxY=b;this.boxes.length=0;
+      for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
+        const key=i+','+j;
+        if(!this.boxCells.has(key)){
+          const rng=random(this.seed^Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(this.map+1,83492791));
+          let box=null;
+          for(let k=0;k<16;k++){
+            const start=!i&&!j,angle=Math.floor(rng()*256);
+            const x=W/2+i*BOX_CELL+Math.round(start?cos(angle)*178:rng()*320-160);
+            const y=H/2+j*BOX_CELL+Math.round(start?sin(angle)*178:rng()*320-160);
+            if(m.inside(x,y,45)||sq(x-m.bot.x,y-m.bot.y)<100**2)continue;
+            box={x,y,hp:2,next:0,ready:0};break
+          }
+          this.boxCells.set(key,box)
+        }
+        const q=this.boxCells.get(key);
+        if(q)this.boxes.push(q)
+      }
+    }
+    for(const q of this.boxes){
+      if(!q.hp&&now>=q.ready){q.hp=2;q.next=q.ready+9}
+      if(q.hp&&now>=q.next&&sq(q.x-p.x,q.y-p.y)<=108**2){
+        // A dedicated short arc always works, even with an orbit-only build.
+        // It never redirects a combat attack or changes its cooldown.
+        this.fx('zap',{x:p.x,y:p.y,x2:q.x,y2:q.y,k:9});
+        this.hitBox(q)
+      }
+    }
+  }
+  hitBox(q){
+    if(!q.hp||this.ticks<q.next)return;
+    q.next=this.ticks+6;
+    if(--q.hp){this.fx('crack',q);return}
+    this.boxesBroken++;q.ready=this.ticks+BOX_RESPAWN;
+    const found=this.boxRoll()*100<BOX_CHANCE[this.d];
+    this.fx('breakBox',q,found);
+    if(found){
+      this.kitsDropped++;
+      this.drops.push({x:q.x,y:q.y,kind:1,value:0,fly:false,boxExpiry:q.ready})
+    }
+  }
   ring(x,y,r,dmg,k,slow=0){
     this.fx('ring',{x,y,r,k});
+    for(const q of this.boxes)if(q.hp&&sq(q.x-x,q.y-y)<(r+20)**2)this.hitBox(q);
     for(const e of this.enemies)if(sq(e.x-x,e.y-y)<(r+e.r)**2)this.hit(e,dmg,k,slow)
   }
   auto(){
@@ -501,11 +562,18 @@ export class Run {
       this.world.move(p,x*v,y*v,18)
     }
     if(g[15]&&this.ticks%150===0)this.heal(g[15]*2);
+    if(this.revision>=7)this.updateBoxes();
     this.population();this.auto();this.moveEnemies();
     if(this.complete)return;
     const pickup=116+this.perks.range+48*g[14]+(this.kit===3?50:0);
     for(let i=this.drops.length-1;i>=0;i--){
       let o=this.drops[i],z=sq(p.x-o.x,p.y-o.y);
+      if(o.boxExpiry){
+        if(this.ticks>=o.boxExpiry){this.drops.splice(i,1);continue}
+        // Leave a kit at its drop site while HP is full. Show the drop
+        // briefly even if the pilot is already within pickup range.
+        if(this.hp>=this.maxHP||this.ticks<o.boxExpiry-BOX_RESPAWN+10){o.fly=false;continue}
+      }
       if(z<21*21){this.drops.splice(i,1);this.collect(o)}
       else if(o.fly||z<pickup*pickup){
         o.fly=true;let h=Math.max(16/Math.sqrt(z),.09);o.x+=(p.x-o.x)*h;o.y+=(p.y-o.y)*h

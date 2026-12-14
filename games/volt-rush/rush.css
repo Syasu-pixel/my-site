@@ -155,7 +155,14 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .power{margin-left:auto;text-align:right;color:var(--gold);font-size:.85em;width:min(34%,240px);white-space:nowrap}
 #game #pbar{background:linear-gradient(90deg,#f48400,#ffea4d)}
 #game #bossbar{position:absolute;top:76px;left:50%;transform:translateX(-50%);text-align:center;font-size:14px;width:min(45%,380px);text-shadow:1px 2px black}
-#game #bossbar .gauge{height:7px}
+#game #bossbar .gauge{height:6px;margin-top:2px}
+#game #bossbar{width:min(66%,380px);font-size:clamp(11px,2.9cqw,14px);line-height:1.2;pointer-events:none}
+#game #bossbar b{display:inline-block;border-radius:3px;background:#080e24df;padding:2px 8px}
+#game #bossbar .baron b{color:#dcbfff}
+#game #bossbar .baron i{background:linear-gradient(#dfb8ff,#ac70ff)}
+#game #bossbar .king b{color:#ffe58e}
+#game #bossbar .king i{background:linear-gradient(#ffda57,#ff783a)}
+#game #bossbar .king+.baron{margin-top:3px}
 #game #message{position:absolute;top:23%;left:50%;transform:translateX(-50%);max-width:95%;font:900 clamp(14px,2.3cqw,24px)/1.45 sans-serif;color:var(--gold);text-align:center;text-shadow:0 2px #1c1343;white-space:nowrap}
 #game #message.show{padding:8px 14px;background:#0d113ad9;border-radius:6px;box-shadow:inset 0 -2px #627fc6}
 #game.calm *,#game.calm *:before{animation:none!important;transition:none!important}
@@ -518,4 +525,27 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 }
 @container game (min-width:721px) and (min-height:561px) and (max-width:960px){
  #game #message{bottom:68px;left:16px;max-width:calc(100% - 106px)}
+}
+
+/* An evolution reads as a replacement in the same slot, even in reduced motion. */
+#game .belt span.evo,#game .slot.evo{border-color:#ffdc65;background:radial-gradient(#644484,#392351 65%,#170f35);box-shadow:inset 0 0 0 1px #ec9c3c80,0 0 6px #ffd02a42}
+#game .evoPair{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffe497;font:bold 24px/1 monospace;letter-spacing:-4px}
+#game .evoPair .icon{width:clamp(32px,6cqh,51px);height:auto;aspect-ratio:1;opacity:.83}
+#game .evoPair .icon:last-child{width:clamp(48px,10cqh,88px);opacity:1;filter:drop-shadow(0 0 6px #ffce586e)}
+#game #message.evolveToast{display:flex;align-items:center;justify-content:center;gap:10px;top:auto;left:12px;bottom:70px;transform:none;padding:6px 12px;background:#191536ef;border:1px solid #e9ad46;text-align:left;font-size:15px;line-height:1.2;white-space:normal}
+#game #message.evolveToast small{display:block;font-size:11px;color:#fff}
+#game #message.evolveToast .icon{width:23px}
+#game #message.evolveToast .icon:last-child{width:34px}
+#game .hud:has(.evolveToast) #partTracker{display:none}
+@container game (max-width:720px){
+ #game .card .evoPair{grid-area:1/1/4/2;display:flex;flex-direction:column;gap:3px;font-size:15px}
+ #game .card .evoPair span{transform:rotate(90deg)}
+ #game .card .evoPair .icon{width:22px}
+ #game .card .evoPair .icon:last-child{width:36px}
+ #game #message.evolveToast{font-size:12px;bottom:54px;left:8px;gap:6px;padding:4px 7px}
+ #game .hud #radarPanel:not([hidden])~#message.evolveToast{max-width:calc(100% - 188px)}
+ #game #radarPanel:not([hidden])~#message.evolveToast .evoPair>:not(:last-child){display:none}
+}
+@container game (max-height:440px){
+ #game #message.evolveToast{bottom:48px;max-width:39%;font-size:12px;padding:3px 6px}
 }

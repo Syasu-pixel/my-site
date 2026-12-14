@@ -1,4 +1,4 @@
-import {PART_POWER,clamp,cos,sin} from './engine.js';
+import {PART_POWER,clamp,cos,sin} from './engine.js?v=8';
 import {ORIGIN} from './world.js';
 
 // North stays up. Long and infinite maps scroll within a local window.
@@ -28,12 +28,20 @@ export function drawRadar(canvas,s){
   c.restore();c.lineWidth=1.5;c.strokeStyle='#719bb8';c.strokeRect(left,top,right-left,bottom-top);
   const ox=x(ORIGIN.x),oy=y(ORIGIN.y);
   rect(ox-5,oy-1,10,2,'#95b5e4');rect(ox-1,oy-5,2,10,'#95b5e4');
+  for(const q of s.boxes)if(q.hp){
+    const u=x(q.x),v=y(q.y);
+    rect(u-3,v-3,6,6,'#054534');rect(u-2,v-2,4,4,'#60ff9b')
+  }
+  for(const q of s.drops)if(q.boxExpiry){
+    const u=x(q.x),v=y(q.y);
+    dot(u,v,4,'#11874d');rect(u-1,v-3,2,6,'#fff');rect(u-3,v-1,6,2,'#fff')
+  }
   for(const d of s.drops)if(d.kind===3){
     rect(x(d.x)-4,y(d.y)-4,8,8,'#562813');rect(x(d.x)-3,y(d.y)-3,6,6,'#ffdf60')
   }
   for(const e of s.enemies)if(e.hp>0){
     const boss=e.type===6;
-    dot(x(e.x),y(e.y),boss?5:e.special?3.5:1.7,boss?'#ff2362':e.special===2?'#ffe554':e.special?'#e693ff':'#fc737e')
+    dot(x(e.x),y(e.y),boss?5:e.special?3.5:1.7,boss?(e.finalBoss?'#ffae31':'#c686ff'):e.special===2?'#ffe554':e.special?'#e693ff':'#fc737e')
   }
   if(!s.part&&s.bolts>=PART_POWER){
     const tx=x(m.bot.x),ty=y(m.bot.y),dx=tx-px,dy=ty-py;

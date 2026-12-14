@@ -1,11 +1,11 @@
 import {Soundtrack,LevelCue,tracks,theme} from './music.js?v=7';
-import {drawRadar} from './radar.js';
-import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=6';
+import {drawRadar} from './radar.js?v=8';
+import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=8';
 import {botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble} from './training.js';
 import {gameControls} from './controllerUI.js';
-import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=6';
-import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews} from './art.js?v=6';
-import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=6';
+import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=8';
+import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews,supplyIcon} from './art.js?v=8';
+import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=8';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr1.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('vr1.'+k,JSON.stringify(v));return true}catch{return false}};
@@ -26,6 +26,7 @@ const secondsLeft=ticks=>Math.ceil(ticks/(FPS*speed));
 const elapsed=s=>Math.floor(s.ticks/(FPS*speed));
 let last=0,delta=0,session=null,submit='',fresh=[],best=false,menuTime=0;
 let chainSound=-10,mastery=0,frameAt=0;
+let evoUntil=0,evoId=-1;
 let note='',noticeUntil=0,fast=false,locked=false,flash=0,goTime=0;
 let bgm=read('music',true),sfx=read('sfx',true),reduce=read('reduced',matchMedia('(prefers-reduced-motion:reduce)').matches),audio,score;
 let volume=read('volume',50),audition=-1,trackState='';
@@ -132,10 +133,11 @@ function home(){
 function info(){
  const guides=[
  [pic(faces[0]),l('動いてかわす','Keep moving'),l('左スティック、矢印キー・WASD、または画面をドラッグ。攻撃は自動です。赤い弾と突進の予告線を避けよう。','Use a controller, WASD, arrows or drag anywhere. Attacks are automatic. Dodge red orbs and dash lines.')],
- [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、水色は部品です。電力50から部品の方向を表示。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests and cyan marks parts after 50 energy.')],
+ [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、緑は補給箱、水色は部品です。電力50から部品の方向を表示。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests, green marks supply crates and cyan marks parts after 50 energy.')],
+ [pic(supplyIcon),l('緑の補給箱','Green supply crates'),l('近づくと自動で放電。箱を壊すと、やさしい35％・標準25％・過酷15％でHP14回復の救急キットが出ます。箱は同じ場所に45秒後（2倍速は22.5秒後）に復活。HP満タンならキットは復活まで残ります。','Move close to break a crate. A kit restores 14 HP and drops on Easy (35%), Normal (25%) or Extreme (15%). Crates return after 45 seconds (22.5 at 2×). If HP is full, the kit stays until then.')],
  [pic(pickup[0]),l('結晶でレベルアップ','Collect crystals'),l('青い結晶に近づいて回収し、3枚のカードから1枚を選択。電力が満タンになると5秒間（2倍速は2.5秒間）、攻撃力と攻撃速度が上昇！','Collect blue crystals and pick one of three upgrades. A full charge boosts damage and attack speed for 5 seconds (2.5 seconds at 2×).')],
  [I(0),l('組み合わせて進化','Evolve your gear'),l('攻撃装備は4枠。Lv.4と対応する補助カードで自動進化します。王冠付きの精鋭が落とす宝箱でも装備を強化できます。','Take up to 4 attack modules. Pair a Lv.4 module with its matching support to evolve it. Crowned elites drop chests that upgrade equipped gear.')],
- [pic(enemies[6]),l('10ウェーブを生き残る','Survive 10 waves'),l('出撃前に通常（10分）か2倍速（5分）を選択。2倍速は1ウェーブ30秒。ボスは第5・10波に登場。カード選択中は時間が止まります。','Choose 1× (10 min) or 2× (5 min) before starting. At 2×, each wave lasts 30 seconds. Bosses appear in waves 5 and 10. Card choices pause the clock.')],
+ [pic(enemies[6]),l('10ウェーブを生き残る','Survive 10 waves'),l('出撃前に通常（10分）か2倍速（5分）を選択。2倍速は1ウェーブ30秒。第5波に中ボスのノイズバロン、第10波にラスボスのノイズキングが登場。カード選択中は時間が止まります。','Choose 1× (10 min) or 2× (5 min) before starting. At 2×, each wave lasts 30 seconds. Face the miniboss Noise Baron in wave 5 and the final boss Noise King in wave 10. Card choices pause the clock.')],
  [pic(pickup[8]),l('紫の精鋭を狙う','Hunt the purple guards'),l('第2波から現れる精鋭は、通常ガードの約8倍のHP。倒して紫の結晶を拾うと、戦闘経験値を28〜76獲得。','Elite guards appear from wave 2 with about 8× normal Guard HP. Their violet crystals give 28–76 combat XP.')],
  [pic(enemies[7]),l('最後の15秒を耐える','Survive the final 15 seconds'),l('精鋭の間から押し寄せるノイズを倒し、道を開こう。ボスが残っても残り0秒でクリア。包囲中（2倍速は7.5秒）はレベルが上がると手持ち装備を自動強化。全て上限ならHPを5回復。','Cut through the Noise streaming between elites. Survive until zero, even if the boss is alive. During the siege (7.5 seconds at 2×), each level automatically upgrades one equipped item or restores 5 HP if all are maxed.')],
  [pic(enemies[8]),l('ボーナスタイム','Bonus time'),l('第3・8波の最後の20秒（2倍速は10秒）は金色の敵が登場。倒してコインを集めよう。','Chase golden foes for coins in the last 20 seconds of waves 3 and 8 (10 seconds at 2×).')],
@@ -162,8 +164,8 @@ function settings(){
 }
 function jukebox(){
  const song=(t,i)=>{
-   const label=i<5?T(maps[i]):'WAVE '+(i===5?5:10)+' '+l('ボス','BOSS');
-   return btn('track'+i,pic(i<5?mapPreviews[i]:enemies[6])+
+   const label=i<5?T(maps[i]):'WAVE '+(i===5?5:10)+' '+(i===5?l('中ボス','MINIBOSS'):l('ラスボス','FINAL BOSS'));
+   return btn('track'+i,pic(i<5?mapPreviews[i]:enemies[i===5?6:9])+
      '<span><small>'+label+'</small><strong>'+t.title+'</strong></span><em>'+t.bpm+' BPM</em>'+
      svg(i===audition?'stop':'play'),'song '+(i===audition?'sel':''))
  };
@@ -269,7 +271,7 @@ function collection(){
      const a=cards[i],seen=(book?profile.evo:profile.seen).includes(i);
      const secret=i>=32&&!(team.secret&(1<<(i-32)))&&!seen;
      const locked=i in LOCKS&&!(profile.mask&(1<<LOCKS[i]));
-     arr.push(entry(I(locked||secret?31:gearIcon(i)),secret?'???':T(a,book?4:0),secret?T(hints[i-32]):T(a,book?6:2),
+     arr.push(entry(I(locked||secret?31:gearIcon(i,book===1)),secret?'???':T(a,book?4:0),secret?T(hints[i-32]):T(a,book?6:2),
        secret?l('隠し装備','Secret gear'):locked?l('解放条件　','Unlock · ')+T(unlock[LOCKS[i]]):detail(i)||l('レベルアップで入手','Level-up reward'),seen))
    }
  }else if(book===2)arr=mob.map((m,i)=>entry(pic(enemies[i]),T(m),T(m,2),'',profile.mobs.includes(i)));
@@ -284,9 +286,12 @@ function collection(){
  '<p class="fine">'+l('チェックは入手・遭遇済み。解放した装備は次のプレイから登場します。','Checks mark discoveries. Unlocked gear is available on your next run.')+'</p>'+
  (book===4&&bookFrom!=='pause'?robotButton():'')+'<div class="entries">'+arr.join('')+'</div>','catalog','backBook')
 }
+function evolutionPair(i){
+ return '<span class="evoPair">'+I(i)+'<span aria-hidden="true">››</span>'+I(gearIcon(i,true))+'</span>'
+}
 function belt(s,onlyAttack=false){
  const ids=s.active.filter(i=>!onlyAttack||i<8);
- return '<div class="belt">'+ids.map(i=>'<span class="'+(s.evolved(i)?'evo':'')+'" title="'+T(cards[i])+'">'+I(gearIcon(i))+'<em>'+(s.evolved(i)?'★':s.gear[i])+'</em></span>').join('')+'</div>'
+ return '<div class="belt">'+ids.map(i=>'<span class="'+(s.evolved(i)?'evo':'')+'" title="'+T(cards[i],s.evolved(i)?4:0)+'">'+I(gearIcon(i,s.evolved(i)))+'<em>'+(s.evolved(i)?'★':s.gear[i])+'</em></span>').join('')+'</div>'
 }
 const statsLine=s=>'<div class="statline"><b class="pink">HP '+s.hp+'/'+s.maxHP+'</b><b>LV '+s.level+'</b><b>'+l('撃破 ','KOs ')+num(s.kills)+'</b><b class="gold">'+I(25)+s.money+'</b></div>';
 function upgrade(){
@@ -305,7 +310,7 @@ function upgrade(){
    }
    if(at&&i===1)effect+=l(' 電球',' Orbs ')+(n+1);
    const intro=evo?'★ '+T(cards[rel],4)+'　'+T(cards[rel],6):synergy;
-   return btn('pick'+k,'<div class="cardHead"><span>'+type+'</span><b>'+(LIMITS[i]===1?'★':(l0?'Lv.'+l0+' › '+n:'NEW'))+'</b></div>'+I(gearIcon(i),'itemArt')+
+   return btn('pick'+k,'<div class="cardHead"><span>'+type+'</span><b>'+(LIMITS[i]===1?'★':(l0?'Lv.'+l0+' › '+n:'NEW'))+'</b></div>'+(evo?evolutionPair(rel):I(gearIcon(i),'itemArt'))+
      '<div class="cardCopy"><strong>'+T(item)+'</strong><p>'+effect+'</p></div><div class="comb '+(synergy.startsWith('✓')||evo?'combo':'')+'">'+intro+'</div>',
      'card '+(evo?'legend':i>=18&&i<24||i>=31?'rare':at?'atk':'support'))
  }).join('');
@@ -320,15 +325,16 @@ function report(s){
  l('電力','Energy')+' '+num(s.bolts)+'　'+l('ラッシュ','Rush')+' ×'+s.overloads+'　'+l('進化','Evolved')+' '+s.evos+
  (s.revision>=5?'<br>'+l('精鋭撃破 ','Elites ')+num(s.eliteKills)+'　'+l('精鋭結晶 ','Elite crystals ')+num(s.pickups[8])+'　+'+num(Math.floor(s.crystalXP/100))+' XP':'')+
  (s.siege&&s.revision>=6?'<br>'+l('最終包囲　撃破 ','Final siege　KOs ')+num(s.siegeKills)+l('体（うち精鋭 ',' (elites ')+num(s.siegeElites)+l('体）',')'):'')+
+ (s.revision>=7?'<br>'+l('補給箱 ','Crates ')+s.boxesBroken+'　'+l('キット出現 ','Kits dropped ')+s.kitsDropped+'　HP +'+s.boxHealing:'')+
  (s.siegeLevels?'<br>'+l('包囲戦中のレベルアップ ','Siege levels ')+s.siegeLevels:'')+
  (view==='pause'&&s.bonus?'<br>'+l('金色の敵 ','Golden foes ')+s.gold:'')+
- rows.map(([d,i])=>'<div class="dmg">'+(i===9?pic(robotFace):I(i===8?gearIcon(26):i))+'<span>'+(i===9?robotName():i===8?l('追加放電','Extra pulses'):T(cards[i],s.evolved(i)?4:0))+'</span><b>'+num(d)+'</b><i style="width:'+Math.round(100*d/rows[0][0])+'%;background:'+colors[i]+'"></i></div>').join('')+'</div></details>'
+ rows.map(([d,i])=>'<div class="dmg">'+(i===9?pic(robotFace):I(i===8?gearIcon(26):gearIcon(i,s.evolved(i))))+'<span>'+(i===9?robotName():i===8?l('追加放電','Extra pulses'):T(cards[i],s.evolved(i)?4:0))+'</span><b>'+num(d)+'</b><i style="width:'+Math.round(100*d/rows[0][0])+'%;background:'+colors[i]+'"></i></div>').join('')+'</div></details>'
 }
 let itemTab=0,selectedItem=0;
 function itemTile(i,drop=false,selected=false){
  const evolved=!drop&&game.evolved(i),name=T(drop?pickups[i]:cards[i],evolved?4:0);
  const level=drop?'×'+game.pickups[i]:evolved?'★':'Lv.'+game.gear[i];
- return '<button type="button" data-do="'+(drop?'loot':'gear')+i+'" title="'+name+'" aria-label="'+name+' '+level+'" class="slot '+(evolved?'evo ':'')+(selected?'chosen':'')+'">'+(drop?pic(pickup[i]):I(gearIcon(i)))+'<em>'+level+'</em></button>'
+ return '<button type="button" data-do="'+(drop?'loot':'gear')+i+'" title="'+name+'" aria-label="'+name+' '+level+'" class="slot '+(evolved?'evo ':'')+(selected?'chosen':'')+'">'+(drop?pic(pickup[i]):I(gearIcon(i,game.evolved(i))))+'<em>'+level+'</em></button>'
 }
 function inventory(){
  const s=game,drop=itemTab===1,found=s.pickups.flatMap((n,i)=>n?[i]:[]),ids=drop?found:s.active;
@@ -339,7 +345,7 @@ function inventory(){
  else {
    const d=drop?lootSummary(s,i,l,T,speed):gearSummary(s,i,l,T,speed);
    body+='<div class="slots">'+ids.map(id=>itemTile(id,drop,id===i)).join('')+'</div>'+
-     '<article class="itemPage"><div class="row">'+(drop?pic(pickup[i]):I(gearIcon(i)))+'<h3>'+d.name+'</h3><b>'+d.rank+'</b></div>'+
+     '<article class="itemPage"><div class="row">'+(drop?pic(pickup[i]):I(gearIcon(i,game.evolved(i))))+'<h3>'+d.name+'</h3><b>'+d.rank+'</b></div>'+
      '<strong>'+d.value+'</strong><p>'+d.effect+'</p>'+
      (d.pair?'<p class="recipe">'+d.pair+'</p>':'')+(d.bonus?'<p class="gold">'+d.bonus+'</p>':'')+
      (d.damage!=null?'<div class="row"><span>'+l('累計ダメージ','Total damage')+'</span><b>'+num(d.damage)+'</b></div>':'')+'</article>'
@@ -393,17 +399,32 @@ function paintHUD(){
  $('#hbar').style.width=(100*s.hp/s.maxHP)+'%';$('#xbar').style.width=Math.min(100,100*s.xp/s.need)+'%';
  $('#pbar').style.width=100*(s.boost?s.boost/s.boostMax:s.charge/s.capacity)+'%';
  $('#clock').className=s.left<=6*FPS*speed?'pink':'';
- const boss=s.enemies.find(e=>e.type===6&&e.hp>0),b=$('#bossbar');
+ const bosses=s.enemies.filter(e=>e.type===6&&e.hp>0).sort((a,b)=>Number(b.finalBoss)-Number(a.finalBoss)),boss=bosses[0],b=$('#bossbar');
  if(bgm&&score&&!document.hidden&&!s.complete){
    const id=theme(s,!!boss);
    if(score.id!==id)score.select(id)
  }
  if(boss){
-   if(!b.firstChild)b.innerHTML='<b>'+l('ノイズキング','NOISE KING')+'</b><div class="gauge"><i></i></div>';
-   b.querySelector('i').style.width=100*boss.hp/boss.max+'%';
+   const key=lang+bosses.map(e=>e.id).join('-');
+   if(!b.firstChild||b.dataset.ids!==key){
+     b.dataset.ids=key;
+     b.innerHTML=bosses.map(e=>'<div class="'+(e.finalBoss?'king':'baron')+'"><b>'+bossTitle(e)+'</b><div class="gauge"><i></i></div></div>').join('')
+   }
+   for(const e of bosses)b.querySelector(e.finalBoss?'.king i':'.baron i').style.width=100*e.hp/e.max+'%';
  }else if(b.firstChild)b.innerHTML='';
  let msg=s.siege?'':goTime>performance.now()?l('スタンバイ','Get ready'):s.clock<80&&s.wave===1?(controls.connected?l('左スティックで移動　攻撃は自動！','Left stick to move. Auto-attack!'):l('ドラッグ・矢印キーで移動　攻撃は自動！','Drag or use arrows to move. Auto-attack!')):noticeUntil>s.ticks?note:s.wave===1&&s.clock>105&&s.clock<203&&s.bolts<9?l('青い結晶を集めて強化！','Collect blue crystals to level up!'):'';
- text('message',msg);$('#message').className=msg?'show':''
+ const pop=$('#message');
+ if(!s.siege&&evoId>=0&&s.ticks<evoUntil){
+   const tag=lang+evoId;
+   if(pop.dataset.evolution!==tag){
+     pop.dataset.evolution=tag;
+     pop.innerHTML=evolutionPair(evoId)+'<span><small>'+l('進化！','EVOLVED')+'</small>'+T(cards[evoId],4)+'</span>';
+     pop.className='show evolveToast'
+   }
+ }else{
+   if(pop.dataset.evolution){delete pop.dataset.evolution;pop.innerHTML=''}
+   text('message',msg);pop.className=msg?'show':''
+ }
 }
 function result(){
  let s=game,won=s.phase==='won';
@@ -437,7 +458,7 @@ async function loadBoard(){
    if(id!==reqId||!el.isConnected)return;
    el.innerHTML=(d.mine?'<p class="mine">'+l('あなたの順位','Your best')+'　#'+d.mine.rank+'　'+num(d.mine.score)+'</p>':'')+
    (d.results.length?'<p class="fine">'+l('記録をタップすると装備が見られます','Select a run to inspect gear')+'</p>': '<div class="empty">'+I(27)+'<p>'+(local?l('まだプレイ記録がありません。','You have no runs yet.'):l('まだ記録がありません。最初のスコアを登録しよう！','No entries yet. Set the first score!'))+'</p>'+btn('rankPlay',l('挑戦する','Play now'),'primary')+'</div>')+
-   d.results.map((r,i)=>'<details '+(r.mine?'class="mine"':'')+'><summary><span>'+(local?'':'#'+(i+1))+'</span>'+pic(faces[r.kit])+'<strong>'+escape(local?r.day:r.nick)+'</strong><span>'+(r.won?'CLEAR':'W'+r.wave)+'</span><b>'+num(r.score)+'</b></summary><div>'+time(r.time)+' · '+num(r.kills)+l('体撃破',' KOs')+' '+(maps[r.map]?T(maps[r.map])+' · ':'')+Array.from(r.build).map((n,j)=>+n?I(gearIcon(j))+' Lv.'+n:'').join(' ')+'</div></details>').join('')
+   d.results.map((r,i)=>'<details '+(r.mine?'class="mine"':'')+'><summary><span>'+(local?'':'#'+(i+1))+'</span>'+pic(faces[r.kit])+'<strong>'+escape(local?r.day:r.nick)+'</strong><span>'+(r.won?'CLEAR':'W'+r.wave)+'</span><b>'+num(r.score)+'</b></summary><div>'+time(r.time)+' · '+num(r.kills)+l('体撃破',' KOs')+' '+(maps[r.map]?T(maps[r.map])+' · ':'')+Array.from(r.build).map((n,j)=>+n?I(gearIcon(j,j<8&&+n===4&&+r.build[PAIRS[j]]>0))+' Lv.'+n:'').join(' ')+'</div></details>').join('')
  }catch{if(el.isConnected)el.innerHTML='<p>'+l('通信できませんでした。','Could not connect.')+'</p>'+btn('online',l('再読み込み','Retry'))}
 }
 function draw(){
@@ -470,6 +491,9 @@ function draw(){
  if(view==='run')paintHUD();
  if(live&&game)art.draw(game,stick,false,reduce);controls.render();
 }
+function bossTitle(e){
+ return (e.finalBoss?l('ラスボス','FINAL BOSS'):l('中ボス','MINIBOSS'))+' · '+T(mob[e.finalBoss?9:6])
+}
 function fx(ev,a,b,c,d){
  const swarm=game?.siege&&game.revision>=6&&a?.type!==6;
  const crowded=game?.siege&&(a?.special===1||swarm);
@@ -480,6 +504,9 @@ function fx(ev,a,b,c,d){
  if(!game)return;
  const s=game,notify=(v,time=40)=>{note=v;noticeUntil=s.ticks+time};
  switch(ev){
+ case 'crack':tone(265,.08,'triangle',.055,0,95);break;
+ case 'breakBox':tone(185,.13,'triangle',.073,0,58);if(b)tone(698,.15,'sine',.046,.06,987);break;
+ case 'kit':tone(659,.14,'sine',.045);tone(988,.19,'sine',.043,.07);break;
  case 'zap':if(s.ticks%3===0&&flash!==s.ticks){flash=s.ticks;tone(510,.07,'triangle',.022,0,125)}break;
  case 'kill':
    if(a.type===6&&!reduce&&!s.siege){goTime=performance.now()+72}
@@ -489,13 +516,13 @@ function fx(ev,a,b,c,d){
      tone(975+s.combo%6*70,.056,'square',.012,0,350)
    }
    if(s.combo%10===0){const z=Math.min(6,s.combo/10);tone(375+z*50,.12,'square',.027);tone(580+z*65,.18,'triangle',.075,.067)}
-   if(a.type===6){notify(l('ボス撃破！ 残り時間を生き残れ','Boss down! Stay alive!'),70);jingle()}break;
+   if(a.type===6){notify(bossTitle(a)+l(' 撃破！',' down!'),70);jingle()}break;
  case 'hurt':tone(142,.24,'sawtooth',.033,0,48);break;
  case 'pickup':
    if(a.kind===8&&!s.siege)tone(1175,.21,'sine',.06);
    if(!s.part&&s.bolts>=PART_POWER&&s.bolts-a.value<PART_POWER)notify(l('電力50！ 水色の目印を探そう','50 energy! Follow the cyan beacon'),72);
    if(s.ticks%3===1&&fast!==s.ticks){fast=s.ticks;tone(740+s.bolts%6*60,.08,'sine',.032)}break;
- case 'boss':notify(l('ボス出現！ 宝箱を狙おう','Boss incoming! Win a chest!'),70);tone(140,.4,'sawtooth');break;
+ case 'boss':notify(bossTitle(a)+l(' 出現！',' incoming!'),60);tone(140,.4,'sawtooth');break;
  case 'rush':notify(l('大群接近！','Swarm incoming!'));tone(220,.26);break;
  case 'boost':tone(210,.43,'triangle',.09,0,1180);break;
  case 'siege':tone(392,.22,'triangle',.09);tone(523,.36,'triangle',.09,.16);break;
@@ -508,7 +535,10 @@ function fx(ev,a,b,c,d){
  case 'bonus':jingle();break;
  case 'crate':notify((a<0?l('整備宝箱','Supply chest'):T(cards[a])+' Lv.'+s.gear[a])+'　+'+s.coins.chest,70);jingle();
    if($('#loadBelt'))$('#loadBelt').innerHTML=belt(s,true);break;
- case 'evolve':notify('★ '+T(cards[a],4),60);jingle();break;
+ case 'evolve':
+   evoId=a;evoUntil=s.ticks+Math.round(1.6*FPS*speed);
+   if($('#loadBelt'))$('#loadBelt').innerHTML=belt(s,true);
+   jingle();break;
  case 'revive':notify(l('予備ヒューズ発動！','Spare fuse activated!'));jingle();break;
  case 'wave':notify('WAVE '+a+'　'+T(waves[a-1]),55);jingle();break
  }
@@ -550,7 +580,7 @@ function after(){
  switchTo(game.phase);checkpoint()
 }
 async function start(saved=null){
- if(locked)return;locked=true;switchTo('loading');note='';noticeUntil=0;game=null;log='';art.reset();score?.reset();chainSound=-10;
+ if(locked)return;locked=true;switchTo('loading');evoId=-1;evoUntil=0;note='';noticeUntil=0;game=null;log='';art.reset();score?.reset();chainSound=-10;
  try{
    mastery=0;
    if(saved){

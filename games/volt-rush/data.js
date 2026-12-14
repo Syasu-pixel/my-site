@@ -64,9 +64,10 @@ export const mob=[
  ['アイ','Eye','離れた場所から赤い光を飛ばす。','Fires red orbs from a distance.'],
  ['ダッシュ','Dash','赤い線を見せた後、その方向へ突進する。','Charges along the red line after a short warning.'],
  ['ツイン','Twin','倒すと素早い2体に分裂する。','Splits into two fast enemies when defeated.'],
- ['ノイズキング','Noise King','WAVE 5と10に出現。放射状の赤い光をかわして宝箱を狙おう。','Appears in waves 5 and 10. Dodge its radial bursts to earn a chest.'],
+ ['ノイズバロン','Noise Baron','第5波の中ボス。銀の角と紫の装甲が目印。突進を横にかわそう。','Wave 5 miniboss. Look for silver horns and purple armor. Sidestep its charge.'],
  ['精鋭ガード','Elite Guard','第2波から登場。通常ガードの約8倍のHPを持ち、紫の結晶を落とす。王冠付きは宝箱も落とす。','From wave 2. About 8× the HP of a Guard. Drops a violet crystal. Crowned elites also drop a chest.'],
- ['ゴールドノイズ','Gold Flit','ボーナスタイムに出現。倒すとコインを獲得。','Catch it during bonus time to earn coins.']
+ ['ゴールドノイズ','Gold Flit','ボーナスタイムに出現。倒すとコインを獲得。','Catch it during bonus time to earn coins.'],
+ ['ノイズキング','Noise King','第10波のラスボス。金の王冠と大きな翼が目印。倒せなくても残り0秒でクリア。','Wave 10 final boss. Look for a gold crown and wings. Survive until zero to win.']
 ];
 export const maps=[
  ['変電室','Substation','閉鎖エリア','Enclosed','外周に配電盤が並ぶ閉鎖室。壁際の退路に注意。','An enclosed room with switchgear near the walls. Keep an escape route.','制御基板','Logic board','左上の壁際','Near the top left wall'],
@@ -96,6 +97,6 @@ export const hints=[
 ];
 export const waves=[
  ['起動','Startup'],['装甲部隊','Armored patrol'],['監視の目','Watchers'],['突進警報','Rush alert'],
- ['ノイズキング','Noise King'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
- ['最終防衛線','Last defense'],['最終決戦','Final surge']
+ ['中ボス ノイズバロン','Miniboss · Noise Baron'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
+ ['最終防衛線','Last defense'],['ラスボス ノイズキング','Final boss · Noise King']
 ];

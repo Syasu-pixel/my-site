@@ -209,7 +209,7 @@ if(addingB11){
   assert.equal(b11?.reviewManifest,'138c1bf764d32eefc7abb5aeeb3024e6a99f8e18aaa6672d26209dc697583fb2','Wrong adopted B11 asset index');
   assert.deepEqual(Object.keys(b11.pageHashes),b11Paths,'B11 page scope differs from adopted preview');
   assert.equal(Object.keys(b11.assetHashes).length,18,'B11 requires exact 15 files of art and three scoped CSS/JS files');
-  assert.equal(createHash('sha256').update(JSON.stringify(b11)).digest('hex'),'ecd1bc6750c0ebbd77fdc69ca00c1eea1188f2a0b259b846b5b6aa8a6ce3ae2e','B11 adopted preview fingerprint differs');
+  assert.equal(createHash('sha256').update(JSON.stringify(b11)).digest('hex'),'b79e21ca2acee8a0e9bbfacd8bf41b2747d42036f88b2e0169d443539681c10d','B11 adopted preview fingerprint differs');
 }
 const b03Paths=Object.keys(b03Pages);
 const addingB03=b03Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));

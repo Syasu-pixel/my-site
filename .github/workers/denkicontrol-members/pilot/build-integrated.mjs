@@ -1,0 +1,32 @@
+// Node only. Build a separate pilot entry, never the public or owner Worker.
+import {buildAssets} from './build-desk.mjs';
+import {operatorUI} from './operator-ui.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+export function integratedEntry(){
+ const pinned='f4eb4bb716557507cc0d24db45a54c081dc518ed';
+ const dashboard=process.env.DC_TRIAL_FIXTURES==='1'
+  ?JSON.parse(readFileSync(new URL('../snapshot/dashboard.json',import.meta.url),'utf8'))
+  :['members.html','members.mjs','admin-shell.css','members.css'].map(name=>
+   execFileSync('git',['show',pinned+':admin/'+name],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+ return `import {withDesk} from './desk-worker.mjs';
+import {operatorRequest} from './operator.mjs';
+import {ready} from '../auth.mjs';
+const site=withDesk(${JSON.stringify(buildAssets())});
+const ops=${JSON.stringify(operatorUI(...dashboard))};
+export default {
+ scheduled:site.scheduled,
+ async fetch(request,env,ctx){
+  const url=new URL(request.url);
+  if(!url.pathname.startsWith('/ops/'))return site.fetch(request,env,ctx);
+  if(env.MODE!=='invitation'||env.PILOT_DESK_ENABLED!=='1'||env.PILOT_OPERATOR_ENABLED!=='1'||!ready(env,url))
+    return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+  return operatorRequest(request,env.MEMBERS,ops);
+ }
+};`;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ if(process.env.DC_TRIAL_FIXTURES==='1')throw Error('test snapshots cannot be deployed');
+ writeFileSync(new URL('integrated.generated.mjs',import.meta.url),integratedEntry(),{flag:'wx'});
+}

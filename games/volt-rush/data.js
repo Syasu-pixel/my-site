@@ -13,7 +13,7 @@ export const cards=[
  ['軽量シューズ','Light Boots','移動速度が毎秒16.5ずつ上昇。','Move 16.5 units faster per second per level.'],
  ['増設バッテリー','Extra Battery','最大HPが25増え、その分を回復。','Gain 25 max HP and heal the increase.'],
  ['絶縁ジャケット','Insulated Vest','受けるダメージが14%ずつ減少。','Reduces incoming damage by 14% per level.'],
- ['強力マグネット','Magnet','結晶を吸い寄せる距離が48ずつ拡大。','Pull in crystals from 48 units farther per level.'],
+ ['強力マグネット','Magnet','吸引距離が80ずつ拡大。アイテムが加速して手元に集まる。','Draw drops in faster from 80 units farther per level.'],
  ['自動メンテ','Auto Repair','5秒ごとにHPを2ずつ回復。','Heal 2 HP every 5 seconds per level.'],
  ['精密テスター','Precision Meter','会心率が11.5ポイント上昇。会心で威力2倍。','Add 11.5% critical chance. Critical hits do double damage.'],
  ['急速充電器','Quick Charger','ラッシュに必要な電力が3ずつ減少。','Charge VOLT RUSH with 3 fewer units per level.'],
@@ -64,9 +64,10 @@ export const mob=[
  ['アイ','Eye','離れた場所から赤い光を飛ばす。','Fires red orbs from a distance.'],
  ['ダッシュ','Dash','赤い線を見せた後、その方向へ突進する。','Charges along the red line after a short warning.'],
  ['ツイン','Twin','倒すと素早い2体に分裂する。','Splits into two fast enemies when defeated.'],
- ['ノイズキング','Noise King','WAVE 5と10に出現。放射状の赤い光をかわして宝箱を狙おう。','Appears in waves 5 and 10. Dodge its radial bursts to earn a chest.'],
+ ['ノイズバロン','Noise Baron','第5波の中ボス。銀の角と紫の装甲が目印。突進を横にかわそう。','Wave 5 miniboss. Look for silver horns and purple armor. Sidestep its charge.'],
  ['精鋭ガード','Elite Guard','第2波から登場。通常ガードの約8倍のHPを持ち、紫の結晶を落とす。王冠付きは宝箱も落とす。','From wave 2. About 8× the HP of a Guard. Drops a violet crystal. Crowned elites also drop a chest.'],
- ['ゴールドノイズ','Gold Flit','ボーナスタイムに出現。倒すとコインを獲得。','Catch it during bonus time to earn coins.']
+ ['ゴールドノイズ','Gold Flit','ボーナスタイムに出現。倒すとコインを獲得。','Catch it during bonus time to earn coins.'],
+ ['ノイズキング','Noise King','第10波のラスボス。金の王冠と大きな翼が目印。倒せなくても残り0秒でクリア。','Wave 10 final boss. Look for a gold crown and wings. Survive until zero to win.']
 ];
 export const maps=[
  ['変電室','Substation','閉鎖エリア','Enclosed','外周に配電盤が並ぶ閉鎖室。壁際の退路に注意。','An enclosed room with switchgear near the walls. Keep an escape route.','制御基板','Logic board','左上の壁際','Near the top left wall'],
@@ -82,7 +83,7 @@ export const training=[
 export const pickups=[
  ['電力結晶','Crystal','経験値と電力を獲得。大きな結晶は複数個分。','Gain XP and charge. Large crystals hold multiple drops.'],
  ['救急キット','First aid','HPを14回復。','Restore 14 HP.'],
- ['全回収マグネット','Vacuum','マップ中のアイテムを回収。','Pull in all drops across the map.'],
+ ['全回収マグネット','Vacuum','3秒間、マップ全体から新たに落ちたアイテムも吸引。','Pull in drops from the whole map for 3 seconds, including new drops.'],
  ['整備宝箱','Supply chest','装備を自動強化し、8コインとHP12を獲得。全回収も発動。','Auto-upgrade gear if possible, gain 8 coins, heal 12 HP and vacuum all drops.'],
  ['バリア','Barrier','次のダメージを1回無効化。','Block the next hit.'],
  ['冷却ガス','Cryo cell','ボス以外の敵を3.5秒間凍結。','Freeze non-boss foes for 3.5 seconds.'],
@@ -96,6 +97,6 @@ export const hints=[
 ];
 export const waves=[
  ['起動','Startup'],['装甲部隊','Armored patrol'],['監視の目','Watchers'],['突進警報','Rush alert'],
- ['ノイズキング','Noise King'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
- ['最終防衛線','Last defense'],['最終決戦','Final surge']
+ ['中ボス ノイズバロン','Miniboss · Noise Baron'],['分裂の群れ','Split swarm'],['二重包囲','Double siege'],['過負荷','Overload'],
+ ['最終防衛線','Last defense'],['ラスボス ノイズキング','Final boss · Noise King']
 ];

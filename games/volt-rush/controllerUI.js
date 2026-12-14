@@ -30,7 +30,7 @@ export function gameControls({root,ui,read,save,action,suspend,l,view,playTone})
  }
  function list(){return Array.from(ui.querySelectorAll('button:not(:disabled),summary')).filter(e=>!!e.getClientRects().length)}
  function fallback(items){
-   const priority={home:['resumeSave','setup'],pause:['resume'],setup:['start'],level:['pick0'],workshop:['train0','deploy'],robot:['assemble','escort','hunt0'],result:['retry'],help:['setup'],replace:['resumeSave'],rank:['online'],book:['book0'],settings:['sfx'],controller:['dead']};
+   const priority={home:['resumeSave','setup'],pause:['resume'],setup:['start'],level:['pick0'],workshop:['train0','deploy'],robot:['evolveBot','assemble','escort','hunt0'],result:['retry'],help:['setup'],replace:['resumeSave'],rank:['online'],book:['book0'],settings:['sfx'],controller:['dead']};
    for(let a of priority[view()]||[]){const v=items.find(e=>e.dataset.do===a);if(v)return v}
    return items.find(e=>!e.classList.contains('tool'))||items[0]
  }

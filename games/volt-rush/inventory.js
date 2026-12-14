@@ -1,11 +1,11 @@
-import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=9';
-import {cards,pickups} from './data.js?v=9';
+import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=12';
+import {cards,pickups} from './data.js?v=12';
 
 // Item durations are specified in simulation seconds.
 export function timedEffect(text,speed){
   if(speed!==2)return text;
   return text.replace(/(\d+(?:\.\d+)?)(秒|s\b| seconds?\b)/g,
-    (_,n,unit)=>(Number(n)/2)+(unit.startsWith(' ')?' seconds':unit))
+    (_,n,unit)=>(Number(n)/2)+(unit.startsWith(' ')?(Number(n)===2?' second':' seconds'):unit))
 }
 export function gearEffect(i,revision,l,T,speed){
   if(i===14&&revision<8)return l('結晶を吸い寄せる距離が48ずつ拡大。','Pull in crystals from 48 units farther per level.');
@@ -62,8 +62,8 @@ export function lootSummary(s,i,l,T,speed=1){
   let value=l('取得済み','Collected');
   if(i===2&&s.revision>=8)value=s.magnetTime?l('全回収中　残り ','Pulling · ')+seconds(s.magnetTime):l('効果終了','Expired');
   if(i===4)value=s.shield?l('バリア展開中','Shield ready'):l('使用済み','Spent');
-  if(i===5||i===6){
-    const timer=i===5?s.frost:s.sprint;
+  if(i===5||i===6||i===9){
+    const timer=i===9?s.stopTime:i===5?s.frost:s.sprint;
     value=timer?l('効果中　残り ','Active for ')+seconds(timer):l('効果終了','Expired')
   }
   if(i===0)value=l('累計電力 ','Total energy ')+s.bolts;

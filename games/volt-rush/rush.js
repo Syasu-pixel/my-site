@@ -293,6 +293,7 @@ function report(s){
  const rows=s.damage.map((d,i)=>[d,i]).filter(([d])=>d>0).sort((a,b)=>b[0]-a[0]);
  return '<details class="report"><summary>'+l('戦闘レポート','Run stats')+'　'+l('最大','Max ')+s.maxCombo+' COMBO　＋</summary><div>'+
  l('電力','Energy')+' '+num(s.bolts)+'　'+l('ラッシュ','Rush')+' ×'+s.overloads+'　'+l('進化','Evolved')+' '+s.evos+
+ (view==='pause'&&s.bonus?'<br>'+l('金色の敵 ','Golden foes ')+s.gold:'')+
  rows.map(([d,i])=>'<div class="dmg">'+(i===9?pic(robotFace):I(i===8?gearIcon(26):i))+'<span>'+(i===9?robotName():i===8?l('追加放電','Extra pulses'):T(cards[i],s.evolved(i)?4:0))+'</span><b>'+num(d)+'</b><i style="width:'+Math.round(100*d/rows[0][0])+'%;background:'+colors[i]+'"></i></div>').join('')+'</div></details>'
 }
 let itemTab=0,selectedItem=0;
@@ -342,8 +343,8 @@ function toggleMap(){
 function hud(){
  return '<div class="hud">'+miniMap()+'<div class="headHud"><div class="life"><div class="row"><b id="hp"></b><b id="lvl"></b></div><div class="gauge"><i id="hbar"></i></div><div class="gauge xp"><i id="xbar"></i></div></div>'+
  '<div class="clock"><strong id="wave"></strong><b id="clock"></b></div>'+
- '<div class="numHud"><b id="score"></b><span id="kills"></span></div>'+small('pause','pause',l('一時停止','Pause'))+'</div>'+
- '<div class="timeline"><i id="progress"></i></div><div id="bonus"></div><div id="buffs"></div><div id="partTracker">'+I(42+game.map)+'<span id="partStatus"></span></div><div id="bossbar"></div><div id="message"></div><div id="combo"></div><div class="footHud"><div id="loadBelt">'+belt(game,true)+'</div><div class="power"><div id="rush"></div><div class="gauge"><i id="pbar"></i></div></div></div></div>'
+ '<div class="numHud"><b id="score"></b><div class="tally"><span id="combo"></span><span id="kills"></span></div></div>'+small('pause','pause',l('一時停止','Pause'))+'</div>'+
+ '<div class="timeline"><i id="progress"></i></div><div id="buffs"></div><div id="partTracker">'+I(42+game.map)+'<span id="partStatus"></span></div><div id="bossbar"></div><div id="message"></div><div class="footHud"><div id="loadBelt">'+belt(game,true)+'</div><div class="power"><div id="rush"></div><div class="gauge"><i id="pbar"></i></div></div></div></div>'
 }
 function paintHUD(){
  if(view!=='run')return;let s=game;
@@ -351,19 +352,16 @@ function paintHUD(){
  const text=(id,t)=>{let e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
  text('hp','HP '+s.hp+'/'+s.maxHP);text('lvl','Lv.'+s.level);text('clock',time(Math.ceil(s.left/30)));
  text('partStatus',s.part?l('回収済み','Found'):s.bolts>=PART_POWER?l('探索可能','Ready'):l('電力 ','Power ')+s.bolts+'/'+PART_POWER);
- text('wave','WAVE '+s.wave+' / 10');
+ // Keep timed events in the existing clock and power slots, clear of the arena.
+ text('wave',s.bonus?'W'+s.wave+' BONUS '+Math.ceil((WAVE_TICKS-s.clock)/FPS)+'s':'WAVE '+s.wave+' / 10');
+ $('#wave').classList.toggle('bonus',s.bonus);
  $('#progress').style.width=100*s.clock/WAVE_TICKS+'%';
- text('bonus',s.bonus?'★ BONUS TIME  '+Math.ceil((WAVE_TICKS-s.clock)/FPS)+'s  ·  '+s.gold+' KO':'');
  text('buffs',[s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+Math.ceil(s.frost/FPS):'',s.sprint?l('加速 ','SPD ')+Math.ceil(s.sprint/FPS):''].filter(Boolean).join('  '));
  text('score',num(s.points));text('kills',l('撃破 ','KOs ')+num(s.kills));
  const chain=s.ticks-s.lastKill<24&&s.combo>=5?s.combo:0;
- const combo=$('#combo');
- if(combo.textContent!==(chain?chain+' COMBO':'')){
-    combo.textContent=chain?chain+' COMBO':'';
-    combo.className=chain>=20?'hot':'';
-    if(chain&&!reduce&&combo.animate)combo.animate([{transform:'scale(1.24) rotate(-4deg)'},{transform:'rotate(-4deg)'}],{duration:145})
- }
- text('rush',s.boost?'VOLT RUSH! '+Math.ceil(s.boost/30):'VOLT '+s.charge+'/'+s.capacity);
+ text('combo',chain?chain+' COMBO':'');
+ text('rush',s.boost?'RUSH '+Math.ceil(s.boost/FPS)+'s':'VOLT '+s.charge+'/'+s.capacity);
+ $('#rush').classList.toggle('active',s.boost>0);
  $('#hbar').style.width=(100*s.hp/s.maxHP)+'%';$('#xbar').style.width=Math.min(100,100*s.xp/s.need)+'%';
  $('#pbar').style.width=100*(s.boost?s.boost/s.boostMax:s.charge/s.capacity)+'%';
  $('#clock').className=s.left<181?'pink':'';
@@ -445,7 +443,7 @@ function draw(){
  if(live&&game)art.draw(game,stick,false,reduce);controls.render();
 }
 function fx(ev,a,b,c,d){
- art.event(ev,ev==='boost'?game?.p:a,ev==='kill'?game?.boost:ev==='heal'?game?.p:b,c,d);
+ art.event(ev,a,ev==='kill'?game?.boost:ev==='heal'?game?.p:b,c,d);
  if(!game)return;
  const s=game,notify=(v,time=40)=>{note=v;noticeUntil=s.ticks+time};
  switch(ev){
@@ -465,11 +463,11 @@ function fx(ev,a,b,c,d){
    if(s.ticks%3===1&&fast!==s.ticks){fast=s.ticks;tone(740+s.bolts%6*60,.08,'sine',.032)}break;
  case 'boss':notify(l('ボス出現！ 宝箱を狙おう','Boss incoming! Win a chest!'),70);tone(140,.4,'sawtooth');break;
  case 'rush':notify(l('大群接近！','Swarm incoming!'));tone(220,.26);break;
- case 'boost':notify('VOLT RUSH!',28);tone(210,.43,'triangle',.09,0,1180);break;
+ case 'boost':tone(210,.43,'triangle',.09,0,1180);break;
  case 'level':jingle();break;
  case 'part':notify(T(maps[a],6)+l('を回収！',' recovered!'),85);jingle();break;
  case 'secret':notify('★ '+T(cards[a])+l(' 解放！',' unlocked!'),70);jingle();break;
- case 'bonus':notify(l('金色の敵を追え！','Chase the golden foes!'),55);jingle();break;
+ case 'bonus':jingle();break;
  case 'crate':notify((a<0?l('整備宝箱','Supply chest'):T(cards[a])+' Lv.'+s.gear[a])+'　+20',70);jingle();
    if($('#loadBelt'))$('#loadBelt').innerHTML=belt(s,true);break;
  case 'evolve':notify('★ '+T(cards[a],4),60);jingle();break;

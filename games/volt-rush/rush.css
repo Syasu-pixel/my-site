@@ -143,7 +143,14 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game #clock{font-size:1.65em}
 #game .numHud{margin-left:auto;display:grid;text-align:right;gap:3px}
 #game #score{color:var(--gold);font-size:1.3em}
-#game #kills{font-size:.86em;color:#d1defe}
+#game .tally{display:flex;justify-content:flex-end;gap:1em;font-size:.86em;white-space:nowrap;color:#d1defe}
+#game #combo{display:none;color:#ffe897}
+@container game (min-width:960px) and (min-height:500px){
+ #game #combo:not(:empty){display:inline}
+}
+#game #wave.bonus{color:var(--gold)}
+#game #rush.active{color:#8dfaf0}
+#game #rush.active+.gauge #pbar{background:#65e5de}
 #game .footHud{inset:auto 0 0;justify-content:space-between;background:linear-gradient(transparent,#060b24b0)}
 #game .power{margin-left:auto;text-align:right;color:var(--gold);font-size:.85em;width:min(34%,240px);white-space:nowrap}
 #game #pbar{background:linear-gradient(90deg,#f48400,#ffea4d)}
@@ -241,6 +248,7 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .card .itemArt{width:36px}
  #game .entry .icon{width:28px}
  #game .life b,#game .clock strong{font-size:10px}
+ #game #score{font-size:1.1em}
  #game .shortcuts .btn{font-size:12px}
  #game .statline{font-size:12px}
 }
@@ -262,15 +270,12 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .padGuide{font-size:14px;gap:9px;padding:14px 16px;background:#0d1837;border-radius:8px}
 #game .padGuide>div{justify-content:space-between}
 #game .padGuide span{color:var(--cyan)}
-#game #combo{position:absolute;top:clamp(72px,10cqh,120px);right:3cqw;color:#fff599;letter-spacing:-.02em;text-shadow:0 2px #992b16,0 4px #200b22,0 0 12px #ffb72e66;transform:rotate(-4deg);font:italic 1000 clamp(14px,2.3cqw,32px) "Arial Black",sans-serif}
-#game #combo.hot{color:#ffba32}
 #game .report{border:1px solid #404e74;border-radius:6px}
 #game .report summary{display:block;color:var(--cyan);font:800 14px sans-serif;text-align:center}
 #game .dmg{display:flex;align-items:center;gap:8px;position:relative;text-align:left;padding-bottom:4px}
 #game .dmg b{margin-left:auto;font-family:monospace}
 #game .dmg i{height:3px;position:absolute;bottom:1px;left:0}
 @container game (max-width:580px){
- #game #combo{top:104px;font-size:13px}
  #game .tools{gap:5px}
  #game .tools .tool{min-width:33px;width:35px;height:35px}
  #game .tools .tool:first-child{min-width:35px;padding-inline:6px}
@@ -344,9 +349,7 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .entry{padding-right:25px}
 #game .timeline{position:absolute;top:0;left:0;right:0;height:3px;background:#132642}
 #game .timeline i{display:block;height:100%;background:#8ceeff}
-#game #bonus,#game #buffs{position:absolute;color:#abfff5;text-shadow:0 2px 1px #060820;font-size:14px;left:16px;top:76px}
-#game #bonus{top:auto;left:50%;transform:translateX(-50%);bottom:12%;color:var(--gold);white-space:nowrap}
-#game #bonus:not(:empty){padding:6px 12px;background:#251936e6;border:1px solid #ffa602;border-radius:5px}
+#game #buffs{position:absolute;color:#abfff5;text-shadow:0 2px 1px #060820;font-size:14px;left:16px;top:76px}
 #game .storageWarning{position:absolute;bottom:0;left:0;background:#81122a;color:#fff;padding:5px 14px}
 @container game (max-width:760px){
  #game .loadout{grid-template-columns:1fr}
@@ -418,7 +421,6 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 @container game (max-width:720px) or (max-height:500px){
  #game #partTracker{bottom:53px;left:9px;font-size:12px;padding:3px 4px}
  #game #partTracker .icon{width:17px;height:17px}
- #game #bonus{bottom:94px;font-size:12px}
 }
 @container game (max-width:400px){
  #game .loadPilot .actions .btn{font-size:12px}

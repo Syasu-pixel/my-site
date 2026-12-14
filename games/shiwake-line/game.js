@@ -1,8 +1,9 @@
 import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE,COMBO_STEP,comboMultiplier,shipmentPoints} from './shift.js?v=combo-1';
-import {copy} from './locales.js?v=combo-1';
-import {Line} from './line.js';
+import {copy} from './locales.js?v=keys-1';
+import {Line} from './line.js?v=fever-1';
 import {unlock,sfx,stopSong,playSong,songVolume} from './sound.js?v=score-music';
 import {rankingUI} from './ranking.js';
+import {keySettings} from './controls.js?v=keys-1';
 
 const $=id=>document.getElementById(id);
 const docks=[...document.querySelectorAll('.dock')];
@@ -13,10 +14,31 @@ const format=n=>n.toLocaleString(text.lang);
 let lastResult;
 const storage={
  get(key,def){try{return localStorage.getItem('denki.line.v1.'+key)??def}catch{return def}},
- set(key,value){try{localStorage.setItem('denki.line.v1.'+key,value)}catch{}}
+ set(key,value){try{localStorage.setItem('denki.line.v1.'+key,value);return true}catch{return false}}
 };
 let best=Number(storage.get('best','0'))||0,soundOn=storage.get('sound','on')!=='off';
 const scores=rankingUI(storage,()=>text);
+const controls=keySettings(storage,()=>text);
+let feverEffects=storage.get('feverEffects','on')!=='off';
+const effectButtons=document.querySelectorAll('[data-fever-effects]');
+function syncEffects(){
+  for(const button of effectButtons){
+    button.setAttribute('aria-pressed',String(feverEffects));
+    button.title=text.effectsHint;
+    button.querySelector('b').textContent=feverEffects?'ON':'OFF';
+  }
+}
+for(const button of effectButtons){
+  button.onclick=event=>{
+    feverEffects=!feverEffects;
+    storage.set('feverEffects',feverEffects?'on':'off');
+    syncEffects();
+    if(state==='pauseInfo'){
+      render();
+      if(event.detail)$('mainAction').focus({preventScroll:true});
+    }
+  };
+}
 let volume=Math.min(100,Math.max(0,Number(storage.get('volume','45'))));
 let audition=false,waiting=false;
 function musicLabels(){
@@ -129,7 +151,7 @@ function render(){
   write($('timerLabel'),s.practice?text.practiceClock:text.clock);
   $('timeBubble').classList.toggle('urgent',!s.practice&&remain<=10);
   ring.style.strokeDashoffset=100*(1-tr);
-  $('floor').classList.toggle('hot',hot);
+  $('floor').classList.toggle('hot',hot&&feverEffects);
   const fill=hot?Math.ceil(countdown*CHARGE):s.charge;
   gauge.forEach((bar,i)=>bar.classList.toggle('lit',i<fill));
   if(!s.practice&&remain!==previousSecond&&remain<=5&&remain>0)beep('tick');
@@ -147,15 +169,15 @@ function render(){
   const showCombo=s.combo>=COMBO_STEP;
   const toNext=COMBO_STEP-s.combo%COMBO_STEP;
   write($('comboValue'),'×'+comboMultiplier(s.combo));
-  if(hot)write($('feverTime'),text.feverTime((Math.ceil((s.feverUntil-t)/100)/10).toFixed(1)));
+  if(hot&&feverEffects)write($('feverTime'),text.feverTime((Math.ceil((s.feverUntil-t)/100)/10).toFixed(1)));
   $('comboNotice').toggleAttribute('hidden',!showCombo);
-  $('feverNotice').toggleAttribute('hidden',!hot);
+  $('feverNotice').toggleAttribute('hidden',!hot||!feverEffects);
   for(let n=0;n<3;n++)docks[n].classList.toggle('hint',n===next&&(wrong||first||(s.practice&&s.hits<4)));
   write(tip,first?text.tip:
     hot?text.bonus(format(shipmentPoints(s.combo+1,hot))):
     s.practice?text.left(PRACTICE_GOAL-s.hits):
     text.shipped(s.hits,toNext,comboMultiplier(s.combo+toNext)));
-  board.paint(s,t,first,text.next);
+  board.paint(s,t,first,text.next,feverEffects);
 }
 function update(now){
   if(state!=='active')return;
@@ -179,7 +201,7 @@ function tap(lane){
   if(res.wrong)beep('miss');
   else{
     beep(res.triggered?'bonus':'ship',lane,shift.combo);
-    if(shift.combo%COMBO_STEP===0&&!board.reduced){
+    if(shift.combo%COMBO_STEP===0&&!board.reduced&&(feverEffects||shift.elapsed>=shift.feverUntil)){
       $('comboValue').animate([{transform:'scale(1)'},{transform:'scale(1.16)',color:'#fff'}, {transform:'scale(1)'}],{duration:260,easing:'ease-out'});
     }
   }
@@ -249,6 +271,9 @@ $('instructions').onclick=guide;
 $('training').onclick=()=>start(true);
 $('challenge').onclick=()=>start(false);
 $('pauseGame').onclick=pause;
+$('keySettings').addEventListener('close',()=>{
+  if(state==='pauseInfo'&&$('overlay').open)$('mainAction').focus({preventScroll:true});
+});
 $('overlay').addEventListener('cancel',ev=>{ev.preventDefault();state==='pauseInfo'?resume():home()});
 docks.forEach((btn,i)=>{
   btn.addEventListener('pointerdown',ev=>{
@@ -276,18 +301,21 @@ const watchDrawers=new MutationObserver(()=>{
   }
 });
 for(const drawer of drawers)watchDrawers.observe(drawer,{attributes:true,attributeFilter:['hidden','open']});
-const keys={KeyA:0,KeyS:1,KeyD:2,Digit1:0,Digit2:1,Digit3:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2,Numpad1:0,Numpad2:1,Numpad3:2};
 window.addEventListener('keydown',ev=>{
-  if(ev.defaultPrevented||ev.isComposing||drawerOpen()||ev.target.closest?.('header,footer,input,textarea,select,[contenteditable]'))return;
-  if(ev.metaKey||ev.altKey||ev.ctrlKey||ev.repeat)return;
-  if(ev.code==='Space'&&state==='pauseInfo'&&document.activeElement===$('mainAction')){
-    ev.preventDefault();resume();return;
+  if(controls.open||ev.defaultPrevented||ev.isComposing||drawerOpen()||ev.target.closest?.('header,footer,input,textarea,select,[contenteditable]'))return;
+  if(ev.metaKey||ev.altKey||ev.ctrlKey)return;
+  const action=controls.action(ev.code);
+  if(action===-1)return;
+  const activatesButton=(ev.code==='Space'||ev.code==='Enter'||ev.code==='NumpadEnter')&&document.activeElement.tagName==='BUTTON';
+  if(state==='pauseInfo'&&action===3&&(!activatesButton||document.activeElement===$('mainAction'))){
+    ev.preventDefault();if(!ev.repeat)resume();return;
   }
   if(state!=='ready'&&state!=='active')return;
-  if(ev.code in keys){ev.preventDefault();tap(keys[ev.code])}
-  if(ev.code==='Escape'||ev.code==='KeyP'||(ev.code==='Space'&&document.activeElement.tagName!=='BUTTON')){
-    ev.preventDefault();pause();
-  }
+  if(activatesButton)return;
+  ev.preventDefault();
+  if(ev.repeat)return;
+  if(action===3)pause();
+  else tap(action);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='active')pause();if(audition)silence()}});
 window.addEventListener('blur',()=>{if(state==='active')pause();if(audition)silence()});
@@ -311,7 +339,7 @@ function localize(){
     }
   }
   for(const btn of document.querySelectorAll('[data-switch]'))btn.lang=text.other;
-  audioButton();musicLabels();
+  controls.refresh();syncEffects();audioButton();musicLabels();
   if(waiting)write($('challenge').querySelector('span'),text.wait);
   write($('record'),format(best));
   if(shift){board.resize();render()}

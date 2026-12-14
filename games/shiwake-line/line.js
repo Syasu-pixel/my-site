@@ -33,7 +33,7 @@ export class Line {
     for(const old of this.flight)if(old.lane===event.lane)old.hideScore=true;
     this.flight.push({...event,t});
   }
-  paint(s,t,ready,nextLabel){
+  paint(s,t,ready,nextLabel,feverEffects=true){
     const c=this.ctx,H=this.space,W=this.w,X=W/2,B=this.size;
     if(!B||H<=0)return;
     c.clearRect(0,0,W,this.h);c.save();c.translate(X,this.top);
@@ -61,7 +61,8 @@ export class Line {
       c.lineWidth=size*.18;c.strokeStyle=border;c.strokeText(content,x,y);
       c.fillStyle=fill;c.fillText(content,x,y);
     }
-    const fever=t<s.feverUntil,smallMotion=this.reduced;
+    // Only visuals depend on the preference. Keep the game clock and rewards intact.
+    const fever=feverEffects&&t<s.feverUntil,smallMotion=this.reduced;
     const clock=smallMotion?0:t;
     const shake=t-this.bad;
     const shiftX=smallMotion||shake>300?0:Math.sin(shake*.067)*(1-shake/300)*B*.08;
@@ -163,22 +164,23 @@ export class Line {
     for(const f of this.flight){
       const u=clamp((t-f.t)/232),v=clamp((t-f.t-105)/454);
       const dest=this.centers[f.lane]-X;
+      const gold=feverEffects&&f.fever;
       if(u<1&&!smallMotion){
         c.save();c.globalAlpha=1-clamp((u-.75)*4);
         // Clear the symbol of the incoming box before the queue settles.
         const clear=1-Math.pow(1-clamp(u*4),3);
         const x=dest*(1-Math.pow(1-u,1.7)),y=hub+u*H*.325+clear*B*.27;
-        carton(x,y,mix(B*.98,outgoing*.49,clear),f.lane,f.fever,(f.lane-1)*.14*Math.sin(Math.PI*u));c.restore();
+        carton(x,y,mix(B*.98,outgoing*.49,clear),f.lane,gold,(f.lane-1)*.14*Math.sin(Math.PI*u));c.restore();
       }
       if(v<=0||v>=1||f.hideScore)continue;
       c.save();c.globalAlpha=1-v**3;
-      if(!smallMotion)for(let j=0;j<11;j++){
+      if(!smallMotion&&(feverEffects||!(f.fever||f.triggered)))for(let j=0;j<11;j++){
         const a=Math.PI*(1+j/10),m=Math.sqrt(v)*B*(.19+(j%3)*.064);
         const px=dest+Math.cos(a)*m,py=H+Math.sin(a)*m;
         c.save();c.translate(px,py);c.rotate(j+v*5);
         rect(-.019*B,-.02*B,.038*B*(1-v*.5),.042*B,1,['#fff','#ffdc00',colors[f.lane]][j%3]);c.restore();
       }
-      text('+'+f.earned,dest,H-B*(smallMotion?.135:.04+.22*v),B*.15,f.fever?'#ffed44':'#fff',outlines[f.lane]);
+      text('+'+f.earned,dest,H-B*(smallMotion?.135:.04+.22*v),B*.15,gold?'#ffed44':'#fff',outlines[f.lane]);
       c.restore();
     }
     c.restore();

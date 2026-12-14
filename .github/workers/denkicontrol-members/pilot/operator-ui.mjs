@@ -40,15 +40,26 @@ async function scoreView(row){
   for(const e of res.timeline)line('li',e.ms+'ms ／ レーン '+(e.lane+1)+' ／ '+e.total+'点',list);
   const label=line('label','判定理由（必須）'),reason=line('textarea','',label);reason.maxLength=140;
   line('p','却下しても会員の利用は停止されません。');
+  const decision=line('div','');
   for(const [action,title] of [['approve','記録を承認'],['reject','記録を却下']]){
    const btn=line('button',title);btn.disabled=action==='approve'&&!res.consistent;
    btn.onclick=async()=>{
     if(!reason.value.trim()){reason.focus();return}
-    if(!confirm(res.code+' ・ '+res.score+'点を対象に「'+title+'」で確定しますか？')||seq!==reviewSeq)return;
+    const note=reason.value.trim();
+    decision.replaceChildren();
+    line('p',res.code+' ・ '+res.score+'点を対象に「'+title+'」で確定しますか？',decision);
+    line('p','理由 ・ '+note,decision);
+    line('button','戻って修正',decision).onclick=()=>{decision.replaceChildren();reason.focus()};
+    reason.oninput=()=>decision.replaceChildren();
+    const commit=line('button',title+'する',decision);
+    commit.focus();
+    commit.onclick=async()=>{
+    if(seq!==reviewSeq||note!==reason.value.trim())return;
     runs.textContent='処理中…';
-    try{await api('scores',{id:res.id,code:res.code,score:res.score,received:res.received_ms,reason:reason.value,action});
+    try{await api('scores',{id:res.id,code:res.code,score:res.score,received:res.received_ms,reason:note,action});
      if(seq===reviewSeq)await refresh()}
     catch{if(seq===reviewSeq)runs.textContent='判定を確認できません。最新の状態に更新して対応履歴を確認してください。'}
+    };
    };
   }
   line('button','審査一覧へ戻る').onclick=()=>scoreView();

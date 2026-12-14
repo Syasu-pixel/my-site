@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>GX Works3 Counter Instruction Basics: Set Value, Current Value, and RST | Denki Control Lab</title>
-  <meta name="description" content="Learn the basic idea of counter instructions in GX Works3 and MELSEC ladder logic. This beginner-friendly guide explains count inputs, set value, current value, counter contacts, RST reset, and field checks when a counter does not work.">
+  <title>GX Works3 counters: C0, K3 and RST | Denki Control Lab</title>
+  <meta name="description" content="Why does C0 stop at three? Follow the count input, current value, completion contact and reset through a Mitsubishi FX5 ladder, one scan at a time.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://denkicontrol.com/en/articles/gxw3-counter-up-down-reset.html">
   <link rel="alternate" hreflang="ja" href="https://denkicontrol.com/articles/gxw3-counter-up-down-reset.html">
   <link rel="alternate" hreflang="en" href="https://denkicontrol.com/en/articles/gxw3-counter-up-down-reset.html">
   <link rel="alternate" hreflang="x-default" href="https://denkicontrol.com/articles/gxw3-counter-up-down-reset.html">
+
   <meta property="og:type" content="article">
-  <meta property="og:title" content="GX Works3 Counter Instruction Basics: Set Value, Current Value, and RST">
-  <meta property="og:description" content="A practical beginner guide to counter instructions: count input, set value, current value, completion contacts, RST reset, and field troubleshooting checks.">
+  <meta property="og:title" content="GX Works3 counters: C0, K3 and RST">
+  <meta property="og:description" content="Why does C0 stop at three? Follow the count input, current value, completion contact and reset through a Mitsubishi FX5 ladder, one scan at a time.">
   <meta property="og:url" content="https://denkicontrol.com/en/articles/gxw3-counter-up-down-reset.html">
-  <meta property="og:image" content="https://denkicontrol.com/assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-ogp-en.png">
+  <meta property="og:image" content="https://denkicontrol.com/assets/images/en-b20/count-og.jpg">
   <meta property="og:site_name" content="Denki Control Lab">
+  <meta property="og:locale" content="en_US">
+
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GX Works3 Counter Instruction Basics: Set Value, Current Value, and RST">
-  <meta name="twitter:description" content="Understand counter instructions by checking count input, set value, current value, contacts, and reset conditions.">
-  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-ogp-en.png">
+  <meta name="twitter:title" content="GX Works3 counters: C0, K3 and RST">
+  <meta name="twitter:description" content="Why does C0 stop at three? Follow the count input, current value, completion contact and reset through a Mitsubishi FX5 ladder, one scan at a time.">
+  <meta name="twitter:image" content="https://denkicontrol.com/assets/images/en-b20/count-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta content="Why C0 stops at three · A normal C counter stops at its preset. Losing the signal is not a reset." property="og:image:alt">
+  <meta content="Why C0 stops at three · A normal C counter stops at its preset. Losing the signal is not a reset." name="twitter:image:alt">
   <meta name="theme-color" content="#f8fbff">
   <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/common/site-logo-dcl-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/common/site-logo-dcl-32.png">
@@ -30,16 +37,18 @@
     .site-header{position:fixed;top:0;left:0;width:100%;z-index:999;padding:10px 12px;background:#fff!important;border-bottom:1px solid rgba(203,219,235,.9);box-shadow:0 10px 24px rgba(15,23,42,.06)}.site-header-inner{width:min(100%,var(--container));margin:0 auto;display:flex;align-items:center;gap:10px}.brand{min-width:0;display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;color:inherit;text-decoration:none;margin-right:auto}.brand:hover{text-decoration:none}.brand-logo{width:auto;height:46px;flex:0 0 auto}.brand-title{display:block;margin:0;font-size:17px;line-height:1.25;font-weight:900;color:#0f172a}.brand-sub{display:block;margin:2px 0 0;font-size:11px;line-height:1.4;color:#475569;font-weight:700}
     .language-menu{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;margin-left:8px;margin-right:8px}.language-menu-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid #dbe7f3;background:#fff;color:#334155;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer;box-shadow:0 6px 14px rgba(15,23,42,.05);white-space:nowrap}.language-menu-icon{font-size:15px;line-height:1}.language-menu-current{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.language-menu-panel{position:absolute;top:calc(100% + 8px);right:0;width:220px;padding:8px;border:1px solid #dbe7f3;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(15,23,42,.12);z-index:1300}.language-menu-panel[hidden]{display:none}.language-menu-item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;padding:9px 10px;border-radius:12px;color:#334155;text-decoration:none}.language-menu-item:hover{background:#eff6ff;color:#1d4ed8;text-decoration:none}.language-menu-item.is-active{background:#e6f0ff;color:#1d4ed8}.language-menu-flag{font-size:18px}.language-menu-item strong{display:block;font-size:12px;line-height:1.25;font-weight:900}.language-menu-item small{display:block;margin-top:2px;font-size:10px;line-height:1.3;color:#64748b;font-weight:700}
     .header-search{position:relative;flex:0 0 220px;min-height:42px;border-radius:999px;border:1px solid var(--line-header);background:#fff;color:#64748b;box-shadow:var(--shadow-soft)}.search-box{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px}.search-box-input{width:100%;min-width:0;border:none;outline:none;background:transparent;font-size:12px;color:#334155;font-weight:700}.search-box-button{border:none;background:transparent;color:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.header-search-icon{width:16px;height:16px;border:2px solid #1f2937;border-radius:50%;position:relative;flex:0 0 auto}.header-search-icon::after{content:"";position:absolute;width:7px;height:2px;background:#1f2937;border-radius:999px;right:-5px;bottom:-2px;transform:rotate(45deg)}.search-box-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,92vw);max-height:min(72vh,640px);overflow-y:auto;background:#fff;border:1px solid #dbe7f3;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.12);padding:8px 8px 10px;z-index:1200}.search-box-results{list-style:none;margin:0;padding:0;display:grid;gap:6px}.search-box-empty{margin:0;padding:14px 10px;text-align:center;color:#64748b;font-size:12px;font-weight:700}
-    .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 14px;color:var(--muted);font-size:12px;font-weight:800}.article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}.article-hero::before{content:"";position:absolute;inset:0;background:url("../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-hero-en.png") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}.article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.20) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}.article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}.hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}h1{margin:0 0 14px;font-size:40px;line-height:1.22;color:#0f172a}.hero-lead{margin:0;max-width:46ch;font-size:15px;color:#334155}.hero-points{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}.hero-points li{display:flex;gap:10px;font-size:14px;color:#334155;font-weight:700}.hero-points li::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:12px;flex:0 0 auto;margin-top:2px}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:900;line-height:1.4;text-decoration:none;border:1px solid transparent}.btn:hover{text-decoration:none}.btn-primary{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}.btn-secondary{background:#fff;color:var(--text);border-color:#d3dfec}
+    .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 14px;color:var(--muted);font-size:12px;font-weight:800}.article-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 36%,rgba(255,255,255,.82) 54%,rgba(255,255,255,.45) 72%,rgba(255,255,255,.12) 100%),#f8fbff;box-shadow:var(--shadow);min-height:410px;isolation:isolate}.article-hero::before{content:"";position:absolute;inset:0;background:url("/assets/images/en-b20/count-desktop.webp") right center / auto 100% no-repeat;opacity:.34;pointer-events:none;z-index:0}.article-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.20) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:1}.article-hero-copy{width:min(100%,700px);min-height:410px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:46px 40px;position:relative;z-index:2}.hero-label{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:900;margin-bottom:16px}h1{margin:0 0 14px;font-size:40px;line-height:1.22;color:#0f172a}.hero-lead{margin:0;max-width:46ch;font-size:15px;color:#334155}.hero-points{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}.hero-points li{display:flex;gap:10px;font-size:14px;color:#334155;font-weight:700}.hero-points li::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:12px;flex:0 0 auto;margin-top:2px}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:900;line-height:1.4;text-decoration:none;border:1px solid transparent}.btn:hover{text-decoration:none}.btn-primary{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}.btn-secondary{background:#fff;color:var(--text);border-color:#d3dfec}
     .top-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 22px}.summary-card,.mini-toc-card,.section-card,.side-card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.summary-card{padding:22px 20px}.summary-card h2{margin:0 0 12px;font-size:18px}.summary-card li{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.7}.summary-card--fit h2{color:#0f766e}.summary-card--notyet h2{color:#b45309}.summary-card--conclusion h2{color:var(--blue-deep)}.mini-toc-card{margin:0 0 22px;padding:22px 20px 16px}.mini-toc{display:flex;flex-wrap:wrap;gap:10px}.mini-toc a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:#f8fbff;border:1px solid #cfdded;font-size:13px;font-weight:900;text-decoration:none}.page-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:start;margin-bottom:48px}.side-rail{position:sticky;top:98px;display:grid;gap:16px}.section-card{padding:28px;margin-bottom:20px;border-radius:28px}.side-card{padding:20px}.section-card h2{margin:0 0 10px;font-size:23px;line-height:1.4;color:#0f172a}.section-intro-line{margin:0 0 18px;padding-left:14px;border-left:5px solid #bfdbfe;font-size:14px;color:#476178;font-weight:700}.section-card h3{margin:22px 0 10px;font-size:17px}.section-card p{margin:0 0 14px;font-size:15px}.section-card ul,.section-card ol{margin:12px 0 0;padding-left:22px}.section-card li{margin:8px 0;color:var(--muted);font-size:14px;line-height:1.75}.marker-blue{background:linear-gradient(transparent 58%,rgba(96,165,250,.24) 58%);font-weight:900}.term{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;margin:0 2px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:13px;font-weight:900;white-space:nowrap}.point-strip,.key-highlight,.field-highlight,.note-box,.danger-box{border-radius:20px;padding:16px;margin:18px 0}.point-strip{border:1px solid #d7e4f3;background:#f8fbff;font-weight:800}.key-highlight{border:1px solid #bfdbfe;background:#eff6ff}.field-highlight{border:1px solid #bbf7d0;background:#ecfdf3}.note-box{background:#fff8ea;border:1px solid #f7dba2}.danger-box{background:var(--red-soft);border:1px solid #fecaca}.article-figure{margin:20px 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#f8fbff}.article-figure-inner{background:#fff;padding:18px}.article-figure-inner img{width:100%;height:auto;border-radius:16px}.article-figure figcaption{padding:12px 16px 14px;border-top:1px solid #dbe6f1;color:var(--muted);font-size:13px;line-height:1.65;background:#fff}
     .flow-grid,.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.flow-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-card,.check-item{background:#f8fbff;border:1px solid #d7e4f3;border-radius:20px;padding:16px}.flow-card h3,.check-item h3{margin:0 0 8px;font-size:16px}.flow-card p,.check-item p{margin:0;font-size:14px;color:var(--muted)}.flow-card{position:relative}.flow-card::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:900}.flow-card:last-child::after{display:none}.check-item--important{background:#eff6ff;border-color:#bfdbfe}.check-item--field{background:#ecfdf3;border-color:#bbf7d0}.check-item--warning{background:#fff7e8;border-color:#f7dba2}.table-wrap{overflow:auto;margin:18px 0 6px;border:1px solid var(--line);border-radius:18px}table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}th,td{padding:13px 14px;border-bottom:1px solid #dfe8f2;text-align:left;vertical-align:top;font-size:14px;line-height:1.7}th{background:#f8fbff;color:#0f172a;font-weight:900}td.cell-blue{background:#eff6ff;font-weight:800;color:#1e3a8a}td.cell-green{background:#ecfdf3;font-weight:800;color:#166534}td.cell-orange{background:#fff7e8;font-weight:800;color:#92400e}
     .talk-thread{display:grid;gap:12px;margin:18px 0 8px}.talk-row{display:flex;align-items:flex-start;gap:12px}.talk-row.is-reverse{flex-direction:row-reverse}.talk-avatar{width:76px;flex:0 0 76px;display:flex;align-items:flex-start;justify-content:center}.talk-avatar img{width:76px;height:auto}.talk-bubble{max-width:min(100%,700px);padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #d7e4f3;box-shadow:0 6px 16px rgba(15,23,42,.04)}.talk-name{display:inline-block;margin:0 0 6px;font-size:12px;font-weight:900;color:#1d4ed8}.talk-row.is-reverse .talk-name{color:#15803d}.support-card{border:1px solid #dbeafe;background:#fff}.support-card .support-card-title{margin:0 0 6px;padding-bottom:5px;font-size:14px;font-weight:700;color:#1e3a8a;border-bottom:1px solid #dbeafe}.support-card .support-card-text{margin:0;font-size:12px;line-height:1.62;color:#334155}.support-card .support-card-actions{margin-top:9px;display:grid;gap:7px}.support-card .support-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px;padding:8px 10px;border-radius:10px;border:1px solid #cbdcf2;font-size:12px;font-weight:700;line-height:1.4;text-align:center;white-space:normal;color:#1e3a8a;background:#f8fbff;text-decoration:none}.support-card .support-link:hover{border-color:#93c5fd;background:#eff6ff;text-decoration:none}.support-card .support-link--coffee{border-color:#facc15;color:#854d0e;background:#fff3bf}.support-card .support-link--paypal{border-color:#93c5fd;color:#0b5cad;background:#eaf3ff}.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}.related-card{display:block;background:#f8fbff;border:1px solid #d7e4f3;border-radius:20px;padding:16px;color:var(--text)}.related-card h3{margin:0 0 8px;font-size:16px;color:var(--blue)}.related-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.75}.article-footer-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.site-footer{padding:26px 0 36px;border-top:1px solid #dbe7f3;color:var(--muted);text-align:center;font-size:12px;font-weight:700}
     @media (max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr)}.side-rail{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.language-menu-current{display:none}.language-menu-button{width:38px;min-width:38px;padding:0}.language-menu-panel{right:0;width:210px}}
-    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:390px}.article-hero::before{background:url("../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-hero-en.png") right center / auto 92% no-repeat;opacity:.28}.article-hero::after{background:linear-gradient(90deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.62) 46%,rgba(255,255,255,.22) 78%,rgba(255,255,255,0) 100%)}.article-hero-copy{width:min(100%,650px);min-height:390px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.side-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-width:0}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-hero-en.png") right -34px bottom -14px / 162% auto no-repeat;opacity:.2}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.top-summary,.side-rail,.related-grid,.check-grid,.flow-grid{grid-template-columns:1fr}.flow-card::after{display:none}.talk-avatar{width:64px;flex-basis:64px}.talk-avatar img{width:64px}}
+    @media (min-width:744px) and (max-width:1100px){.article-hero{min-height:390px}.article-hero::before{background:url("/assets/images/en-b20/count-desktop.webp") right center / auto 92% no-repeat;opacity:.28}.article-hero::after{background:linear-gradient(90deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.62) 46%,rgba(255,255,255,.22) 78%,rgba(255,255,255,0) 100%)}.article-hero-copy{width:min(100%,650px);min-height:390px}.top-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.side-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:900px){:root{--header-h:74px}html{scroll-padding-top:92px}.site-header{padding:8px 10px}.brand-logo{height:42px}.brand-title{font-size:15px}.brand-sub{display:none}.header-search{flex:1 1 auto;min-width:0}.article-hero{min-height:auto;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 52%,rgba(255,255,255,.72) 100%),#f8fbff}.article-hero::before{background:url("/assets/images/en-b20/count-desktop.webp") right -34px bottom -14px / 162% auto no-repeat;opacity:.2}.article-hero-copy{min-height:360px;padding:34px 22px;justify-content:flex-start}h1{font-size:30px}.top-summary,.side-rail,.related-grid,.check-grid,.flow-grid{grid-template-columns:1fr}.flow-card::after{display:none}.talk-avatar{width:64px;flex-basis:64px}.talk-avatar img{width:64px}}
     @media (max-width:768px){body{line-height:1.85}.section-card p{font-size:15px}.article-figure-inner{padding:12px}}
     @media (max-width:640px){:root{--header-h:66px}html{scroll-padding-top:82px}.site-header{padding:7px 8px}.site-header-inner{gap:6px}.brand{gap:7px}.brand-logo{height:36px}.brand-title{font-size:13px;letter-spacing:0}.brand-sub{display:none}.language-menu-button{width:34px;min-width:34px;min-height:34px}.header-search{flex:0 1 138px;min-height:36px}.search-box{padding:0 9px;gap:6px}.search-box-input{font-size:11px}.header-search-icon{width:14px;height:14px}.search-box-panel{right:-48px;width:min(340px,94vw)}.container{width:min(100% - 20px,var(--container))}.article-hero-copy{min-height:350px;padding:30px 18px}h1{font-size:28px}.btn{width:100%}.section-card{padding:20px 16px}.talk-avatar{width:54px;flex-basis:54px}.talk-avatar img{width:54px}}
   </style>
+<link rel="stylesheet" href="/assets/css/en-b18-article.css">
+<link rel="stylesheet" href="/assets/css/b19.css"><script defer src="/assets/js/b19.js"></script><link rel="stylesheet" href="/assets/css/b20.css"><script src="/assets/js/b20.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -81,229 +90,20 @@
 
   <main>
     <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">English Home</a><span>/</span><span>GX Works3 Counter Instruction Basics</span></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">English Home</a><span>/</span><span>GX Works3 counters: C0, K3 and RST</span></nav>
 
-      <section class="article-hero">
-        <div class="article-hero-copy">
-          <span class="hero-label">PLC / GX Works3</span>
-          <h1>GX Works3 Counter Instruction Basics: Set Value, Current Value, and RST</h1>
-          <p class="hero-lead">A counter instruction counts input events and turns its condition ON when the current value reaches the set value. The practical point is to check the count input, current value, and reset condition as one set.</p>
-          <ul class="hero-points">
-            <li>Understand count input as an event-based condition, not simply “ON means keep counting.”</li>
-            <li>Separate set value and current value when reading a counter.</li>
-            <li>Check RST reset timing when a counter stays completed or starts unexpectedly.</li>
-          </ul>
-          <div class="hero-actions"><a class="btn btn-primary" href="#basic">Start with counter basics</a><a class="btn btn-secondary" href="#field-check">Field check points</a></div>
-        </div>
-      </section>
-
-      <section class="top-summary" aria-label="Article summary">
-        <div class="summary-card summary-card--fit">
-          <h2>Good for</h2>
-          <ul>
-            <li>Beginners who need to read GX Works3 counter instructions in ladder programs.</li>
-            <li>People who confuse set value, current value, and completion contacts.</li>
-            <li>Field engineers checking why a counter does not count, resets too early, or stays complete.</li>
-          </ul>
-        </div>
-        <div class="summary-card summary-card--notyet">
-          <h2>Not the main focus</h2>
-          <ul>
-            <li>Model-specific device ranges or every possible counter instruction variant.</li>
-            <li>High-speed counter module setup, hardware pulse input wiring, or detailed parameter settings.</li>
-            <li>Replacing Mitsubishi Electric manuals or machine-specific design documents.</li>
-          </ul>
-        </div>
-        <div class="summary-card summary-card--conclusion">
-          <h2>Quick conclusion</h2>
-          <ul>
-            <li>A counter counts input events toward a set value.</li>
-            <li>The current value must be watched separately from the set value.</li>
-            <li>RST is part of the design, not an afterthought.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="mini-toc-card" aria-label="Mini table of contents">
-        <h2>What you will learn</h2>
-        <div class="mini-toc">
-          <a href="#basic">Basic idea</a>
-          <a href="#count-input">Count input</a>
-          <a href="#set-current">Set/current value</a>
-          <a href="#contacts">Completion contacts</a>
-          <a href="#rst">RST reset</a>
-          <a href="#mistakes">Common mistakes</a>
-          <a href="#field-check">Field checks</a>
-          <a href="#summary">Summary</a>
-        </div>
-      </section>
-
-      <div class="page-layout">
-        <article class="main-column">
-          <section class="section-card" id="basic">
-            <h2>1. A counter instruction counts events and judges completion</h2>
-            <p class="section-intro-line">Think of a counter as “count input events until the current value reaches the set value.”</p>
-            <p>In a GX Works3 ladder program, a counter is commonly used when the machine needs to count repeated events: workpieces passing a sensor, button operations, cycle counts, or alarm occurrences.</p>
-            <p>The beginner point is this: <span class="marker-blue">a counter is not just a number box</span>. It has a count condition, a target value, a current value, completion contacts, and a reset condition.</p>
-            <div class="point-strip"><strong>Simple image:</strong> count input occurs → current value increases → current value reaches set value → counter contact turns ON.</div>
-            <figure class="article-figure">
-              <div class="article-figure-inner"><img src="../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-overview-en.png" alt="Overview of a GX Works3 counter instruction showing count input, set value, current value, and reset"></div>
-              <figcaption>Read a counter as a small group of conditions: count input, set value, current value, completion contact, and reset.</figcaption>
-            </figure>
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character"></div>
-                <div class="talk-bubble"><span class="talk-name">Senior</span><p>When a counter does not work, do not look only at the counter number. Trace the input event and the reset condition too.</p></div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar"><img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character"></div>
-                <div class="talk-bubble"><span class="talk-name">Junior</span><p>So the counter itself is only one part of the logic. I need to see what makes it count and what clears it.</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="count-input">
-            <h2>2. Count input: check the OFF-to-ON event</h2>
-            <p class="section-intro-line">A normal counter should be read as counting an input event, not as continuously increasing while the input stays ON.</p>
-            <p>In practice, the important question is: <strong>what is counted as one event?</strong> A sensor turning ON, a button press, or a completed machine cycle may all be used as count inputs, but each should be clearly defined.</p>
-            <p>If a signal stays ON, it does not automatically mean the count keeps increasing every scan. For stable counting, the input condition often needs a clear change, and sometimes a one-shot style condition is used before the counter.</p>
-            <figure class="article-figure">
-              <div class="article-figure-inner"><img src="../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-count-flow-en.png" alt="Flow diagram showing one input event increasing a counter current value by one"></div>
-              <figcaption>First confirm whether the input condition really changes at the expected timing.</figcaption>
-            </figure>
-            <div class="note-box"><h3>Field note</h3><p>If a sensor stays ON for too long, the issue may not be the counter instruction. The signal timing, one-shot logic, or sensor behavior may need to be checked first.</p></div>
-          </section>
-
-          <section class="section-card" id="set-current">
-            <h2>3. Set value and current value are different</h2>
-            <p class="section-intro-line">The set value is the target count. The current value is the count reached so far.</p>
-            <p>Many troubleshooting mistakes happen because the set value and the current value are treated as the same thing. A set value of 10 means “completion should occur at 10.” It does not mean the counter has already reached 10.</p>
-            <div class="check-grid">
-              <div class="check-item check-item--important"><h3>Set value</h3><p>The target number. It defines when the counter should be considered complete.</p></div>
-              <div class="check-item check-item--field"><h3>Current value</h3><p>The actual count that has accumulated from count input events.</p></div>
-              <div class="check-item"><h3>Completion</h3><p>The condition that becomes true when the current value reaches the set value.</p></div>
-              <div class="check-item check-item--warning"><h3>Reset</h3><p>The condition that clears the current value or completed state depending on the program design.</p></div>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner"><img src="../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-set-current-en.png" alt="Diagram comparing counter set value and current value"></div>
-              <figcaption>When troubleshooting, monitor the current value and the set value at the same time.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="contacts">
-            <h2>4. Completion contacts show what happens after the target is reached</h2>
-            <p class="section-intro-line">After the counter reaches the set value, its contact condition is commonly used to drive the next operation.</p>
-            <p>For example, a machine may stop, move to the next process, turn ON a lamp, or trigger another sequence when a count target is reached. The counter condition is the trigger, but downstream ladder conditions still matter.</p>
-            <div class="flow-grid">
-              <div class="flow-card"><h3>1. Count input</h3><p>One event is detected.</p></div>
-              <div class="flow-card"><h3>2. Current value</h3><p>The counter current value increases.</p></div>
-              <div class="flow-card"><h3>3. Completion contact</h3><p>When the target is reached, the next logic can turn ON.</p></div>
-            </div>
-            <div class="field-highlight"><h3>Do not stop at the counter</h3><p>If the counter contact is ON but the output is still OFF, trace the contacts and coils after the counter condition.</p></div>
-          </section>
-
-          <section class="section-card" id="rst">
-            <h2>5. RST reset: decide when the counter returns to zero</h2>
-            <p class="section-intro-line">A counter can stay completed if the reset condition is missing, delayed, or always blocked.</p>
-            <p>The reset condition is not a small detail. It is part of the counter design. A counter often needs to be cleared when the machine starts, when an operator acknowledges completion, when a cycle ends, or when a fault recovery sequence runs.</p>
-            <p>If the reset condition is always ON, the counter may never increase. If the reset condition never turns ON, the counter may stay complete and make the next run behave unexpectedly.</p>
-            <div class="talk-thread">
-              <div class="talk-row">
-                <div class="talk-avatar"><img src="../../assets/images/guide-characters/friendly_worker_with_helmet_and_smile.png" alt="Senior character"></div>
-                <div class="talk-bubble"><span class="talk-name">Senior</span><p>When a counter acts strange after restart, check whether the current value was cleared at the right timing.</p></div>
-              </div>
-              <div class="talk-row is-reverse">
-                <div class="talk-avatar"><img src="../../assets/images/guide-characters/curious_worker_with_a_cheerful_expression.png" alt="Junior character"></div>
-                <div class="talk-bubble"><span class="talk-name">Junior</span><p>If it starts already completed, I should suspect a missing or late reset condition.</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section-card" id="mistakes">
-            <h2>6. Common mistakes when a counter does not work</h2>
-            <p class="section-intro-line">Counter problems are often caused by signal timing, reset timing, or downstream logic rather than the counter instruction itself.</p>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Symptom</th><th>Likely check point</th><th>How to think about it</th></tr></thead>
-                <tbody>
-                  <tr><td class="cell-blue">Current value does not increase</td><td>The count input may not have a clear OFF-to-ON event.</td><td>Monitor the input condition and scan timing.</td></tr>
-                  <tr><td class="cell-green">Counter immediately resets</td><td>RST condition may be ON at the same time.</td><td>Check whether reset logic is blocking counting.</td></tr>
-                  <tr><td class="cell-orange">Counter reaches target but output does not turn ON</td><td>Downstream contacts may be OFF.</td><td>Trace the ladder after the counter contact.</td></tr>
-                  <tr><td class="cell-blue">Count is larger than expected</td><td>Chattering or repeated pulses may be counted.</td><td>Check sensor stability, filtering, and one-shot logic.</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <figure class="article-figure">
-              <div class="article-figure-inner"><img src="../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-troubleshooting-en.png" alt="Troubleshooting diagram for common counter instruction problems"></div>
-              <figcaption>Counter troubleshooting should include input timing, current value, reset condition, and downstream output logic.</figcaption>
-            </figure>
-          </section>
-
-          <section class="section-card" id="field-check">
-            <h2>7. Field check points in GX Works3</h2>
-            <p class="section-intro-line">Monitor at least four points together: count input, current value, completion contact, and reset condition.</p>
-            <ol>
-              <li>Check whether the count input turns OFF and ON at the expected timing.</li>
-              <li>Watch whether the current value increases by one for each intended event.</li>
-              <li>Compare the current value with the set value.</li>
-              <li>Confirm whether the completion contact turns ON when the target is reached.</li>
-              <li>Check whether RST is ON too early, never ON, or triggered by another rung.</li>
-              <li>Trace the output or next sequence after the counter condition.</li>
-            </ol>
-            <figure class="article-figure">
-              <div class="article-figure-inner"><img src="../../assets/images/gxw3-counter-up-down-reset-en/gxw3-counter-up-down-reset-check-flow-en.png" alt="Step-by-step field check flow for GX Works3 counter instruction troubleshooting"></div>
-              <figcaption>Do not check only the counter number. Check the surrounding conditions as one set.</figcaption>
-            </figure>
-            <div class="danger-box"><h3>Important</h3><p>Exact counter devices, ranges, and instruction details depend on the PLC series and project settings. Confirm the official manual and the machine documentation before editing a real program.</p></div>
-          </section>
-
-          <section class="section-card" id="summary">
-            <h2>8. Summary: counter instructions are easier when you check the whole group</h2>
-            <p>A counter instruction becomes much easier to read when you separate the count input, set value, current value, completion contact, and reset condition. In troubleshooting, check them together instead of changing only the counter symbol or set value.</p>
-            <ul>
-              <li><span class="term">Count input</span> defines what is counted as one event.</li>
-              <li><span class="term">Set value</span> is the target; <span class="term">current value</span> is the actual count so far.</li>
-              <li><span class="term">RST</span> must be designed and checked as part of the counter behavior.</li>
-            </ul>
-            <div class="article-footer-nav">
+      <section class="article-hero" id="top" style="--b18-card-art:url(/assets/images/en-b20/count-narrow.webp)"><div class="article-hero-copy"><span class="hero-label">PLC · GX Works3</span><h1>GX Works3 counters: C0, K3 and RST</h1><p class="hero-lead">Why does C0 stop at three? Follow the count input, current value, completion contact and reset through a Mitsubishi FX5 ladder, one scan at a time.</p><div class="hero-actions"><a class="btn btn-primary" href="#basic">Read the explanation</a><a class="btn btn-secondary" href="#trace">Explore the trace</a></div></div><picture class="b18-hero-picture"><source media="(min-width:1025px) and (hover:hover) and (pointer:fine)" srcset="/assets/images/en-b20/count-desktop.webp" type="image/webp"><img class="b16-hero-art" src="/assets/images/en-b20/count-narrow.webp" width="2172" height="724" alt="Two technicians observe cartons crossing a sensor on a training conveyor." decoding="async"></picture></section><section class="top-summary" aria-label="Article summary"><div class="summary-card summary-card--fit"><h2>Start here</h2><ul><li>Why did the fourth carton leave C0 at 3?</li></ul></div><div class="summary-card summary-card--notyet"><h2>Scope</h2><ul><li>Offline FX5 examples, not machine operating instructions.</li></ul></div><div class="summary-card summary-card--conclusion"><h2>Key conclusion</h2><ul><li>A normal C counter stops at its preset. Losing the signal is not a reset.</li></ul></div></section><section class="mini-toc-card" aria-label="Mini table of contents"><h2>On this page</h2><div class="mini-toc-links mini-toc"><a href="#basic">Three cartons, then the count stops</a><a href="#count-input">Count the transitions at the instruction</a><a href="#set-current">K3 is a target, not the reading</a><a href="#contacts">When the C0 contact changes</a><a href="#rst">What RST C0 clears</a><a href="#counter-types">C, LC and the “down” question</a><a href="#mistakes">Diagnose a count without forcing inputs</a><a href="#field-check">What to capture in GX Works3</a><a href="#references">Manufacturer references</a></div></section><div class="page-layout"><article class="main-column"><section class="section-card b17-editorial-section" id="basic"><h2>Three cartons, then the count stops</h2><p class="fx-note">A fourth carton passes a sensor. The value in GX Works3 still says 3. Has the sensor missed it? If the instruction is OUT C0 K3 and C0 has already completed, <strong class="b16-green">staying at 3 is the expected result</strong>. The counter is answering “have three arrived?” rather than keeping a lifetime total.</p><p class="fx-note">Here X0 detects a carton, X10 is a separate reset condition and M20 is an internal indication of completion. We evaluate the count, reset and indication in that order on every scan. The example starts at zero with both inputs off. No motor or gate is connected.</p><p class="fx-note">Move the scan marker one place beyond the first arrival and watch what does <em>not</em> change.</p><figure id="trace" class="fxlab" data-k="count" data-scans="[{&quot;name&quot;: &quot;Ready&quot;, &quot;paths&quot;: [0, 0, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [0, 0, 0, 0, 0], &quot;note&quot;: &quot;No carton. C0 starts at zero.&quot;}, {&quot;name&quot;: &quot;First rise&quot;, &quot;paths&quot;: [1, 0, 0], &quot;action&quot;: [&quot;+1&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [1, 0, 1, 0, 0], &quot;note&quot;: &quot;X0 becomes true. C0 advances to 1.&quot;}, {&quot;name&quot;: &quot;Same carton&quot;, &quot;paths&quot;: [1, 0, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [1, 0, 1, 0, 0], &quot;note&quot;: &quot;The sensor stays on. No new rise means no new count.&quot;}, {&quot;name&quot;: &quot;Gap&quot;, &quot;paths&quot;: [0, 0, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [0, 0, 1, 0, 0], &quot;note&quot;: &quot;X0 is off. The count stays at 1.&quot;}, {&quot;name&quot;: &quot;Second rise&quot;, &quot;paths&quot;: [1, 0, 0], &quot;action&quot;: [&quot;+1&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [1, 0, 2, 0, 0], &quot;note&quot;: &quot;A fresh transition brings C0 to 2.&quot;}, {&quot;name&quot;: &quot;Gap&quot;, &quot;paths&quot;: [0, 0, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [0, 0, 2, 0, 0], &quot;note&quot;: &quot;The count holds. The completion condition is still false.&quot;}, {&quot;name&quot;: &quot;Third rise&quot;, &quot;paths&quot;: [1, 0, 1], &quot;action&quot;: [&quot;+1&quot;, &quot;\u2014&quot;, &quot;ON&quot;], &quot;values&quot;: [1, 0, 3, 1, 1], &quot;note&quot;: &quot;The value reaches K3. The C0 contact closes and M20 lights.&quot;}, {&quot;name&quot;: &quot;Part leaves&quot;, &quot;paths&quot;: [0, 0, 1], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;ON&quot;], &quot;values&quot;: [0, 0, 3, 1, 1], &quot;note&quot;: &quot;X0 falls. The completion contact remains on.&quot;}, {&quot;name&quot;: &quot;Fourth rise&quot;, &quot;paths&quot;: [1, 0, 1], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;ON&quot;], &quot;values&quot;: [1, 0, 3, 1, 1], &quot;note&quot;: &quot;C0 already reached K3. No increment beyond the preset.&quot;}, {&quot;name&quot;: &quot;Reset&quot;, &quot;paths&quot;: [0, 1, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;RST&quot;, &quot;OFF&quot;], &quot;values&quot;: [0, 1, 0, 0, 0], &quot;note&quot;: &quot;RST clears the value and contact before M20 is evaluated.&quot;}, {&quot;name&quot;: &quot;Reset held&quot;, &quot;paths&quot;: [1, 1, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;RST&quot;, &quot;OFF&quot;], &quot;values&quot;: [1, 1, 0, 0, 0], &quot;note&quot;: &quot;X0 rises, but RST runs afterward. C0 ends this scan at zero.&quot;}, {&quot;name&quot;: &quot;Both off&quot;, &quot;paths&quot;: [0, 0, 0], &quot;action&quot;: [&quot;\u2014&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [0, 0, 0, 0, 0], &quot;note&quot;: &quot;A false count condition separates the next arrival.&quot;}, {&quot;name&quot;: &quot;New batch&quot;, &quot;paths&quot;: [1, 0, 0], &quot;action&quot;: [&quot;+1&quot;, &quot;\u2014&quot;, &quot;OFF&quot;], &quot;values&quot;: [1, 0, 1, 0, 0], &quot;note&quot;: &quot;The first new rise takes C0 to 1.&quot;}]"><figcaption>Scan lab <span>FX5 · training model</span></figcaption><svg role="img" aria-label="X0 to OUT C0 K3; X10 to RST C0; C0 to OUT M20" viewBox="0 0 336 231" font-family="DejaVu Sans Mono,monospace" font-weight="bold" text-anchor="middle"><path d="M8 4V226 M327 4V226" stroke="currentColor" stroke-width="4"/><g class="fxrow" transform="translate(0,0)" data-on="0"><path d="M8 33H327" stroke="currentColor" stroke-width="2.6"/><path d="M50 33H77 M77 21V45 M89 21V45 M89 33H124" fill="none" stroke="currentColor" stroke-width="3"/><rect x="78" y="26" width="10" height="14" fill="var(--paper)"/><text x="83" y="16" font-size="17">X0</text><rect x="166" y="15" width="147" height="36" rx="4" stroke="currentColor" stroke-width="2" fill="var(--paper)"/><text x="239" y="39" font-size="16">OUT C0 K3</text><text x="84" y="65" class="fxpath" font-size="14">FALSE</text><text x="239" y="68" class="fxact" font-size="15">—</text></g><g class="fxrow" transform="translate(0,77)" data-on="0"><path d="M8 33H327" stroke="currentColor" stroke-width="2.6"/><path d="M50 33H77 M77 21V45 M89 21V45 M89 33H124" fill="none" stroke="currentColor" stroke-width="3"/><rect x="78" y="26" width="10" height="14" fill="var(--paper)"/><text x="83" y="16" font-size="17">X10</text><rect x="166" y="15" width="147" height="36" rx="4" stroke="currentColor" stroke-width="2" fill="var(--paper)"/><text x="239" y="39" font-size="16">RST C0</text><text x="84" y="65" class="fxpath" font-size="14">FALSE</text><text x="239" y="68" class="fxact" font-size="15">—</text></g><g class="fxrow" transform="translate(0,154)" data-on="0"><path d="M8 33H327" stroke="currentColor" stroke-width="2.6"/><path d="M50 33H77 M77 21V45 M89 21V45 M89 33H124" fill="none" stroke="currentColor" stroke-width="3"/><rect x="78" y="26" width="10" height="14" fill="var(--paper)"/><text x="83" y="16" font-size="17">C0</text><ellipse cx="239" cy="33" rx="48" ry="19" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><text x="239" y="39" font-size="18">M20</text><text x="84" y="65" class="fxpath" font-size="14">FALSE</text><text x="239" y="68" class="fxact" font-size="15">OFF</text></g></svg><div class="fxmeters"><div data-num="0"><span>X0 · Part</span><b>0</b></div><div data-num="0"><span>X10 · Reset</span><b>0</b></div><div data-num="1"><span>C0 · Count</span><b>0</b></div><div data-num="0"><span>C0 · Done</span><b>0</b></div><div data-num="0"><span>M20 · Light</span><b>0</b></div></div><div class="fxctl" hidden><label for="fxscan">Choose a scan</label><input id="fxscan" type="range" min="1" max="13" step="1" value="1"><div><button type="button" data-prev>← Back</button><button type="button" data-next>Next scan →</button></div></div><output aria-live="polite">No carton. C0 starts at zero.</output><noscript>Scan 1 shown. The full sequence is in the chart below.</noscript></figure></section><section class="section-card b17-editorial-section" id="count-input"><h2>Count the transitions at the instruction</h2><p class="fx-note">An ordinary FX5 C counter increments by one on a change from false to true in the <strong class="b16-blue">logic immediately before the OUT instruction</strong>, until the preset is reached. A carton can remain in front of a sensor for many scans. The first true observation counts; further true observations of that same condition do not.</p><p class="fx-note">The falling transition does not add one either. It gives the counter a <em class="fx-term">false observation</em> before another rise. A built-in edge response is why you do not normally need an extra one-shot just to count this event.</p><div class="e19-talk"><div class="fx-quote"><img src="/assets/images/en-b20/junior.webp" width="46" height="46" loading="lazy" alt=""><p><b>Junior</b>The input light blinked three times. Why is the value only two?</p></div><div class="fx-quote"><img src="/assets/images/en-b20/senior.webp" width="46" height="46" loading="lazy" alt=""><p><b>Senior</b>Did the whole path change three times, or just the sensor?</p></div></div><div class="fx-pair"><div class="fx-context">Two contacts in series</div><div class="fx-halves"><div><b>A carton can go uncounted</b><span>If the other contact stays false for the whole passage, the count path never turns on.</span></div><div><b>A stationary carton can count</b><span>If the sensor is still true when the other contact closes, the path itself rises.</span></div></div></div><p class="fx-note">The sensor history alone cannot reconstruct a gated count.</p></section><section class="section-card b17-editorial-section" id="set-current"><h2>K3 is a target, not the reading</h2><p class="fx-note">Read <em class="fx-term">OUT C0 K3</em> from left to right: count on C0 toward decimal three. After two qualifying transitions the current value is 2, the set value is 3 and the completion contact is still off. K3 does not mean three seconds or address number three.</p><p class="fx-note">An indirect target changes what you must look up. In OUT C0 D10, inspect the value held in D10 at the relevant time. For a normal 32-bit LC counter with a D-register preset, examine <strong class="b16-blue">both words</strong> of the operand. The lower word alone can look plausible while representing the wrong target.</p></section><section class="section-card b17-editorial-section" id="contacts"><h2>When the C0 contact changes</h2><p class="fx-note">At the third rise, C0 reaches its preset. Its <em class="fx-term">normally open contact becomes true</em> and its normally closed contact becomes false. In our example the lower rung now writes 1 to M20. When X0 drops, the count and completion state stay put.</p><div class="fx-caution"><b>Completion is not proof of motion</b><p>That contact is not evidence that a real lamp lit or that a downstream device moved. Even a correctly completed counter can be followed by an unsatisfied permissive. Read the next rung before blaming the input.</p></div><figure class="b17-figure"><a class="b17-zoom-trigger" data-diagram href="/assets/images/en-b20/count-trace.svg" aria-label="Enlarge Count each new arrival"><img src="/assets/images/en-b20/count-trace.svg" alt="Count each new arrival. The third rise completes C0. The fourth leaves it at 3. Reset clears both the value and contact." width="920" height="556" loading="lazy"></a><button type="button" class="b17-enlarge-diagram" hidden aria-label="Enlarge Count each new arrival">Enlarge diagram</button><figcaption>The third rise completes C0. The fourth leaves it at 3. Reset clears both the value and contact.</figcaption></figure></section><section class="section-card b17-editorial-section" id="rst"><h2>What RST C0 clears</h2><p class="fx-note">When the reset condition is true and <strong class="b16-blue">RST C0</strong> executes, the current count returns to zero and the completion contact turns off. In scan 11, X0 rises with X10 still on. The later reset leaves C0 at zero at the end of this scan.</p><p class="fx-note">Here the example presents a false count condition after reset is released, then a fresh rise. The new count is 1.</p><p class="fx-note">A sensor going clear is <em class="fx-term">not a reset</em>. A stop, restart or power cycle is a different question again: check device retention and initialization for the actual CPU and project.</p></section><section class="section-card b17-editorial-section" id="counter-types"><h2>C, LC and the “down” question</h2><p class="fx-note">The ordinary OUT C and OUT LC instructions both <strong class="b16-green">count up</strong>. Their unsigned preset ranges differ.</p><dl class="fx-steps"><dt>C · 16 bits</dt><dd>0 to 65,535</dd><dt>LC · 32 bits</dt><dd>0 to 4,294,967,295</dd></dl><p class="fx-note">For both ordinary counters a preset of zero is treated as one. These ranges come from the FX5 instruction manual (§6.3). The basic course (§4.3.4) lists a narrower C range of 1 to 32,767. K3 fits both. For a different preset, check the CPU and operand rules rather than assuming any number will work as a literal.</p><p class="fx-note">LC by itself does not mean <em class="fx-term">high-speed or down-counting</em>. If a stock total must decrease on dispatch, identify the actual instructions, mode and device assignment. A longer word does not change the behavior of this lesson.</p></section><section class="section-card b17-editorial-section" id="mistakes"><h2>Diagnose a count without forcing inputs</h2><div class="e19-table" tabindex="0" role="region" aria-label="Diagnose a count without forcing inputs"><table><thead><tr><th scope="col">Observation</th><th scope="col">Next read-only check</th></tr></thead><tbody><tr><th scope="row">Always zero</th><td>Does the complete input path ever rise? Is RST still active?</td></tr><tr><th scope="row">One too few</th><td>Was there a false observation between parts? Could two cartons look like one long detection?</td></tr><tr><th scope="row">Exactly three</th><td>If K3 is the preset and C0 is on, read the next condition.</td></tr><tr><th scope="row">Drops to zero early</th><td>Find every reset or other write to this device and compare execution order.</td></tr></tbody></table></div><p class="fx-note">A conventional scan-based counter cannot recover <strong class="b16-blue">an event the program never saw</strong>. If signal timing is in question, compare existing records with input response and program timing before drawing conclusions. A faster monitor refresh cannot add a missing observation.</p></section><section class="section-card b17-editorial-section" id="field-check"><span class="b17-legacy-anchor" id="summary"></span><h2>What to capture in GX Works3</h2><p class="fx-note">Record the count condition, current value against its preset, completion contact and reset condition <strong class="b16-blue">at the same point in the sequence</strong>. A single screenshot of “3” cannot tell you which three transitions were accepted. Use an authorized trace or offline copy for short events, not live data changes.</p><dl class="fx-answers"><dt>Does a held input keep counting?</dt><dd>No. Not with this ordinary counter.</dd><dt>Does a completed counter release when X0 drops?</dt><dd>No. Look for the reset.</dd><dt>Does a true completion contact prove the next action?</dt><dd>No. It proves the count condition has been met, not that every later condition is true.</dd></dl></section><section id="references" class="section-card b17-editorial-section"><h2>Manufacturer references</h2><ul><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf">Mitsubishi Electric · MELSEC iQ-F FX5 Programming Manual (Instructions, Standard Functions/Function Blocks)</a> · JY997D55801AC · §6.3, pp. 139–142 and 147–148 (printed pages).</li><li><a href="https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d69701/jy997d69701a.pdf">Mitsubishi Electric · GX Works3 basic course</a> · JY997D69701-A · §4.3.4.</li></ul></section><div class="article-footer-nav">
               <a class="btn btn-primary" href="../index.html">Back to English Home</a>
               <a class="btn btn-secondary" href="./gxw3-comparison-instruction-basic.html">Read comparison instructions next</a>
             </div>
-          </section>
-
-          <section class="section-card" aria-labelledby="related-title">
-            <h2 id="related-title">Related articles</h2>
-            <p>These English articles are already available and connect well with this topic.</p>
-            <div class="related-grid">
-              <a class="related-card" href="./gxw3-comparison-instruction-basic.html"><h3>GX Works3 Comparison Instruction Basics</h3><p>Learn how numeric values become ON/OFF ladder conditions.</p></a>
-              <a class="related-card" href="./gxw3-mov-instruction-basic.html"><h3>GX Works3 MOV Instruction Basics</h3><p>Review how source values are copied to destination devices.</p></a>
-              <a class="related-card" href="./ladder-reading.html"><h3>How to Read Ladder Logic</h3><p>Review contacts, coils, and how conditions lead to outputs.</p></a>
-            </div>
-          </section>
-        </article>
-
-        <aside class="side-rail" aria-label="Article side menu">
-          <section class="side-card">
-            <h3>In this article</h3>
-            <ul>
-              <li><a href="#basic">Basic idea</a></li>
-              <li><a href="#count-input">Count input</a></li>
-              <li><a href="#set-current">Set/current value</a></li>
-              <li><a href="#rst">RST reset</a></li>
-              <li><a href="#field-check">Field checks</a></li>
-            </ul>
-          </section>
-          <section class="side-card">
-            <h3>Field check list</h3>
-            <ul>
-              <li>Count input event</li>
-              <li>Set value</li>
-              <li>Current value</li>
-              <li>Completion contact</li>
-              <li>RST condition</li>
-            </ul>
-          </section>
-          <section class="side-card support-card" aria-label="Support this site">
+<section class="section-card" aria-labelledby="related-title"><div id="related"><h2 id="related-title">Related articles</h2><div class="related-grid"><a class="related-card" href="/en/articles/gxw3-out-set-rst-coil-usage.html"><h3>GX Works3: OUT vs SET and RST</h3><p>OUT follows the rung. SET keeps the event until a clearing write.</p></a>
+<a class="related-card" href="/en/articles/gxw3-one-shot-rise-fall-detection.html"><h3>GX Works3 one-shots: LDP, LDF, PLS and PLF</h3><p>PLS and PLF report opposite transitions, not the duration of a press.</p></a>
+<a class="related-card" href="/en/articles/gxw3-mov-instruction-basic.html"><h3>GX Works3 MOV vs MOVP: why a value changes</h3><p>MOV follows enabled scans. MOVP captures a word on the enabling edge.</p></a>
+<a class="related-card" href="/en/articles/gxw3-comparison-instruction-basic.html"><h3>GX Works3 comparisons: why &gt; and &gt;= differ</h3><p>The two paths differ only at equality. Compare the operands in order.</p></a>
+<a class="related-card" href="./ladder-reading.html"><h3>How to Read Ladder Logic</h3><p>Review contacts, coils, and how conditions lead to outputs.</p></a></div></div></section>
+</article>
+<aside class="side-rail" aria-label="Side navigation"><section class="side-card"><h3>Key idea</h3><p>A normal C counter stops at its preset. Losing the signal is not a reset.</p></section><section class="side-card"><h3>Keep reading</h3><ul><li><a href="/en/articles/counter-circuit-basic.html">Counter circuit basics</a></li><li><a href="/en/articles/gxw3-out-set-rst-coil-usage.html">OUT vs SET and RST</a></li><li><a href="/en/articles/gxw3-one-shot-rise-fall-detection.html">One press, two edges</a></li><li><a href="/en/articles/gxw3-mov-instruction-basic.html">MOV or MOVP?</a></li><li><a href="/en/articles/gxw3-comparison-instruction-basic.html">Over 100 or at least 100?</a></li></ul></section>
+<section class="side-card support-card" aria-label="Support this site">
             <h3 class="support-card-title">Support this site</h3>
             <p class="support-card-text">If this article helped you, your support helps keep Denki Control Lab growing with practical PLC and control notes.</p>
             <div class="support-card-actions">
@@ -311,7 +111,7 @@
               <a class="support-link support-link--paypal" href="https://www.paypal.com/paypalme/denkicontrol" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
             </div>
           </section>
-        </aside>
+</aside>
       </div>
     </div>
   </main>
@@ -348,5 +148,7 @@
   })();
   </script>
   <script src="../../assets/js/site-search.js" defer></script>
+<dialog class="b17-dialog" aria-label="Enlarged figure"><div class="b17-dialog-tools"><button type="button" class="b17-dialog-close" autofocus>Close image</button><div class="b17-diagram-tools" hidden role="group" aria-label="Diagram zoom"><button type="button" data-zoom="out" aria-label="Zoom out" aria-disabled="true">−</button><button type="button" data-zoom="in" aria-label="Zoom in" aria-disabled="false">+</button><button type="button" data-zoom="reset" aria-disabled="true">Reset zoom</button></div><p class="b17-dialog-help" id="b17-diagram-help" hidden>Pinch or use + and − to zoom. Drag or use the arrow keys in the diagram area to move around.</p><output class="b17-diagram-status" aria-live="polite"></output></div><div class="b17-dialog-view"><div class="b17-dialog-frame"><img alt="" draggable="false"></div></div></dialog>
+<script src="/assets/js/en-b17-diagram-viewer.js" defer></script>
 </body>
 </html>

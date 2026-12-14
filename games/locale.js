@@ -16,6 +16,7 @@ if(['ja','en','auto'].includes(explicit)){
 }
 const lang=selected==='auto'?auto:selected;
 function showCatalogue(language,choice){
+ url.hash=location.hash;
  url.pathname=language==='en'?'/en/games/':'/games/';
  url.searchParams.set('lang',choice);
  location.replace(url.href);

@@ -84,7 +84,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
  if(queue&&!invalidated){
   const status=queue.querySelector('[data-comments-status]');
   try{
-   const {makeClient,mountDashboard}=await import('./dashboard-client.mjs?v=queue-20261203');
+   const {makeClient,mountDashboard}=await import('./dashboard-client.mjs?v=queue-remove-20261214');
    const getToken=async()=>{
     const [{data:s,error:e1},{data:u,error:e2}]=await Promise.all([sb.auth.getSession(),sb.auth.getUser()]);
     if(invalidated||e1||e2||u?.user?.is_anonymous!==false||u.user.id!==verified.data.user.id||s?.session?.user?.id!==u.user.id)return null;

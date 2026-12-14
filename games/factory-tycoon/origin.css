@@ -1,0 +1,68 @@
+#game.founding #hud>:is(#dock,#mission,#speed,#dispatch,#tools,#alerts,#celebrate),#game.founding .options :is(.actionHelp,[data-a="settings"]){display:none}
+#game.founding #bar :is(.stat,.brand):disabled{opacity:1;cursor:default}
+#game.founding #plants{align-items:center;justify-content:center;padding:5px 6px;gap:6px;border-radius:14px;max-width:calc(100vw - 10px);flex-wrap:nowrap}
+.factoryPhase{display:flex;align-items:center;gap:12px;padding-inline:10px}
+.factoryPhase strong{font-size:14px;color:#ffda6b}
+.factoryPhase span{font-size:14px;font-weight:750}
+.factoryPhase b{display:flex;gap:3px}
+.factoryPhase i{width:18px;height:9px;border-radius:2px;background:#48657d;transform:skew(-17deg)}
+.factoryPhase .filled{background:#5bf3c4}
+#game.founding #plants button{background:#33546c;border-radius:9px;min-height:36px;padding:5px 12px}
+#game.founding #plants button:hover{background:#137e77}
+#game.founding #plants .handPause svg{width:16px;height:16px}
+#game #origin{position:absolute;bottom:calc(21px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:min(880px,95vw);padding:20px 23px;border:1px solid #719ab4;border-radius:22px;color:white;background:linear-gradient(115deg,#142b44 8%,#173e55 76%,#15344c);box-shadow:0 5px #0e263d,0 10px 24px #0b355a46;z-index:8;text-align:left}
+#origin .clientFace{width:75px;height:auto;aspect-ratio:1;flex:none;align-self:center}
+.originCopy{flex:1;min-width:0;line-height:1.42}
+.originCopy small,.storyLetter small{font-size:12px;font-weight:750;letter-spacing:.05em;color:#84edda;display:block}
+.originCopy strong{display:block;line-height:1.35;font-size:clamp(17px,2.1vw,23px);margin:4px 0}
+.originCopy p{margin:0;font-size:15px;line-height:1.55;color:#e3f2fa}
+.originActions{display:grid;gap:9px;width:29%;min-width:205px}
+.originActions button,.autoBadge{font-size:16px;min-height:49px;line-height:1.35;padding:10px 8px;border-radius:12px;text-align:center;font-weight:850}
+.originActions .secondary,.autoBadge{background:#08776d;color:white;border:1px solid #51d3bc;box-shadow:0 2px #044f51}
+.originActions button:disabled{opacity:1;color:#daebf7;background:#31536a;cursor:default;box-shadow:none;border:1px solid #59768d}
+.originActions button:enabled:hover{filter:brightness(1.1)}
+#game #hud #benchPin{pointer-events:none;position:absolute;z-index:4;transform:translateX(-50%);padding:6px 11px;font-weight:800;font-size:13px;border-radius:8px;background:#ffcf3d;color:#132c49;box-shadow:0 3px 7px #183a5244;white-space:nowrap}
+#benchPin:after{content:"";position:absolute;bottom:-8px;left:calc(50% - 8px);border-top:9px solid #ffcf3d;border-inline:8px solid transparent}
+.storyLetter{margin:9px 0;background:#dbeaf5;color:#17364b;border-radius:12px;padding:14px}
+.storyLetter small{color:#007561}
+.storyLetter b{display:block;font-size:16px;margin-top:4px}
+#game .win .storyLetter p{color:#234458}
+#game.founding #toast{top:calc(var(--bar) + 72px)}
+@media(max-width:750px){
+ #game #origin{gap:12px;padding:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .originActions{min-width:164px}
+ .originCopy p,.originActions button,.autoBadge{font-size:14px}
+ #origin .clientFace{width:54px}
+ .factoryPhase i{width:11px}
+ .factoryPhase{padding-inline:4px;gap:6px}
+ #game.founding #plants button{font-size:12px;padding:5px 8px;gap:5px}
+ .factoryPhase span,.factoryPhase strong{font-size:12px}
+}
+@media(max-width:590px) and (min-height:481px){
+ #game #origin{display:grid;grid-template-columns:51px 1fr;padding:15px 14px;gap:10px;max-width:440px}
+ .originCopy p{font-size:13px}
+ .originCopy small{font-size:11px}
+ #origin .clientFace{width:50px;align-self:start;margin-top:7px}
+ .originActions{grid-column:1/-1;width:100%;display:flex;gap:7px}
+ .originActions>*{flex:1;min-height:46px;padding:8px 4px}
+}
+@media(max-width:493px){
+ .factoryPhase b{display:none}
+ #game.founding #plants{gap:4px;padding:4px}
+ #game.founding #plants button{font-size:11px;padding:4px 6px}
+ .factoryPhase span,.factoryPhase strong{font-size:11px}
+ #game #hud #benchPin{font-size:11px;padding:4px 7px}
+}
+@media(max-height:480px){
+ #game #origin{width:calc(100vw - 18px);padding:8px 11px;bottom:9px;border-radius:14px;gap:9px}
+ #origin .clientFace{width:42px}
+ .originCopy strong{font-size:15px;line-height:1.2;margin:2px 0}
+ .originCopy small{font-size:10px}
+ .originCopy p{font-size:12px;line-height:1.32}
+ .originActions{gap:6px;min-width:150px}
+ .originActions button,.autoBadge{min-height:34px;padding:6px;font-size:13px}
+ #game.founding #plants button{min-height:27px;font-size:12px;padding:4px 7px}
+ #game.founding #plants{padding:3px}
+ #game #hud #benchPin{font-size:11px;padding:4px 8px}
+}
+@media(max-width:360px){.factoryPhase strong{display:none}.originCopy strong{font-size:15px}.originCopy p{font-size:12px}}

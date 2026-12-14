@@ -3,7 +3,7 @@
   const lang=document.documentElement.lang==='en'?'en':'ja';
   const t=(ja,en)=>lang==='ja'?ja:en;
   const key='dc.member.preview.1';
-  const url=(lang==='en'?'/en':'')+'/mypage/?demo=1&from=games&lang='+lang;
+  const url=(lang==='en'?'/en':'')+'/mypage/?from=games&lang='+lang;
   const root=document.getElementById('games');
   if(!root)return;
   const banner=document.createElement('div');

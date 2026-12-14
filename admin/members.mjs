@@ -1,0 +1,116 @@
+const $=id=>document.getElementById(id);
+const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hostname);
+const live=location.origin==='https://denkicontrol.com';
+const api='https://denkicontrol-members.syasuta0819.workers.dev/admin/members';
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let sb, data, view=0, epoch=0, user, intent;
+const tabs=['概要','会員一覧','画像・通報','ゲーム・保存','容量・料金','対応履歴'];
+const sample={
+ total:4, today:1, active:2,owners:2, open:false,
+ people:['青空工房','リレー職人','ミナト','モーター猫'].map((name,i)=>({name,number:'000000002'+i,status:'利用中',slots:[3,2,0,1][i]})),
+ queue:[{id:1,number:'0000000020',type:'画像',note:'プロフィール画像の再確認',icon:'⚡'},{id:2,number:'0000000021',type:'通報',note:'ランキングの記録についての通報'}],
+ games:[{game:'工場王',users:2,slots:3},{game:'電工びより',users:1,slots:2},{game:'仕分け名人',users:1,slots:1}],
+ log:[],daily:48,monthly:980,mb:18,backup:'週次コピー成功（見本）',sync:1,failed:2
+};
+$('theme').onclick=()=>{const root=document.documentElement;root.dataset.dcTheme=root.dataset.dcTheme==='dark'?'light':'dark';try{localStorage.setItem('dc-theme',root.dataset.dcTheme)}catch{}};
+function clear(){epoch++;data=null;intent=null;$('confirm').close();$('board').hidden=true;for(const id of ['stats','panel','views'])$(id).replaceChildren()}
+const unavailable='未接続';
+const stat=(label,n,unit='人')=>'<div><small>'+label+'</small><b>'+(n==null?'—':esc(n)+unit)+'</b></div>';
+const row=(label,value)=>'<div class="item line"><span>'+label+'</span><strong>'+esc(value??unavailable)+'</strong></div>';
+const card=(title,body)=>'<section><h3>'+title+'</h3>'+body+'</section>';
+const button=(label,attr)=>'<button type="button" '+attr+'>'+esc(label)+'</button>';
+const link=(name,n)=>button(name,'data-view="'+n+'"');
+function progress(label,val,max,unit){
+ return row(label,val==null?null:val.toLocaleString('ja')+' / '+max.toLocaleString('ja')+unit)+(val==null?'':'<progress aria-label="'+label+'" max="'+max+'" value="'+Number(val)+'" class="'+(val>=max*.7?'high':'')+'"></progress>');
+}
+function quotas(){
+ return card('無料枠の使用状況',progress('認証・通知メール／日',data.daily,100,'通')+progress('メール／月',data.monthly,3000,'通')+progress('会員DB',data.mb,500,' MB')+'<p>70通で注意、80通または月2,400通で新規招待を抑制する目安です。会員DBは350 MBで移行を検討します。</p>');
+}
+function forecast(){
+ return card('有料化の目安を計算','<p>1日80通・月2,400通を運用の目安とし、残りを復旧などに確保します。</p><div class="line">'+
+ [['rate','認証する割合／日（%）',10,100],['per','1人当たりの通数',1.2,100],['size','1会員の容量（kB）',250,100000]].map(([id,label,v,max])=>'<label>'+label+'<input type="number" min="0.1" max="'+max+'" step="any" id="'+id+'" value="'+v+'"></label>').join('')+'</div><output id="estimate" aria-live="polite"></output>');
+}
+function estimate(){
+ if(!$('estimate'))return;
+ const values=['rate','per','size'].map(id=>$(id).valueAsNumber);
+ const [rate,per,size]=values;
+ if(!values.every(n=>Number.isFinite(n)&&n>=0.1)||rate>100||per<1||per>100||size>100000){$('estimate').textContent='割合は0.1〜100%、通数は1〜100、容量は0.1〜100,000 kBで入力してください。';return}
+ const email=Math.floor(80*100/rate/per),db=Math.floor(350000/size);
+ $('estimate').innerHTML='<div class="result">登録 約'+Math.min(email,db).toLocaleString('ja')+'人で検討</div>'+row('メールが目安に届く登録数',email+'人')+row('会員DBが350 MBに届く登録数',db+'人')+'<p>30日換算。1日約'+Math.floor(80/per)+'人の認証が目安です。集中登録や他のメール送信で早まります。自動で課金される設定ではありません。</p>';
+}
+function list(){
+ const q=$('filter').value.trim().toLowerCase();
+ $('people').innerHTML=data.people.filter(p=>(p.name+' '+p.number).toLowerCase().includes(q)).map(p=>'<div class="line item"><div class="person"><span class="avatar">'+esc(Array.from(p.name||'？')[0])+'</span><div><b>'+esc(p.name||'未設定')+'</b><br><small>'+esc(p.number)+' ・ 保存 '+Number(p.slots)+'枠</small></div></div><b>'+esc(p.status)+'</b>'+
+ (sandbox?button(p.status==='利用中'?'7日間停止':'停止解除','data-person="'+esc(p.number)+'"'):'')+'</div>').join('')||'<p>該当する会員はいません。</p>';
+}
+function queue(){
+ return card('画像審査・通報',data.queue==null?'<p>受付元が未接続です。自動審査と通報の接続後に表示します。</p>':data.queue.map(x=>'<div class="item"><div class="person"><span class="avatar">'+esc(x.icon||'!')+'</span><div><b>'+esc(x.type)+' ・ '+esc(x.number)+'</b><p>'+esc(x.note)+'</p></div></div><div class="choices">'+(x.type==='画像'?['承認','差し戻し']:['警告','7日間停止','問題なし']).map(a=>button(a,'data-case="'+Number(x.id)+'"')).join('')+'</div></div>').join('')||'<p class="ok">確認待ちはありません。</p>');
+}
+function render(){
+ $('board').hidden=false;
+ $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.queue?.length,'件');
+ $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&data.queue?.length?' '+data.queue.length:''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
+ const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>復元履歴は7日、週次コピーは12世代の計画です。未接続は成功を意味しません。</p>');
+ const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(sandbox?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
+ $('panel').innerHTML=[
+ '<div class="pair">'+overview+quotas()+save+forecast()+'</div>',
+ card('会員一覧','<input type="search" id="filter" aria-label="会員検索" placeholder="表示名・会員番号で検索"><div id="people"></div>'),
+ queue(),
+ card('ゲーム別のクラウド保存',data.games.map(g=>row(esc(g.game),g.users+'人 ・ '+g.slots+'枠')).join('')||'<p>一般会員の保存記録はありません。</p>')+save,
+ '<div class="pair">'+quotas()+forecast()+'</div>',
+ card('対応履歴',data.log==null?'<p>未接続</p>':data.log.map(x=>row(esc(x.title),x.reason)).join('')||'<p>まだ対応はありません。</p>')
+ ][view];
+ if($('filter')){$('filter').oninput=list;list()}
+ estimate();
+}
+
+$('panel').oninput=estimate;
+$('board').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!data)return;
+ if(b.dataset.view!=null){view=Number(b.dataset.view);render();return}
+ if(!sandbox)return;
+ const item=data.queue.find(x=>x.id===Number(b.dataset.case));
+ const number=item?.number||b.dataset.person;
+ const person=data.people.find(p=>p.number===number);
+ if(!person&&!b.hasAttribute('data-intake'))return;
+ const title=b.textContent;
+ intent={person,item,title};
+ $('question').textContent=(person?person.name+' ・ ':'')+title+'しますか？';
+ $('detail').textContent='見本にだけ反映します。実際の会員情報や受付状態は変わりません。';
+ $('reason').value='';$('confirm').returnValue='';$('confirm').showModal();
+};
+$('confirm').onclose=()=>{
+ if(!sandbox||!intent||$('confirm').returnValue!=='apply'||!$('reason').value.trim())return;
+ const {person,item,title}=intent;intent=null;
+ if(item)data.queue=data.queue.filter(x=>x!==item);
+ if(!person)data.open=!data.open;
+ else if(title==='7日間停止'||title==='停止解除')person.status=title==='停止解除'?'利用中':'停止中';
+ data.log.unshift({title:new Date().toLocaleTimeString('ja')+' '+(person?.number||'')+' '+title,reason:$('reason').value.trim()});
+ render();
+};
+async function refresh(){
+ clear();const current=epoch;
+ if(sandbox){data=sample;$('notice').textContent='操作確認版 ｜ すべて架空のデータです。操作はこの画面だけに反映され、再読み込みでリセットされます。';render();return}
+ $('notice').textContent='管理権限を確認中…';
+ try{
+  if(!live||!sb)throw Error();
+  const {data:{session}}=await sb.auth.getSession();
+  if(current!==epoch)return;
+  if(!session){location.replace('./login.html');return}
+  user=session.user.id;
+  const res=await fetch(api,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error();
+  const body=await res.json();if(current!==epoch)return;
+  data=body;render();$('logout').hidden=false;$('notice').textContent='運営者限定の先行環境 ｜ '+new Date().toLocaleString('ja')+' 更新';
+ }catch{if(current===epoch){clear();$('notice').textContent='管理者の権限または会員サービスとの接続を確認できませんでした。'}}
+}
+$('refresh').onclick=refresh;
+if(live&&window.supabase){
+ const SUPABASE_URL='https://pavitnsnmoaiospswiys.supabase.co',SUPABASE_KEY='sb_publishable_J3Muz4RVr7sqDsSTen1LNA_y_mgKAyG';
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||user&&s?.user?.id!==user){clear();location.replace('./login.html')}});
+ $('logout').onclick=async()=>{clear();await sb.auth.signOut();location.replace('./login.html')};
+ window.addEventListener('pagehide',clear);
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+}
+refresh();

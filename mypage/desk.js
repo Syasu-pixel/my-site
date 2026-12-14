@@ -694,7 +694,7 @@ function settings(){
  ];
  return membership()+
  '<div class="pairs account">'+links.map(([key,subtitle])=>'<a class="card row" href="#'+key+'"><span class="square">'+ic(pages[key][0],23)+'</span><span><b>'+pages[key][1]+'</b><small>'+subtitle+'</small></span>'+ic('go',18)+'</a>').join('')+'</div>'+
- '<section class="card">'+wrap('logout',t('体験を終了','End preview'))+
+ '<section class="card">'+wrap('logout',t('ログアウト','Sign out'))+
  hint(t('ログアウト後もこのタブで再ログインできます。リセットすると体験用の変更だけを削除します。','You can sign back in within this tab. Reset clears only this demo.'))+'<div class="line tools">'+btn('logout',t('ログアウト','Sign out'))+btn('reset',t('体験データをリセット','Reset preview'),'danger')+'</div></section>';
 }
 function helpEmail(){
@@ -733,7 +733,17 @@ function privacy(){
  '<div class="line record">'+option('saveGame',t('見本の記録とバッジを表示','Show sample records and badges'),!a.noRecords)+tag(t('体験用','Demo'))+'</div>'+
  hint(t('オフにするとマイページの記録とバッジの見本を非表示にします。ゲーム本体の端末内データは変わりません。','Turn off to hide sample records and badges. Device saves in the games are unaffected.'))+'</section>'+dataControls()+backSettings();
 }
+function signOut(){
+ if(!a?.active)return;
+ previewCode='';verifiedDemo=false;draft=null;photoDraft='';demoShared=false;
+ a.active=false;persist();
+ if(blocked){try{sessionStorage.removeItem(key)}catch{}}
+ history.replaceState(null,'',location.pathname+'?lang='+t('ja','en')+'#login');
+ sync();
+}
+window.dcPreviewAccount={active:()=>!!a?.active,logout:signOut};
 function draw(){
+ window.dcUpdateAccountMenu?.();
  if(tourEnd)tourEnd();
  const active=!!a?.active;
  const name=active?esc(a.name):'';
@@ -914,7 +924,10 @@ root.addEventListener('click',e=>{
   }
   case 'retireSample':if(!confirm(t('退会申請を体験しますか？ 30日間は取り消せる想定です。実データは削除されません。','Preview closure with a 30-day cancellation window? No data will be deleted.')))return;a.retireAt=Date.now()+30*86400000;break;
   case 'restoreSample':delete a.retireAt;msg=t('退会申請の見本を取り消しました','Sample request cancelled');break;
-  case 'logout':previewCode='';verifiedDemo=false;a.active=false;persist();go('login');return;
+  case 'logout':
+   if(window.dcAskSignout)window.dcAskSignout(en,signOut);
+   else if(confirm(t('本当にログアウトしてもよろしいですか？','Are you sure you want to sign out?')))signOut();
+   return;
   case 'reset':if(!confirm(t('このタブの体験データを消去しますか？','Clear this demo profile?')))return;a=null;persist();go('join');return;
   default:return;
  }

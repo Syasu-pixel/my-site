@@ -398,7 +398,7 @@ function reviewProfile(form){
    if(rename&&lockedName()){d.close();flash(nameHelp());return}
    d.close();d.remove();
    if(create){
-     a=newSample(name,icon);a.transfer=$('#shared-device').checked?'shared':'copied';a.nameChangedAt=0;a.photo=photo;verifiedDemo=false;
+     a=newSample(name,icon);a.nameChangedAt=0;a.photo=photo;verifiedDemo=false;
      try{sessionStorage.removeItem(seenKey)}catch{}
      complete();return;
    }
@@ -436,7 +436,7 @@ function signPanel(){
  let html=showSteps()+'<p class="quiet">'+t('操作体験用です。実際のメール送信や会員登録は行いません。','Interactive preview. No email is sent or account created.')+'</p>';
  if(verifiedDemo){
   return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+
-   '<p class="help"><a target="_blank" rel="noopener" href="../privacy-policy/#member-terms">'+t('会員利用規約（案）','Membership terms (draft)')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-retention">'+t('保存期間と退会','Retention and closure')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-safety">'+t('画像の公開ルール','Picture rules')+'</a></p><label class="help"><input type="checkbox" id="shared-device"> '+t('共有端末なので自動引き継ぎを保留する','Shared device — pause automatic transfer')+'</label><p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+   '<p class="help"><a target="_blank" rel="noopener" href="../privacy-policy/#member-terms">'+t('会員利用規約（案）','Membership terms (draft)')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-retention">'+t('保存期間と退会','Retention and closure')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-safety">'+t('画像の公開ルール','Picture rules')+'</a></p><p class="help">'+t('ゲームの記録はこのブラウザに残ります。登録後も同じブラウザで続きを遊べます。','Game saves stay in this browser. Keep playing here after you sign up.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
  }
  if(previewCode){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
@@ -637,7 +637,7 @@ function home(){
  const updates=watched().filter(id=>diff(id)>0);
  const focus=updates[0]||watched()[0];
  const all=t('すべて見る','View all');
- return (a.transfer&&!a.dismissed&&!a.noRecords?'<section class="card line">'+tag(t('見本','Demo'))+'<b>'+(['shared','conflict'].includes(a.transfer)?t('引き継ぎの確認待ち','Transfer pending'):t('ゲームの引き継ぎが完了しました','Game transfer complete'))+'</b>'+link('games',t('記録を確認','Review saves'))+btn('dismissTransfer',t('閉じる','Dismiss'),'secondary mini')+'</section>':'')+'<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
+ return '<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
  (focus?softwareTile(focus,'summary'):link('software',t('使用中のソフトを追加','Add your software')))+
  (updates.length>1?hint(t('ほかに更新のあるソフト ','More updates ')+(updates.length-1)):'')+
  '</section><section class="card">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
@@ -648,25 +648,16 @@ function home(){
  '<div class="breaklink"><span>'+ic('games')+t('ひと休みしませんか？','Taking a break?')+'</span>'+link('games',t('ゲームの記録とバッジ','Records and badges'))+'</div>';
 }
 
-function transferCard(){
- if(a.noRecords)return '';
- const shared=a.transfer==='shared', pending=a.transfer==='conflict', separate=a.transfer==='both';
- return '<section class="card">'+wrap('games',t('ゲームの引き継ぎ','Game transfer'),tag(t('見本','Demo')))+
- hint(t('この体験では実際のセーブデータを読み書きしません。','This demo never reads or writes real saves.'))+
- (shared?'<h3>'+t('共有端末のため保留中','Shared device · paused')+'</h3>'+hint(t('自分の記録であることを確認してから取り込んでください。','Only import records that belong to you.'))+btn('importOwn',t('自分の記録を取り込む','Import my saves')):
- '<div class="line record"><b>'+t('仕分け名人　自己ベスト','Sorting · best')+'</b><span>8,200 pt</span>'+tag(t('引き継ぎ済み','Copied'),'ok')+'</div>'+
- (pending?'<h3>'+t('工場王の保存枠 1 に異なる記録があります','Factory Tycoon · slot 1 differs')+'</h3>'+
- hint(t('端末は Lv. 18、クラウドは Lv. 24 です。保留のままでも元の記録は残ります。','Device Lv. 18, cloud Lv. 24. Both originals stay intact while you decide.'))+
- '<div class="line">'+btn('both',t('端末の記録を空き枠 2 に保存','Copy device to empty slot 2'),'primary')+btn('cloud',t('クラウドのままにする','Keep cloud'))+'</div>':
- '<div class="line record"><b>'+t('工場王　保存枠 1','Factory Tycoon · slot 1')+'</b>Lv. 24 '+tag(t('保存済み','Saved'),'ok')+'</div>'+
- (separate?'<div class="line record"><b>'+t('工場王　保存枠 2','Factory Tycoon · slot 2')+'</b>Lv. 18 '+tag(t('別枠に保存済み','Copied separately'),'ok')+'</div>':'')+
- btn('conflict',t('記録が重なった場合を試す','Try a save conflict'),'secondary mini')))+'</section>';
+function browserSaves(){
+ return '<section class="card">'+wrap('games',t('ゲームの保存先','Where your games are saved'),tag(t('このブラウザのみ','This browser only')))+
+ hint(t('続きから遊ぶには、同じ端末の同じブラウザとプロフィールを使ってください。アカウントにログインしても別の端末には記録が移りません。','To continue, use the same browser and browser profile on this device. Signing in on another device won’t transfer your progress.'))+
+ hint(t('サイトデータの削除やシークレットモードの終了で記録が消えることがあります。','Clearing site data or closing a private browsing session can erase your progress.'))+'</section>';
 }
 function play(){
  const badge=(id,name)=>btn('inspect:'+id,medal(id,52)+'<b>'+name+'</b>','row');
- return transferCard()+'<section class="card arcade"><img src="/mypage/break.webp" alt=""><div><h2>'+ic('games')+t('ひと休みのゲーム','Break time')+'</h2><p>'+t('ゲームは登録なしで遊べます。ここに表示する記録とバッジは体験用です。','Everyone can play. The records and badges shown here are examples.')+'</p><a class="primary mini" href="'+arcade+'">'+t('ゲームセンターへ','Go to arcade')+ic('go')+'</a></div></section>'+
+ return browserSaves()+'<section class="card arcade"><img src="/mypage/break.webp" alt=""><div><h2>'+ic('games')+t('ひと休みのゲーム','Break time')+'</h2><p>'+t('ゲームは登録なしで遊べます。ここに表示する記録とバッジは体験用です。','Everyone can play. The records and badges shown here are examples.')+'</p><a class="primary mini" href="'+arcade+'">'+t('ゲームセンターへ','Go to arcade')+ic('go')+'</a></div></section>'+
  '<div class="pairs"><section class="card">'+wrap('star',t('お気に入りゲーム','Favorite games'))+(saved(games).map(item).join('')||empty(t('一覧で星を押すと追加できます。','Star a game in the arcade.')))+'</section>'+
- ((a.noRecords||a.transfer==='shared')?'<section class="card">'+wrap('trophy',a.noRecords?t('記録の保存はオフです','Record saving is off'):t('取り込みを保留中','Import paused'))+link('privacy',t('保存設定を変更','Edit saving'))+'</section></div><section class="card">':
+ (a.noRecords?'<section class="card">'+wrap('trophy',t('見本の記録は非表示です','Sample records are hidden'))+link('privacy',t('保存設定を変更','Edit saving'))+'</section></div><section class="card">':
  '<section class="card">'+wrap('trophy',t('獲得バッジ','My badges'),tag(t('見本','Sample')))+'<div class="badges">'+badge('factory',t('工場王・初出荷','Factory Tycoon · First shipment'))+badge('rush',t('電工サバイバー・初クリア','Volt Rush · First clear'))+'</div></section></div>'+
  '<section class="card">'+wrap('games',t('セーブと自己ベスト','Save data and personal bests'),tag(t('見本','Sample')))+
  '<div class="line record"><b>'+games.get('factory-tycoon').title+'</b><span>'+t('第2工場　Lv. 24　累計出荷 672個','Factory 2 · Lv. 24 · 672 shipped')+'</span></div>'+
@@ -735,7 +726,7 @@ function privacy(){
  '<div class="line record"><b>'+t('ランキングの表示名','Ranking name')+'</b>'+option('rank',t('順位表に参加する','Join sample ranking'),a.rank)+'</div>'+
  hint(a.rank?esc(a.name)+t(' の名前で順位表の見本に載ります。',' appears in the demo ranking.'):t('現在、順位表に名前は出ません。','You are not listed.'))+link('games',t('ゲーム画面で確認','View sample ranking'))+'</section>'+
  '<section class="card">'+wrap('games',t('ゲームの記録','Game records'))+
- '<div class="line record">'+option('saveGame',t('記録とバッジをマイページに保存','Save records and badges'),!a.noRecords)+tag(t('体験用','Demo'))+'</div>'+
+ '<div class="line record">'+option('saveGame',t('見本の記録とバッジを表示','Show sample records and badges'),!a.noRecords)+tag(t('体験用','Demo'))+'</div>'+
  hint(t('オフにするとマイページの記録とバッジの見本を非表示にします。ゲーム本体の端末内データは変わりません。','Turn off to hide sample records and badges. Device saves in the games are unaffected.'))+'</section>'+dataControls()+backSettings();
 }
 function draw(){
@@ -911,9 +902,6 @@ root.addEventListener('click',e=>{
   case 'applyEmail':if(!changingEmail)return;changingEmail=false;a.secondEmail=!a.secondEmail;msg=t('見本のメールアドレスを変更しました','Demo address changed');break;
   case 'device':a.deviceRemoved=true;msg=t('見本の端末をログアウトしました','Sample device signed out');break;
   case 'saveGame':a.noRecords=!a.noRecords;msg=t('保存設定を変更しました','Save preference updated');break;
-  case 'dismissTransfer':a.dismissed=true;break;
-  case 'importOwn':if(!confirm(t('見本の工場王 Lv. 24 と仕分け名人 8,200 pt はあなたの記録ですか？','Are the sample Lv. 24 and 8,200 pt records yours?')))return;a.transfer='copied';break;
-  case 'conflict':case 'both':case 'cloud':a.transfer=action;a.dismissed=false;break;
   case 'exportSample':{
     const {number,name,stars,display}=a;
     const file=URL.createObjectURL(new Blob([JSON.stringify({demo:true,number,name,stars,display},null,2)],{type:'application/json'}));

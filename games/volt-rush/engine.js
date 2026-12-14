@@ -1,7 +1,7 @@
 // One deterministic simulation shared by the browser and the score verifier.
 // Fixed time steps. Input is one of 64 directions or idle, plus menu choices.
 import {createWorld,W,H,MAP_COUNT} from './world.js';
-import {baseline,stats,botStats} from './training.js?v=10';
+import {baseline,stats,botStats,botTier} from './training.js?v=11';
 export {W,H};
 export const FPS=30,WAVE_TICKS=60*FPS,TOTAL_TICKS=10*WAVE_TICKS,
   KITS=[0,1,2,5], PAIRS=[9,10,16,17,8,14,11,12],
@@ -12,11 +12,14 @@ export const clamp=(a,b,c)=>Math.min(c,Math.max(a,b)), sq=(a,b)=>a*a+b*b;
 export function random(n){return ()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296}}
 const sine=Array.from({length:256},(_,i)=>Math.round(Math.sin(i*Math.PI/128)*1e6)/1e6);
 export const cos=i=>sine[(i+64)&255], sin=i=>sine[i&255];
+export function bitPosition(x,y,t,side){
+  return {x:x+side*(32+cos(t*3)*4),y:y-15+side*sin(t*3)*9}
+}
 export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=9, SIEGE_TICKS=15*FPS;
+export const REVISION=10, SIEGE_TICKS=15*FPS;
 export const BOX_RESPAWN=45*FPS, BOX_CHANCE=[35,25,15];
 const BOX_CELL=480;
 export const MAGNET_STEP=80, VACUUM_TICKS=3*FPS;
@@ -38,7 +41,7 @@ export function weaponPower(i,n,revision=REVISION,secondary=0){
   return ORIGINAL[i]+GROWTH[i]*(n-1)-reduction
 }
 export class Run {
-  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=REVISION){
+  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=REVISION,ownedParts=0){
     this.seed=seed;this.mode=mode;this.fx=fx;this.daily=mode===3;
     this.survival=revision>=9&&(mode===4||mode===5);
     this.bossRush=this.survival&&mode===4;
@@ -47,6 +50,11 @@ export class Run {
     this.unlocks=this.daily?255:unlocks;
     this.map=this.daily?loadDay(seed).map:map;
     this.revision=revision;this.world=createWorld(this.map,revision);this.base=this.daily?baseline():base;this.perks=stats(this.base);
+    // The run keeps its launch state when the player collects a part and saves.
+    // The coordinates stay reserved in world generation, even after collection.
+    this.ownedParts=revision>=10?(base.mk3?31:ownedParts):0;
+    this.robotDamage={laser:0,pulse:0,bits:0};
+    this.nextPulse=0;this.nextBits=0;this.bitShots=[];
     this.speed=[.86,1.09,1.21][this.d];this.tough=[.78,1.12,1.32][this.d];
     this.count=[.81,1.08,1.25][this.d]*(this.mod===2?1.16:1);
     this.p={x:W/2,y:H/2,face:1,blink:0};this.wave=0;this.ticks=0;
@@ -69,6 +77,7 @@ export class Run {
     this.cd=Array(8).fill(0);this.left=this.survival?Infinity:TOTAL_TICKS;this.p.blink=24;
     this.helper={x:this.p.x-45,y:this.p.y+36};this.draw=0;this.phase='run';this.next();
   }
+  get partAvailable(){return !this.part&&!(this.ownedParts&(1<<this.map))}
   get partDistance(){return Math.round(Math.hypot(this.world.bot.x-this.p.x,this.world.bot.y-this.p.y)/40)}
   get pickupRadius(){return 116+this.perks.range+(this.revision>=8?MAGNET_STEP:48)*this.gear[14]+(this.kit===3?50:0)}
   get magnetTime(){return Math.max(0,this.vacuumUntil-this.ticks)}
@@ -86,7 +95,8 @@ export class Run {
   evolved(i){return i<8&&this.gear[i]>=4&&this.gear[PAIRS[i]]>0}
   next(){
     this.wave++;this.clock=0;
-    if(this.base.bot)this.bot=this.revision===2?{power:15+this.wave*3,range:310,cooldown:28,targets:1}:botStats(this.base.botLevel,Math.min(10,this.wave),this.base.mk2);this.spawn=0;this.waveKills=0;
+    if(this.base.bot)this.bot=this.revision===2?{power:15+this.wave*3,range:310,cooldown:28,targets:1}:botStats(this.base.botLevel,Math.min(10,this.wave),botTier(this.base),this.revision);
+    this.spawn=0;this.waveKills=0;
     this.rng=random(this.seed+this.wave*998244353);this.chance=random(this.seed+this.wave*98731);
     if(this.wave===1){
       const a=Math.floor(this.rng()*256);
@@ -487,6 +497,63 @@ export class Run {
     for(const q of this.boxes)if(q.hp&&sq(q.x-x,q.y-y)<(r+20)**2)this.hitBox(q);
     for(const e of this.enemies)if(sq(e.x-x,e.y-y)<(r+e.r)**2)this.hit(e,dmg,k,slow)
   }
+  // All three attacks feed the same companion XP and assist total.
+  robotHit(e,power,kind){
+    const before=this.damage[9];
+    this.hit(e,power,9);
+    this.robotDamage[kind]+=this.damage[9]-before
+  }
+  magneticPulse(){
+    const p=this.p,b=this.bot;
+    if(!b.pulse||this.ticks<this.nextPulse)return;
+    const targets=this.enemies.filter(e=>e.hp>0&&sq(e.x-p.x,e.y-p.y)<(b.radius+e.r)**2);
+    if(!targets.length)return;
+    this.nextPulse=this.ticks+b.pulseSeconds*FPS;
+    this.fx('magPulse',{x:p.x,y:p.y,fromX:this.helper.x,fromY:this.helper.y,r:b.radius});
+    for(const e of targets){
+      this.robotHit(e,b.pulse,'pulse');
+      if(e.hp<=0||e.type===6)continue;
+      const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+      const push=e.special===1?12:42;
+      // Short steps keep even the smallest targets on their side of a wall.
+      for(let j=0;j<3;j++)this.world.move(e,(d?dx/d:1)*push/3,(d?dy/d:0)*push/3,e.r)
+    }
+  }
+  bitTarget(skip){
+    let best=null,weight=Infinity;
+    for(const e of this.enemies){
+      if(e.hp<=0||e===skip)continue;
+      const d=sq(e.x-this.helper.x,e.y-this.helper.y);
+      if(d>420**2)continue;
+      const w=d+(e.type===6?0:e.special===1?1:2)*420**2;
+      if(w<weight){best=e;weight=w}
+    }
+    return best
+  }
+  twinBits(){
+    const b=this.bot;
+    if(!b.bitPower)return;
+    // The two tracking bolts arrive after seven ticks. If the first destroys
+    // a target, the second can still seek another live target within range.
+    for(let i=this.bitShots.length-1;i>=0;i--){
+      const q=this.bitShots[i];
+      if(q.target.hp<=0||sq(q.target.x-this.helper.x,q.target.y-this.helper.y)>500**2)q.target=this.bitTarget();
+      if(!q.target){this.bitShots.splice(i,1);continue}
+      if(++q.age<7)continue;
+      this.fx('bitHit',{x:q.target.x,y:q.target.y});
+      this.robotHit(q.target,q.power,'bits');this.bitShots.splice(i,1)
+    }
+    if(this.ticks<this.nextBits)return;
+    const first=this.bitTarget();
+    if(!first)return;
+    this.nextBits=this.ticks+Math.round(b.bitSeconds*FPS);
+    const second=first.type===6||first.special===1?first:this.bitTarget(first)||first;
+    for(const side of [-1,1]){
+      const {x,y}=bitPosition(this.helper.x,this.helper.y,this.ticks,side);
+      this.bitShots.push({x,y,side,age:0,power:b.bitPower,target:side===1?first:second})
+    }
+    this.fx('bits')
+  }
   auto(){
     const p=this.p,g=this.gear,t=this.ticks,rad=1+g[10]*.16;
     const rate=(1+this.perks.rate/100+g[9]*.17+(this.boost?.62:0)+(this.mod===1?.15:0));
@@ -503,9 +570,11 @@ export class Run {
           const e=this.nearest(source.x,source.y,j?145:range,seen);
           if(!e)break;
           this.fx('volta',{x:source.x,y:source.y,x2:e.x,y2:e.y,hop:j});
-          this.hit(e,j?Math.round(power*.6):power,9);seen.push(e);source=e
+          this.robotHit(e,j?Math.round(power*.6):power,'laser');seen.push(e);source=e
         }
       }
+      if(this.bot.pulse)this.magneticPulse();
+      if(this.bot.bitPower)this.twinBits()
     }
     for(let k=0;k<8;k++){
       const n=g[k];if(!n)continue;
@@ -656,7 +725,7 @@ export class Run {
       }
     }
     const b=this.world.bot;
-    if(!this.part&&this.bolts>=PART_POWER&&sq(b.x-p.x,b.y-p.y)<=74**2){
+    if(this.partAvailable&&this.bolts>=PART_POWER&&sq(b.x-p.x,b.y-p.y)<=74**2){
       this.part=true;this.money+=this.coins.part;this.fx('part',this.map)
     }
     // Consolidate unclaimed crystals instead of discarding XP on long routes.
@@ -707,8 +776,8 @@ function restoreOldDamage(s,w,p){
       }
     }
 }
-export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=REVISION,legacyEnd=log.length){
-  const r=new Run(seed,mode,kit,mask,noop,map,base,revision);
+export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=REVISION,legacyEnd=log.length,ownedParts=0){
+  const r=new Run(seed,mode,kit,mask,noop,map,base,revision,ownedParts);
   if(revision===2){
     if(!Number.isInteger(legacyEnd)||legacyEnd<0||legacyEnd>log.length)return null;
     r.legacyEnd=legacyEnd;

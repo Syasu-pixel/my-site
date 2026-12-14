@@ -1,5 +1,5 @@
-import {robots,factoryFoes} from './machines.js?v=10';
-import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=10';
+import {robots,bitSprite,factoryFoes} from './machines.js?v=11';
+import {W,H,clamp,cos,sin,bitPosition,PART_POWER} from './engine.js?v=11';
 export const colors=['#53e6ff','#ffde42','#b88dff','#40ffbc','#ffae66','#90faff','#ff7441','#fffbbd','#ffe280','#40ffbc'];
 const pal={K:'#0b0b25',d:'#242144',p:'#502762',l:'#8960c0',w:'#fffde5',r:'#ff3956',R:'#a51f52',a:'#fe8d33',y:'#ffca26',Y:'#fff37b',s:'#ffe0ac',b:'#893e2a',h:'#57212a',x:'#43203b',o:'#d16a2c',g:'#7595b7',v:'#a7dbfc',t:'#17ceef',c:'#547bff',n:'#2345b6',m:'#fc64bd',u:'#64fff4',f:'#16bc83',e:'#a0ff58'};
 const hero=[
@@ -43,7 +43,7 @@ function sprite(lines,over={}){
 export const heroes=[{}, {c:'#fd7739',n:'#bb353e',r:'#7fffe6',a:'#ffb02d'}, {c:'#d393ff',n:'#8141ce',r:'#15eaff',a:'#5195e7',y:'#92e4fc',Y:'#fff'}, {c:'#52ffe3',n:'#248594',a:'#95c0dc',y:'#d6f8ff',Y:'#fff',r:'#d974da'}].map(o=>sprite(hero,o));
 const monsters=foes.map(l=>sprite(l));
 monsters.push(sprite(foes[2],{d:'#492784',g:'#ae7bff',r:'#f9baff'}),sprite(foes[1],{p:'#e79115',l:'#ffec38',r:'#ffffde',m:'#ffee68',R:'#cb5b00'}));
-export const [robotFace,robotMk2Face]=robots.map(v=>v.toDataURL());
+export const [robotFace,robotMk2Face,robotMk3Face]=robots.map(v=>v.toDataURL());
 
 // Compact steel horns on the baron. The king has a tall crown and flared wings.
 const baron=sprite([
@@ -456,6 +456,8 @@ export class Painter{
  }
  event(name,a,b,col,crit){
    const f=this.fx;
+   if(name==='magPulse')f.push({...a,type:name,t:15});
+   if(name==='bitHit')f.push({...a,type:name,t:9});
    if(name==='volta')f.push({...a,type:'volta',t:11});
    if(name==='hit'&&f.length<130&&(crit||f.length<50))f.push({type:'text',x:a.x,y:a.y-15,t:15,d:b,c:col===9?'#5affb4':crit?'#ffdf54':'#edf6ff',big:crit});
    if(name==='breakBox'||name==='crack'){
@@ -516,7 +518,7 @@ export class Painter{
    else c.drawImage(img,Math.round(x-a/2),Math.round(y-b/2),a,b)
   }
   function shadow(x,y,r){c.fillStyle='#08091b96';c.beginPath();c.ellipse(x,y,r,r*.39,0,0,7);c.fill()}
-  if(!s.part){
+  if(s.partAvailable){
     const {x,y}=m.bot,lit=s.bolts>=PART_POWER,co=lit?'#ffe36d':'#65f8ff';
     if(!reduce)circle(x,y,44+sin(t*4)*5,co+'88',2);
     circle(x,y,38,'#081433cc');circle(x,y,40+3*sin(t*3),co,2);
@@ -700,12 +702,36 @@ export class Painter{
       if(evo&&!reduce)evolvedPulse(a,r);
       c.globalAlpha=1
     }
+    if(a.type==='magPulse'){
+      const life=1-a.t/15,rad=reduce?a.r:a.r*(1-(1-life)**3);
+      const trim=s.base.mk3?'#deafff':'#ffdb59';
+      c.globalAlpha=Math.min(.9,a.t/7);
+      if(!reduce&&a.t>=11)line(a.fromX,a.fromY,a.x,a.y,trim,4);
+      circle(a.x,a.y,rad,'#062937',5);circle(a.x,a.y,rad,'#55ffd3',2.5);
+      if(!reduce&&rad>16){
+        for(let j=0;j<10;j++){
+          const u=Math.PI*(j/5+life*.13),edge=rad-6;
+          c.beginPath();c.arc(a.x,a.y,edge,u,u+.34);
+          c.strokeStyle=trim;c.lineWidth=3;c.stroke();
+          const x=a.x+Math.cos(u)*edge,y=a.y+Math.sin(u)*edge;
+          diamond(x,y,6,trim);diamond(x,y,3,'#fff')
+        }
+      }
+      c.globalAlpha=1;continue
+    }
+    if(a.type==='bitHit'){
+      c.globalAlpha=Math.min(1,a.t/4);
+      const r=reduce?12:20-a.t;
+      circle(a.x,a.y,r,'#c878ff',3);
+      for(const k of [-1,1])line(a.x-r,a.y-k*r,a.x+r,a.y+k*r,'#f6dbff',2);
+      sparkle(a.x,a.y,8,'#ffc750');c.globalAlpha=1;continue
+    }
     if(a.type==='volta'){
       // Start at the companion's moving fist. Hops share their impact point.
       const mk=s.base.mk2,side=a.x2<xx(s.helper)?-1:1;
       const x=a.hop?a.x:xx(s.helper)+side*(mk?20:17),y=a.hop?a.y:yy(s.helper)+(mk?10:8);
       const dx=a.x2-x,dy=a.y2-y,r=Math.max(1,Math.hypot(dx,dy)),u=dx/r,v=dy/r;
-      const pulse=reduce?.5:1-a.t/12,accent=mk?'#ffcf42':'#28f799',width=a.hop?5:8;
+      const pulse=reduce?.5:1-a.t/12,accent=s.base.mk3?'#e690ff':mk?'#ffcf42':'#28f799',width=a.hop?5:8;
       c.globalAlpha=Math.min(1,a.t/5);
       line(x,y,a.x2,a.y2,'#062d38',width+4);
       line(x,y,a.x2,a.y2,'#20f8a2',width);
@@ -780,7 +806,28 @@ export class Painter{
       const x=bx+side*9,y=by+(mk?26:23);
       line(x,y,x,y+8+(reduce?0:sin(t*18)*3),trim,5);line(x,y,x,y+6,'#f4ffff',2)
     }
-    image(robots[+mk],bx,by,mk?1.92:1.7);
+    if(s.base.mk3){
+      for(const side of [-1,1]){
+        const pos=bitPosition(bx,by,reduce?0:t,side);
+        if(!reduce)line(pos.x,pos.y+7,pos.x,pos.y+12+sin(11*t)*3,'#e7aaff',3);
+        image(bitSprite,pos.x,pos.y,1.65)
+      }
+      // The two seekers bend away from one another before converging.
+      for(const q of s.bitShots){
+        const dx=xx(q.target)-q.x,dy=yy(q.target)-q.y;
+        const bend=q.side*Math.min(.45,56/Math.max(1,Math.hypot(dx,dy)));
+        const u=Math.min(1,(q.age+alpha)/7);
+        let x=q.x,y=q.y;
+        for(let j=reduce?0:4;j>=0;j--){
+          const v=Math.max(0,u-j*.075),arc=4*v*(1-v)*bend;
+          const nx=q.x+dx*v-dy*arc,ny=q.y+dy*v+dx*arc;
+          if(j!==4&&!reduce){line(x,y,nx,ny,'#8734ef',9-j);line(x,y,nx,ny,'#ffd1ff',4-j*.6)}
+          x=nx;y=ny
+        }
+        diamond(x,y,10,'#b976ff');diamond(x,y,6,'#fff9bf')
+      }
+    }
+    image(robots[s.base.mk3?2:+mk],bx,by,s.base.mk3?1.72:mk?1.92:1.7);
     if(shot){
       const side=shot.x2<bx?-1:1,x=bx+side*(mk?20:17),y=by+(mk?10:8);
       circle(x,y,8,'#083048');circle(x,y,6,trim);sparkle(x,y,shot.t>6?11:6,'#fcffcc')
@@ -842,7 +889,7 @@ export class Painter{
       c.save();c.translate(clamp(x,24,w-24),clamp(y,85,h-32));c.rotate(Math.atan2(y-h/2,x-w/2));c.fillStyle='#ff387a';c.beginPath();c.moveTo(14,0);c.lineTo(-9,-10);c.lineTo(-9,10);c.fill();c.restore()
     }
   }
-  if(!s.part){
+  if(s.partAvailable){
     // Keep the bearing visible from tick zero, even with the map open.
     const dx=(m.bot.x-p.x)*zoom,dy=(m.bot.y-p.y)*zoom;
     const x=(m.bot.x-cx)*zoom+w/2,y=(m.bot.y-cy)*zoom+h/2+5;

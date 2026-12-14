@@ -45,12 +45,24 @@ function pixelArt(draw){
   for(const [x,y,v] of data){c.fillStyle=v;c.fillRect(x-x0,y-y0,1,1)}
   return cv
 }
-function volta(mk){
+function volta(mk,final=false){
   return pixelArt(({dot,box,disc,line,poly,panel})=>{
-    const trim=mk?amber:blue,light=mk?sun:'#63e7ff',shade=mk?'#ad4628':'#1b388c';
+    const trim=final?'#8950ff':mk?amber:blue,light=final?'#f0bdff':mk?sun:'#63e7ff',shade=final?'#49239e':mk?'#ad4628':'#1b388c';
+    if(final)both(s=>{
+      // Three swept vanes on each shoulder and a forked lower stabilizer.
+      poly(metal,s*6,0,s*19,-15,s*20,-5,s*15,6,s*10,11);
+      for(let j=0;j<3;j++){
+        const x=(20-j)*s,y=-16+6*j;
+        poly(j===1?trim:sun,7*s,j*3,x,y,x,y+4,10*s,5+j*2);
+        line(9*s,j*3,x,y,j===1?light:white);
+        line(12*s,1+j*3,x,y+3,j===1?shade:amber);
+      }
+      poly(shade,5*s,5,15*s,15,9*s,13,6*s,11);
+      line(s*7,7,s*14,14,trim)
+    });
     both(s=>{
       // Hinged shoulder fins, articulated hips, knee caps, boots and fists.
-      if(mk){
+      if(mk&&!final){
         poly(metal,4*s,4,16*s,-8,15*s,1,17*s,5,10*s,8);
         poly(trim,8*s,2,16*s,-10,14*s,-2,10*s,3);
         line(11*s,-3,16*s,-10,white);
@@ -67,7 +79,14 @@ function volta(mk){
       box(10*s-2,5,5,1,trim);
       panel(9*s-4,-3,9,7,trim,light,shade);
       box(9*s-2,0,5,1,white);dot(9*s,1,mint);
-      if(mk)poly(white,6*s,-2,11*s,-6,14*s,-3,11*s,-3,9*s,-1)
+      if(mk)poly(white,6*s,-2,11*s,-6,14*s,-3,11*s,-3,9*s,-1);
+      if(final){
+        panel(s*11-4,-5,9,8,white,sun,amber);
+        line(s*9,-2,s*13,-2,trim,2);
+        panel(s*11-4,3,8,7,trim,light,shade);
+        box(s*11-2,6,4,2,amber);dot(s*11,6,white);
+        line(s*3,10,s*5,12,sun)
+      }
     });
     panel(-6,-2,13,10,silver,white,steel);
     panel(-5,0,11,8,metal,steel,ink);
@@ -83,11 +102,24 @@ function volta(mk){
         line(2*s,-9,9*s,-15,sun)
       }
     });
+    if(final){
+      panel(-4,1,9,7,trim,light,shade);
+      poly(white,-3,3,0,6,3,3,0,1);disc(0,3,1,mint);
+      both(s=>{line(s*5,0,s*2,3,amber);line(s*8,-11,s*4,-9,white)});
+      poly(amber,-2,-10,0,-17,2,-10,0,-8);
+      line(0,-16,0,-10,white);dot(0,-12,trim)
+    }
     if(!mk){line(-6,-9,-8,-14,steel);disc(-8,-14,1,mint);box(-1,-12,3,4,trim)}
     box(-1,-10,3,3,metal);dot(0,-9,mint);box(-2,-1,5,1,white);dot(0,-1,steel)
   })
 }
-export const robots=[volta(false),volta(true)];
+export const robots=[volta(false),volta(true),volta(true,true)];
+export const bitSprite=pixelArt(({box,poly,line,dot})=>{
+  poly('#7852ed',0,-6,-4,1,-3,5,0,3,3,5,4,1);
+  poly(white,0,-6,-2,0,0,3,2,0);
+  line(-3,0,-3,3,amber);line(3,0,3,3,amber);
+  box(-1,-1,3,3,'#743dcd');dot(0,0,'#ffffff')
+});
 
 const paint=[
   ['#f28b27','#ffe16a','#a83b28','#7e233d'],

@@ -236,6 +236,27 @@ function emergencyFX(){
  }
 }
 
+function benchTip(s){
+ const [x,y]=xy(s),undo=shiftHeld(),match=!!ticket(s.items,s);
+ const title=undo?t('最後の部品を外す','Remove last part'):
+  match?t('クリックで組立 ','Click to build ')+s.k:t('このままだと不良品！','Will make a defect');
+ const detail=undo?t('Shift＋クリック','Shift + click'):t('Shift＋クリックで外す','Shift + click to undo');
+ const scale=clamp(1/view.z,.88,1.55),w=188,h=54;
+ const cx=clamp(x,w*scale/2+5,view.w-w*scale/2-5);
+ // Prefer the side clear of workers, their carried parts and raised labels.
+ const top=y-65-h*scale,bottom=y+55;
+ const occupied=game.crew.some(p=>{
+  const worker=crewPosition(p);
+  return Math.abs(worker.x-cx)<w*scale/2+42&&worker.y>top&&worker.y-100<y-65
+ });
+ const cy=top<4||(occupied&&bottom+h*scale+4<view.h)?bottom:top;
+ local(cx,cy,scale,()=>{
+  const fill=undo?'#174697':match?'#075243':'#932c20',edge=undo?'#9cddff':match?'#a1ff7b':'#ffcf55';
+  box(-w/2,0,w,h,12,fill,edge,2.5);
+  txt(title,0,17,16,light,null,0,900);
+  txt(detail,0,37,13,'#fff2b3')
+ })
+}
 function painter(){
  if(!view||!game)return;
  const g=game,colors=['#f15721','#006dee'],active=g.crew[g.active],goal=suggest(active);
@@ -302,6 +323,7 @@ function painter(){
  }
  for(const e of g.particles){const [x,y]=xy(e);c.globalAlpha=Math.min(1,e.life*4);sparkle(x+e.dx*(.6-e.life),y-e.z+e.dy*(.6-e.life),e.size*1.7,e.col);c.globalAlpha=1}
  if(f&&k<.76){c.globalAlpha=Math.min(1,(.76-k)*4);txt('+'+f.points,dx-44,dy-37-53*k,29,'#ffef44',deep,6);c.globalAlpha=1}
+ if(canClickBuild(active,hover))benchTip(hover);
  hud(goal);landmark()
 }
 function hit(e){

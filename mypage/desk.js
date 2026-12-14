@@ -77,7 +77,7 @@ function sampleNumber(){
   return code;
 }
 function newSample(name,icon){
-  return {number:sampleNumber(),name,icon,active:true,display:['shelf','watcher','factory'],milestones:[],stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
+  return {number:sampleNumber(),name,icon,active:true,display:['shelf','watcher','factory'],milestones:[],stars:[ids[0],ids[4],ids[1],'factory-tycoon'],
     software:{gx3:{ver:products.gx3[4],notify:true,read:false},gt2:{ver:products.gt2[4],notify:true,read:true}}};
 }
 let blocked = false, limit = 12;
@@ -94,7 +94,7 @@ function load(){
     a.stars = [...new Set(a.stars.filter(id=>games.has(id)||articles.has(id)))];
     for(const [id,p] of Object.entries(a.software)) if(!has(products,id)||!validVer(p?.ver)) return null;
     for(const p of Object.values(a.software)){p.notify=p.notify===true;p.read=p.read===true}
-    for(const k of ['active','rank','noRecords','secondEmail','deviceRemoved'])a[k]=a[k]===true;
+    for(const k of ['active','noRecords','secondEmail','deviceRemoved'])a[k]=a[k]===true;
     if(!Array.isArray(a.holds))a.holds=[];
     if(!Array.isArray(a.milestones))a.milestones=[];
     learn(a);
@@ -436,7 +436,7 @@ function signPanel(){
  let html=showSteps()+'<p class="quiet">'+t('操作体験用です。実際のメール送信や会員登録は行いません。','Interactive preview. No email is sent or account created.')+'</p>';
  if(verifiedDemo){
   return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+
-   '<p class="help"><a target="_blank" rel="noopener" href="../privacy-policy/#member-terms">'+t('会員利用規約（案）','Membership terms (draft)')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-retention">'+t('保存期間と退会','Retention and closure')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-safety">'+t('画像の公開ルール','Picture rules')+'</a></p><p class="help">'+t('ゲームの記録はこのブラウザに残ります。登録後も同じブラウザで続きを遊べます。','Game saves stay in this browser. Keep playing here after you sign up.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+   '<p class="help"><a target="_blank" rel="noopener" href="../privacy-policy/#member-terms">'+t('会員利用規約（案）','Membership terms (draft)')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-retention">'+t('保存期間と退会','Retention and closure')+'</a> · <a target="_blank" rel="noopener" href="../privacy-policy/#member-safety">'+t('画像の公開ルール','Picture rules')+'</a></p><p class="help">'+t('進行状況はこのブラウザに残ります。ログインして対象ゲームを遊ぶと、確認済みの自己ベストと表示名が世界ランキングに自動掲載されます。','Progress stays in this browser. When you play eligible games while signed in, your verified personal best and display name appear automatically on the world leaderboard.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
  }
  if(previewCode){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
@@ -661,9 +661,9 @@ function play(){
  '<section class="card">'+wrap('trophy',t('獲得バッジ','My badges'),tag(t('見本','Sample')))+'<div class="badges">'+badge('factory',t('工場王・初出荷','Factory Tycoon · First shipment'))+badge('rush',t('電工サバイバー・初クリア','Volt Rush · First clear'))+'</div></section></div>'+
  '<section class="card">'+wrap('games',t('セーブと自己ベスト','Save data and personal bests'),tag(t('見本','Sample')))+
  '<div class="line record"><b>'+games.get('factory-tycoon').title+'</b><span>'+t('第2工場　Lv. 24　累計出荷 672個','Factory 2 · Lv. 24 · 672 shipped')+'</span></div>'+
- '<div class="line record"><b>'+games.get('volt-rush').title+'</b><span>18,450 pt</span></div>')+
- '<div class="tools line"><div><h3>'+t('ランキングの表示名','Ranking name')+'</h3>'+hint(t('参加は任意です。表示名が自動で入ります。','Optional. We use your display name automatically.'))+'</div>'+btn('rank',ic('trophy')+t(a.rank?'表示を取り消す':'順位表で試す',a.rank?'Hide sample':'Try ranking'))+'</div>'+
- (a.rank?'<div class="versions ranking"><b>04</b>'+publicName()+'<strong>18,450 pt</strong></div>':'')+
+ '<div class="line record"><b>'+games.get('volt-rush').title+'</b><span>18,400 pt</span></div>')+
+ '<div class="tools line"><div><h3>'+t('世界ランキング','World leaderboard')+'</h3>'+hint(t('同じ得点なら同じ順位です。先に達成した人を上に表示します。','Equal scores share a rank. The earlier result appears first.'))+'</div></div>'+
+ '<div class="versions ranking"><b>01</b><span>Relay</span><strong>18,400 pt</strong></div><div class="versions ranking"><b>01</b>'+publicName()+'<strong>18,400 pt</strong></div><div class="versions ranking"><b>03</b><span>Coil</span><strong>17,600 pt</strong></div>'+
  hint(t('ゲーム本体や公開ランキングには接続していません。ゲームごとの端末内保存は従来どおりです。','Not connected to game saves or public rankings. Games keep their existing device storage behavior.'))+'</section>';
 }
 function changeProfile(){
@@ -723,8 +723,8 @@ function dataControls(){
 function privacy(){
  return '<section class="card"><a href="../privacy-policy/#member-terms">'+t('会員利用規約・プライバシーポリシー（案）','Member terms and privacy (draft)')+'</a></section><section class="card">'+wrap('user',t('公開される情報','Public details'))+
  '<div class="id-card">'+signature()+hint(t('コメントを投稿すると、表示名と会員番号が表示されます。メールアドレスやお気に入りは非公開です。','Comments show your display name and ID. Email and favorites are private.'))+link('comments',t('表示見本を見る','See an example'))+'</div>'+
- '<div class="line record"><b>'+t('ランキングの表示名','Ranking name')+'</b>'+option('rank',t('順位表に参加する','Join sample ranking'),a.rank)+'</div>'+
- hint(a.rank?esc(a.name)+t(' の名前で順位表の見本に載ります。',' appears in the demo ranking.'):t('現在、順位表に名前は出ません。','You are not listed.'))+link('games',t('ゲーム画面で確認','View sample ranking'))+'</section>'+
+ '<h3>'+t('世界ランキング','World leaderboard')+'</h3>'+
+ hint(t('対象ゲームの確認済み自己ベストと表示名を自動掲載します。ゲームの進行状況は同期しません。','Verified personal bests and display names are listed automatically for eligible games. Progress does not sync.'))+link('games',t('順位表の見本を見る','View sample ranking'))+'</section>'+
  '<section class="card">'+wrap('games',t('ゲームの記録','Game records'))+
  '<div class="line record">'+option('saveGame',t('見本の記録とバッジを表示','Show sample records and badges'),!a.noRecords)+tag(t('体験用','Demo'))+'</div>'+
  hint(t('オフにするとマイページの記録とバッジの見本を非表示にします。ゲーム本体の端末内データは変わりません。','Turn off to hide sample records and badges. Device saves in the games are unaffected.'))+'</section>'+dataControls()+backSettings();
@@ -909,7 +909,6 @@ root.addEventListener('click',e=>{
   }
   case 'retireSample':if(!confirm(t('退会申請を体験しますか？ 30日間は取り消せる想定です。実データは削除されません。','Preview closure with a 30-day cancellation window? No data will be deleted.')))return;a.retireAt=Date.now()+30*86400000;break;
   case 'restoreSample':delete a.retireAt;msg=t('退会申請の見本を取り消しました','Sample request cancelled');break;
-  case 'rank':a.rank=!a.rank;break;
   case 'logout':previewCode='';verifiedDemo=false;a.active=false;persist();go('login');return;
   case 'reset':if(!confirm(t('このタブの体験データを消去しますか？','Clear this demo profile?')))return;a=null;persist();go('join');return;
   default:return;

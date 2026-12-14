@@ -18,12 +18,17 @@ export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>1
 const noop=()=>{};
 const START_POWER=[16,19,14,34,19,18,10,36], ORIGINAL=[19,19,16,34,19,20,10,36];
 const GROWTH=[6,5,5,12,6,8,4,14];
-export function weaponPower(i,n,revision=3){
+export function weaponPower(i,n,revision=4,secondary=0){
+  // Keep the original damage curves for replays and unfinished older runs.
+  if(i===0&&revision>=4){
+    const power=14+(n-1)*3;
+    return secondary?Math.round(power*.65):power
+  }
   const reduction=revision===2?0:Math.round((ORIGINAL[i]-START_POWER[i])*(4-n)/3);
   return ORIGINAL[i]+GROWTH[i]*(n-1)-reduction
 }
 export class Run {
-  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=3){
+  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=4){
     this.seed=seed;this.mode=mode;this.fx=fx;this.daily=mode===3;
     this.d=this.daily?1:mode;this.kit=this.daily?loadDay(seed).kit:kit;this.mod=this.daily?loadDay(seed).mod:-1;
     this.unlocks=this.daily?255:unlocks;
@@ -282,9 +287,11 @@ export class Run {
         this.ring(p.x,p.y,75*rad,36,1);continue
       }
       if(this.cd[k]>0){this.cd[k]--;continue}
-      let target=this.nearest(p.x,p.y,(k===3?101:410)*rad);
+      const wrench=k===0&&this.revision>=4;
+      const reach=(k===3?101:wrench?310:410)*rad;
+      let target=this.nearest(p.x,p.y,reach);
       if(!target&&k!==6)continue;
-      const interval=[13,0,31,53,20,this.revision>=3&&this.kit===5&&this.load===1?26:42,9,30][k];
+      const interval=[wrench?15:13,0,31,53,20,this.revision>=3&&this.kit===5&&this.load===1?26:42,9,30][k];
       this.cd[k]=Math.max(2,Math.round(interval/rate/(1+n*.068)))-1;
       if(k===0||k===2||k===4){
         let x=p.x,y=p.y;const seen=[];
@@ -292,10 +299,10 @@ export class Run {
         const hops=k===2?n+2+(evo?5:0):k===4?(evo?4:1+Math.floor(n/2)):(evo?3:n>=3?2:1);
         for(let i=0;i<hops&&target;i++){
           this.fx('zap',{x,y,x2:target.x,y2:target.y,k});
-          this.hit(target,weaponPower(k,n,this.revision),k);
+          this.hit(target,weaponPower(k,n,this.revision,i),k);
           if(k===2){x=target.x;y=target.y}
           if(evo&&k===4)this.ring(target.x,target.y,55*rad,21,4);
-          seen.push(target);target=this.nearest(x,y,(k===2?175:410)*rad,seen)
+          seen.push(target);target=this.nearest(x,y,k===2?175*rad:reach,seen)
         }
       }
       if(k===3)this.ring(p.x,p.y,(110+n*10)*rad,22+n*12,3,evo?54:0);
@@ -446,7 +453,7 @@ function restoreOldDamage(s,w,p){
       }
     }
 }
-export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=3,legacyEnd=log.length){
+export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=4,legacyEnd=log.length){
   const r=new Run(seed,mode,kit,mask,noop,map,base,revision);
   if(revision===2){
     if(!Number.isInteger(legacyEnd)||legacyEnd<0||legacyEnd>log.length)return null;

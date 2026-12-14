@@ -1,10 +1,10 @@
 import {Soundtrack,tracks,theme} from './music.js';
 import {drawRadar} from './radar.js';
-import {gearSummary,lootSummary} from './inventory.js';
+import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=4';
 import {botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble} from './training.js';
 import {gameControls} from './controllerUI.js';
-import {weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js';
-import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews} from './art.js';
+import {weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=4';
+import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews} from './art.js?v=4';
 import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr1.'+k))??d}catch{return d}};
@@ -20,6 +20,10 @@ if(!maps[map])map=2;
 function storeTeam(){saveError=!save('book',profile)}
 let miniOpen=read('radar',false);art.radarOpen=miniOpen;
 let mode=1,view='',prev='home',book=0,rank=3,local=false,game=null,keys=new Set(),stick=null,log='',paused=false;
+// Speed is fixed at launch. Simulation ticks, input logs and XP use game time.
+let speed=read('speed',1)===2?2:1,boardSpeed=speed;
+const secondsLeft=ticks=>Math.ceil(ticks/(FPS*speed));
+const elapsed=s=>Math.floor(s.ticks/(FPS*speed));
 let last=0,delta=0,session=null,submit='',fresh=[],best=false,menuTime=0;
 let chainSound=-10,mastery=0,frameAt=0;
 let note='',noticeUntil=0,fast=false,locked=false,flash=0,goTime=0;
@@ -111,7 +115,7 @@ function home(){
  const best=Math.max(0,...profile.history.map(x=>x.points),...Object.values(profile.bests||{}));
  const has=read('run2',null);
  return tools()+'<div class="home"><div class="menuLogo"><img class="logo" src="'+brand+'" alt="VOLT RUSH"><h1><i></i>'+l('電工サバイバー','DENKI SURVIVOR')+'<i></i></h1></div>'+
- '<div class="menu">'+(has?btn('resumeSave',svg('play')+l('つづきから','Continue')+' <em>WAVE '+has.wave+'</em>','primary'):'')+
+ '<div class="menu">'+(has?btn('resumeSave',svg('play')+l('つづきから','Continue')+' <em>WAVE '+has.wave+(has.speed===2?' · ×2':'')+'</em>','primary'):'')+
  btn('setup',svg('play')+(has?l('新しく始める','New run'):l('ゲームスタート','Start Game')),has?'sub':'primary')+
  '<div class="quick">'+btn('workshop',I(8)+l('キャラ強化','Training')+coin(team.coins),'sub')+btn('daily',I(30)+l('デイリー','Daily'),'sub daily')+'</div>'+
  '<div class="shortcuts">'+robotButton()+btn('rank',I(27)+l('ランキング','Ranking'))+btn('book',I(28)+l('図鑑','Collection'))+btn('help',I(29)+l('遊び方','How to Play'))+'</div></div>'+
@@ -121,10 +125,10 @@ function info(){
  const guides=[
  [pic(faces[0]),l('動いてかわす','Keep moving'),l('左スティック、矢印キー・WASD、または画面をドラッグ。攻撃は自動です。赤い弾と突進の予告線を避けよう。','Use a controller, WASD, arrows or drag anywhere. Attacks are automatic. Dodge red orbs and dash lines.')],
  [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、水色は部品です。電力50から部品の方向を表示。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests and cyan marks parts after 50 energy.')],
- [pic(pickup[0]),l('結晶でレベルアップ','Collect crystals'),l('青い結晶に近づいて回収し、3枚のカードから1枚を選択。電力が満タンになると5秒間、攻撃力と攻撃速度が上昇！','Collect blue crystals and pick one of three upgrades. A full charge boosts damage and attack speed for 5 seconds.')],
+ [pic(pickup[0]),l('結晶でレベルアップ','Collect crystals'),l('青い結晶に近づいて回収し、3枚のカードから1枚を選択。電力が満タンになると5秒間（2倍速は2.5秒間）、攻撃力と攻撃速度が上昇！','Collect blue crystals and pick one of three upgrades. A full charge boosts damage and attack speed for 5 seconds (2.5 seconds at 2×).')],
  [I(0),l('組み合わせて進化','Evolve your gear'),l('攻撃装備は4枠。Lv.4と対応する補助カードで自動進化します。紫の精鋭が落とす宝箱でも装備が強化されます。','Take up to 4 attack modules. Pair a Lv.4 module with its matching support to evolve it. Purple elites drop chests that upgrade equipped gear.')],
- [pic(enemies[6]),l('10分間を生き残る','Survive 10 minutes'),l('1分ごとに敵が変化。WAVE 5・10のボスは倒すと宝箱を落とします。三択の間は時計も止まります。','Waves change every minute. Bosses in waves 5 and 10 drop chests. Choosing upgrades pauses the clock.')],
- [pic(enemies[8]),l('ボーナスタイム','Bonus time'),l('WAVE 3・8の最後の20秒は金色の敵が登場。倒してコインを集めよう。','Chase golden foes for coins in the last 20 seconds of waves 3 and 8.')],
+ [pic(enemies[6]),l('10ウェーブを生き残る','Survive 10 waves'),l('出撃前に通常（10分）か2倍速（5分）を選択。2倍速は1ウェーブ30秒。ボスは第5・10波に登場。カード選択中は時間が止まります。','Choose 1× (10 min) or 2× (5 min) before starting. At 2×, each wave lasts 30 seconds. Bosses appear in waves 5 and 10. Card choices pause the clock.')],
+ [pic(enemies[8]),l('ボーナスタイム','Bonus time'),l('第3・8波の最後の20秒（2倍速は10秒）は金色の敵が登場。倒してコインを集めよう。','Chase golden foes for coins in the last 20 seconds of waves 3 and 8 (10 seconds at 2×).')],
  [pic(robotFace),l('ロボを仲間にする','Build your companion'),l('電力50で部品の方向を表示。各マップの部品を1つずつ集めて組み立てよう。図鑑の「秘密」にもヒントがあります。','At 50 energy, follow the cyan marker. Find one part per map. See Secrets in the Collection for hints.')],
  [I(27),l('次の挑戦へ','Progression'),l('戦闘レベルと装備は出撃ごとにリセット。敗北してもキャラ経験値とコインを獲得し、端末に保存。待機画面で基礎能力を上げよう。','Run levels and gear reset. Even in defeat, pilot XP and coins stay on this device. Spend coins in Training.')]
  ];
@@ -214,11 +218,16 @@ function garage(){
    (on?btn('deploy',l('出撃準備','Loadout'),'primary wide'):''),
    'garage','backRobot','VOLT LAB　/　'+partCount()+' OF 5')
 }
+function speedPicker(value){
+ return '<div class="pace" role="group" aria-label="'+l('プレイ速度','Game speed')+'">'+[1,2].map(x=>
+   '<button type="button" data-do="speed'+x+'" class="btn'+(value===x?' sel':'')+'" aria-pressed="'+(value===x)+'">'+
+   (x===1?l('通常','1×'):l('2倍速','2×'))+'<small>'+(10/x)+l('分',' min')+'</small></button>').join('')+'</div>'
+}
 function setup(){
  const daily=mode===3,d=loadDay(daySeed(dayJST())),k=daily?d.kit:kit,stage=daily?d.map:map;
  const diff=[l('序盤のノイズ HP14 ・ 回復多め','Starting Noise HP 14 · More healing'),l('序盤のノイズ HP22 ・ 挟み撃ちに注意','Starting Noise HP 22 · Watch for crossfire'),l('序盤のノイズ HP33 ・ 敵の移動が速い','Starting Noise HP 33 · Faster foes')];
  const details='<div class="kitDetail">'+(daily?pic(faces[k]):I(KITS[k]))+'<div><b>'+(daily?T(kits[k])+' · ':'')+T(cards[KITS[k]])+'</b><p>'+T(kits[k],2)+'</p></div></div>';
- const mission='<div class="startBar"><div><b>10:00　/　10 WAVES</b><p>'+l('10分間生き残ろう！','Survive for 10 minutes!')+'</p></div>'+btn('start',svg('play')+l('出撃する','Start run'),'primary')+'</div>';
+ const mission='<div class="startBar">'+speedPicker(speed)+btn('start',svg('play')+l('出撃する','Start run'),'primary')+'</div>';
  if(daily)return frame(l('デイリーチャレンジ','Daily Challenge'),
   '<div class="day">'+dayJST()+' JST　·　'+l('毎日0時更新','Resets at midnight')+'</div><p>'+l('全員が同じマップと初期装備で挑戦。キャラ強化とロボ同行はお休み。全カードが出現します。','Fixed map and kit. All cards are available. Pilot upgrades and companions are disabled.')+'</p>'+
   '<div class="day">'+T(mods[d.mod])+'</div>'+details+'<div class="kitDetail">'+pic(mapPreviews[stage])+'<div><b>'+T(maps[stage])+'</b><p>'+T(maps[stage],4)+'</p></div></div>'+mission,'setup');
@@ -273,10 +282,11 @@ function upgrade(){
    const type=i>=LIMITS.length?l('特典','BONUS'):evo?l('進化','EVOLVE'):(i>=18&&i<24||i>=31)?l('レア','RARE'):at?l('攻撃','ATTACK'):l('補助','SUPPORT');
    const rel=at?i:PAIRS.indexOf(i);
    const synergy=detail(i,g);
-   let effect=T(item,2);
+   let effect=timedEffect(T(item,2),speed);
    if(at&&i!==1&&i!==6){
     const dmg=weaponPower(i,n,s.revision);
     effect+=l(' 威力 ',' Power ')+dmg;
+    if(i===0&&n>=3&&s.revision>=4)effect+=l('／追加 ',' / extra ')+weaponPower(i,n,s.revision,1);
    }
    if(at&&i===1)effect+=l(' 電球',' Orbs ')+(n+1);
    const intro=evo?'★ '+T(cards[rel],4)+'　'+T(cards[rel],6):synergy;
@@ -309,7 +319,7 @@ function inventory(){
  let body='<div class="tabs">'+btn('equipped',l('装備','Gear')+' '+s.active.length,drop?'':'sel')+btn('collected',l('拾得品','Pickups')+' '+found.length,drop?'sel':'')+'</div>';
  if(i==null)body+='<p>'+l('今回の出撃ではまだ拾得品がありません。','No pickups yet this run.')+'</p>';
  else {
-   const d=drop?lootSummary(s,i,l,T):gearSummary(s,i,l,T);
+   const d=drop?lootSummary(s,i,l,T,speed):gearSummary(s,i,l,T,speed);
    body+='<div class="slots">'+ids.map(id=>itemTile(id,drop,id===i)).join('')+'</div>'+
      '<article class="itemPage"><div class="row">'+(drop?pic(pickup[i]):I(gearIcon(i)))+'<h3>'+d.name+'</h3><b>'+d.rank+'</b></div>'+
      '<strong>'+d.value+'</strong><p>'+d.effect+'</p>'+
@@ -323,11 +333,11 @@ function pause(){
  return frame(l('一時停止','Paused'),statsLine(game)+'<div class="pauseGear">'+
   btn('equipped',l('取得アイテム詳細','Run inventory')+'　'+game.active.length,'inventoryLink')+
   '<div class="slots">'+game.active.map(i=>itemTile(i)).join('')+'</div></div>'+report(game)+
- '<p class="desc">'+T(maps[game.map])+'　·　'+time(Math.ceil(game.left/FPS))+l(' 残り',' left')+'<br>'+
+ '<p class="desc">'+T(maps[game.map])+'　·　'+time(secondsLeft(game.left))+l(' 残り',' left')+'<br>'+
  (game.part?T(maps[game.map],6)+l(' 回収済み',' recovered'):l('電力 ','Energy ')+Math.min(PART_POWER,game.bolts)+'/'+PART_POWER+' · '+T(maps[game.map],8))+'</p>'+
  btn('resume',svg('play')+l('再開する','Resume'),'primary wide')+
  '<div class="actions">'+btn('book',l('図鑑','Collection'))+btn('settings',l('設定','Settings'))+btn('full',l('全画面切替','Full screen'))+'</div>'+
- btn('leave',l('中断してタイトルへ','Save & return to title'),'wide')+btn('retire',l('報酬を受け取って終了','End run and collect rewards'),'wide minor'),'narrow','resume','WAVE '+game.wave+' / 10')
+ btn('leave',l('中断してタイトルへ','Save & return to title'),'wide')+btn('retire',l('報酬を受け取って終了','End run and collect rewards'),'wide minor'),'narrow','resume','WAVE '+game.wave+' / 10'+(speed===2?' · ×2':''))
 }
 function miniMap(){
  return '<div id="radarPanel" '+(miniOpen?'':'hidden')+'><strong>'+T(maps[game.map])+'</strong><canvas id="radar" width="496" height="320" aria-label="'+l('ミニマップ','Minimap')+'"></canvas></div>'+
@@ -350,21 +360,21 @@ function paintHUD(){
  if(view!=='run')return;let s=game;
  if(miniOpen)drawRadar($('#radar'),s);
  const text=(id,t)=>{let e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
- text('hp','HP '+s.hp+'/'+s.maxHP);text('lvl','Lv.'+s.level);text('clock',time(Math.ceil(s.left/30)));
+ text('hp','HP '+s.hp+'/'+s.maxHP);text('lvl','Lv.'+s.level);text('clock',time(secondsLeft(s.left)));
  text('partStatus',s.part?l('回収済み','Found'):s.bolts>=PART_POWER?l('探索可能','Ready'):l('電力 ','Power ')+s.bolts+'/'+PART_POWER);
  // Keep timed events in the existing clock and power slots, clear of the arena.
- text('wave',s.bonus?'W'+s.wave+' BONUS '+Math.ceil((WAVE_TICKS-s.clock)/FPS)+'s':'WAVE '+s.wave+' / 10');
+ text('wave',s.bonus?'W'+s.wave+' BONUS '+secondsLeft(WAVE_TICKS-s.clock)+'s':speed===2?'W'+s.wave+' / 10 ×2':'WAVE '+s.wave+' / 10');
  $('#wave').classList.toggle('bonus',s.bonus);
  $('#progress').style.width=100*s.clock/WAVE_TICKS+'%';
- text('buffs',[s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+Math.ceil(s.frost/FPS):'',s.sprint?l('加速 ','SPD ')+Math.ceil(s.sprint/FPS):''].filter(Boolean).join('  '));
+ text('buffs',[s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+secondsLeft(s.frost):'',s.sprint?l('加速 ','SPD ')+secondsLeft(s.sprint):''].filter(Boolean).join('  '));
  text('score',num(s.points));text('kills',l('撃破 ','KOs ')+num(s.kills));
  const chain=s.ticks-s.lastKill<24&&s.combo>=5?s.combo:0;
  text('combo',chain?chain+' COMBO':'');
- text('rush',s.boost?'RUSH '+Math.ceil(s.boost/FPS)+'s':'VOLT '+s.charge+'/'+s.capacity);
+ text('rush',s.boost?'RUSH '+secondsLeft(s.boost)+'s':'VOLT '+s.charge+'/'+s.capacity);
  $('#rush').classList.toggle('active',s.boost>0);
  $('#hbar').style.width=(100*s.hp/s.maxHP)+'%';$('#xbar').style.width=Math.min(100,100*s.xp/s.need)+'%';
  $('#pbar').style.width=100*(s.boost?s.boost/s.boostMax:s.charge/s.capacity)+'%';
- $('#clock').className=s.left<181?'pink':'';
+ $('#clock').className=s.left<=6*FPS*speed?'pink':'';
  const boss=s.enemies.find(e=>e.type===6&&e.hp>0),b=$('#bossbar');
  if(bgm&&score&&!document.hidden&&!s.complete){
    const id=theme(s,!!boss);
@@ -384,28 +394,28 @@ function result(){
  '<div class="earned">'+pic(faces[s.kit])+'<div><b>'+T(kits[s.kit])+'　Lv.'+payout.level+(payout.level>payout.old?'　LEVEL UP!':'')+'</b><p>'+T(maps[s.map])+'　·　+'+payout.xp+' XP'+(s.part?'　✓ '+T(maps[s.map],6):'')+'</p></div>'+coin(s.money)+'</div>'+
  (payout.robot?'<div class="earned botPay">'+pic(robotFace)+'<div><b>'+robotName()+' Lv.'+payout.robot.level+(payout.robot.level>payout.robot.old?'　LEVEL UP!':'')+'</b><p>'+l('援護ダメージ ','Assist damage ')+num(s.damage[9])+'</p></div><strong>+'+payout.robot.xp+' XP</strong></div>':'')+
  (s.gold||s.crates?'<p class="fine">'+l('金色の敵 ','Golden foes ')+s.gold+'　·　'+l('整備宝箱 ','Chests ')+s.crates+'</p>':'')+
- '<div class="statline"><b>WAVE '+s.wave+'/10</b><b>'+time(s.elapsed)+'</b><b>Lv.'+s.level+'</b><b>'+l('撃破 ','KOs ')+num(s.kills)+'</b></div>'+belt(s)+report(s)+
+ '<div class="statline"><b>WAVE '+s.wave+'/10</b><b>'+time(elapsed(s))+(speed===2?' ×2':'')+'</b><b>Lv.'+s.level+'</b><b>'+l('撃破 ','KOs ')+num(s.kills)+'</b></div>'+belt(s)+report(s)+
  (fresh.length?'<div class="unlocks"><b>'+l('新しく解放','Unlocked')+'</b> '+fresh.map(i=>i===-1?T(kits[3]):T(cards[i])).join(' ・ ')+'</div>':'')+
  '<div class="reg">'+(s.retired?'<p>'+l('途中帰還はランキング対象外です。','Retired runs are unranked.')+'</p>':!session?.id?'<p>'+l('通信できなかったため端末にのみ記録しました。','Offline run. Saved on this device.')+'</p>':
  (submit==='ok'||submit==='old')?'<p class="gold">'+(submit==='ok'?l('ランキング登録完了！','Score submitted!'):l('登録済みのベスト記録を維持しました','Your higher record stands.'))+'</p>':
  '<label for="nick">'+l('ランキング用の名前（本名は使わないでください）','Leaderboard nickname (avoid real names)')+'</label><div class="actions"><input id="nick" autocomplete="off" maxlength="10" value="'+escape(nick)+'">'+btn('send',submit==='pending'?l('送信中…','Sending…'):l('スコア登録','Submit score'),'sub',submit==='pending')+'</div><p class="fine">'+(submit==='invalid'?l('1〜10文字の文字・数字・「_」「-」「・」が使えます。','Use 1–10 letters, digits or _ - ・'):submit==='expired'?l('登録期限を過ぎました。','This entry has expired.'):submit==='error'?l('登録できませんでした。通信状態をご確認ください。','Could not register. Please check your connection.'):l('登録は任意です。出撃から2時間以内に操作記録を送って得点を照合し、名前・得点・装備を公開します。','Optional. Submit within two hours to verify your inputs and publish your nickname, score and gear.'))+'</p>')+'</div>'+
  btn('retry',svg('redo')+l('もう一度挑戦','Play again'),'wide primary',submit==='pending')+
- '<div class="actions">'+btn('workshop',l('キャラ強化','Train'))+btn('rank',I(27)+l('ランキング','Ranking'))+btn('home',l('タイトルへ','Title screen'))+'</div>','narrow result','home',modes()[mode])
+ '<div class="actions">'+btn('workshop',l('キャラ強化','Train'))+btn('rank',I(27)+l('ランキング','Ranking'))+btn('home',l('タイトルへ','Title screen'))+'</div>','narrow result','home',modes()[mode]+(speed===2?' · ×2':''))
 }
 async function api(body,suffix=''){
  let r=await fetch('https://denki-volt-rush.hushed-ridge-8788.chatgpt.site/api/board'+suffix,{credentials:'omit',referrerPolicy:'no-referrer',method:body?'POST':'GET',headers:{'X-Volt-Player':sid,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(body?.action==='post'?12000:4500)});
  const a=await r.json();if(!r.ok)throw Error(a.error||'offline');return a
 }
 function ranks(){
- return frame(l('ランキング','Leaderboard'),'<div class="tabs">'+[3,0,1,2].map(i=>btn('rank'+i,modes()[i],rank===i?'sel':'')).join('')+'</div>'+
+ return frame(l('ランキング','Leaderboard'),speedPicker(boardSpeed)+'<div class="tabs">'+[3,0,1,2].map(i=>btn('rank'+i,modes()[i],rank===i?'sel':'')).join('')+'</div>'+
  '<div class="actions filters">'+btn('online',l('全体ベスト','Top scores'),local?'':'sel')+btn('local',l('この端末の履歴','My history'),local?'sel':'')+'</div>'+
- '<p class="fine">'+(rank===3?(local?l('過去の日替わり挑戦を含みます','Includes past daily runs'):dayJST()+' · '+l('毎日0時更新（日本時間）','Resets at midnight JST')):l('10分制の難易度別スコア','10-minute scores by difficulty'))+'</p><div id="scores">'+l('読込中…','Loading…')+'</div>','ranks','backRank')
+ '<p class="fine">'+(rank===3?(local?l('過去の日替わり挑戦を含みます','Includes past daily runs'):dayJST()+' · '+l('毎日0時更新（日本時間）','Resets at midnight JST')):l('速度・難易度別のスコア','Scores by speed and difficulty'))+'</p><div id="scores">'+l('読込中…','Loading…')+'</div>','ranks','backRank')
 }
 let reqId=0;
 async function loadBoard(){
  const el=$('#scores'),id=++reqId;
  try{
-   const d=local?{results:profile.history.filter(o=>o.mode===rank).map(o=>({...o,score:o.points}))}:await api(null,'?mode='+rank);
+   const d=local?{results:profile.history.filter(o=>o.mode===rank&&(o.speed??1)===boardSpeed).map(o=>({...o,score:o.points}))}:await api(null,'?mode='+rank+'&speed='+boardSpeed);
    if(id!==reqId||!el.isConnected)return;
    el.innerHTML=(d.mine?'<p class="mine">'+l('あなたの順位','Your best')+'　#'+d.mine.rank+'　'+num(d.mine.score)+'</p>':'')+
    (d.results.length?'<p class="fine">'+l('記録をタップすると装備が見られます','Select a run to inspect gear')+'</p>': '<div class="empty">'+I(27)+'<p>'+(local?l('まだプレイ記録がありません。','You have no runs yet.'):l('まだ記録がありません。最初のスコアを登録しよう！','No entries yet. Set the first score!'))+'</p>'+btn('rankPlay',l('挑戦する','Play now'),'primary')+'</div>')+
@@ -480,7 +490,7 @@ function unlockList(got){
 }
 function checkpoint(){
  if(!game||game.complete)return;
- updateBook();return save('run2',{log,session,revision:game.revision,legacyEnd:game.legacyEnd,map:game.map,base:game.base,mastery,kit:game.kit,mask:game.unlocks,mode,wave:game.wave})
+ updateBook();return save('run2',{log,session,speed,revision:game.revision,legacyEnd:game.legacyEnd,map:game.map,base:game.base,mastery,kit:game.kit,mask:game.unlocks,mode,wave:game.wave})
 }
 function updateBook(){
  const s=game;
@@ -496,9 +506,9 @@ function updateBook(){
 function finish(){
  const s=game;updateBook();payout=reward(team,s);save('run2',null);
  fresh=unlockList(mastery);if(!s.daily)for(let i=0;i<2;i++)if((s.secrets&~s.base.secret)&(1<<i))fresh.push(i+32);
- const key='v2.'+(mode===3?session.day:mode);profile.bests??={};
+ const key='v2.'+(speed===2?'2x.':'')+(mode===3?session.day:mode);profile.bests??={};
  best=s.points>(profile.bests[key]||0);if(best)profile.bests[key]=s.points;
- profile.runs++;profile.history.unshift({points:s.points,day:session.day,mode,map:s.map,wave:s.wave,kit:s.kit,time:s.elapsed,kills:s.kills,won:s.phase==='won',build:s.gear.join('')});
+ profile.runs++;profile.history.unshift({points:s.points,day:session.day,mode,speed,map:s.map,wave:s.wave,kit:s.kit,time:elapsed(s),kills:s.kills,won:s.phase==='won',build:s.gear.join('')});
  profile.history=profile.history.slice(0,100);storeTeam();
  submit='';jingle(s.phase==='won');switchTo('result')
 }
@@ -516,13 +526,13 @@ async function start(saved=null){
  try{
    mastery=0;
    if(saved){
-     mastery=saved.mastery||0;session=saved.session;mode=saved.mode;kit=saved.kit;
+     mastery=saved.mastery||0;session=saved.session;speed=saved.speed===2?2:1;mode=saved.mode;kit=saved.kit;
      game=replay(session.seed,mode,kit,saved.mask,saved.log,saved.map,saved.base,true,saved.revision??2,saved.legacyEnd);
      if(!game||game.complete)throw Error('incompatible save');
      map=saved.map;
      log=saved.log;game.fx=fx;
    }else{
-     try{session=await api({action:'start',mode})}catch{session={seed:mode===3?daySeed(dayJST()):crypto.getRandomValues(new Uint32Array(1))[0],day:dayJST()}}
+     try{session=await api({action:'start',mode,speed,revision:4})}catch{session={seed:mode===3?daySeed(dayJST()):crypto.getRandomValues(new Uint32Array(1))[0],day:dayJST()}}
      game=new Run(session.seed,mode,kit,profile.mask,fx,map,loadout(team,kit));checkpoint()
    }
    if(game.phase==='run')resume(400);else after();if(document.hidden)suspend();jingle()
@@ -535,7 +545,7 @@ async function send(){
  save('nick',nick);submit='pending';draw();
  const run=game;
  try{
- const answer=await api({action:'post',mode,nick,id:session.id,log,mask:run.unlocks,kit:run.kit,map:run.map,base:run.base,legacyEnd:run.legacyEnd,points:run.points});
+ const answer=await api({action:'post',mode,speed,nick,id:session.id,log,mask:run.unlocks,kit:run.kit,map:run.map,base:run.base,legacyEnd:run.legacyEnd,points:run.points});
  if(game!==run)return;submit=answer.best?'ok':'old'
  }catch(err){if(game!==run)return;submit=err.message==='expired'?'expired':'error'}
  if(view==='result')draw()
@@ -558,6 +568,12 @@ function action(a){
  }
  if(/^(gear|loot)\d+$/.test(a)){
    itemTab=a.startsWith('loot')?1:0;selectedItem=Number(a.slice(4));switchTo('inventory');return
+ }
+ if(/^speed[12]$/.test(a)&&(view==='setup'||view==='rank')){
+   const next=+a[5],panel=$('.panel'),y=panel.scrollTop;
+   if(view==='rank'){if(boardSpeed===next)return;boardSpeed=next}
+   else{if(speed===next)return;speed=next;save('speed',speed)}
+   draw();$('.panel').scrollTop=y;return
  }
  if(/^mode\d$/.test(a)){mode=+a[4];draw();return}
  if(/^kit\d$/.test(a)){const y=$('.panel').scrollTop;kit=+a[3];save('pilot',kit);draw();$('.panel').scrollTop=y;return}
@@ -589,9 +605,9 @@ function action(a){
  case 'leave':if(checkpoint())switchTo('home');else $('.panel .desc').textContent=l('保存できません。端末の空き容量をご確認ください。','Save unavailable. Check storage on your device.');break;
  case 'book':bookFrom=view;book=0;switchTo('book');break;
  case 'backBook':switchTo(bookFrom);break;
- case 'rank':rankFrom=view;rank=view==='result'?mode:3;local=false;switchTo('rank');break;
+ case 'rank':boardSpeed=speed;rankFrom=view;rank=view==='result'?mode:3;local=false;switchTo('rank');break;
  case 'backRank':switchTo(rankFrom);break;
- case 'rankPlay':mode=rank;if(kit===3&&!(profile.mask&2))kit=0;switchTo('setup');break;
+ case 'rankPlay':speed=boardSpeed;mode=rank;if(kit===3&&!(profile.mask&2))kit=0;switchTo('setup');break;
  case 'online':case 'local':local=a==='local';draw();break;
  case 'send':send();break;
  case 'setup':case 'daily':mode=a==='daily'?3:1;if(kit===3&&!(profile.mask&2))kit=0;switchTo('setup');break;
@@ -629,7 +645,7 @@ function dir(){
 function loop(now){
  padState=controls.poll(now);
  if(view==='run'&&!paused&&game){
-   if(now>=goTime)delta+=Math.min(165,Math.max(0,now-last));
+   if(now>=goTime)delta+=speed*Math.min(165,Math.max(0,now-Math.max(last,goTime)));
    const v=dir();let moved=false;
    while(delta>=1000/FPS&&game.phase==='run'){
     delta-=1000/FPS;art.update();art.snapshot(game,v!==64);game.tick(v);log+=String.fromCharCode(48+v);moved=true;

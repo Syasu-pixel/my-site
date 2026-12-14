@@ -1,14 +1,21 @@
-import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js';
+import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=4';
 import {cards,pickups} from './data.js';
 
-const seconds=t=>Math.max(0,t/FPS).toFixed(1)+'s';
-export function gearSummary(s,i,l,T){
+// Item durations are specified in simulation seconds.
+export function timedEffect(text,speed){
+  if(speed!==2)return text;
+  return text.replace(/(\d+(?:\.\d+)?)(秒|s\b| seconds?\b)/g,
+    (_,n,unit)=>(Number(n)/2)+(unit.startsWith(' ')?' seconds':unit))
+}
+export function gearSummary(s,i,l,T,speed=1){
+  const seconds=t=>Math.max(0,t/FPS/speed).toFixed(1)+'s';
   const n=s.gear[i],evo=s.evolved(i),g=s.gear;
-  const name=T(cards[i],evo?4:0),effect=T(cards[i],2);
+  const name=T(cards[i],evo?4:0),effect=timedEffect(T(cards[i],2),speed);
   let value='',pair='',bonus='';
   if(i<8){
     const count=[evo?3:n>=3?2:1,n+1+(evo?2:0),n+2+(evo?5:0),0,evo?4:1+Math.floor(n/2)][i];
     value=l('基礎威力 ','Base power ')+weaponPower(i,n,s.revision);
+    if(i===0&&count>1&&s.revision>=4)value+=l('　追加対象 ','　Secondary ')+weaponPower(i,n,s.revision,1);
     if(count)value+='　·　'+(i===1?l('電球 ','Orbs '):l('最大対象 ','Targets '))+count;
     if(i===6)value+='　·　'+l('持続 ','Duration ')+seconds(45+9*n);
     const j=PAIRS[i];
@@ -25,7 +32,7 @@ export function gearSummary(s,i,l,T){
       case 12:value=l('最大HP ','Max HP ')+'+'+25*n;break;
       case 13:value=l('被ダメージ ','Damage taken ')+'−'+14*n+'%';break;
       case 14:value=l('吸引距離 ','Pickup radius ')+'+'+48*n;break;
-      case 15:value='HP +'+2*n+' / 5s';break;
+      case 15:value='HP +'+2*n+' / '+5/speed+'s';break;
       case 16:value=l('会心率 ','Critical chance ')+'+'+11.5*n+'%';break;
       case 17:value=l('必要電力 ','Charge needed ')+s.capacity;break;
       case 19:value=s.used?l('使用済み','Spent'):l('復活可能　1回','1 revive left');break;
@@ -34,7 +41,7 @@ export function gearSummary(s,i,l,T){
       case 25:value='XP +'+15*n+'%';break;
       case 26:value=l('基礎威力 ','Base power ')+36*n+'　·　'+(30-s.kills%30)+l('体で発動',' KOs to trigger');break;
       case 27:value=l('会心ダメージ ','Critical damage ')+'×'+(2+.4*n).toFixed(1);break;
-      case 28:value='VOLT RUSH　'+(5+n)+'s';break;
+      case 28:value='VOLT RUSH　'+(5+n)/speed+'s';break;
       case 29:value=l('凍結時間 ','Freeze ')+seconds(18*n);break;
       case 30:value=l('対ボス・精鋭 ','Bosses and elites ')+'+'+34*n+'%';break;
       case 31:value=s.hp<=s.maxHP*.35?l('発動中','Active'):l('待機中','Standby');break;
@@ -46,7 +53,8 @@ export function gearSummary(s,i,l,T){
   return {name,effect:i===21&&s.revision===2?l('ラッシュ開始時にHPを12回復。','Heal 12 HP when a rush starts.'):effect,value,pair,bonus,
     rank:'Lv.'+n+' / '+LIMITS[i],damage:i<8?s.damage[i]:null}
 }
-export function lootSummary(s,i,l,T){
+export function lootSummary(s,i,l,T,speed=1){
+  const seconds=t=>Math.max(0,t/FPS/speed).toFixed(1)+'s';
   let value=l('取得済み','Collected');
   if(i===4)value=s.shield?l('バリア展開中','Shield ready'):l('使用済み','Spent');
   if(i===5||i===6){
@@ -55,5 +63,5 @@ export function lootSummary(s,i,l,T){
   }
   if(i===0)value=l('累計電力 ','Total energy ')+s.bolts;
   if(i===7)value='+'+5*s.pickups[i]+l(' コイン',' coins');
-  return {name:T(pickups[i]),effect:T(pickups[i],2),value,rank:'× '+s.pickups[i]}
+  return {name:T(pickups[i]),effect:timedEffect(T(pickups[i],2),speed),value,rank:'× '+s.pickups[i]}
 }

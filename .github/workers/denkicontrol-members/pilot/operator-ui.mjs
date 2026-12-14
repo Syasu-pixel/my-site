@@ -6,7 +6,7 @@ export function operatorUI(html,js,shell,style){
    '<nav class="$1"><a class="active" href="./members.html">試験会員管理</a><a href="/mypage/">マイアカウント</a></nav>')
   .replace('href="./"','href="./members.html"').replaceAll('denkicontrol.com','確認環境 ・ 本番とは別です')
   .replace('<h2>会員管理</h2>','<h2>'+title+'</h2>')
-  .replace('<div id="board"','<section id="scores" hidden><button type="button" id="drill">合成データでR2を確認</button><p role="status" id="drillState"></p><button type="button" id="queue">ランキング審査</button><div id="runs" aria-live="polite"></div></section><section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
+  .replace('<div id="board"','<section id="scores" hidden><button type="button" id="drill">週次バックアップの試験</button><p role="status" id="drillState"></p><button type="button" id="queue">ランキング審査</button><div id="runs" aria-live="polite"></div></section><section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
   .replace('</body>','<script type="module" src="./members.mjs"></script></body>');
  const client=js.slice(0,js.indexOf('const sandbox='))+'const sandbox=false;\n'+js.slice(js.indexOf('const esc='),js.indexOf('const sample='))+
  js.slice(js.indexOf("$('theme').onclick"),js.indexOf('async function submitDecision')).replace(/\+\(writable\(\)\?button\(data.open[^\n]*?:''\)/,'')
@@ -100,7 +100,7 @@ $('drill').onclick=async()=>{
  const seq=epoch;$('drill').disabled=true;$('drillState').textContent='試験用データを暗号化して照合中…';
  try{
   const r=await api('storage-check',{});
-  if(seq===epoch&&r.synthetic&&r.verified===1)$('drillState').textContent='試験用R2で合成データ1件を保存・復元しました（'+r.bytes+'バイト）。週次処理は別途確認が必要です。';
+  if(seq===epoch&&r.synthetic&&r.verified===1)$('drillState').textContent='合成データ1件を保存・復元済み（'+r.bytes+'バイト）・ '+new Date(r.stamp*1000).toLocaleString('ja')+(r.repeat?' ・ 今週の結果を再表示':'');
  }catch{if(seq===epoch)$('drillState').textContent='R2の保存・復元は未確認です。'}
  finally{$('drill').disabled=false}
 };

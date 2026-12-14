@@ -2,8 +2,9 @@
 // Caller supplies only the private pilot bucket.
 import {weekly,latestRecovery} from '../pilot-backup.mjs';
 export async function verifyStorage(bucket){
- const stamp=Math.floor(Date.now()/1000);
- const prefix='synthetic-check/'+crypto.randomUUID()+'/';
+ return checkObject(bucket,Math.floor(Date.now()/1000),'synthetic-check/'+crypto.randomUUID()+'/');
+}
+async function checkObject(bucket,stamp,prefix){
  const profile={code:'00000000FE',revision:1,details:'{"name":"Synthetic"}'};
  let row;
  const memory={
@@ -24,4 +25,35 @@ export async function verifyStorage(bucket){
  const copy=await latestRecovery(env,stamp);
  if(result!=='verified'||copy.profiles.length!==1||copy.profiles[0].details!==profile.details||copy.saves.length)throw Error('mismatch');
  return {synthetic:true,verified:1,bytes:row.bytes};
+}
+
+// Pilot automation has no D1 handle. Only generated records can reach the scheduled rehearsal.
+export const rehearsalCron='0 18 * * SUN';
+export async function weeklyRehearsal(event,bucket){
+ if(!bucket||event?.cron!==rehearsalCron||!Number.isSafeInteger(event.scheduledTime))throw Error('invalid pilot schedule');
+ const stamp=Math.floor(event.scheduledTime/1000);
+ if(stamp<=0||Math.abs(stamp-Date.now()/1000)>3600)throw Error('stale tick');
+ // The 12 slots are exclusive to this synthetic rehearsal, separate from progress-v1/.
+ const week=Math.floor((stamp+3*86400+9*3600)/604800);
+ const slot='synthetic-weekly/v1/'+(week%12)+'.bin';
+ const previous=await bucket.head(slot);
+ if(previous&&Number(previous.customMetadata?.week)>week)throw Error('newer object');
+ if(previous&&Number(previous.customMetadata?.week)===week){
+  const receipt=await bucket.get('synthetic-weekly/v1/latest.json');
+  if(receipt&&(await receipt.json()).etag===previous.etag)return {status:'already checked'};
+ }
+ let etag;
+ const target={
+  async put(_,value){
+   const saved=await bucket.put(slot,value,{onlyIf:previous?{etagMatches:previous.etag}:{etagDoesNotMatch:'*'},
+    customMetadata:{week:String(week),stamp:String(stamp)}});
+   if(!saved)throw Error('concurrent run');
+   etag=saved.etag;
+  },
+  get:()=>bucket.get(slot)
+ };
+ const check=await checkObject(target,stamp,'fixture/');
+ const marker={stamp,week,bytes:check.bytes,etag,synthetic:true,verified:check.verified};
+ await bucket.put('synthetic-weekly/v1/latest.json',JSON.stringify(marker),{httpMetadata:{contentType:'application/json'}});
+ return marker;
 }

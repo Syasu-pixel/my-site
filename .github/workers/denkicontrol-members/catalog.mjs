@@ -182,6 +182,7 @@ export const titles = {
 };
 export const articles = Object.keys(titles);
 export const games = {
+  "circuit-rush": ["電工ラッシュ！","Circuit Rush!"],
   "shiwake-line": [
     "仕分け名人！出荷ライン",
     "Sort Master! Shipping Line"

@@ -65,6 +65,11 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  for(const page of ['favorites','settings','profile','games','software']){
    ja.location.hash='#'+page;ja.draw();assert.match(ja.root.innerHTML,/TestPlayer/);
  }
+ const library=["circuit-rush","shiwake-line","volt-rush","midnight-factory","denko-biyori","factory-tycoon","ponkotsu-robo"];
+ assert.match(ja.root.innerHTML,/TestPlayer/);
+ ja.location.hash='#games';ja.draw();
+ for(const id of library)assert.ok(ja.root.innerHTML.includes('/games/'+id+'/?lang=ja'));
+ await ja.desk.save({stars:[...library,'plc-basic']});
  await ja.account.logout();assert.doesNotMatch(ja.root.innerHTML,/TestPlayer/);
  await assert.rejects(ja.desk.refresh(),/login/);
  delta+=65000;
@@ -74,7 +79,10 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  assert.match(en.root.innerHTML,/Hello, TestPlayer/);
  const saved=en.desk.view();
  assert.equal(saved.icon,'bolt');assert.equal(saved.software.gx3.ver,'1.130L');
- assert.deepEqual(saved.stars.sort(),['factory-tycoon','plc-basic']);
+ assert.deepEqual(saved.stars.sort(),[...library,'plc-basic'].sort());
+ assert.match(en.root.innerHTML,/Circuit Rush!/);
+ for(const id of library)assert.ok(en.root.innerHTML.includes('/games/'+id+'/?lang=en'));
+ await en.desk.save({stars:['factory-tycoon','plc-basic']});
  const photo=Buffer.alloc(128*128*4,143).toString('base64');
  await en.desk.save({photo});await en.desk.logout();delta+=65000;
  const again=await screen('ja');await again.send();

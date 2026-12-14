@@ -10,8 +10,11 @@ const $ = selector => root.querySelector(selector);
 const arcade = t('/games/?lang=ja','/en/games/?lang=en');
 const articles = new Map(deskData.articles.map(([id,j,e,img,translated]) =>
   [id,{id,title:t(j,e),img,url:(en && translated ? '/en' : '')+'/articles/'+id+'.html'}]));
-const games = new Map(deskData.games.map(([id,j,e,img,imgEn]) =>
-  [id,{id,title:t(j,e),img:t(img,imgEn),url:'/games/'+id+'/?lang='+t('ja','en')}]));
+const games = new Map([["circuit-rush",["電工ラッシュ！","Circuit Rush!"]],["shiwake-line",["仕分け名人！出荷ライン","Sort Master! Shipping Line"]],["volt-rush",["電工サバイバー","Volt Rush"]],["midnight-factory",["深夜の工場からの脱出","Midnight Factory Escape"]],["denko-biyori",["電工びより","Spark Days"]],["factory-tycoon",["工場王","Factory Tycoon"]],["ponkotsu-robo",["ポンコツロボ大戦争","Ponkotsu Robo Wars"]]].map(([id,[j,e]])=>{
+ const trialGame=root.dataset?.game==='1'&&id==='shiwake-line';
+ const url=trialGame?'/trial/shiwake/play.html'+(en?'?en':''):'https://denkicontrol.com/games/'+id+'/?lang='+t('ja','en');
+ return [id,{id,title:t(j,e),url}];
+}));
 const products = {
   gx3:['GX Works3','1.130L','2026.10.30','mxc','1.125F'],
   gt2:['GT Designer3 (GOT2000)','1.420N','2026.11.05','got','1.420N'],
@@ -244,7 +247,7 @@ const saved = catalog => a.stars.filter(id=>catalog.has(id)).map(id=>catalog.get
 function item(obj){
  const on=a.stars.includes(obj.id);
  const label=esc(obj.title)+t(on?' をお気に入りから外す':' をお気に入りに追加',on?' · Remove favorite':' · Add favorite');
- return '<div class="item"><a href="'+esc(obj.url)+'"><span class="thumb">'+ic(games.has(obj.id)?'games':'book')+(false?'<img alt="" width="112" height="60" src="'+esc(obj.img)+'">':'')+'</span><b>'+esc(obj.title)+'</b></a>'+btn('star:'+obj.id,ic('star',23),'favorite','aria-pressed="'+on+'" title="'+label+'" aria-label="'+label+'"')+'</div>';
+ return '<div class="item"><a href="'+esc(obj.url)+'"'+(games.has(obj.id)?' target="_blank" rel="noopener noreferrer"':'')+'><span class="thumb">'+ic(games.has(obj.id)?'games':'book')+(false?'<img alt="" width="112" height="60" src="'+esc(obj.img)+'">':'')+'</span><b>'+esc(obj.title)+'</b></a>'+btn('star:'+obj.id,ic('star',23),'favorite','aria-pressed="'+on+'" title="'+label+'" aria-label="'+label+'"')+'</div>';
 }
 function tabs(action,labels,active){
  return '<div class="tabs">'+Object.entries(labels).map(([key,label])=>btn(action+':'+key,label,'tab','aria-pressed="'+(key===active)+'"')).join('')+'</div>';
@@ -272,11 +275,15 @@ function home(){
  '</section><section class="card">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
  (saved(articles).slice(0,3).map(item).join('')||empty(t('お気に入りはまだありません。','No favorites yet.')))+
  btn('find',ic('add',17)+t('記事を探す','Find articles'),'more')+'</section></div>'+
+ '<section class="card">'+wrap('games',t('お気に入りゲーム','Favorite games'),link('games',t('全ゲーム','All games')))+
+ (saved(games).map(item).join('')||empty(t('ゲームに星を付けると、ここから遊べます。','Star games to launch them from here.')))+'</section>'+
  '<div class="line">'+link('profile',t('表示名・アイコンを変更','Edit name and icon'))+'</div>';
 }
 function browserSaves(){
  return '<section class="card">'+wrap('games',t('ゲームの保存先','Where your games are saved'),tag(t('このブラウザのみ','This browser only')))+
- (root.dataset?.game==='1'?'<p><a class="primary" href="/trial/shiwake/play.html'+(en?'?en':'')+'">'+t('仕分け名人を遊ぶ','Play the sorting game')+'</a></p>'+hint(t('試験ランキングには表示名と自己ベストが載ります。更新時は判定用に操作時刻とレーンを送ります。','Your name and personal best appear on the trial leaderboard. New bests include input times and lanes for review.')):'')+
+ (root.dataset?.game==='1'?hint(t('仕分け名人は会員試験版です。自己ベスト更新時に得点、操作時刻とレーンを送信し、表示名と得点が試験ランキングに載ります。ほかのゲームは公開版を開きます。','Sort Master uses the trial leaderboard. New bests send the score, input times and lanes for review. Your name and score appear on the trial board. Other games open their public versions.')):'')+
+ hint(t('星印はアカウントに保存されます。セーブデータは移動しません。','Stars are saved to your account. Game saves stay on this device.'))+
+ '<div class="list">'+[...games.values()].map(item).join('')+'</div>'+
  hint(t('続きから遊ぶには、同じ端末の同じブラウザとプロフィールを使ってください。アカウントにログインしても別の端末には記録が移りません。','To continue, use the same browser and browser profile on this device. Signing in on another device won’t transfer your progress.'))+
  hint(t('サイトデータの削除やシークレットモードの終了で記録が消えることがあります。','Clearing site data or closing a private browsing session can erase your progress.'))+'</section>';
 }
@@ -554,6 +561,7 @@ root.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  const u=new URL(link.href);
+ if(u.origin==='https://denkicontrol.com'&&[...games.values()].some(g=>g.url===u.href))return;
  if(!trial&&root.dataset?.game==='1'&&u.origin===location.origin&&u.pathname==='/trial/shiwake/play.html')return;
  if(!trial&&u.href===policyBase+(en?'en/':'')+'privacy-policy/#member-terms')return;
  if(u.origin!==location.origin||!['/mypage/','/en/mypage/','/account-check/','/en/account-check/'].includes(u.pathname)){

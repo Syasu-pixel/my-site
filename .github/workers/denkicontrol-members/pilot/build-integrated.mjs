@@ -13,11 +13,18 @@ export function integratedEntry(){
    execFileSync('git',['show',pinned+':admin/'+name],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  return `import {withDesk} from './desk-worker.mjs';
 import {operatorRequest} from './operator.mjs';
+import {weeklyRehearsal,rehearsalCron} from './storage-preview.mjs';
 import {ready} from '../auth.mjs';
 const site=withDesk(${JSON.stringify({...buildAssets(),...gameAssets()})});
 const ops=${JSON.stringify(operatorUI(...dashboard))};
 export default {
- scheduled:site.scheduled,
+ async scheduled(event,env,ctx){
+  if(event?.cron===rehearsalCron){
+   if(env.MODE!=='invitation'||env.PILOT_ORIGIN!=='https://denkicontrol-members-pilot.syasuta0819.workers.dev')throw Error('pilot only');
+   return weeklyRehearsal(event,env.PRIVATE_PILOT_BACKUPS);
+  }
+  return site.scheduled(event,env,ctx);
+ },
  async fetch(request,env,ctx){
   const url=new URL(request.url);
   if(!url.pathname.startsWith('/ops/'))return site.fetch(request,env,ctx);

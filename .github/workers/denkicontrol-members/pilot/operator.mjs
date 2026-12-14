@@ -1,4 +1,4 @@
-import {verifyStorage} from './storage-preview.mjs';
+import {weeklyRehearsal,rehearsalCron} from './storage-preview.mjs';
 import {scoreReview} from '../score-review.mjs';
 import {memberOperations} from '../admin-members.mjs';
 const pilotHost='https://denkicontrol-members-pilot.syasuta0819.workers.dev';
@@ -40,7 +40,9 @@ export async function operatorRequest(req,db,assets,bucket){
    if(!proof)return fail(401);
    if(path==='/ops/storage-check'){
     if(req.method!=='POST'||!bucket)return fail(404);
-    return Response.json(await verifyStorage(bucket),{headers});
+    const result=await weeklyRehearsal({cron:rehearsalCron,scheduledTime:Date.now()},bucket);
+    const marker=await (await bucket.get('synthetic-weekly/v1/latest.json')).json();
+    return Response.json({synthetic:true,verified:marker.verified,bytes:marker.bytes,stamp:marker.stamp,repeat:!!result.status},{headers});
    }
    if(path==='/ops/scores')return await scoreReview(req,db,headers,'pilot-'+digest.slice(0,12),digest);
    if(path!=='/ops/members'||!['GET','POST'].includes(req.method))return fail(405);

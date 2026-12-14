@@ -83,9 +83,9 @@ export async function adminMembers(request,env,headers,readBody){
   if(pilot){
     const date=new Date(now*1000).toISOString().slice(0,10);
     const [gate,meter,queue,log,backup]=await db.batch([
-      db.prepare('SELECT version,opened,(SELECT count(*) FROM dc_review) pending FROM dc_gate WHERE id=1'),
+      db.prepare('SELECT version,opened,(SELECT count(*) FROM dc_review JOIN dc_account USING(subject) WHERE closed_at IS NULL) pending FROM dc_gate WHERE id=1'),
       db.prepare('SELECT coalesce(sum(sent),0) monthly,coalesce(sum(sent) FILTER (WHERE day=?),0) daily,coalesce(sum(failed) FILTER (WHERE day=?),0) failed,coalesce(sum(sync) FILTER (WHERE day=?),0) sync FROM dc_meter WHERE day>=?').bind(date,date,date,date.slice(0,8)+'01'),
-      db.prepare("SELECT id,code number,r.kind type,note,photo FROM dc_review r JOIN dc_number n USING(subject) ORDER BY id LIMIT 10"),
+      db.prepare("SELECT id,code number,r.kind type,note,photo FROM dc_review r JOIN dc_number n USING(subject) JOIN dc_account a USING(subject) WHERE a.closed_at IS NULL ORDER BY id LIMIT 10"),
       db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours')||' '||number||' '||action title,reason FROM dc_audit ORDER BY id DESC LIMIT 50"),
       db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours') ts FROM dc_backup ORDER BY stamp DESC LIMIT 1")
     ]);

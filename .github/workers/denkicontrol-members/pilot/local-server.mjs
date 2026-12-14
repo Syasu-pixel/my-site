@@ -31,6 +31,7 @@ for(const lang of ['ja','en']){
    .replace(/<img [^>]*site-logo-dcl.png[^>]*>/g,'')
    .replace(/<title>[^<]*<\/title>/,'<title>Local test | Denki Control</title>');
  files.set((lang==='en'?'/en':'')+'/mypage/',src);
+ files.set((lang==='en'?'/en':'')+'/account-check/',src);
 }
 export async function handle(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -44,7 +45,7 @@ export async function handle(req,res){
    res.setHeader('Content-Type',path.endsWith('.css')?'text/css':path.endsWith('.webp')?'image/webp':path.endsWith('/')?'text/html; charset=utf-8':'text/javascript');
    return res.end(files.get(path));
  }
- if(req.method!=='POST'||!/^\/member-api\/(request|verify|me|name-check|profile|close|restore|logout|logout-all)$/.test(path))return fail(404);
+ if(req.method!=='POST'||!/^\/member-api\/(request|prefill|verify|me|name-check|profile|close|restore|logout|logout-all)$/.test(path))return fail(404);
  if(req.headers.origin!==origin||req.headers['x-dc-account']!=='1'||req.headers['content-type']!=='application/json')return fail(403);
  let body='',size=0;req.setEncoding('utf8');
  for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>150000)return fail(413);body+=chunk}
@@ -53,7 +54,11 @@ export async function handle(req,res){
  const worker=createWorker({mail:async(_,init)=>{
    const mail=JSON.parse(init.body);
    if(!mail.to[0].endsWith('.invalid'))throw Error('outside trial');
-   inbox=mail.text.match(/\b\d{8}\b/)[0];return new Response('{}');
+   const link=mail.text.split('\n').find(line=>line.startsWith(env.MEMBER_ORIGIN+'/'));
+   if(!link||!mail.html.includes('href="'+link+'"'))throw Error('mail link mismatch');
+   const target=new URL(link);
+   if(!/^\/(en\/)?account-check\/$/.test(target.pathname)||!/^#fill=[a-f0-9]{72}$/.test(target.hash))throw Error('bad destination');
+   inbox={localCode:mail.text.match(/\b\d{8}\b/)[0],localLink:target.pathname+target.hash};return new Response('{}');
  }});
  const reply=await worker.fetch(new Request(env.MEMBER_ORIGIN+path,{method:'POST',body,headers:{
    'Content-Type':'application/json','X-DC-Account':'1',Origin:env.MEMBER_ORIGIN,'CF-Connecting-IP':'127.0.0.1',
@@ -61,7 +66,7 @@ export async function handle(req,res){
  await Promise.all(pending);
  const json=await reply.json();
  // Only the local caller gets its own synthetic message. No global inbox or code logs.
- if(inbox&&path==='/member-api/request')json.localCode=inbox;
+ if(inbox&&path==='/member-api/request')Object.assign(json,inbox);
  res.setHeader('Content-Type','application/json');
  const cookies=reply.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
  res.statusCode=reply.status;res.end(JSON.stringify(json));

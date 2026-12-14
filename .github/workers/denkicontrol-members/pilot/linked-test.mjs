@@ -19,22 +19,22 @@ async function request(url,{body,headers={}}={}){
  return {ok:res.statusCode===200,status:res.statusCode,json:async()=>JSON.parse(data),text:async()=>data};
 }
 const read=async path=>(await request(path)).text();
-async function screen(lang){
- const pathname=(lang==='en'?'/en':'')+'/mypage/';
+async function screen(lang,link=''){
+ const pathname=link.split('#')[0]||(lang==='en'?'/en':'')+'/mypage/';
  const shell=await read(pathname);
  assert.match(shell,/linked\.mjs/);assert.doesNotMatch(shell,/desk\.js/);
- const listeners={},root={querySelector:()=>null,addEventListener(k,v){listeners[k]=v}};
+ const pin={},notice={},mail={},listeners={},root={querySelector:key=>({'#samplePin':pin,'#mail':mail,'#request':{insertAdjacentHTML(_,html){notice.html=html}}}[key]||null),addEventListener(k,v){listeners[k]=v}};
  const toast={classList:{add(){},remove(){}}};
- const location={pathname,hash:''};
+ const location={pathname,hash:link.slice(link.indexOf('#'))};
  const ctx={confirm:()=>true,atob,ImageData:class{constructor(data){this.data=data}},memberDesk,fetch:request,structuredClone,location,console,
   document:{createElement(tag){assert.equal(tag,"canvas");return {getContext:()=>({putImageData(img){root.rgba=img.data}}),toDataURL:()=>"data:image/png;base64,test"}},documentElement:{lang},getElementById:()=>root,querySelector:()=>toast,addEventListener(){}},
   window:{addEventListener(){}},history:{replaceState(a,b,url){location.hash='#'+url.split('#')[1]}},
   setTimeout(){},clearTimeout(){}};
- const script=(await read('/mypage/linked.mjs')).replace(/^import .*member-desk.*$/m,'').replace('perform(()=>refresh());','globalThis.start=perform(()=>refresh());');
+ const script=(await read('/mypage/linked.mjs')).replace(/^import .*member-desk.*$/m,'').replace('perform(startAccount);','globalThis.start=perform(startAccount);');
  runInNewContext(await read('/mypage/data.js')+'\n'+script+
   '\nglobalThis.ui={setAddress:v=>address=v,desk,send,refresh,draw,verify:async()=>{await call("verify",{code:previewCode,device:"personal"});await refresh("home")}}',ctx);
  await ctx.start;
- return {...ctx.ui,root,toast,listeners,location,account:ctx.window.dcPreviewAccount};
+ return {...ctx.ui,pin,notice,root,toast,listeners,location,account:ctx.window.dcPreviewAccount};
 }
 test('Local rehearsal denies foreign origins and arbitrary routes',async()=>{
  assert.equal((await request('/member-api/request',{body:'{}',headers:{origin:'https://example.invalid','x-dc-account':'1','content-type':'application/json'}})).status,403);
@@ -42,9 +42,19 @@ test('Local rehearsal denies foreign origins and arbitrary routes',async()=>{
 });
 test('Japanese setup, profile, sign out and English return through worker and SQL',async t=>{
  const clock=Date.now;let delta=0;Date.now=()=>clock()+delta;t.after(()=>Date.now=clock);
- const ja=await screen('ja');
+ let ja=await screen('ja');
  assert.match(ja.root.innerHTML||ja.toast.textContent,/登録・ログイン/);
  await ja.send();assert.match(ja.root.innerHTML,/<strong>\d{8}<\/strong>/);
+ const link=ja.root.innerHTML.match(/href="(\/account-check\/#fill=[a-f0-9]{72})"/)[1];
+ const expected=ja.root.innerHTML.match(/<strong>(\d{8})<\/strong>/)[1];
+ const manual=await screen('ja','/account-check/#code');assert.match(manual.root.innerHTML,/samplePin/);
+ const savedCookies=new Map(jar);jar.clear();
+ const wrong=await screen('ja',link);
+ assert.match(wrong.notice.html,/ブラウザ/);assert.equal(wrong.pin.value,undefined);
+ for(const [key,value] of savedCookies)jar.set(key,value);
+ ja=await screen('ja',link);
+ assert.equal(ja.pin.value,expected);assert.equal(ja.location.hash,'#login');
+ assert.equal(ja.account.active(),false);
  await ja.verify();assert.match(ja.root.innerHTML,/プロフィールを設定/);
  let prevented=false;
  ja.listeners.keydown({target:{id:'nickname'},key:'Enter',preventDefault(){prevented=true}});
@@ -58,7 +68,9 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  await ja.account.logout();assert.doesNotMatch(ja.root.innerHTML,/TestPlayer/);
  await assert.rejects(ja.desk.refresh(),/login/);
  delta+=65000;
- const en=await screen('en');await en.send();await en.verify();
+ let en=await screen('en');await en.send();
+ en=await screen('en',en.root.innerHTML.match(/href="(\/en\/account-check\/#fill=[a-f0-9]{72})"/)[1]);
+ assert.match(en.pin.value,/^\d{8}$/);await en.verify();
  assert.match(en.root.innerHTML,/Hello, TestPlayer/);
  const saved=en.desk.view();
  assert.equal(saved.icon,'bolt');assert.equal(saved.software.gx3.ver,'1.130L');

@@ -328,6 +328,7 @@ async function call(route,body={}){
 }
 const desk=memberDesk(call);
 const errors={
+ access:t('一度ログアウトし、確認コードでログインしてから10分以内に操作してください。','Sign out, then sign in with a fresh code and try again within 10 minutes.'),
  code:t('最新の確認コードを入力してください。','Enter the latest code.'),
  limited:t('しばらく待ってからお試しください。','Please try again later.'),
  duplicate:t('この名前は重複しています。','This name is taken.'),
@@ -336,7 +337,9 @@ const errors={
  changed:t('アカウントが変わりました。再読み込みしてください。','The account changed. Reload this page.'),
  address:t('末尾が .invalid の架空のアドレスを使ってください。','Use an address ending in .invalid.')
 };
+let closingAt=0;
 function clear(){
+ closingAt=0;
  a=null;previewCode='';verifiedDemo=false;address='demo@example.invalid';photoDraft='';editId='';query='';favoriteTab='articles';
  history.replaceState(null,'',location.pathname+'#login');draw();
 }
@@ -365,7 +368,8 @@ async function pixels(src){
 }
 async function refresh(dest){
  const view=await desk.refresh();
- if(view.screen==='closure'){clear();flash(t('退会申請中です','Closure pending'));return}
+ closingAt=view.screen==='closure'?view.closedAt:0;
+ if(closingAt){a=null;verifiedDemo=false;previewCode='';draw();return}
  verifiedDemo=view.screen==='setup';previewCode='';
  a=verifiedDemo?null:{...view,photo:displayPhoto(view.photoRGBA),active:true};
  if(dest)history.replaceState(null,'',location.pathname+'#'+dest);
@@ -395,7 +399,17 @@ function validate(){
 }
 function settings(){
  return '<section class="card">'+wrap('user',title)+link('profile',t('表示名・アイコンを変更','Edit name and icon'))+'</section>'+
- '<section class="card">'+wrap('logout',t('ログアウト','Sign out'))+btn('logout',t('ログアウト','Sign out'))+'</section>';
+ '<section class="card">'+wrap('logout',t('ログアウト','Sign out'))+btn('logout',t('ログアウト','Sign out'))+'</section>'+
+ '<section class="card">'+wrap('user',t('退会','Close account'))+
+ hint(t('申請するとプロフィールが非表示になり、30日後に会員データの削除対象になります。ブラウザ内のゲーム記録は残ります。','Your profile will be hidden. Account data becomes eligible for deletion after 30 days. Game saves stay in this browser.'))+
+ btn('close',t('退会を申請する','Request account closure'))+'</section>';
+}
+function pendingClosure(){
+ const date=new Date((closingAt+2592000)*1000).toLocaleString(en?'en-US':'ja-JP',{timeZoneName:'short'});
+ return '<section class="card">'+wrap('user',t('退会申請中','Account closure pending'))+
+ hint(t('取消期限は次の日時です。','You can cancel before the following deadline.'))+'<p><strong>'+esc(date)+'</strong></p>'+
+ hint(t('期限後は元のアカウントに戻せません。ブラウザ内のゲーム記録は残ります。','After this deadline you cannot recover the account. Browser game saves are unaffected.'))+
+ btn('restore',t('退会申請を取り消す','Cancel account closure'),'primary')+btn('logout',t('ログアウト','Sign out'))+'</section>';
 }
 function changeProfile(){
  return '<form class="card" id="settings-form">'+profile(a.name,a.icon)+'<button type="button" data-review class="primary">'+t('変更を保存','Save changes')+'</button></form>';
@@ -410,10 +424,10 @@ function draw(){
  const nav=active?'<aside class="card side"><a class="who" href="#settings">'+userAvatar()+'<span><b>'+name+'</b>'+'<small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>['home','software','favorites','games','settings'].includes(id)).map(([id,[icon,label]])=>'<a href="#'+id+'" '+((page===id||id==='settings'&&['profile','privacy','preferences','access','numbers','badges'].includes(page))?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
 
  root.innerHTML='<div class="topline"><b>'+title+'</b><div class="row">'+tag(t('端末内の接続テスト','Local integration test'),'preview')+'<a href="'+t('/en/mypage/','/mypage/')+'#'+page+'">'+t('English','日本語')+'</a></div></div>'+
- (active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><h1>'+(page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):pages[page][1])+'</h1></div>'+content[page]()+'</div></div>':signup());
+ (closingAt?pendingClosure():active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><h1>'+(page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):pages[page][1])+'</h1></div>'+content[page]()+'</div></div>':signup());
  window.dcUpdateAccountMenu?.();refreshPhoto();validate();
 }
-window.dcPreviewAccount={active:()=>!!a||verifiedDemo,logout:()=>perform(async()=>{try{await desk.logout()}catch(err){
+window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:()=>perform(async()=>{try{await desk.logout()}catch(err){
    if(err.message!=='login'){
     try{await refresh()}catch(reload){if(reload.message==='login'){clear();return}location.reload()}
     throw err
@@ -465,8 +479,18 @@ root.addEventListener('click',e=>{
  if(op==='backDemo'){previewCode='';draw();return}
  if(op==='sampleImage')return cropPhoto();
  if(op==='discard'){++cropVersion;photoDraft='';refreshPhoto();return}
+ if(op==='logout'&&(a||closingAt))return window.dcAskSignout(en,window.dcPreviewAccount.logout);
+ if((op==='close'&&a)||(op==='restore'&&closingAt)){
+   const close=op==='close';
+   if(!confirm(close?t('退会を申請しますか？30日後には取り消せません。','Request closure? After 30 days you cannot undo it.'):t('退会申請を取り消して利用を再開しますか？','Cancel closure and resume using this account?')))return;
+   return perform(async()=>{
+     await desk.closure(close);
+     a=null;closingAt=0;root.innerHTML='';
+     await refresh('home');
+     if(!close)flash(t('退会申請を取り消しました。','Account closure cancelled.'));
+   });
+ }
  if(!a)return;
- if(op==='logout')return window.dcAskSignout(en,window.dcPreviewAccount.logout);
  if(op==='find'){favoriteTab='search';location.hash='favorites';return}
  if(op==='favs'){favoriteTab=id;query='';limit=12;draw();return}
  if(op==='more'){limit+=12;$('#list').innerHTML=favoriteList();return}

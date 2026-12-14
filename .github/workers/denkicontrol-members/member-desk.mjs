@@ -51,5 +51,12 @@ export function memberDesk(call){
    live=null;++epoch;
    await call(all?'logout-all':'logout',{scope});
  }
- return {refresh,available,save,logout,view:project};
+ async function closure(close){
+   check(typeof close==='boolean'&&live?.scope&&!!live.closedAt!==close);
+   const before=live;
+   const result=await call(close?'close':'restore',{scope:before.scope});
+   check(live===before&&result.closed===close);
+   live=null;++epoch;
+ }
+ return {closure,refresh,available,save,logout,view:project};
 }

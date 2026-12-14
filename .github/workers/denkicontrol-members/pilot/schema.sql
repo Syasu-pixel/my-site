@@ -87,3 +87,24 @@ CREATE TRIGGER admin_decision AFTER INSERT ON dc_audit BEGIN
  UPDATE dc_account SET until_at=CASE new.action WHEN '停止解除' THEN 0 WHEN '30日間停止' THEN new.stamp+2592000 ELSE new.stamp+604800 END WHERE subject=(SELECT subject FROM dc_number WHERE code=new.number) AND new.action IN ('停止解除','7日間停止','30日間停止');
  DELETE FROM dc_session WHERE subject=(SELECT subject FROM dc_number WHERE code=new.number) AND new.action IN ('7日間停止','30日間停止');
 END;
+
+-- Delete dependent rows within the same statement. Board and proof use ON DELETE CASCADE.
+CREATE INDEX dc_closure_due ON dc_account(closed_at,subject) WHERE closed_at IS NOT NULL;
+CREATE TRIGGER dc_retire_regular AFTER DELETE ON dc_account BEGIN
+ SELECT CASE WHEN OLD.closed_at IS NULL OR NOT EXISTS(
+   SELECT 1 FROM dc_number WHERE subject=OLD.subject AND kind='regular'
+ ) THEN RAISE(ABORT,'not closing') END;
+ DELETE FROM dc_challenge WHERE mail_key IN (
+  SELECT mail_key FROM dc_number WHERE subject=OLD.subject
+  UNION SELECT mail_key FROM dc_identity WHERE subject=OLD.subject);
+ DELETE FROM dc_session WHERE subject=OLD.subject;
+ DELETE FROM dc_profile WHERE subject=OLD.subject;
+ DELETE FROM dc_save WHERE subject=OLD.subject;
+ DELETE FROM dc_hold WHERE subject=OLD.subject;
+ DELETE FROM dc_review WHERE subject=OLD.subject OR reporter=OLD.subject;
+ DELETE FROM dc_picture WHERE subject=OLD.subject;
+ DELETE FROM dc_identity WHERE subject=OLD.subject;
+ UPDATE dc_audit SET number='',reason='[removed]' WHERE number=(SELECT code FROM dc_number WHERE subject=OLD.subject);
+ UPDATE dc_number SET subject='retired:'||code,mail_key=NULL,terms='' WHERE subject=OLD.subject;
+ UPDATE dc_gate SET version=version+1 WHERE id=1;
+END;

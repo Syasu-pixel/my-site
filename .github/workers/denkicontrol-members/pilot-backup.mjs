@@ -43,3 +43,11 @@ export async function weekly(env,now){
  await db.prepare('INSERT OR IGNORE INTO dc_backup(id,stamp,bytes) VALUES(?,?,?)').bind(id,now,file.length).run();
  return 'verified';
 }
+// For recovery review only. Never infer membership from the archived file.
+export async function recoveryPreview(env,bytes){
+ if(env.MODE!=='invitation'||!env.PILOT_BACKUP_KEY||env.PILOT_BACKUP_KEY===env.MEMBER_KEY)throw Error('settings');
+ const rows=await env.MEMBERS.prepare(`SELECT n.code FROM dc_number n JOIN dc_account a USING(subject)
+   JOIN dc_identity i USING(subject) WHERE n.kind='regular' AND a.state='active' AND a.closed_at IS NULL AND i.mail_key=n.mail_key`).all();
+ const archive=await readProgress(bytes,env.PILOT_BACKUP_KEY,new Set(rows.results.map(r=>r.code)));
+ return {...archive,saves:[]};
+}

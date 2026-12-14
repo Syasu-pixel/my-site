@@ -85,6 +85,7 @@ return {
         env.MEMBERS.prepare('DELETE FROM dc_audit WHERE stamp<=?').bind(now-365*86400)
       ]);
       if(env.PILOT_EVIDENCE_ENABLED==='1')await expireEvidence(env.MEMBERS);
+      if(env.PILOT_RETIRE_ENABLED==='1')await retireDue(env,now);
       await weekly(env,now);
     } },
   async fetch(request,env,ctx) {
@@ -140,3 +141,16 @@ return {
 };
 }
 export default createWorker();
+
+export async function retireDue(env,now){
+ if(env.MODE!=='invitation'||env.PILOT_RETIRE_ENABLED!=='1')return 0;
+ if(!Number.isSafeInteger(now)||now<2592000||env.PILOT_ORIGIN!==env.MEMBER_ORIGIN||!env.PILOT_ORIGIN)throw Error('retirement settings');
+ const db=env.MEMBERS;
+ const result=await db.prepare(`DELETE FROM dc_account WHERE subject IN (
+   SELECT a.subject FROM dc_account a JOIN dc_number n USING(subject)
+   WHERE a.closed_at IS NOT NULL AND a.closed_at<=? AND n.kind='regular'
+   AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='dc_retire_regular' AND tbl_name='dc_account')
+   ORDER BY a.closed_at,a.subject LIMIT 20
+ ) RETURNING 1 AS removed`).bind(now-2592000).all();
+ return result.results.length;
+}

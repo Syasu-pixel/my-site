@@ -26,7 +26,7 @@ async function screen(lang){
  const listeners={},root={querySelector:()=>null,addEventListener(k,v){listeners[k]=v}};
  const toast={classList:{add(){},remove(){}}};
  const location={pathname,hash:''};
- const ctx={atob,ImageData:class{constructor(data){this.data=data}},memberDesk,fetch:request,structuredClone,location,console,
+ const ctx={confirm:()=>true,atob,ImageData:class{constructor(data){this.data=data}},memberDesk,fetch:request,structuredClone,location,console,
   document:{createElement(tag){assert.equal(tag,"canvas");return {getContext:()=>({putImageData(img){root.rgba=img.data}}),toDataURL:()=>"data:image/png;base64,test"}},documentElement:{lang},getElementById:()=>root,querySelector:()=>toast,addEventListener(){}},
   window:{addEventListener(){}},history:{replaceState(a,b,url){location.hash='#'+url.split('#')[1]}},
   setTimeout(){},clearTimeout(){}};
@@ -73,7 +73,14 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  await again.refresh('profile');
  assert.match(again.root.innerHTML,/readonly/);
  await assert.rejects(again.desk.save({name:'ThirdPlayer'}),/cooldown/);
- await again.account.logout();delta+=65000;
+ const click=(ui,act)=>ui.listeners.click({target:{closest:()=>({closest:()=>null,hasAttribute:()=>false,dataset:{act}})}});
+ await again.refresh('settings');assert.match(again.root.innerHTML,/退会を申請する/);
+ await click(again,'close');assert.match(again.root.innerHTML,/退会申請中/);
+ assert.doesNotMatch(again.root.innerHTML,/NewPlayer/);
+ const pending=await screen('en');
+ assert.match(pending.root.innerHTML,/Cancel account closure/);
+ await click(pending,'restore');assert.match(pending.root.innerHTML,/Hello, NewPlayer/);
+ await pending.account.logout();delta+=65000;
  const second=await screen('en');
  second.setAddress('second@example.invalid');await second.send();await second.verify();
  assert.equal(await second.desk.available('NewPlayer'),false);

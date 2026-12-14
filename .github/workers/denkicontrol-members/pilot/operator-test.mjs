@@ -60,3 +60,40 @@ test('limited operations, stale review, gate protection, session revocation',asy
  assert.equal((await call()).status,401);
  assert.equal(db.db.prepare('SELECT count(*) n FROM dc_pilot_operator').get().n,0);
 });
+
+import {capture} from '../evidence.mjs';
+import {challenge,sort} from './shift-v1.mjs';
+async function held(t){
+ const ctx=setup(t),{db}=ctx;
+ db.db.exec(file('leaderboard.sql')+file('evidence.sql'));
+ const run=challenge(42),events=[],id=crypto.randomUUID(),received=Date.now();
+ for(let i=0;i<6;i++){const lane=run.queue[0];events.push([i*100,lane]);sort(run,lane,i*100)}
+ const score=run.score;
+ assert.equal(await capture(db,{subject:'p1',id,seed:42,startedMs:received-60000,receivedMs:received,risk:'review'},{events,score}),'pending');
+ return {...ctx,input:{id,score,received,code:'0000000010',action:'approve',reason:'再計算と操作を確認'}};
+}
+test('score desk requires approval and replays evidence before a single audited publication',async t=>{
+ const {db,call,approve,input}=await held(t);
+ assert.equal((await call('scores')).status,401);await approve();
+ assert.ok(assets['/ops/members.html'].includes('id="queue"'));
+ const data=await (await call('scores')).json();assert.equal(data.items[0].id,input.id);
+ const detail=await (await call('scores',{id:input.id,action:'inspect'})).json();
+ assert.equal(detail.consistent,true);assert.equal(detail.timeline.length,6);
+ assert.ok(!JSON.stringify(detail).includes('hidden-email'));
+ assert.equal((await call('scores',{...input,reason:'  '})).status,400);
+ assert.equal((await call('scores',{...input,score:1})).status,409);
+ assert.equal((await call('scores',input)).status,200);
+ assert.equal((await call('scores',input)).status,409);
+ assert.equal(db.db.prepare('SELECT score FROM dc_best').get().score,input.score);
+ assert.equal(db.db.prepare('SELECT count(*) n FROM dc_audit').get().n,1);
+ assert.equal((await (await call('scores')).json()).items.length,0);
+});
+test('inconsistent result cannot publish or suspend a player, rejection leaves an audit',async t=>{
+ const {db,call,approve,input}=await held(t);await approve();
+ db.db.exec("UPDATE dc_proof SET events='[]'");
+ assert.equal((await call('scores',input)).status,409);
+ assert.equal((await call('scores',{...input,action:'reject',reason:'再計算不一致'})).status,200);
+ assert.equal(db.db.prepare('SELECT count(*) n FROM dc_best').get().n,0);
+ assert.equal(db.db.prepare('SELECT until_at FROM dc_account').get().until_at,0);
+ assert.equal(db.db.prepare('SELECT action FROM dc_audit').get().action,'記録却下');
+});

@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {database} from '../sqlite-test.mjs';
+import {weekly,latestRecovery} from '../pilot-backup.mjs';
+import {drill} from './recovery-drill.mjs';
+test('restore from bucket to isolated SQLite keeps current edits and excludes closed accounts',async t=>{
+ const db=database(':memory:',false),sql=db.db,objects=new Map(),now=1800000000;
+ t.after(()=>sql.close());
+ sql.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+ for(let n=16;n<=18;n++){
+  const who='pilot'+n;
+  sql.prepare("INSERT INTO dc_number VALUES(?,printf('%010X',?),'regular',?,?,'test')").run(n,n,who,who);
+  sql.prepare('INSERT INTO dc_identity VALUES(?,?,1)').run(who,who);
+  sql.prepare('INSERT INTO dc_profile(subject,details) VALUES(?,?)').run(who,JSON.stringify({name:who,photo:'private',holds:[],normalized:who,icon:'helmet'}));
+ }
+ const env={MEMBERS:db,MODE:'invitation',PILOT_BACKUP_ENABLED:'1',PILOT_BACKUP_KEY:'a'.repeat(64),MEMBER_KEY:'b'.repeat(64),
+ PRIVATE_PILOT_BACKUPS:{put:(k,v)=>objects.set(k,v),get:k=>{const v=objects.get(k);return v&&{size:v.length,arrayBuffer:()=>v.buffer}}}};
+ assert.equal(await weekly(env,now),'verified');
+ sql.exec(`UPDATE dc_profile SET details='{"name":"edited"}' WHERE subject='pilot16';
+ UPDATE dc_account SET closed_at=1 WHERE subject IN ('pilot17','pilot18');
+ DELETE FROM dc_account WHERE subject='pilot18'`);
+ const copy=await latestRecovery(env,now+1);
+ assert.deepEqual(copy.profiles.map(p=>p.code),['0000000010']);
+ assert.deepEqual(JSON.parse(copy.profiles[0].details),{name:'pilot16',icon:'helmet'});
+ assert.deepEqual(await drill(env,now+1),{stamp:now,verified:1});
+ assert.equal(sql.prepare("SELECT details FROM dc_profile WHERE subject='pilot16'").get().details,'{"name":"edited"}');
+ await assert.rejects(drill(env,now+84*86400));
+ await assert.rejects(drill({...env,PILOT_BACKUP_KEY:'c'.repeat(64)},now));
+ const [id,v]=[...objects][0];v[14]^=1;await assert.rejects(drill(env,now));
+ objects.set(id,v.slice(1));await assert.rejects(drill(env,now),/length/);
+ objects.clear();await assert.rejects(drill(env,now),/length/);
+});

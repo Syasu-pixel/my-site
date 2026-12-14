@@ -85,3 +85,8 @@ node pilot/local-server.mjs
 - 試験用D1に operator.sql を一度適用。既存の会員テーブルは作り直さない。開始時に期限切れ行を整理する。承認は dc_pilot_operator に画面の digest と unixepoch()+1800 を登録する。ブラウザの HttpOnly Cookie と組になり、照合値単独では使えない。承認後に「最新の状態に更新」を押す。終了時はログアウトで無効化する。
 - 表示は #2249 の f4eb4bb716557507cc0d24db45a54c081dc518ed の admin 配下から members.html、members.mjs、admin-shell.css、members.css の順で operatorUI に渡す。試験Workerで /ops/ のみ operatorRequest(request, bindings.MEMBERS, assets) に渡す。運営者用本番 Worker には組み込まない。
 - node --test pilot/operator-test.mjs で無承認、期限、別サイトからの操作、審査、二重処理、受付操作の拒否、ログアウトを確認する。事前抽出時は上記4ファイルの文字列配列を snapshot/dashboard.json に置く。
+
+## ランキング審査と復元演習
+
+- 試験用 D1 の leaderboard.sql と evidence.sql 適用済み環境を使用する。/ops/scores は試験管理者の承認範囲内。仕分け名人の保留中の記録を古い順に20件まで表示する。受付の変更、会員停止、ゲームの新規記録送信はこの経路では行わない。再計算結果、入力時刻、得点推移を確認して理由を記入する。承認と却下は対応履歴に記録する。記録の採否はアカウント処分と分ける。
+- node --test pilot/operator-test.mjs pilot/recovery-drill-test.mjs で審査と復元を確認する。復元テストは模擬バケットと独立したインメモリ SQLite を利用。復元先は毎回破棄し、現行データを上書きしない。保管先の実接続と定期実行は別途確認が必要。recovery-drill.mjs は Node 専用で Worker に同梱しない。

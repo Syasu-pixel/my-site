@@ -1,5 +1,5 @@
 // HTTPS transport. One compare-and-swap row per pair, no shared game ticks.
-import {WorkshopHub,makeShift} from './game.js';
+import {WorkshopHub,makeShift,roomSummary} from './game.js';
 function pack(root){
  const seen=new Map(),rows=[];
  function write(value){
@@ -83,10 +83,11 @@ function exchange(raw,key,lines,now){
  const room=[...hub.rooms][0];
  const waiting=room?.phase==='wait'&&room.people[0]?.socket?.readyState===1;
  const empty=!hub.connections.size&&!room;
- return {state:empty?'':storeHub(hub),waiting,empty,reply}
+ return {state:empty?'':storeHub(hub),waiting,empty,reply,phase:room?.phase}
 }
 
-const MAX=24,TTL=38000;
+// Old clients may still need to rejoin a room created before the five-room limit.
+const LEGACY_MAX=24,TTL=38000;
 const allowed='https://denkicontrol.com';
 const throttles=new Map();
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -100,13 +101,66 @@ function limited(ip,opening){
  throttles.set(ip,item);
  return ++item.count>1500||opening&&++item.opens>24
 }
-async function allocate(db,now){
- const index=(await db.prepare('SELECT id,updated,waiting FROM sessions WHERE id<=? ORDER BY waiting,id').bind(MAX).all()).results;
- const open=index.find(r=>r.waiting&&now-r.updated<9200);
- if(open)return open.id;
- const live=new Set(index.filter(r=>r.updated>now-TTL).map(r=>r.id));
- for(let id=1;id<=MAX;id++)if(!live.has(id))return id;
- return 0
+// Slot zero is a short FIFO of anonymous connection hashes and preferred stages.
+// Game traffic stays on its own row. Only matching consults this index.
+// Positive values retain the original single-player waiting timestamp.
+const CLOSED=-5,marks={play:0,ready:-1,count:-2,hold:-3,result:-4};
+function live(row,now){
+ return row&&row.updated>now-(row.waiting>0?9400:TTL)
+}
+async function lobby(db,now){
+ const [rows,record]=await Promise.all([
+  db.prepare('SELECT id,updated,waiting FROM sessions WHERE id BETWEEN 1 AND ? ORDER BY id').bind(LEGACY_MAX).all(),
+  db.prepare('SELECT * FROM sessions WHERE id=?').bind(0).first()
+ ]);
+ const rooms=rows.results.filter(row=>row.waiting!==CLOSED&&live(row,now));
+ const entries=record?.payload?JSON.parse(record.payload):[];
+ const line=entries.filter(t=>t.seen>now-17000);
+ const phases=rooms.map(r=>r.waiting>0?'wait':Object.keys(marks).find(k=>marks[k]===r.waiting)||'play');
+ const summary=roomSummary(phases,line.length);
+ // During upgrades allow existing sessions above the new limit to finish.
+ const waiting=rooms.find(r=>r.waiting>0);
+ let available=waiting?.id;
+ if(!available&&rooms.length<summary.limit){
+  for(let id=1;id<=summary.limit;id++)if(!rooms.some(r=>r.id===id)){available=id;break}
+ }
+ return {record,line,available,summary,stale:entries.length!==line.length}
+}
+async function saveLine(db,record,line,now){
+ const body=line.length?JSON.stringify(line):'';
+ const q=record?db.prepare('UPDATE sessions SET revision=revision+1,updated=?,payload=? WHERE id=0 AND revision=?')
+  .bind(now,body,record.revision):
+  db.prepare('INSERT OR IGNORE INTO sessions(id,revision,updated,waiting,payload) VALUES (0,1,?,0,?)').bind(now,body);
+ return (await q.run()).meta.changes
+}
+async function removeTicket(db,key){
+ for(let i=0;i<10;i++){
+  const row=await db.prepare('SELECT * FROM sessions WHERE id=?').bind(0).first();
+  if(!row?.payload)return;
+  const line=JSON.parse(row.payload),n=line.findIndex(t=>t.key===key);
+  if(n<0)return;
+  line.splice(n,1);
+  if(await saveLine(db,row,line,Date.now()))return
+ }
+}
+async function admission(db,key,first,slot,now){
+ const {record,line,available,summary,stale}=await lobby(db,now);
+ if(first?.op==='capacity')return {reply:{messages:[JSON.stringify(summary)]}};
+ let pos=line.findIndex(t=>t.key===key);
+ const returning=slot===0;
+ if(returning&&pos<0)return {reply:end('queueExpired')};
+ if(available&&(pos===0||!line.length)){
+  return {slot:available,stage:pos===0?line[0].stage:first.stage,ticket:pos===0}
+ }
+ // Older browsers do not know about slot zero. Never strand one there.
+ if(!returning&&!first.queue)return {reply:end('busy')};
+ let changed=stale;
+ if(pos<0){
+  if(line.length>=40)return {reply:end('busy')};
+  pos=line.push({key,stage:first.stage,seen:now})-1;changed=true
+ }else if(now-line[pos].seen>=5200){line[pos].seen=now;changed=true}
+ if(changed&&!await saveLine(db,record,line,now))return {retry:true};
+ return {reply:{slot:0,messages:[JSON.stringify({...summary,queued:line.length,position:pos+1})]}}
 }
 async function route(db,key,lines,slot,first){
  const join=first?.op==='join',resume=first?.op==='resume';
@@ -117,25 +171,41 @@ async function route(db,key,lines,slot,first){
   if(!idPattern.test(token))return end('expired');
   slot=Number(room);first.token=token;lines=[JSON.stringify(first)]
  }
- if(!join&&(!Number.isInteger(slot)||slot<1||slot>MAX))return end('expired');
+ const queued=slot===0;
+ if(first?.op==='capacity'&&slot==null)return (await admission(db,key,first,slot,Date.now())).reply;
+ if(queued&&(first?.op==='leave'||first?.op==='away')){
+  await removeTicket(db,key);return {closed:true,messages:[]}
+ }
+ if(queued&&lines.length)return end('invalid');
+ if(!join&&!queued&&(!Number.isInteger(slot)||slot<1||slot>LEGACY_MAX))return end('expired');
  for(let attempt=0;attempt<10;attempt++){
-  if(join)slot=await allocate(db,Date.now());
-  if(!slot)return end('busy');
+  let ticket=false;
+  if(join||queued){
+   const gate=await admission(db,key,first,queued?0:undefined,Date.now());
+   if(gate.retry)continue;
+   if(gate.reply)return gate.reply;
+   slot=gate.slot;ticket=gate.ticket;
+   lines=[JSON.stringify({op:'join',stage:gate.stage})]
+  }
   const row=await db.prepare('SELECT * FROM sessions WHERE id=?').bind(slot).first();
-  const now=Date.now(),alive=row&&now-row.updated<TTL;
-  if(join&&alive&&(!row.waiting||now-row.updated>=9200))continue;
-  if(!join&&!alive)return end('expired');
+  const now=Date.now(),alive=live(row,now)&&(!(join||queued)||row.waiting!==CLOSED);
+  if((join||queued)&&alive&&row.waiting<=0)continue;
+  if(!join&&!queued&&!alive)return end('expired');
   const raw=alive?row.payload:null;
-  if(!join&&!resume&&!raw.includes('"key":"'+key+'"'))return end('expired');
-  const {state,waiting,empty,reply}=exchange(raw,key,lines,now);
+  if(!join&&!queued&&!resume&&!raw.includes('"key":"'+key+'"'))return end('expired');
+  const {state,waiting,empty,reply,phase}=exchange(raw,key,lines,now);
   if(!state&&state!=='')return reply;
-  if((join||resume)&&reply.closed)return reply;
-  const wait=waiting?row?.waiting||now:0;
+  if((join||queued||resume)&&reply.closed)return reply;
+  const wait=waiting?(row?.waiting>0?row.waiting:now):(marks[phase]??CLOSED);
   const write=row?db.prepare('UPDATE sessions SET revision=revision+1,updated=?,waiting=?,payload=? WHERE id=? AND revision=?')
    .bind(empty?0:now,wait,state,slot,row.revision):
     db.prepare('INSERT OR IGNORE INTO sessions(id,revision,updated,waiting,payload) VALUES (?,1,?,?,?)').bind(slot,now,wait,state);
   if((await write.run()).meta.changes){
+   if(ticket)await removeTicket(db,key);
    reply.slot=slot;
+   if(join||queued||(['wait','ready'].includes(phase)&&reply.messages.length)){
+    reply.messages.push(JSON.stringify((await lobby(db,Date.now())).summary))
+   }
    reply.messages=reply.messages.map(line=>{
     if(!line.startsWith('{"type":"room"'))return line;
     const m=JSON.parse(line);m.token=slot+'.'+m.token;return JSON.stringify(m)

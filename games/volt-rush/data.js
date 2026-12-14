@@ -65,7 +65,7 @@ export const mob=[
  ['ダッシュ','Dash','赤い線を見せた後、その方向へ突進する。','Charges along the red line after a short warning.'],
  ['ツイン','Twin','倒すと素早い2体に分裂する。','Splits into two fast enemies when defeated.'],
  ['ノイズキング','Noise King','WAVE 5と10に出現。放射状の赤い光をかわして宝箱を狙おう。','Appears in waves 5 and 10. Dodge its radial bursts to earn a chest.'],
- ['精鋭ガード','Elite Guard','紫色の精鋭。倒すと宝箱が落ちる。','Purple heavy guard. Drops a chest.'],
+ ['精鋭ガード','Elite Guard','第2波から登場。通常ガードの約8倍のHPを持ち、紫の結晶を落とす。王冠付きは宝箱も落とす。','From wave 2. About 8× the HP of a Guard. Drops a violet crystal. Crowned elites also drop a chest.'],
  ['ゴールドノイズ','Gold Flit','ボーナスタイムに出現。倒すとコインを獲得。','Catch it during bonus time to earn coins.']
 ];
 export const maps=[
@@ -83,11 +83,12 @@ export const pickups=[
  ['電力結晶','Crystal','経験値と電力を獲得。大きな結晶は複数個分。','Gain XP and charge. Large crystals hold multiple drops.'],
  ['救急キット','First aid','HPを14回復。','Restore 14 HP.'],
  ['全回収マグネット','Vacuum','マップ中のアイテムを回収。','Pull in all drops across the map.'],
- ['整備宝箱','Supply chest','装備を自動強化し、20コインとHP12を獲得。全回収も発動。','Auto-upgrade gear if possible, gain 20 coins, heal 12 HP and vacuum all drops.'],
+ ['整備宝箱','Supply chest','装備を自動強化し、8コインとHP12を獲得。全回収も発動。','Auto-upgrade gear if possible, gain 8 coins, heal 12 HP and vacuum all drops.'],
  ['バリア','Barrier','次のダメージを1回無効化。','Block the next hit.'],
  ['冷却ガス','Cryo cell','ボス以外の敵を3.5秒間凍結。','Freeze non-boss foes for 3.5 seconds.'],
  ['加速セル','Sprint cell','7秒間、移動速度が25%上昇。','Run 25% faster for 7 seconds.'],
- ['金貨','Coin','待機画面の強化に使える5コイン。','Earn 5 coins for permanent training.']
+ ['金貨','Coin','待機画面の強化に使える1コイン。','Earn 1 coin for permanent training.'],
+ ['精鋭結晶','Elite crystal','精鋭が落とす紫の結晶。波が進むと獲得経験値が28から76まで増える。電力は2。','Dropped by elites. Grants 28 to 76 combat XP depending on the wave, plus 2 energy.']
 ];
 export const hints=[
  ['1回の出撃で金色の敵を8体撃破','Catch 8 golden foes in one run'],

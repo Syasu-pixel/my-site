@@ -5,7 +5,7 @@
 // player actions with one revision per room, never with client-supplied scores.
 class WorkshopLink{
  constructor(){
-  this.readyState=0;this.key=crypto.randomUUID();this.box=[];this.sending=false;
+  this.readyState=0;this.key=crypto.randomUUID();this.box=[];this.flight=[];this.sending=false;this.polling=false;
   queueMicrotask(()=>{if(this.readyState===0){this.readyState=1;this.onopen?.()}})
  }
  post(lines,keepalive=false,signal){
@@ -24,13 +24,17 @@ class WorkshopLink{
   if(this.box.length>45)return this.close();
   this.box.push(line);this.flush()
  }
- // Include unacknowledged walks in the queue until the server updates our hands.
- get walkPending(){return this.walkInFlight||this.box.some(line=>JSON.parse(line).op==='walk')}
+ // Commands stay ordered. A waiting read must never delay a new movement.
+ get pendingInputs(){return this.flight.concat(this.box)}
+ get walkPending(){return this.pendingInputs.some(line=>JSON.parse(line).op==='walk')}
+ get movePending(){return this.pendingInputs.some(line=>JSON.parse(line).op==='move')}
  async flush(){
-  if(this.sending||this.readyState!==1)return;
-  clearTimeout(this.timer);this.sending=true;
+  if(this.readyState!==1||this.sending)return;
+  const input=this.box.length>0;
+  if(this.polling&&(!input||this.phase!=='play'))return;
+  clearTimeout(this.timer);
   const lines=this.box.splice(0,18);
-  this.walkInFlight=lines.some(line=>JSON.parse(line).op==='walk');
+  if(input){this.sending=true;this.flight=lines}else this.polling=true;
   const stop=new AbortController(),limit=setTimeout(()=>stop.abort(),7800);
   const sent=performance.now();
   try{
@@ -43,6 +47,7 @@ class WorkshopLink{
     if(this.slot&&!this.phase)this.post(['{"op":"leave"}'],true).catch(()=>{});
     return
    }
+   if(input)this.flight=[];
    this.onmessage?.({data:'{"type":"pong"}'});
    for(const data of out.messages){
     if(this.readyState!==1)break;
@@ -53,11 +58,12 @@ class WorkshopLink{
    if(out.closed)this.close()
   }catch{this.close()}
   finally{
-   this.walkInFlight=false;
-   clearTimeout(limit);this.sending=false;
+   if(input){this.sending=false;this.flight=[]}else this.polling=false;
+   clearTimeout(limit);
    const elapsed=performance.now()-sent;
    const pace=this.phase==='wait'?750:this.phase==='play'?135:300;
-   if(this.readyState===1)this.timer=setTimeout(()=>this.flush(),this.box.length?0:Math.max(16,pace-elapsed))
+   clearTimeout(this.timer);
+   if(this.readyState===1&&!this.sending&&(!this.polling||this.box.length))this.timer=setTimeout(()=>this.flush(),this.box.length?0:Math.max(16,pace-elapsed))
   }
  }
  close(){
@@ -69,7 +75,7 @@ class WorkshopLink{
 const net=(()=>{
  const names=[['Aをお願い！','Take A!'],['Bをお願い！','Take B!'],['検査をお願い！','Handle testing!'],['ありがとう！','Thanks!']];
  let ws=null,room=null,stage=6,mode='',failure='',until=0,connectBy=0,received=0,heartbeat=0,signalUntil=0,
-     token='',round=0,previous=0,lastMotion='',lastMove=0,blendAt=0,blendTime=65,retryBy=0,retryTimer=0,clock=0;
+     token='',round=0,previous=0,lastMotion='',lastMove=0,retryBy=0,retryTimer=0,clock=0;
  const online=()=>!!mode, active=()=>mode==='play', me=()=>room?.seat??0;
  function send(data){
   if(ws?.readyState===1){try{ws.send(JSON.stringify(data))}catch{}}
@@ -127,11 +133,11 @@ const net=(()=>{
   const now=Date.now();
   if(mode==='retry'&&now>=retryBy)return finish('expired');
   if(ws&&(ws.readyState===0&&now>connectBy||now-received>8500))return interrupted();
-  if(now-heartbeat>2700){send({op:'ping'});heartbeat=now}
+  if(!ws?.pendingInputs&&now-heartbeat>2700){send({op:'ping'});heartbeat=now}
   const time=$('#roomTime');
   if(time)time.textContent=Math.max(0,Math.ceil((until-now)/1000))+t('秒','s');
   if(now>signalUntil)$('#signal').hidden=true;
-  if(active()&&state==='play'&&input.size&&now-lastMove>900)motion(true)
+  if(active()&&!ws?.pendingInputs&&state==='play'&&input.size&&now-lastMove>900)motion(true)
  }
  function accept(m){
   const old=mode,changed=m.bot!=null&&room?.bot!==m.bot;room=m;token=m.token;mode=m.phase;until=Date.now()+m.left;
@@ -139,10 +145,10 @@ const net=(()=>{
    if(round!==m.round||!game||old==='count'||old==='ready'){
     previous=0;players=2;level=m.stage;round=m.round;openShift(false);game.active=m.seat;
     $('#play').dataset.online='yes';localizedHud();painter()
-   }else if(old==='hold'||old==='retry')resume();
+   }else if(old==='hold'||old==='retry'){previous=0;resume()}
    game.botSeat=m.bot;
    if(changed)announce((m.bot+1)+'P · '+t('Botが引き継ぎました','Bot took over'),3400);
-   input.clear();lastMotion='';motion(true);return
+   input.clear();lastMotion=0;return
   }
   if(mode==='result'){
    if(state==='result')resultActions();
@@ -228,14 +234,18 @@ const net=(()=>{
   el.innerHTML=game?.botSeat!=null?'<p>'+t('Botと協力して終了。次は新しい相棒を探そう！','Finished with a bot. Find a new teammate for your next shift.')+'</p>':room?(again?'<p>'+t('相棒の返事を待っています…','Waiting for your teammate…')+'</p>':btn('netAgain',t('一緒に次のステージへ','Next stage together'),'play','warm')):'<p>'+t('ルームは終了しました。','Room closed.')+'</p>';
   el.innerHTML+=btn('netMenu',t('相棒を探す','New teammate'),'pair','primary')+btn('netLeave',t('タイトルへ','Title screen'),'back')
  }
- function stopKeys(){input.clear();pointers.clear();if(active()){send({op:'move',keys:0});lastMotion=0}}
+ function stopKeys(){input.clear();pointers.clear();if(active()&&lastMotion){if(!ws?.pendingInputs)send({op:'move',keys:0});lastMotion=0}}
  function motion(force=false){
   if(!active()||state!=='play')return;
   const dir=(k,f)=>Number(input.has(k)||input.has(f));
   let x=dir('KeyD','ArrowRight')-dir('KeyA','ArrowLeft'),y=dir('KeyS','ArrowDown')-dir('KeyW','ArrowUp');
   if(portrait)[x,y]=[y,-x];
   const keys=(x<0?1:x>0?2:0)|(y<0?4:y>0?8:0);
-  if(force||keys!==lastMotion){cmd('move',{keys});lastMove=Date.now();lastMotion=keys}
+  if(force||keys!==lastMotion){
+   lastMove=Date.now();lastMotion=keys;
+   if(ws?.pendingInputs){if(keys)keyStep(game.crew[me()])}
+   else cmd('move',{keys})
+  }
  }
  function key(k){
   motion();
@@ -275,9 +285,95 @@ const net=(()=>{
   if(go.startsWith('ticket')||['help','pause'].includes(go))stopKeys();
   return !go.startsWith('ticket')&&!['resume','pause','return','help','audio','guide','full'].includes(go)
  }
- function walk(s){cmd('walk',{x:s.x,y:s.y})}
+ // Paths are visual only. The server owns inventory, collisions, orders and score.
+ function animateOrder(p,s){
+  if(!s.k){p.tasks=[];p.route=[]}
+  if(p.tasks.length<8)p.tasks.push(s);
+  p.pointer=true;p.acted=true;
+  if(!p.route.length&&p.tasks.length)p.route=routeFor(p,p.tasks[0])
+ }
+ function pending(p,line){
+  const m=JSON.parse(line);
+  if(m.op==='walk')animateOrder(p,cell(m.x,m.y)||{x:m.x,y:m.y});
+  if(m.op==='cancel'||m.op==='action'||(m.op==='move'&&m.keys)){p.tasks=[];p.route=[]}
+ }
+ function walk(s){
+  if(!active()||state!=='play')return;
+  const p=game.crew[me()];
+  animateOrder(p,s);s.pulse=.18;
+  cmd('walk',{x:s.x,y:s.y})
+ }
+ function routeView(p){
+  // Continue from a parts bin toward a queued destination without waiting
+  // for another network round trip. Only the authoritative frame gives items.
+  const old=p.visual,first=p.tasks[0];
+  const advance=first&&parts.includes(first.k)&&p.tasks.length>1&&!p.item&&
+    ((old&&old.via===first)||(old&&old.x===first.x&&old.y===first.y&&!old.path.length));
+  const aim=advance?p.tasks[1]:first;
+  if(!aim||p.job){p.visual=null;return}
+  // Reuse the current segment across snapshots, including corners. Replanning
+  // from the rounded cell every frame would pull a walking player backwards.
+  if(old&&old.x===aim.x&&old.y===aim.y)return
+  const path=routeFor(p,aim);
+  p.visual={x:aim.x,y:aim.y,path,via:advance?first:null};
+ }
+ // An HTTPS batch can otherwise contain key-down and key-up on the same
+ // simulation tick, or a delayed release can send the player across the deck.
+ // Use the existing floor command for a single step, continuing while held.
+ function keyStep(p){
+  if(p.job||!lastMotion)return;
+  const dx=+!!(lastMotion&2)-+!!(lastMotion&1),dy=+!!(lastMotion&8)-+!!(lastMotion&4);
+  const floor=p.tasks[0];
+  const start=floor&&!floor.k&&dist(p,floor)<=1.01?floor:p;
+  const x=Math.round(start.x),y=Math.round(start.y);
+  const canX=dx&&walkable(x+dx,y),canY=dy&&walkable(x,y+dy);
+  if(!canX&&!canY)return;
+  const next={x:x+(canX?dx:0),y:y+(canY&&(!canX||walkable(x+dx,y+dy))?dy:0)};
+  if(p.tasks.length===1&&dist(p.tasks[0],next)<.001)return;
+  walk(next)
+ }
+ function advanceView(p,dt){
+  const r=p.remote;if(!r||dt<=0)return;
+  const local=p.id===me(),grid=local&&ws?.pendingInputs!==undefined,keys=local&&!grid?lastMotion:0;
+  if(grid&&lastMotion&&(!p.tasks.length||!p.tasks[0].k&&dist(p,p.tasks[0])<.012))keyStep(p);
+  const x=p.x,y=p.y;
+  p.hop=Math.max(0,p.hop-dt);p.dash=Math.max(0,p.dash-dt);
+  const speed=p.dash?10.5:4.85;
+  if(keys&&!p.job){
+   const dx=+!!(keys&2)-+!!(keys&1),dy=+!!(keys&8)-+!!(keys&4);
+   const n=hypot(dx,dy)||1;
+   p.dx=dx/n;p.dy=dy/n;p.acted=true;p.pointer=false;p.visual=null;
+   if(walkable(x+speed*p.dx*dt,y))p.x+=speed*p.dx*dt;
+   if(walkable(p.x,y+speed*p.dy*dt))p.y+=speed*p.dy*dt
+  }else{
+   routeView(p);
+   if(p.visual){
+    const path=p.visual.path;
+    let left=speed*dt;
+    while(path.length&&left>0){
+     const to=path[0],d=dist(p,to);
+     if(d<.001){path.shift();continue}
+     const step=Math.min(d,left);
+     face(p,to);p.x+=p.dx*step;p.y+=p.dy*step;left-=step;
+     if(d<=step+.0001)path.shift()
+    }
+    if(!path.length&&p.tasks[0].k)face(p,p.visual)
+   }else if(!local||!ws?.movePending){
+    // Stop, remote key input, or a changed route: bound each displayed step.
+    const d=dist(p,r);
+    if(d>.002){
+     const amount=Math.min(1,Math.max(5.6,d*3.5)*dt/d);
+     p.x+=(r.x-p.x)*amount;p.y+=(r.y-p.y)*amount
+    }
+   }
+  }
+  const moved=hypot(p.x-x,p.y-y);
+  p.moving=moved>.0001;
+  if(p.moving)p.step+=moved*4.1
+ }
  function sync(m){
   const g=game,d=m.data,crew=g.crew,st=g.stations;
+  if(previous&&d.stats.elapsed<g.elapsed&&!m.done)return;
   if(m.bot!=null)g.botSeat=m.bot;
   Object.assign(g,d.stats,{active:me(),started:true,queue:d.queue,flights:d.flights,repairs:d.repairs});
   for(const s of st)Object.assign(s,{items:'',item:null,pulse:0,progress:0,busy:null,run:null});
@@ -289,14 +385,15 @@ const net=(()=>{
   const now=performance.now();
   for(const [i,v] of d.crew.entries()){
    const p=crew[i],j=v[12];
-   p.lerp=[p.x,p.y,v[0],v[1]];
-   if(!previous||now-previous>350||m.done){p.x=v[0];p.y=v[1];p.lerp=null}
-   Object.assign(p,{dx:v[2],dy:v[3],step:v[4],moving:!!v[5],item:v[6],hop:v[7],acted:!!v[8],pointer:!!v[9],
+   p.remote={x:v[0],y:v[1]};
+   if(!previous||m.done){p.x=v[0];p.y=v[1];p.visual=null;p.step=v[4]}
+   Object.assign(p,{dx:v[2],dy:v[3],moving:!!v[5],item:v[6],hop:v[7],acted:!!v[8],pointer:!!v[9],
     tasks:v[10].map(k=>Array.isArray(k)?{x:k[0],y:k[1]}:st[k]),route:v[11].map(([x,y])=>({x,y})),
-    job:j&&{s:st[j[0]],left:j[1],duration:j[2],rescue:j[3]?g.alert:null},dash:v[13],cool:v[14]})
+    job:j&&{s:st[j[0]],left:j[1],duration:j[2],rescue:j[3]?g.alert:null},dash:v[13],cool:v[14]});
+   if(i===me()&&!m.done)for(const line of ws?.pendingInputs||[])pending(p,line);
+   routeView(p)
   }
-  if(ws instanceof WorkshopLink&&previous)blendTime=clamp((now-previous)*.6+blendTime*.4,85,330);
-  previous=blendAt=now;
+  previous=now;
   g.msg=d.note?{text:t(d.note[0],d.note[1]),bad:d.note[2]}:null;
   if(!document.hidden&&state==='play'){
    for(const name of d.sounds)sfx(name);
@@ -307,12 +404,25 @@ const net=(()=>{
   if(m.done){mode='result';endShift()}
  }
  function render(dt){
-  const t=clamp((performance.now()-blendAt)/blendTime,0,1);
-  for(const p of game.crew)if(p.lerp){
-   const [x,y,X,Y]=p.lerp;p.x=x+(X-x)*t;p.y=y+(Y-y)*t
+  const g=game;
+  // Interpolate the gauges without completing any task on the client.
+  if(previous&&performance.now()-previous<1600){
+   g.time=Math.max(.001,g.time-dt);
+   for(const order of g.queue)order.life=Math.max(.001,order.life-dt);
+   for(const s of g.stations){
+    s.pulse=Math.max(0,s.pulse-dt);
+    if(s.run)s.run.left=Math.max(.001,s.run.left-dt);
+    if((s.k==='T'||s.k==='F')&&s.item&&s.progress<1&&!blocked(s))
+     s.progress=Math.min(.999,s.progress+dt/(s.k==='T'?2.4:2.8))
+   }
+   for(const f of g.flights)f.age+=dt;
+   for(let left=Math.min(.1,dt);left>.000001;){
+    const step=Math.min(left,1/90);left-=step;
+    for(const p of g.crew)advanceView(p,step)
+   }
   }
-  for(const e of game.particles){e.life-=dt;e.z+=e.dz*dt;e.dz-=390*dt}
-  game.particles=game.particles.filter(e=>e.life>0)
+  for(const e of g.particles){e.life-=dt;e.z+=e.dz*dt;e.dz-=390*dt}
+  g.particles=g.particles.filter(e=>e.life>0)
  }
  function locale(){
   if(state==='lobby'){show();return true}

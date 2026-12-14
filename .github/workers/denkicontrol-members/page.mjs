@@ -1,8 +1,18 @@
 import {titles,games,products,badges} from './catalog.mjs';
 
 // Owner-only acceptance screen. Shared bilingual layout, no sample data or local tokens.
-export function render(en,nonce,pilot=false) {
+export function render(en,nonce,pilot=false,notice,at,end) {
   const t=(ja,english)=>en?english:ja;
+  // Notices only describe a separately confirmed maintenance action. No session changes here.
+  const when=Date.parse(at),until=Date.parse(end),now=Date.now();
+  const date=Number.isFinite(when)?new Intl.DateTimeFormat(en?'en-GB':'ja-JP',{
+    timeZone:en?'UTC':'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).format(when)+(en?' UTC':'（日本時間）'):'';
+  let banner='';
+  if(pilot&&date&&until>when&&now<until){
+    if(notice==='planned'&&now<when)banner=t('メンテナンスのお知らせ｜'+date+' に全員がログアウトします。終了後はメールで再ログインしてください。','Maintenance · Everyone will be signed out at '+date+'. Sign in again by email afterwards.');
+    if(notice==='completed'&&now>=when)banner=t('お知らせ｜'+date+' に全員のログインを解除しました。メールで再ログインしてください。アカウントやブラウザ内のゲーム記録は削除されていません。','Notice · Everyone was signed out at '+date+'. Sign in again by email. Your account and local game saves were not deleted.');
+  }
   const catalog=JSON.stringify({pilot,titles,games,products,badges}).replaceAll('<','\\u003c');
   return `<!doctype html><html lang="${en?'en':'ja'}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('マイアカウント｜電気コントロール','My account | Denki Control')}</title>
@@ -73,7 +83,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-
 <rect x="50" y="12" width="20" height="35" rx="6" fill="#ffd660"/>
 <path d="M59 18h8l-6 9h5L54 40l4-10h-5Z" fill="#7e4c13"/>
 <rect x="17" y="44" width="86" height="10" rx="5" fill="#e8981a"/><rect x="17" y="43" width="86" height="7" rx="4" fill="#ffd563"/>
-</svg></template><main><h1>${t('マイアカウント','My account')}</h1>
+</svg></template><main>${banner?'<section role="status"><strong>'+banner+'</strong></section>':''}<h1>${t('マイアカウント','My account')}</h1>
 <div id="app"></div><p id="status" role="status"></p></main>
 <script nonce="${nonce}">(${client.toString()})(${catalog})</script></html>`;
 }
@@ -172,8 +182,16 @@ function client({pilot,titles,games,products,badges}) {
       if(!filled)setTimeout(()=>input.focus(),0);
     }
     if(pilot&&!verify){
-      const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://4f9706e7.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
+      const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
       field(form,t('先行確認の内容に同意します','I agree to these pilot terms'),{type:'checkbox',required:true});
+    }
+    let device;
+    if(pilot&&verify){
+      const label=element(form,'label',t('利用する端末','Device'));
+      device=element(label,'select',null);
+      element(device,'option',t('個人用・最終利用から90日間','Personal · 90 days from last use'),{value:'personal'});
+      element(device,'option',t('共有端末・最長12時間','Shared · up to 12 hours'),{value:'shared'});
+      element(form,'small',t('個人用では会員機能を使うたびに期限が延びます。共有端末では利用後にログアウトしてください。','Using member features renews your personal session. Always sign out on a shared device.'));
     }
     const submitCode=element(form,'button',verify?t('ログイン','Sign in'):t('確認コードを送る','Send code'),{className:'primary',type:'submit'});
     if(!verify&&retryAt>Date.now()){
@@ -189,7 +207,7 @@ function client({pilot,titles,games,products,badges}) {
     form.onsubmit=event=>{
       event.preventDefault();
       action(async()=>{
-        if(verify) { await call('verify',{code:input.value});await home(); }
+        if(verify) { await call('verify',{code:input.value,...(pilot?{device:device.value}:{})});await home(); }
         else { if(retryAt>Date.now())return;
           await call('request',{email:input.value,lang,...(pilot?{consent:true}:{})});
           requestedEmail=input.value.trim();retryAt=Date.now()+60000;signIn(true);

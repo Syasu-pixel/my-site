@@ -23,6 +23,7 @@ async function api(c,route,data) {
   if(route==='/prefill') return c.prefill(data);
   if(route==='/verify') return c.verify(data);
   const row=await c.current();
+  c.authenticated=row;
   if(route!=='/me') check(data?.scope===row.scope,409,'changed');
   if(['/switch','/logout','/logout-all'].includes(route)) {
     shape(data,['scope']);
@@ -32,7 +33,7 @@ async function api(c,route,data) {
     const {stmt,now,sessionKey}=c;
     if(route==='/close'||route==='/restore'){
       shape(data,['scope']);
-      check(row.expires-now>=12*3600-600,403,'access');
+      check(row.signed_at<=now && now-row.signed_at<600,403,'access');
       const closing=route==='/close';
       const [result]=await c.db.batch([
         stmt(`UPDATE dc_account SET closed_at=? WHERE subject=? AND closed_at IS ${closing?'NULL':'NOT NULL'} AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=? AND scope=?) RETURNING subject`,closing?now:null,row.subject,sessionKey,row.scope),
@@ -47,7 +48,7 @@ async function api(c,route,data) {
     }
     if(route==='/export'){
       shape(data,['scope']);
-      check(row.expires-now>=12*3600-600,403,'access');
+      check(row.signed_at<=now && now-row.signed_at<600,403,'access');
       const member=await stmt(`SELECT n.code,p.details FROM dc_session s JOIN dc_number n USING(subject)
           JOIN dc_account a USING(subject) LEFT JOIN dc_profile p USING(subject)
           WHERE s.subject=? AND s.session_key=? AND s.scope=? AND s.expires>?
@@ -109,7 +110,7 @@ export default {
         const nonce=crypto.randomUUID().replaceAll('-','');
         headers.set('Content-Type','text/html; charset=UTF-8');
         headers.set('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src blob:; connect-src 'self'`);
-        return new Response(render(url.pathname.startsWith('/en/'),nonce,env.MODE==='invitation'),{headers});
+        return new Response(render(url.pathname.startsWith('/en/'),nonce,env.MODE==='invitation',env.SIGN_OUT_NOTICE,env.SIGN_OUT_AT,env.SIGN_OUT_NOTICE_END),{headers});
       }
       check(url.pathname.startsWith('/member-api/') && !url.search,404,'missing');
       check(request.method==='POST',405,'method');
@@ -119,7 +120,12 @@ export default {
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
       const data=await readBody(request,['/save','/profile'].includes(route)?150000:1024);
-      return Response.json(await api(await context(request,env,ctx,headers),route,data),{headers});
+      const c=await context(request,env,ctx,headers);
+      const result=await api(c,route,data);
+      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export'].includes(route)){
+        await c.renew(c.authenticated);
+      }
+      return Response.json(result,{headers});
     } catch(error) {
       const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
         'closed','code','address','stale','cooldown','duplicate'].includes(error.message);

@@ -32,8 +32,8 @@ export function email(value) {
   return result.length<=254?result:'';
 }
 const cookieName='__Host-dcMember', challengeName='__Host-dcChallenge';
-const lifetime=12*60*60;
-const cookie=(name,value,maxAge)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+maxAge;
+const lifetime=12*60*60, personalLifetime=90*86400;
+const cookie=(name,value,maxAge)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(maxAge===null?'':'; Max-Age='+maxAge);
 function readCookie(request,name) {
   const matches=(request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).filter(v=>v.startsWith(name+'='));
   const value=matches[0]?.slice(name.length+1);
@@ -150,7 +150,10 @@ export async function context(request,env,ctx,headers) {
     return {accepted:true};
   }
   async function verify(data) {
-    shape(data,['code']);
+    const explicit=pilot&&Object.hasOwn(data||{},'device');
+    shape(data,explicit?['code','device']:['code']);
+    if(explicit)check(['personal','shared'].includes(data.device));
+    const persistent=pilot&&data.device==='personal';
     const nonce=readCookie(request,challengeName);
     check(nonce && typeof data.code==='string' && /^[0-9]{8}$/.test(data.code),401,'code');
     const requestKey=await digest('request',nonce);
@@ -171,9 +174,9 @@ export async function context(request,env,ctx,headers) {
           FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
           WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,claim,mayJoin),
         stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
-        stmt(`INSERT INTO dc_session(session_key,scope,subject,expires)
-          SELECT ?,?,i.subject,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
-          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) RETURNING scope`,hash,scope,now+lifetime,claim,now,now-2592000),
+        stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
+          SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
+          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000),
         stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
         stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
       ]);
@@ -182,7 +185,8 @@ export async function context(request,env,ctx,headers) {
         check(false,401,'code');
       }
       headers.append('Set-Cookie',cookie(challengeName,'',0));
-      headers.append('Set-Cookie',cookie(cookieName,token,lifetime));
+      headers.append('Set-Cookie',persistent?cookie(cookieName,token,personalLifetime):
+        cookie(cookieName,token,null));
       return {verified:true,newAccount:!!rows[1].results.length};
     }
     const result=await db.batch([
@@ -208,9 +212,17 @@ export async function context(request,env,ctx,headers) {
     headers.append('Set-Cookie',cookie(cookieName,token,lifetime));
     return {verified:true};
   }
+  async function renew(row){
+    if(!pilot||!row.persistent||row.closed_at!=null||row.expires>=now+personalLifetime)return;
+    const renewed=await stmt(`UPDATE dc_session SET expires=?
+      WHERE session_key=? AND scope=? AND subject=? AND persistent=1 AND expires>? AND expires<?
+      AND EXISTS(SELECT 1 FROM dc_account WHERE subject=? AND closed_at IS NULL AND until_at<=?)
+      RETURNING expires`,now+personalLifetime,sessionKey,row.scope,row.subject,now,now+personalLifetime,row.subject,now).first();
+    if(renewed)headers.append('Set-Cookie',cookie(cookieName,readCookie(request,cookieName),personalLifetime));
+  }
   async function current() {
     if(pilot){
-      const item=await stmt(`SELECT s.subject,s.scope,s.expires,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
+      const item=await stmt(`SELECT s.subject,s.scope,s.expires,s.signed_at,s.persistent,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
         FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
         WHERE session_key=? AND s.expires>? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?)`,sessionKey,now,now,now-2592000).first();
       check(item,401,'login');
@@ -244,7 +256,7 @@ export async function context(request,env,ctx,headers) {
     headers.append('Set-Cookie',cookie(challengeName,'',0));
     return {signedOut:true};
   }
-  return {pilot,db,stmt,now,begin,prefill,verify,current,switchOwner,logout,sessionKey};
+  return {pilot,db,stmt,now,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
 }
 export async function expire(db) {
   const now=Math.floor(Date.now()/1000);

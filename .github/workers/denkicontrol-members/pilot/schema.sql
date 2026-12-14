@@ -37,6 +37,8 @@ CREATE TABLE dc_session (
   session_key TEXT PRIMARY KEY NOT NULL,
   scope TEXT UNIQUE NOT NULL,
   subject TEXT NOT NULL REFERENCES dc_identity(subject),
+  signed_at INTEGER NOT NULL,
+  persistent INTEGER NOT NULL CHECK(persistent IN(0,1)),
   expires INTEGER NOT NULL
 ) STRICT;
 CREATE INDEX dc_session_ttl ON dc_session(expires);

@@ -25,3 +25,9 @@
 予備メールによる復旧とメール変更、各ゲームのブラウザ記録が登録前後で変わらないこと、画像審査の同意と外部処理、通報と異議申立ての本人通知、退会後の匿名化と消去、利用規約の適用日と委託先を確定する。公開前の本人確認画面で参照する規約案のURLを確定版へ変更する。実データでの受付はこのPRの範囲に含まない。
 
 テストは親ディレクトリで node --test test.mjs admin-members-test.mjs pilot-test.mjs guest-import-test.mjs member-policy-test.mjs restore-empty-test.mjs international-test.mjs 。メール、外部認証、保存先はテスト用の代替処理を使用する。
+
+## 90日更新と告知の試験
+
+新規の隔離試験DB専用。dc_session に signed_at と persistent を追加済み。既存DBの移行は行わない。認証時の device は personal または shared。個人用は会員機能の最終利用から90日、共有端末は最長12時間。運営者用は従来どおり。
+
+会員画面の日英の案内は試験用Workerの設定で表示する。SIGN_OUT_AT を実施日時、SIGN_OUT_NOTICE_END を掲示終了日時としてタイムゾーン付きISO 8601形式で指定。SIGN_OUT_NOTICE=planned は実施前、実際の解除を確認して completed に手動変更すると実施時刻以後に完了表示。内容は定型で日本語は日本時間、英語はUTC。終了日時で非表示。設定が空の場合は表示しない。これは表示のみでセッション削除の予約や実行はしない。確認はログアウト状態でも可能。公開サイトへの配信と実際の一斉解除は別作業。

@@ -32,7 +32,7 @@ globalThis.fetch=async(url,init)=>{
 after(()=>{Date.now=realNow;globalThis.fetch=originalFetch;env.MEMBERS.db.close();rmSync(folder,{recursive:true});});
 function client(other={}) {
   const jar={...other};
-  return {jar,async call(route,data={},status=200,changes={}) {
+  return {jar,cookies:[],async call(route,data={},status=200,changes={}) {
     const pending=[];
     const req=new Request(origin+'/member-api/'+route,{
       method:'POST', headers:{Origin:origin,'X-DC-Account':'1','Content-Type':'application/json',
@@ -42,7 +42,8 @@ function client(other={}) {
     await Promise.all(pending);
     const result=await response.json();
     assert.equal(response.status,status,route+' returned '+response.status+' '+(result.error||''));
-    for(const value of response.headers.getSetCookie()){
+    this.cookies=response.headers.getSetCookie();
+    for(const value of this.cookies){
       assert.match(value,/Path=\/; Secure; HttpOnly; SameSite=Strict/);
       const [k,v]=value.split(';')[0].split('=');
       if(v) jar[k]=v; else delete jar[k];
@@ -189,4 +190,97 @@ test('download requires recent verification',async()=>{
  advance(601);
  const current=await b.call('me');
  await b.call('export',{scope:current.scope},403);
+});
+
+const daySeconds=86400;
+test('personal: day 5 renews to day 95 without refreshing sensitive access',async()=>{
+ advance(daySeconds);
+ const device=client(),code=await send(device,mail);
+ await device.call('verify',{code,device:'personal'});
+ assert.ok(device.cookies.some(x=>x.startsWith('__Host-dcMember=')&&x.endsWith('Max-Age=7776000')));
+ const {scope}=await device.call('me');
+ const session=()=>db.prepare('SELECT * FROM dc_session WHERE scope=?').get(scope);
+ const start=session().signed_at;
+ assert.equal(session().expires,start+90*daySeconds);
+ advance(5*daySeconds);
+ await device.call('profile',{scope:'wrong'},409);
+ assert.equal(session().expires,start+90*daySeconds);
+ await device.call('me');
+ assert.ok(device.cookies.some(x=>x.endsWith('Max-Age=7776000')));
+ assert.equal(session().expires,start+95*daySeconds);
+ assert.equal(session().signed_at,start);
+ await device.call('export',{scope},403);
+ await device.call('close',{scope},403);
+ advance(90*daySeconds);
+ await device.call('me',{},401);
+ assert.equal(device.cookies.length,0);
+});
+test('shared: no persistent cookie, no extension and strict device options',async()=>{
+ const d=client(),code=await send(d,mail);
+ await d.call('verify',{code,device:'forever'},400);
+ await d.call('verify',{code,device:'shared'});
+ assert.ok(d.cookies.some(x=>x.startsWith('__Host-dcMember=')&&!/Max-Age|Expires/.test(x)));
+ advance(43199);await d.call('me');assert.equal(d.cookies.length,0);
+ advance(1);await d.call('me',{},401);
+});
+test('logout all invalidates renewed sessions across devices',async()=>{
+ const x=client(),y=client();
+ for(const d of [x,y])await d.call('verify',{code:await send(d,other),device:'personal'});
+ advance(86400);
+ const {scope}=await x.call('me');
+ const stale=client(x.jar);
+ await y.call('me');
+ await x.call('logout-all',{scope});
+ await y.call('me',{},401);await stale.call('me',{},401);
+});
+test('planned and completed notices in both languages expire and never sign anyone out',async()=>{
+ const d=client();
+ await d.call('verify',{code:await send(d,mail),device:'personal'});
+ const page=async(lang)=> (await worker.fetch(new Request(origin+lang+'/account-check/'),env,{})).text();
+ const when=new Date(now+60000).toISOString();
+ Object.assign(env,{SIGN_OUT_NOTICE:'planned',SIGN_OUT_AT:when,SIGN_OUT_NOTICE_END:new Date(now+120000).toISOString()});
+ assert.match(await page(''),/全員がログアウト/);
+ assert.match(await page('/en'),/Everyone will be signed out/);
+ advance(61);
+ assert.doesNotMatch(await page(''),/全員がログアウト|全員のログインを解除/);
+ env.SIGN_OUT_NOTICE='completed';
+ assert.match(await page(''),/全員のログインを解除/);
+ assert.match(await page('/en'),/Everyone was signed out/);
+ advance(60);
+ assert.doesNotMatch(await page('/en'),/Everyone was signed out/);
+ await d.call('me');
+});
+
+test('a renewed personal cookie works beyond its original expiry, but not as a recent code',async()=>{
+ const d=client();
+ await d.call('verify',{code:await send(d,other),device:'personal'});
+ const {scope}=await d.call('me');
+ advance(600);
+ await d.call('restore',{scope},403);
+ await d.call('close',{scope},403);
+ await d.call('export',{scope},403);
+ advance(5*daySeconds-600);await d.call('me');
+ advance(86*daySeconds);assert.equal((await d.call('me')).scope,scope);
+ await d.call('export',{scope},403);
+ await d.call('logout',{scope});
+ assert.ok(d.cookies.some(x=>x.startsWith('__Host-dcMember=')&&x.endsWith('Max-Age=0')));
+ await d.call('me',{},401);
+});
+
+test('manual sign-out ends just this device and requires a fresh code',async()=>{
+ const a=client(),b=client();
+ const first=await send(a,mail);
+ await a.call('verify',{code:first,device:'personal'});
+ await b.call('verify',{code:await send(b,mail),device:'personal'});
+ const {scope,number}=await a.call('me');
+ const stale=client(a.jar);
+ await a.call('logout',{scope});
+ await a.call('me',{},401);
+ await stale.call('me',{},401);
+ await a.call('verify',{code:first,device:'personal'},401);
+ assert.equal((await b.call('me')).number,number);
+ await a.call('verify',{code:await send(a,mail),device:'personal'});
+ const next=await a.call('me');
+ assert.equal(next.number,number);
+ assert.notEqual(next.scope,scope);
 });

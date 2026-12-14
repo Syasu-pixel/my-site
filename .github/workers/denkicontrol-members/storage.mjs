@@ -68,6 +68,7 @@ export async function storage(c,row,route,data) {
     let renamedAt=stored?.renamed_at??null;
     if(route==='/me') {
       shape(data,[]);
+      if(c.pilot)return {scope,kind:row.kind,number:row.code,revision,renamedAt,profile:details,saves:[]};
       const saves=await stmt(`SELECT game,slot,revision,written_at,payload IS NOT NULL AS occupied
         FROM dc_save WHERE subject=? ORDER BY game,slot`,subject).all();
       return {scope,kind:row.kind,number:row.code,revision,renamedAt,profile:details,saves:saves.results};

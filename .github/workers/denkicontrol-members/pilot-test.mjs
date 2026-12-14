@@ -99,15 +99,24 @@ test('normalized uniqueness, holds, first rename and cooldown',async()=>{
  await c.call('profile',profile(third,'テスト組'));
  assert.equal((await admin()).total,3);
 });
-test('existing sign-in and second-device save intact while paused',async()=>{
+test('pilot sign-in never transfers browser saves, even on a second device',async()=>{
  await decide('受付を停止');
  const slot={game:'factory-tycoon',slot:1};
- await a.call('save',{scope:first.scope,...slot,revision:0,payload:{lv:24}});
+ await a.call('save',{scope:first.scope,...slot,revision:0,payload:{lv:24}},403);
+ assert.equal(db.prepare('SELECT count(*) n FROM dc_save').get().n,0);
  const y=client(),r=await login(y,mail);
  assert.equal(r.number,first.number);
- assert.equal((await y.call('load',{scope:r.scope,...slot})).payload.lv,24);
- await y.call('save',{scope:r.scope,...slot,revision:0,payload:{lv:1}},409);
- assert.equal((await admin()).sync,1);
+ await y.call('load',{scope:r.scope,...slot},403);
+ assert.deepEqual(r.saves,[]);
+ await y.call('save',{scope:r.scope,...slot,revision:0,payload:{lv:1}},403);
+ const copy=await y.call('export',{scope:r.scope});
+ assert.equal(copy.number,first.number);
+ assert.ok(copy.profile.name);
+ assert.deepEqual(Object.keys(copy).sort(),['exportedAt','format','number','profile']);
+ assert.doesNotMatch(JSON.stringify(copy),/mail_key|subject|normalized|holds|example\.invalid/);
+ await y.call('export',{scope:second.scope},409);
+ await y.call('export',{scope:r.scope,subject:'other'},400);
+ assert.equal((await admin()).sync,0);
  assert.equal((await admin()).total,3);
 });
 test('old picture cannot be approved, new picture and reports enter separate queues',async()=>{
@@ -127,8 +136,10 @@ test('old picture cannot be approved, new picture and reports enter separate que
  assert.equal(second.profile.name,'ひまわり');
 });
 test('closure protects private profile, undo and mail metrics',async()=>{
+ assert.equal((await b.call('export',{scope:second.scope})).saves,undefined);
  await b.call('close',{scope:second.scope});
  assert.ok((await b.call('me')).closedAt);
+ await b.call('export',{scope:second.scope},403);
  await b.call('name-check',{scope:second.scope,name:'別名'},403);
  await b.call('restore',{scope:second.scope});
  assert.equal((await b.call('me')).profile.name,'ひまわり');
@@ -168,9 +179,14 @@ test('verified weekly recovery excludes closed IDs, tampered copies fail, 84-day
  assert.equal(await weekly(env,stamp+60),'fresh');
  const [id,file]=[...files][0];
  const restored=await readProgress(file,env.PILOT_BACKUP_KEY,new Set([first.number]));
- assert.equal(restored.profiles.length,1);assert.equal(JSON.parse(restored.saves[0].payload).lv,24);
+ assert.equal(restored.profiles.length,1);assert.deepEqual(restored.saves,[]);
  assert.equal((await readProgress(file,env.PILOT_BACKUP_KEY,new Set())).saves.length,0);
  assert.ok(!JSON.stringify(restored).includes('mail_key'));
  file[31]^=1;await assert.rejects(readProgress(file,env.PILOT_BACKUP_KEY,new Set()));
  assert.equal(await weekly(env,stamp+84*86400),'verified');assert.equal(files.has(id),false);
+});
+test('download requires recent verification',async()=>{
+ advance(601);
+ const current=await b.call('me');
+ await b.call('export',{scope:current.scope},403);
 });

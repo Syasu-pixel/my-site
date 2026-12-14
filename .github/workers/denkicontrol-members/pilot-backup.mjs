@@ -26,11 +26,10 @@ export async function weekly(env,now){
  if(await db.prepare('SELECT id FROM dc_backup WHERE stamp>?').bind(now-7*day).first())return 'fresh';
  const id='progress-v1/'+Math.floor(now/(7*day))+'.bin';
  const join=" JOIN dc_account a USING(subject) JOIN dc_number n USING(subject) WHERE a.closed_at IS NULL AND n.kind='regular'";
- const [profiles,saves]=await db.batch([
+ const [profiles]=await db.batch([
    db.prepare("SELECT n.code,p.revision,json_remove(p.details,'$.photo','$.holds','$.normalized') details FROM dc_profile p"+join+" ORDER BY n.code"),
-   db.prepare("SELECT n.code,s.game,s.slot,s.revision,s.payload FROM dc_save s"+join+" AND s.payload IS NOT NULL ORDER BY n.code,s.game,s.slot")
  ]);
- const source={version:1,stamp:now,profiles:profiles.results,saves:saves.results};
+ const source={version:1,stamp:now,profiles:profiles.results,saves:[]};
  const raw=enc.encode(JSON.stringify(source));
  if(raw.length>4000000)throw Error('pilot size limit');
  const iv=crypto.getRandomValues(new Uint8Array(12));

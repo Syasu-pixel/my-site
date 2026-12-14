@@ -44,6 +44,19 @@ async function api(c,route,data) {
       check(route==='/me',403,'access');
       return {scope:row.scope,closedAt:row.closed_at};
     }
+    if(route==='/export'){
+      shape(data,['scope']);
+      check(row.expires-now>=12*3600-600,403,'access');
+      const member=await stmt(`SELECT n.code,p.details FROM dc_session s JOIN dc_number n USING(subject)
+          JOIN dc_account a USING(subject) LEFT JOIN dc_profile p USING(subject)
+          WHERE s.subject=? AND s.session_key=? AND s.scope=? AND s.expires>?
+          AND a.closed_at IS NULL AND a.until_at<=?`,row.subject,sessionKey,row.scope,now,now).first();
+      check(member,403,'access');
+      const fields=['name','icon','photo','stars','favorites','software','display','earned'];
+      const profile=member.details?JSON.parse(member.details):null;
+      return {format:'dc-member-v1',exportedAt:new Date(now*1000).toISOString(),number:member.code,
+        profile:profile&&Object.fromEntries(fields.map(key=>[key,profile[key]]))};
+    }
     if(route==='/report'){
       shape(data,['scope','number','reason']);
       check(typeof data.number==='string'&&/^[0-9A-F]{10}$/.test(data.number)&&typeof data.reason==='string'&&data.reason.trim()&&data.reason.length<=120);
@@ -52,12 +65,7 @@ async function api(c,route,data) {
         (SELECT count(*) FROM dc_review WHERE reporter=?)<5`,data.reason.trim(),now,row.subject,data.number,row.subject,row.subject).run();
       return {accepted:true};
     }
-    if(route==='/save'){
-      try{return await storage(c,row,route,data)}catch(e){
-        if(e.status!==400)await stmt("INSERT INTO dc_meter(day,sync) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET sync=sync+1",now).run();
-        throw e;
-      }
-    }
+    check(route!=='/save' && route!=='/load',403,'closed');
   }
   return storage(c,row,route,data);
 }

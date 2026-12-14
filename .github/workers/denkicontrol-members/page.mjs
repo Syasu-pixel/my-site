@@ -105,6 +105,7 @@ function client({pilot,titles,games,products,badges}) {
     catch(error) {
       if(error.message==='login') signIn();
       const errors={
+        access:t('この操作には再ログインが必要です。未保存の変更を保存してからログアウトし、もう一度ログインしてください。','Save any changes, sign out and sign back in before retrying.'),
         code:t('コードが違うか期限が切れています。最新のコードを同じブラウザで入力してください。','Check your latest code and enter it in the same browser before it expires.'),
         login:t('メールで本人確認してください。','Verify your email to sign in.'),
         stale:t('別の画面で更新されました。入力を控えてから再読み込みしてください。','Another page saved changes. Copy your edits and reload.'),
@@ -141,6 +142,12 @@ function client({pilot,titles,games,products,badges}) {
     else element(section,'p',t('登録済みのメールアドレスに、10分間有効な確認コードを送ります。','We’ll send a code to your registered email. It expires in 10 minutes.'));
     if(!verify&&pilot)element(section,'small',t('招待された方の先行確認用です。一般受付は停止中です。','Invitation-only preview. Public registration is closed.'));
     if(!verify&&!pilot)element(section,'small',t('運営者専用です。一般登録は準備中です。','Owner access only. Public registration is closed.'));
+    if(pilot){
+      const help=element(section,'details',null);
+      element(help,'summary',t('登録したメールを使えないとき','Lost access to your email?'));
+      element(help,'p',t('まずメール提供元で受信を復旧してください。現在、予備メールでの復旧は準備中です。会員番号やゲームの記録だけでは登録先を変更できません。','First try to recover your inbox through your email provider. Backup email recovery is not available yet. A member ID or game history alone cannot authorize a change.'));
+      element(help,'p',t('届かない場合は、送信を試した日時・タイムゾーンとメールサービス名を support@denkicontrol.com へ。確認コードやログインリンクは送らないでください。','For delivery help, contact support@denkicontrol.com with the time of your request, time zone and email provider. Never send your code or sign-in link.'));
+    }
     const form=element(section,'form',null);
     const input=verify?field(form,t('8桁のコード','8-digit code'),{required:true,inputMode:'numeric',pattern:'[0-9]{8}',maxLength:8})
       :field(form,t('メールアドレス','Email'),{type:'text',inputMode:'email',autocapitalize:'none',dir:'ltr',spellcheck:false,required:true,autocomplete:'email',maxLength:512});
@@ -244,8 +251,18 @@ function client({pilot,titles,games,products,badges}) {
         const reason=prompt(t('内容（120文字まで、個人情報を除く）','Details, up to 120 characters. Omit personal data.'))?.trim();if(!reason)return;
         await call('report',{scope,number,reason});message(t('送信しました','Report sent'));
       });
+      button(meta,t('自分のデータを保存','Download my data'),async()=>{
+        if(!confirm(t('保存済みのプロフィール（写真を含む）、本棚、設定、バッジをJSONで保存します。ゲームのセーブデータやログイン情報は含みません。復元用ではありません。共有端末には保存しないでください。続けますか？','Download your saved profile (including photo), library, preferences and badges as JSON? This excludes game saves and sign-in details. It cannot restore an account. Use a private device.'))){message('');return;}
+        const data=await call('export',{scope});
+        const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+        const link=document.createElement('a');
+        link.href=url;link.download='denki-control-'+data.exportedAt.slice(0,10)+'.json';
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        message(t('ダウンロード先でファイルを確認してください。','Check your downloads for the file.'));
+      });
       button(meta,t('退会申請','Request closure'),async()=>{
-        if(!confirm(t('ログイン後10分以内に申請できます。公開を停止し、30日以内は取り消せます。退会を申請しますか？','Within 10 minutes of login you can request closure. Hide your profile and start the 30-day cancellation period?')))return;
+        if(!proceed()||!confirm(t('必要なデータは先に「自分のデータを保存」で取得してください。申請中はダウンロードできません。端末のゲーム記録は残ります。ログイン後10分以内に申請でき、30日間は取り消せます。退会を申請しますか？','Download your data first. Downloads are unavailable while closure is pending. Local game saves stay on this device. Request closure within 10 minutes of sign-in. You have 30 days to cancel. Proceed?'))){message('');return;}
         await call('close',{scope});await home();
       });
     }
@@ -341,6 +358,11 @@ function client({pilot,titles,games,products,badges}) {
     });
     show(panel);app.append(bar,meta);
     message(t('保存済み','Saved'));
+    if(pilot){
+      element(gamesArea,'p',t('ゲームの記録は遊んだブラウザに残ります。会員登録によるコピーや別端末への同期はありません。','Game saves stay in the browser you played in. Signing up does not copy or sync them to other devices.'));
+      element(gamesArea,'p',t('同じ端末・ブラウザ・プロフィールで遊んでください。サイトデータを消すと記録が失われる場合があります。','Use the same device, browser and browser profile. Clearing site data may erase your progress.'));
+      return;
+    }
     if(!saves.some(v=>v.occupied)) element(gamesArea,'p',t('このアカウントにはまだセーブがありません。','No saves for this account yet.'));
     for(const save of saves.filter(s=>s.occupied)) element(gamesArea,'p',localName(games[save.game])+' #'+save.slot+' · '+new Date(save.written_at*1000).toLocaleString(lang));
     button(gamesArea,t('保存済みデータをダウンロード','Download saved data'),async()=>{

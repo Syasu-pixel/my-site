@@ -2,8 +2,8 @@
 // No scheduling, provider calls, publication, deletion or disciplinary action.
 const DAY = 86400000;
 export const rules = Object.freeze({
-  inactiveYears:5, cancellationDays:30, recoveryDays:7, weeklyCopies:12,
-  copyMaxDays:84, securityDays:90, caseDays:365, appealDays:30,
+  inactiveYears:5, cancellationDays:30, recoveryDays:7, weeklyCopies:13,
+  copyMaxDays:91, securityDays:90, caseDays:365, appealDays:30,
   retryMinutes:Object.freeze([1,5,30]), hourlyImageChanges:5,
   dailyImageChanges:20, dailyMailWarning:70, dailyMailReserveAt:80,
   monthlyMailReserveAt:2400

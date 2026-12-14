@@ -25,7 +25,8 @@ test('restore from bucket to isolated SQLite keeps current edits and excludes cl
  assert.deepEqual(JSON.parse(copy.profiles[0].details),{name:'pilot16',icon:'helmet'});
  assert.deepEqual(await drill(env,now+1),{stamp:now,verified:1});
  assert.equal(sql.prepare("SELECT details FROM dc_profile WHERE subject='pilot16'").get().details,'{"name":"edited"}');
- await assert.rejects(drill(env,now+84*86400));
+ assert.equal((await drill(env,now+91*86400-1)).verified,1);
+ await assert.rejects(drill(env,now+91*86400));
  await assert.rejects(drill({...env,PILOT_BACKUP_KEY:'c'.repeat(64)},now));
  const [id,v]=[...objects][0];v[14]^=1;await assert.rejects(drill(env,now));
  objects.set(id,v.slice(1));await assert.rejects(drill(env,now),/length/);

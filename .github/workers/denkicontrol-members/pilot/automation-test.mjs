@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {weeklyRehearsal,rehearsalCron} from './storage-preview.mjs';
-test('synthetic weekly schedule verifies, handles retries, rotates twelve slots without D1',async t=>{
+test('synthetic weekly schedule verifies, handles retries, rotates thirteen slots without D1',async t=>{
  const items=new Map(),start=Date.UTC(2026,11,20,18);
  t.mock.timers.enable({apis:['Date'],now:start});
  const bucket={head:k=>items.get(k),get:k=>items.get(k),async put(k,v,o){
@@ -12,12 +12,12 @@ test('synthetic weekly schedule verifies, handles retries, rotates twelve slots 
   items.set(k,obj);return obj;
  }};
  await assert.rejects(weeklyRehearsal({cron:'wrong',scheduledTime:start},bucket));
- for(let n=0;n<13;n++){
+ for(let n=0;n<14;n++){
   const tick={cron:rehearsalCron,scheduledTime:start+n*604800000};
   t.mock.timers.setTime(tick.scheduledTime+5000);
   assert.equal((await weeklyRehearsal(tick,bucket)).verified,1);
   assert.equal((await weeklyRehearsal(tick,bucket)).status,'already checked');
-  assert.equal(items.size,Math.min(n+1,12)+1);
+  assert.equal(items.size,Math.min(n+1,13)+1);
  }
  await assert.rejects(weeklyRehearsal({cron:rehearsalCron,scheduledTime:start},bucket));
 });

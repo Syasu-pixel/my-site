@@ -33,9 +33,9 @@ export async function weeklyRehearsal(event,bucket){
  if(!bucket||event?.cron!==rehearsalCron||!Number.isSafeInteger(event.scheduledTime))throw Error('invalid pilot schedule');
  const stamp=Math.floor(event.scheduledTime/1000);
  if(stamp<=0||Math.abs(stamp-Date.now()/1000)>3600)throw Error('stale tick');
- // The 12 slots are exclusive to this synthetic rehearsal, separate from progress-v1/.
+ // The 13 slots are exclusive to this synthetic rehearsal, separate from progress-v1/.
  const week=Math.floor((stamp+3*86400+9*3600)/604800);
- const slot='synthetic-weekly/v1/'+(week%12)+'.bin';
+ const slot='synthetic-weekly/v1/'+(week%13)+'.bin';
  const previous=await bucket.head(slot);
  if(previous&&Number(previous.customMetadata?.week)>week)throw Error('newer object');
  if(previous&&Number(previous.customMetadata?.week)===week){

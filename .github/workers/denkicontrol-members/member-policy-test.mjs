@@ -14,7 +14,7 @@ test('leap day, missed notice and activity reset',()=>{
  assert.equal(inactivityDue({...row,lastActive:lastActive+day,now:plan.closes+day}),false);
 });
 test('cancellation window and copy limit are separate',()=>{
- assert.deepEqual(closurePlan(0),{purgeAfter:30*day,latestCopyExpiryIfPurgedOnTime:114*day});
+ assert.deepEqual(closurePlan(0),{purgeAfter:30*day,latestCopyExpiryIfPurgedOnTime:(30+91)*day});
  assert.throws(()=>closurePlan(NaN));
 });
 test('only a matching negative image result is eligible',()=>{

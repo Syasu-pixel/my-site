@@ -18,7 +18,7 @@ export async function weekly(env,now){
  const db=env.MEMBERS,bucket=env.PRIVATE_PILOT_BACKUPS,secret=env.PILOT_BACKUP_KEY;
  if(!bucket||secret===env.MEMBER_KEY)throw Error('settings');
  const k=await key(secret);
- const old=await db.prepare('SELECT id FROM dc_backup WHERE stamp<=?').bind(now-84*day).all();
+ const old=await db.prepare('SELECT id FROM dc_backup WHERE stamp<=?').bind(now-91*day).all();
  for(const {id} of old.results){
    if(!/^progress-v1\/[0-9]+\.bin$/.test(id))throw Error('key prefix');
    await bucket.delete(id);await db.prepare('DELETE FROM dc_backup WHERE id=?').bind(id).run();
@@ -56,7 +56,7 @@ export async function recoveryPreview(env,bytes){
 export async function latestRecovery(env,now=Math.floor(Date.now()/1000)){
  if(env.MODE!=='invitation'||env.PILOT_BACKUP_ENABLED!=='1'||!Number.isSafeInteger(now))throw Error('disabled');
  const row=await env.MEMBERS.prepare('SELECT id,stamp,bytes FROM dc_backup ORDER BY stamp DESC LIMIT 1').first();
- if(!row||row.stamp>now||row.stamp<=now-84*86400||row.id!=='progress-v1/'+Math.floor(row.stamp/604800)+'.bin'||row.bytes>4000028)throw Error('archive unavailable');
+ if(!row||row.stamp>now||row.stamp<=now-91*86400||row.id!=='progress-v1/'+Math.floor(row.stamp/604800)+'.bin'||row.bytes>4000028)throw Error('archive unavailable');
  const obj=await env.PRIVATE_PILOT_BACKUPS.get(row.id);
  if(!obj||obj.size!==row.bytes)throw Error('archive length');
  const copy=await recoveryPreview(env,await obj.arrayBuffer());

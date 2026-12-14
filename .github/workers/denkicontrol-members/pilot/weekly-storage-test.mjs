@@ -28,14 +28,14 @@ test('scheduled profile backups: local D1 and R2, boundaries, rotation and recov
  await run(start);
  assert.equal((await bucket.list()).objects.length,0);
  env.PILOT_BACKUP_ENABLED='1';
- for(let i=0;i<=12;i++){
+ for(let i=0;i<=13;i++){
   const stamp=start+i*week,name='test'+i;
   await db.prepare('UPDATE dc_profile SET details=?').bind(JSON.stringify({name,normalized:'test',photo:''})).run();
   await run(stamp);
   assert.equal((await db.prepare("SELECT max(stamp) AS stamp FROM dc_backup").first()).stamp,stamp);
   await run(stamp+week-1);
   const rows=(await db.prepare('SELECT * FROM dc_backup ORDER BY stamp').all()).results;
-  assert.equal(rows.length,Math.min(i+1,12));
+  assert.equal(rows.length,Math.min(i+1,13));
   assert.equal(rows.at(-1).stamp,stamp);
   const objects=(await bucket.list()).objects;
   assert.deepEqual(objects.map(o=>o.key).sort(),rows.map(r=>r.id).sort());

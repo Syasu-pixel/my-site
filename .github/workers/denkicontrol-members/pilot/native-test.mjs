@@ -51,11 +51,11 @@ test('native assembled Worker serves isolated JA/EN pilot game and rotates 13 we
  INSERT INTO dc_profile(subject,details) VALUES('trial','{}')`);
  const start=1800000000;
  t.mock.timers.enable({apis:['Date'],now:start*1000});
- for(let i=0;i<13;i++){
+ for(let i=0;i<14;i++){
   const stamp=start+i*604800;t.mock.timers.setTime((stamp+3)*1000);
   db.db.prepare('UPDATE dc_profile SET details=?').run(JSON.stringify({name:'mock'+i,photo:'',normalized:'mock'}));
   await site.scheduled({scheduledTime:stamp*1000},env);
-  assert.equal(b.map.size,Math.min(i+1,12));
+  assert.equal(b.map.size,Math.min(i+1,13));
   assert.deepEqual(await drill(env,stamp+1),{verified:1,stamp});
  }
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);

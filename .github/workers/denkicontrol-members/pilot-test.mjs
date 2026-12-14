@@ -169,7 +169,7 @@ test('pilot form is bilingual and requires consent',async()=>{
  }
 });
 import {weekly,readProgress} from './pilot-backup.mjs';
-test('verified weekly recovery excludes closed IDs, tampered copies fail, 84-day rotation',async()=>{
+test('verified weekly recovery excludes closed IDs, tampered copies fail, 91-day rotation',async()=>{
  const files=new Map();
  const stamp=Math.floor(now/1000);
  assert.equal(await weekly(env,stamp),'off');
@@ -184,7 +184,7 @@ test('verified weekly recovery excludes closed IDs, tampered copies fail, 84-day
  assert.equal((await readProgress(file,env.PILOT_BACKUP_KEY,new Set())).saves.length,0);
  assert.ok(!JSON.stringify(restored).includes('mail_key'));
  file[31]^=1;await assert.rejects(readProgress(file,env.PILOT_BACKUP_KEY,new Set()));
- assert.equal(await weekly(env,stamp+84*86400),'verified');assert.equal(files.has(id),false);
+ assert.equal(await weekly(env,stamp+91*86400),'verified');assert.equal(files.has(id),false);
 });
 test('download requires recent verification',async()=>{
  advance(601);

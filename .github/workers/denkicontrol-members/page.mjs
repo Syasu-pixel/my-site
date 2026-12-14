@@ -69,7 +69,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-
 .games p,.medals p{padding:16px;background:var(--field);margin:10px 0 16px;border-radius:10px}
 @media(max-width:620px){header>div{height:56px;font-size:15px}main{padding-top:16px}h1{font-size:20px;margin-bottom:10px}.hero{gap:12px;flex-wrap:wrap;min-height:0}.hero svg{width:72px}.hero .row{width:100%}.hero button{width:100%;padding:8px}.picks{grid-template-columns:minmax(0,1fr);gap:0}nav button{font-size:12px;line-height:1.4;padding:11px 0}nav{gap:2px;padding:4px}.savebar{padding:10px;bottom:6px}.savebar button{padding-inline:13px}.software .row{gap:8px}.software .row label:last-child{font-size:12px}#status{font-size:12px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1521;--panel:#132335;--ink:#edf5fb;--sub:#b0c4d4;--edge:#2a4056;--field:#0f1d2b;--pale:#123c3b;--accent:#67e0c5}#status.error{color:#ffa696}}
-.available{color:#128657}.taken{color:#d4444d} @media(prefers-color-scheme:dark){.available{color:#78e1b5}.taken{color:#ffa1ac}}</style><header><div><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></div></header>
+.available{color:#128657}.taken{color:#d4444d} @media(prefers-color-scheme:dark){.available{color:#78e1b5}.taken{color:#ffa1ac}}dialog.signout{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:24px;width:min(420px,92vw)}
+dialog.signout::backdrop{background:#071c38a6}
+dialog.signout .row{flex-wrap:wrap;margin-top:20px}
+dialog.signout button{flex:1 1 130px;min-height:44px}
+dialog.signout button:last-child{background:#af3040;border-color:#af3040;color:white}
+</style><header><div><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></div></header>
 <template><svg viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <circle cx="60" cy="60" r="58" fill="#173c53" stroke="#538197" stroke-width="2"/>
 <circle cx="60" cy="60" r="50" fill="#235a6b"/>
@@ -233,6 +238,27 @@ function client({pilot,titles,games,products,badges}) {
     for(const [id,name] of Object.entries(catalog)) element(select,'option',localName(name),{value:id});
     draw();return ()=>Array.from(selected);
   }
+  async function signOut(scope,all=false){
+    const d=element(document.body,'dialog',null,{className:'signout'});
+    d.setAttribute('aria-labelledby','signout-title');
+    d.setAttribute('aria-describedby','signout-detail');
+    element(d,'h2',all?t('すべての端末でログアウトしますか？','Sign out on all devices?'):t('本当にログアウトしてもよろしいですか？','Are you sure you want to sign out?'),{id:'signout-title'});
+    element(d,'p',(dirty?t('未保存の変更は失われます。','Unsaved changes will be lost. '):'')+
+      (all?t('ほかの端末を含め、次回はメールでの再認証が必要です。','You’ll need to verify your email again on every device.'):t('次回はメールで届く確認コードが必要です。','You’ll need a new email code to sign in again.')),{id:'signout-detail'});
+    const actions=element(d,'div',null,{className:'row'});
+    const cancel=element(actions,'button',t('キャンセル','Cancel'),{type:'button',autofocus:true});
+    const accept=element(actions,'button',all?t('全端末でログアウト','Sign out everywhere'):t('ログアウトする','Sign out'),{type:'button'});
+    const yes=await new Promise(resolve=>{
+      d.addEventListener('close',()=>resolve(d.returnValue==='yes'),{once:true});
+      cancel.onclick=()=>d.close();
+      accept.onclick=()=>d.close('yes');
+      d.showModal();
+    });
+    d.remove();
+    if(!yes){message(dirty?t('未保存の変更があります','Unsaved changes'):'');return;}
+    await call(all?'logout-all':'logout',{scope});
+    requestedEmail='';retryAt=0;signIn();
+  }
   async function home() {
     const {number,kind,profile,scope,revision,saves,renamedAt,closedAt}=await call('me');
     dirty=false; app.replaceChildren(); message('');
@@ -240,7 +266,7 @@ function client({pilot,titles,games,products,badges}) {
       const pending=block(t('退会申請中','Closure pending'));
       element(pending,'p',new Date((closedAt+2592000)*1000).toLocaleString(lang));
       button(pending,t('申請を取り消す','Cancel closure'),async()=>{await call('restore',{scope});await home()});
-      button(pending,t('ログアウト','Sign out'),async()=>{await call('logout',{scope});signIn()});return;
+      button(pending,t('ログアウト','Sign out'),()=>signOut(scope));return;
     }
     requestedEmail='';retryAt=0;
     const langLink=document.querySelector('header a');
@@ -284,10 +310,7 @@ function client({pilot,titles,games,products,badges}) {
         await call('close',{scope});await home();
       });
     }
-    for(const all of [false,true]) button(meta,all?t('全端末でログアウト','Sign out everywhere'):t('ログアウト','Sign out'),async()=>{
-      if(!proceed()) {message('');return;}
-      await call(all?'logout-all':'logout',{scope});signIn();
-    });
+    for(const all of [false,true]) button(meta,all?t('全端末でログアウト','Sign out everywhere'):t('ログアウト','Sign out'),()=>signOut(scope,all));
     const details=block(t('プロフィール','Profile'));
     const name=field(details,t('表示名（2〜16文字）','Display name (2–16 characters)'),{value:profile.name});
     if(pilot){

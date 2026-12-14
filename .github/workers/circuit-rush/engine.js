@@ -13,10 +13,46 @@ function makeShift(stage) {
  function move(i,mask){
   for(const [bit,code] of keys[i].entries())if(mask&(1<<bit))input.add(code);else input.delete(code)
  }
+ // A player can click Build as their last delivery lands on this client.
+ // Remember the click only for that worker's already queued trip. The client
+ // never creates parts, chooses a result, or changes a machine's duration.
+ function commit(i,m){
+  const p=game.crew[i],s=(m.bench==='A'||m.bench==='B')&&all(m.bench)[0];
+  if(!s||s.run||s.item||typeof m.parts!=='string'||!/^[LRIMSC]{1,6}$/.test(m.parts))return;
+  if(m.after&&p.tasks.at(-1)===s){
+   if(p.commit||m.before!==s.items||p.tasks.filter(q=>q===s).length!==1)return;
+   p.commit={s,before:s.items,parts:m.parts,expires:game.elapsed+2.75};
+  }else if(s.items===m.parts)pressBuild(p,s)
+ }
+ // Validate a real hand-to-bench transfer on the very same simulation tick.
+ // A teammate reaching the expected recipe cannot substitute for this trip.
+ function checkHands(){
+  for(const p of game.crew){
+   const c=p.commit;if(!c)continue;
+   if(game.bot?.seat===p.id){p.commit=null;continue}
+   const h=held(p);
+   c.ready=p.tasks[0]===c.s&&c.before===c.s.items&&
+    (h?'LRMSci'.includes(h)&&c.parts===c.before+h.toUpperCase():c.parts===c.before.slice(0,-1))
+  }
+ }
+ function finishClicks(){
+  for(const p of game.crew){
+   const click=p.commit;if(!click)continue;
+   const s=click.s;
+   if(p.tasks.includes(s)&&!s.item&&!s.run&&game.elapsed<click.expires&&s.items===click.before)continue;
+   p.commit=null;
+   if(state==='play'&&game.bot?.seat!==p.id&&game.elapsed<click.expires&&
+      click.ready&&!p.tasks.includes(s)&&dist(p,s)<=1.48&&s.items===click.parts&&
+      (click.parts.length>click.before.length?!p.item:held(p).toUpperCase()===click.before.at(-1)))pressBuild(p,s)
+  }
+ }
  function command(i,m){
   if(state!=='play')return;
   const p=game.crew[i];
+  if(m.op==='cancel'||m.op==='action'||m.op==='move'||m.op==='pass'||m.op==='walk')p.commit=null;
+  if(m.op==='pass')game.crew[1-i].commit=null;
   switch(m.op){
+   case 'commit':commit(i,m);break;
    case 'move': if(Number.isInteger(m.keys)&&m.keys>=0&&m.keys<=15)move(i,m.keys);break;
    case 'walk': {
     const {x,y}=m;
@@ -47,7 +83,7 @@ function makeShift(stage) {
   const stats={};
   for(const k of ['time','score','sent','combo','top','team','boost','motor','elapsed','miss','defects','discarded','hearts','passCount'])
    stats[k]=round(g[k]);
-  const data={stats,crew,station,repairs:g.repairs,flights:g.flights,queue:g.queue,
+  const data={guardedBuild:true,stats,crew,station,repairs:g.repairs,flights:g.flights,queue:g.queue,
    alert:a&&[a.kind,id(a.at),round(a.age),a.phase,a.carrier?.id,a.worker?.id],
    recovery:g.recovery&&[id(g.recovery.s),g.recovery.left,g.recovery.kind],
    note:g.msg&&[g.msg.ja,g.msg.en,g.msg.bad],sounds:[...sounds],sparks:sparks.splice(0),
@@ -59,7 +95,7 @@ function makeShift(stage) {
   for(let left=Math.min(ms,300);left>0&&state==='play';){
    const seconds=Math.min(1/90,left/1000);
    if(game.bot)runTeammate();
-   tick(seconds);left-=seconds*1000;
+   checkHands();tick(seconds);finishClicks();left-=seconds*1000;
    if(left<1e-6)break
   }
   return state==='result'

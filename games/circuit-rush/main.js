@@ -3,7 +3,7 @@ let frameTime=.016,lastFrame=performance.now();
 const pointers=new Map();
 let mouseControls=false;
 function canClickBuild(p,s){
- return !!(s&&isBench(s)&&s.items&&!s.item&&!s.run&&!p.item&&!p.job&&!p.tasks.length&&p!==bottleOwner()&&(!net.active()||!net.walkPending()))
+ return !!(s&&isBench(s)&&s.items&&!s.item&&!s.run&&!p.item&&!p.job&&!p.tasks.length&&p!==bottleOwner()&&(!net.active()||!net.walkPending()||p.transfers?.some(q=>q.s===s)))
 }
 function shiftHeld(){return input.has('ShiftLeft')||input.has('ShiftRight')}
 function resume(){input.clear();$('#pop').hidden=true;state='play';lastFrame=performance.now();resize()}
@@ -77,6 +77,11 @@ field.addEventListener('pointerdown',e=>{
  if(p)game.active=p.id;
  mouseControls=e.pointerType==='mouse';
  if(!mouseControls)hover=null;
+ // Station taps are unambiguous. Keep pointer-up for dragging a worker,
+ // choosing the floor and committing a mouse build.
+ if(net.active()&&e.pointerType==='touch'&&s.k){
+  pointers.delete(e.pointerId);net.walk(s);return
+ }
  const worker=game.crew[game.active];
  const build=mouseControls&&!p&&!e.shiftKey&&canClickBuild(worker,s)?s.items:null;
  pointers.set(e.pointerId,{p:worker,start:s,drag:!!p,build});
@@ -96,7 +101,13 @@ field.addEventListener('pointerup',e=>{
 });
 field.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));
 function frame(now){
- let dt=Math.min(.15,Math.max(0,(now-lastFrame)/1000));lastFrame=now;frameTime=dt;
+ const elapsed=now-lastFrame;
+ if(state==='play'&&net.active()){
+  // Cap work on high refresh screens. Never delay event processing.
+  if(elapsed>0&&elapsed<(lowResolution?30:14)){requestAnimationFrame(frame);return}
+  sampleRoom(now,elapsed)
+ }
+ let dt=Math.min(.15,Math.max(0,elapsed/1000));lastFrame=now;frameTime=dt;
  if(state==='play'){
   tm+=dt;
   if(net.active())net.render(dt);

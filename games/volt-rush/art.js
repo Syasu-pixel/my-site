@@ -1,4 +1,5 @@
-import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=9';
+import {robots,factoryFoes} from './machines.js?v=10';
+import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=10';
 export const colors=['#53e6ff','#ffde42','#b88dff','#40ffbc','#ffae66','#90faff','#ff7441','#fffbbd','#ffe280','#40ffbc'];
 const pal={K:'#0b0b25',d:'#242144',p:'#502762',l:'#8960c0',w:'#fffde5',r:'#ff3956',R:'#a51f52',a:'#fe8d33',y:'#ffca26',Y:'#fff37b',s:'#ffe0ac',b:'#893e2a',h:'#57212a',x:'#43203b',o:'#d16a2c',g:'#7595b7',v:'#a7dbfc',t:'#17ceef',c:'#547bff',n:'#2345b6',m:'#fc64bd',u:'#64fff4',f:'#16bc83',e:'#a0ff58'};
 const hero=[
@@ -42,27 +43,8 @@ function sprite(lines,over={}){
 export const heroes=[{}, {c:'#fd7739',n:'#bb353e',r:'#7fffe6',a:'#ffb02d'}, {c:'#d393ff',n:'#8141ce',r:'#15eaff',a:'#5195e7',y:'#92e4fc',Y:'#fff'}, {c:'#52ffe3',n:'#248594',a:'#95c0dc',y:'#d6f8ff',Y:'#fff',r:'#d974da'}].map(o=>sprite(hero,o));
 const monsters=foes.map(l=>sprite(l));
 monsters.push(sprite(foes[2],{d:'#492784',g:'#ae7bff',r:'#f9baff'}),sprite(foes[1],{p:'#e79115',l:'#ffec38',r:'#ffffde',m:'#ffee68',R:'#cb5b00'}));
-const robot=sprite([
-'        KKK        ',
-'        KYK        ',
-'         K         ',
-'     KKKKgKKKK     ',
-'    KuwwwwwwwuK    ',
-'   KtuuuuuuuuutK   ',
-'   KuKKKKKKKKKuK   ',
-'   KtKdwwdwwdKtK   ',
-'   KcKduuduudKcK   ',
-'    KnKKKKKKKnK    ',
-' KKK KwwtttwwK KKK ',
-'KuwuKtgKyYyKgtKuwuK',
-'KtttKtgKYyaKgtKtttK',
-'KgnnK cnKKKnc KgnnK',
-' KKK  KtttttK  KKK ',
-'       KKKKK       ',
-'       aYYYa       ',
-'        aya        '
-]);
-export const robotFace=robot.toDataURL();
+export const [robotFace,robotMk2Face]=robots.map(v=>v.toDataURL());
+
 // Compact steel horns on the baron. The king has a tall crown and flared wings.
 const baron=sprite([
  ' KKK              KKK ',
@@ -289,7 +271,9 @@ const artwork=Array.from({length:55},(_,i)=>icon(i));
 export const icons=artwork.map(c=>c.toDataURL());
 export const gearIcon=(i,evolved=false)=>evolved&&i>=0&&i<8?47+i:i<24?i:i<34?i+8:25;
 export const faces=heroes.map(h=>h.toDataURL());
-export const enemies=monsters.map(h=>h.toDataURL());
+const banks=[monsters,...factoryFoes];
+export const foeIcons=banks.map(bank=>bank.map(h=>h.toDataURL()));
+export const enemies=foeIcons[0];
 export const pickup=gems.map(h=>h.toDataURL());
 export function arenaFloor(theme){
  const map=document.createElement('canvas');map.width=W+360;map.height=H+360;
@@ -472,7 +456,8 @@ export class Painter{
  }
  event(name,a,b,col,crit){
    const f=this.fx;
-   if(name==='hit'&&f.length<130&&(crit||f.length<50))f.push({type:'text',x:a.x,y:a.y-15,t:15,d:b,c:crit?'#ffdf54':'#edf6ff',big:crit});
+   if(name==='volta')f.push({...a,type:'volta',t:11});
+   if(name==='hit'&&f.length<130&&(crit||f.length<50))f.push({type:'text',x:a.x,y:a.y-15,t:15,d:b,c:col===9?'#5affb4':crit?'#ffdf54':'#edf6ff',big:crit});
    if(name==='breakBox'||name==='crack'){
      const broken=name==='breakBox';
      f.push({type:'pop',x:a.x,y:a.y,t:7,size:broken?29:14,c:'#4cf59b'});
@@ -633,7 +618,10 @@ export class Painter{
     shadow(ex,ey+e.r,e.r);
     if(boss){circle(ex,ey,50+sin(t*4)*5,'#ff446d52',3);circle(ex,ey,44,'#d7145544')}
     if(e.hit>1)c.globalAlpha=.78;
-    image(e.finalBoss?finalBoss:monsters[e.special?6+e.special:e.type],ex,ey+bob-3,boss?(e.finalBoss?3.8:4):e.special===1?4.1:[2.55,2.15,3.15,2.7,2.8,2.35,4.5][e.type]*(e.hit>1?1.13:1),e.x>p.x);
+    const role=e.finalBoss?9:e.special?6+e.special:e.type;
+    const sprite=banks[e.origin??s.map][role];
+    const size=[36,31,46,38,39,34,94,59,34,115][role];
+    image(sprite,ex,ey+bob-3,size/Math.max(sprite.width,sprite.height)*(e.hit>1&&!boss?1.09:1),e.x>p.x);
     c.globalAlpha=1;
     if(e.hit>1)box(e.x-4,e.y-5,9,9,'#fff4bf');
     if(e.captain)image(crown,ex,ey-e.r-16,2.8);
@@ -712,6 +700,24 @@ export class Painter{
       if(evo&&!reduce)evolvedPulse(a,r);
       c.globalAlpha=1
     }
+    if(a.type==='volta'){
+      // Start at the companion's moving fist. Hops share their impact point.
+      const mk=s.base.mk2,side=a.x2<xx(s.helper)?-1:1;
+      const x=a.hop?a.x:xx(s.helper)+side*(mk?20:17),y=a.hop?a.y:yy(s.helper)+(mk?10:8);
+      const dx=a.x2-x,dy=a.y2-y,r=Math.max(1,Math.hypot(dx,dy)),u=dx/r,v=dy/r;
+      const pulse=reduce?.5:1-a.t/12,accent=mk?'#ffcf42':'#28f799',width=a.hop?5:8;
+      c.globalAlpha=Math.min(1,a.t/5);
+      line(x,y,a.x2,a.y2,'#062d38',width+4);
+      line(x,y,a.x2,a.y2,'#20f8a2',width);
+      line(x,y,a.x2,a.y2,'#f3fff1',width*.36);
+      if(mk)for(const k of [-6,6])line(x-v*k,y+u*k,a.x2-v*k,a.y2+u*k,accent,2);
+      if(!reduce)for(let j=0;j<2;j++){
+        const f=(pulse+.5*j)%1,h=x+dx*f,k=y+dy*f;
+        for(const q of [-7,7])line(h-u*9-v*q,k-v*9+u*q,h,k,accent,3)
+      }
+      circle(a.x2,a.y2,12+pulse*8,accent,2);sparkle(a.x2,a.y2,10,accent);
+      c.globalAlpha=1;continue
+    }
     if(a.type==='zap'&&a.k===4&&fleet.length){
       const unit=fleet[beam++%fleet.length],x=unit.x,y=unit.y+3*unit.scale;
       const hue=upgraded(4)?'#ffbe32':'#4ddcff',travel=1-a.t/5;
@@ -767,9 +773,18 @@ export class Painter{
     c.globalAlpha=Math.min(1,a.t/6);c.textAlign='center';c.lineWidth=3;c.font='900 '+(a.big?20:15)+'px monospace';c.strokeStyle='#120f27';c.strokeText(a.d,a.x,a.y);c.fillStyle=a.c;c.fillText(a.d,a.x,a.y);c.globalAlpha=1
   }
   if(s.base.bot){
-    const bx=xx(s.helper),by=yy(s.helper),level=s.base.botLevel??1;
-    if(level>=5)circle(bx,by,23,level===10?'#ffe968':'#62ecef',2);
-    image(robot,bx,by,2.1)
+    const bx=xx(s.helper),by=yy(s.helper),mk=!!s.base.mk2;
+    const shot=this.fx.find(f=>f.type==='volta'&&!f.hop),trim=mk?'#ffd849':'#41ffc3';
+    shadow(bx,by+31,21);
+    for(const side of [-1,1]){
+      const x=bx+side*9,y=by+(mk?26:23);
+      line(x,y,x,y+8+(reduce?0:sin(t*18)*3),trim,5);line(x,y,x,y+6,'#f4ffff',2)
+    }
+    image(robots[+mk],bx,by,mk?1.92:1.7);
+    if(shot){
+      const side=shot.x2<bx?-1:1,x=bx+side*(mk?20:17),y=by+(mk?10:8);
+      circle(x,y,8,'#083048');circle(x,y,6,trim);sparkle(x,y,shot.t>6?11:6,'#fcffcc')
+    }
   }
   if(s.shield)circle(p.x,p.y,42,'#5deeff',3);
   if(s.boost)circle(p.x,p.y,35,'#ffcd42',2);

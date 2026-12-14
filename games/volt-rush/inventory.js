@@ -1,5 +1,5 @@
-import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=9';
-import {cards,pickups} from './data.js?v=9';
+import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=10';
+import {cards,pickups} from './data.js?v=10';
 
 // Item durations are specified in simulation seconds.
 export function timedEffect(text,speed){

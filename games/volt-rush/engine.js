@@ -1,7 +1,7 @@
 // One deterministic simulation shared by the browser and the score verifier.
 // Fixed time steps. Input is one of 64 directions or idle, plus menu choices.
 import {createWorld,W,H,MAP_COUNT} from './world.js';
-import {baseline,stats,botStats} from './training.js';
+import {baseline,stats,botStats} from './training.js?v=10';
 export {W,H};
 export const FPS=30,WAVE_TICKS=60*FPS,TOTAL_TICKS=10*WAVE_TICKS,
   KITS=[0,1,2,5], PAIRS=[9,10,16,17,8,14,11,12],
@@ -16,7 +16,7 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=8, SIEGE_TICKS=15*FPS;
+export const REVISION=9, SIEGE_TICKS=15*FPS;
 export const BOX_RESPAWN=45*FPS, BOX_CHANCE=[35,25,15];
 const BOX_CELL=480;
 export const MAGNET_STEP=80, VACUUM_TICKS=3*FPS;
@@ -40,7 +40,10 @@ export function weaponPower(i,n,revision=REVISION,secondary=0){
 export class Run {
   constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=REVISION){
     this.seed=seed;this.mode=mode;this.fx=fx;this.daily=mode===3;
-    this.d=this.daily?1:mode;this.kit=this.daily?loadDay(seed).kit:kit;this.mod=this.daily?loadDay(seed).mod:-1;
+    this.survival=revision>=9&&(mode===4||mode===5);
+    this.bossRush=this.survival&&mode===4;
+    this.bossCount=0;this.nextBoss=3*FPS;this.bossSeen=0;
+    this.d=this.daily||this.survival?1:mode;this.kit=this.daily?loadDay(seed).kit:kit;this.mod=this.daily?loadDay(seed).mod:-1;
     this.unlocks=this.daily?255:unlocks;
     this.map=this.daily?loadDay(seed).map:map;
     this.revision=revision;this.world=createWorld(this.map,revision);this.base=this.daily?baseline():base;this.perks=stats(this.base);
@@ -63,19 +66,19 @@ export class Run {
     this.vacuumUntil=0;this.part=false;this.secrets=0;this.gold=0;this.crates=0;this.shield=0;this.frost=0;
     this.bonus=false;this.sprint=0;this.xpRemainder=0;this.boostMax=150;this.barrierCD=0;
     this.enemies=[];this.drops=[];this.hazards=[];this.trails=[];this.orbs=[];this.gates=[];
-    this.cd=Array(8).fill(0);this.left=TOTAL_TICKS;this.p.blink=24;
+    this.cd=Array(8).fill(0);this.left=this.survival?Infinity:TOTAL_TICKS;this.p.blink=24;
     this.helper={x:this.p.x-45,y:this.p.y+36};this.draw=0;this.phase='run';this.next();
   }
   get partDistance(){return Math.round(Math.hypot(this.world.bot.x-this.p.x,this.world.bot.y-this.p.y)/40)}
   get pickupRadius(){return 116+this.perks.range+(this.revision>=8?MAGNET_STEP:48)*this.gear[14]+(this.kit===3?50:0)}
   get magnetTime(){return Math.max(0,this.vacuumUntil-this.ticks)}
-  get siege(){return this.revision>=5&&this.wave===10&&this.clock>=SIEGE_START}
+  get siege(){return !this.survival&&this.revision>=5&&this.wave===10&&this.clock>=SIEGE_START}
   get maxHP(){return [130,100,85][this.d]+[0,30,-10,5][this.kit]+25*this.gear[12]+this.perks.hp}
   get need(){const n=this.level-1;if(!n&&this.revision>=3)return [5,4,3][this.d];return 5+n*4+Math.floor(n*n*.38)}
   get capacity(){return 25-3*this.gear[17]-(this.mod===0?6:0)}
   get boss(){return this.wave===5||this.wave===10}
   get load(){return this.gear.slice(0,8).filter(Boolean).length}
-  get points(){return this.score+Math.floor(this.ticks/30)*5}
+  get points(){return this.survival?this.ticks:this.score+Math.floor(this.ticks/30)*5}
   get complete(){return this.phase==='lost'||this.phase==='won'}
   get elapsed(){return Math.floor(this.ticks/30)}
   get active(){return this.gear.map((n,i)=>n?i:-1).filter(i=>i>=0)}
@@ -83,7 +86,7 @@ export class Run {
   evolved(i){return i<8&&this.gear[i]>=4&&this.gear[PAIRS[i]]>0}
   next(){
     this.wave++;this.clock=0;
-    if(this.base.bot)this.bot=this.revision===2?{power:15+this.wave*3,range:310,cooldown:28,targets:1}:botStats(this.base.botLevel,this.wave);this.spawn=0;this.waveKills=0;
+    if(this.base.bot)this.bot=this.revision===2?{power:15+this.wave*3,range:310,cooldown:28,targets:1}:botStats(this.base.botLevel,Math.min(10,this.wave),this.base.mk2);this.spawn=0;this.waveKills=0;
     this.rng=random(this.seed+this.wave*998244353);this.chance=random(this.seed+this.wave*98731);
     if(this.wave===1){
       const a=Math.floor(this.rng()*256);
@@ -147,6 +150,7 @@ export class Run {
     const g=this.gear;
     if(this.shield){this.shield=0;this.barrierCD=0;p.blink=30;this.fx('ring',{...p,k:0,r:95});return}
     if(g[29])this.frost=Math.max(this.frost,18*g[29]);
+    if(this.survival)n*=1+this.pressure*.09+Math.max(0,this.pressure-8)**2*.019;
     const loss=Math.max(1,Math.round(n*[.65,1.08,1.25][this.d]*(g[18]?1.22:1)*(1-g[13]*.14)*(1-this.perks.armor/100)));
     this.hp=Math.max(0,this.hp-loss);p.blink=21;this.fx('hurt',loss);
     if(!this.hp){if(g[19]&&!this.used){this.used=true;this.heal(Math.ceil(this.maxHP*.55));p.blink=90;this.fx('revive')}
@@ -184,8 +188,21 @@ export class Run {
       const progress=(this.clock-SIEGE_START)/SIEGE_TICKS;
       e.speed*=1+progress*(special===1?[.24,.60,.75]:[.19,.39,.52])[this.d]
     }
-    if(boss)e.finalBoss=w===10;
-    e.max=e.hp;this.seen=(this.seen||0)|(1<<(e.finalBoss?9:type));this.enemies.push(e);if(special)this.seen|=1<<(6+special);
+    if(this.survival){
+      const u=this.pressure;
+      // Continuous growth between waves, with a steeper curve after minute 7.
+      // Keep top speeds below collision radii. Damage and health have no cap.
+      if(boss){
+        e.hp=Math.ceil(this.bossRush?720+u*900+u*u*205:2100+u*860+u*u*142);
+      }else e.hp=Math.ceil(e.hp*(1+.044*u+.055*Math.max(0,u-8)**2));
+      e.speed=Math.min(10,e.speed*(1+.045*u+Math.max(0,u-8)*.052))
+    }
+    if(boss){
+      e.finalBoss=this.bossRush?false:this.survival?w%4===0:w===10;
+      e.origin=this.bossRush?(this.map+this.bossCount)%MAP_COUNT:this.map;
+      this.bossCount++;this.bossSeen|=1<<(e.origin*2+Number(e.finalBoss))
+    }
+    e.max=e.hp;this.seen=(this.seen||0)|(1<<(special?6+special:e.finalBoss?9:type));this.enemies.push(e);
     if(boss)this.fx('boss',e)
   }
   gate(type,a,range=380,special=0,captain=false){
@@ -248,9 +265,54 @@ export class Run {
       }
     }
   }
+  get pressure(){return this.ticks/WAVE_TICKS*(this.bossRush?1.14:.93)}
+  survivalSpawns(w,t){
+    const u=this.pressure,r=this.rng;
+    // Keep at most two legible HP bars, counting gates still opening.
+    if(this.bossRush?this.ticks>=this.nextBoss:w%2===0&&t===30){
+      const alive=this.enemies.filter(e=>e.type===6&&e.hp>0).length+this.gates.filter(e=>e.type===6).length;
+      if(alive<2){
+        const before=this.gates.length;
+        this.gate(6,192+this.bossCount*93,310);
+        if(this.gates.length>before)this.nextBoss=this.ticks+Math.round(FPS*Math.max(9,26-2*u));
+      }
+      if(this.bossRush&&this.nextBoss<=this.ticks)this.nextBoss=this.ticks+FPS;
+    }
+    if(t>=this.spawn){
+      const limit=Math.min(190,68+Math.floor(11*u));
+      const n=Math.min(limit-this.enemies.length-this.gates.length,
+        Math.floor((2.4+u*.9)*(this.bossRush?.78:1)+r()));
+      this.spawn=t+Math.max(10,30-Math.floor(2.1*u));
+      for(let i=0;i<n;i++){
+        const v=r(),type=w>=5&&v<.075?5:w>=3&&v<.15?4:w>=2&&v<.23?3:v<.34&&w>1?2:v>.77?1:0;
+        const a=i===0&&this.heading!==undefined?this.heading+Math.floor(r()*42)-21:Math.floor(r()*256);
+        this.gate(type,a,320+r()*125)
+      }
+    }
+    if(w>=2&&t%Math.max(125,600-w*42)===60&&this.enemies.length<195){
+      const a=(this.seed+this.ticks*37)&255;
+      for(let j=0;j<Math.min(4,1+Math.floor(u/4));j++)this.gate(2,a+71*j,350,1,j===0&&t===60)
+    }
+    if(w>=4&&t%Math.max(135,370-18*w)===85){
+      const a=(this.heading??0)+64;
+      for(let j=-2;j<=2;j++){
+        const x=this.p.x+cos(a)*300+sin(a)*j*96,y=this.p.y+sin(a)*300-cos(a)*j*96;
+        if(!this.world.inside(x,y,10))this.hazards.push({x,y,dx:-cos(a)*4.6,dy:-sin(a)*4.6,ttl:156,wait:28,r:10})
+      }
+    }
+  }
   population(){
     const w=this.wave,r=this.rng,t=this.clock;
     if(this.legacy)restoreOldEvents(this,w,r,t);
+    if(this.survival)this.survivalSpawns(w,t);
+    else this.arcadeSpawns(w,r,t);
+    for(let i=this.gates.length-1;i>=0;i--){
+      const q=this.gates[i];if(--q.ttl>0)continue;
+      if(!q.ring||sq(q.x-this.p.x,q.y-this.p.y)>=66*66)this.create(q.type,q.x,q.y,q.special,q.captain);
+      this.gates.splice(i,1)
+    }
+  }
+  arcadeSpawns(w,r,t){
     if(t===30&&this.boss)this.gate(6,192,290);
     const finale=this.revision>=5&&w===10;
     // Telegraphed gates mature on the first tick of the last 15 seconds.
@@ -293,12 +355,6 @@ export class Run {
         const a=w%3===1?Math.floor(256*i/n):w%3===2?(i%2)*128+6*i:64+(i%2)*128+5*i;
         this.gate(w>=4&&i%4===0?4:1,a,415)
       }
-    }
-    for(let i=this.gates.length-1;i>=0;i--){
-      const q=this.gates[i];if(--q.ttl>0)continue;
-      // Reaching a marked gate before it opens breaks that part of the ring.
-      if(!q.ring||sq(q.x-this.p.x,q.y-this.p.y)>=66*66)this.create(q.type,q.x,q.y,q.special,q.captain);
-      this.gates.splice(i,1)
     }
   }
   hit(e,n,color,slow=0){
@@ -446,7 +502,7 @@ export class Run {
         for(let j=0;j<targets;j++){
           const e=this.nearest(source.x,source.y,j?145:range,seen);
           if(!e)break;
-          this.fx('zap',{x:source.x,y:source.y,x2:e.x,y2:e.y,k:3});
+          this.fx('volta',{x:source.x,y:source.y,x2:e.x,y2:e.y,hop:j});
           this.hit(e,j?Math.round(power*.6):power,9);seen.push(e);source=e
         }
       }
@@ -529,8 +585,9 @@ export class Run {
         if(e.delay<20&&e.delay>0){speed=0;side=0}
         if(!e.delay){e.dash=k===6?19:14;e.delay=k===6?115:116}
         if(e.dash>0){e.dash--;speed=0;e.x+=e.dx*11*slow;e.y+=e.dy*11*slow}
-        if(k===6&&e.age%(w===10?64:80)===25){
-          const count=w===10?14:10;
+        const final=this.survival?e.finalBoss:w===10;
+        if(k===6&&e.age%(this.survival?Math.max(45,(final?64:85)-w*3):final?64:80)===25){
+          const count=this.survival?Math.min(18,(final?12:7)+Math.floor(w/2)):w===10?14:10;
           if(this.legacy&&w===10&&e.hp<e.max*.5){
             this.legacy.push({x:p.x,y:p.y,r:80,ttl:37});
           }
@@ -611,7 +668,7 @@ export class Run {
         bank.value+=o.value;return false
       })
     }
-    this.left--;
+    if(!this.survival)this.left--;
     if(this.clock===WAVE_TICKS){
       if(this.bonus)this.enemies=this.enemies.filter(e=>e.special!==2);
       this.score+=this.wave*95+this.hp*2;

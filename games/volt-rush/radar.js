@@ -1,4 +1,4 @@
-import {PART_POWER,clamp,cos,sin} from './engine.js?v=9';
+import {PART_POWER,clamp,cos,sin} from './engine.js?v=10';
 import {ORIGIN} from './world.js';
 
 // North stays up. Long and infinite maps scroll within a local window.

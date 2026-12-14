@@ -6,7 +6,7 @@ export const tracks=[
   ['Breaker Roar',158],['Overdrive Zero',174]
 ].map(([title,bpm],i)=>({title,bpm,url:'./music/'+i+'.mp3?v=7',length:32*240/bpm}));
 
-export const theme=(game,hasBoss)=>hasBoss?(game.wave===10?6:5):game.map;
+export const theme=(game,hasBoss)=>hasBoss?((game.survival?game.enemies.some(e=>e.finalBoss&&e.hp>0):game.wave===10)?6:5):game.map;
 
 export class Soundtrack {
   constructor(context,status=()=>{}){

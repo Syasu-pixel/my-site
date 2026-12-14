@@ -46,8 +46,39 @@ function stageInfo(n){
  '<div class="crew">'+P.team.map(i=>'<div>'+pic(i)+'Lv.'+P.lv[i]+'</div>').join('')+'</div>'+
  '<div class="actions">'+button('set:'+n,T('選択して戻る','Select'))+button('launch:'+n,icon('play')+T('出撃する','Battle'),'gold big')+'</div></div>',mapPage,'',true)
 }
+const labName=()=>T('防衛ラボ','Defense lab');
+const labButton=from=>button('lab:'+from,icon('shield')+labName()+'　'+sum(P.defense)+'/'+defenseTotal,'sky labOpen');
+const labValues=(i,l)=>[
+ l?'+'+l*2+'%':'0%', l?'−'+l*6+'%':'0%', T('工場 '+l+'%・ロボ '+l*4+'%','Base '+l+'% · Bots '+l*4+'%'),
+ 'Lv.'+(12+l)+(l?' (+'+l*12+'%)':''), l?'−'+l*5+'%':'0%'
+][i];
+function labCard(a,i){
+ const {level:l,wave,cost:n,max,locked,can}=researchStatus(i);
+ const descriptions=[
+ T('ボスの大技を全体放電で止めるとゲージが戻る。','Recover charge when Pulse cancels a boss move.'),
+ T('味方ロボがボスから受けるダメージを軽減。','Bots take less damage from bosses.'),
+ T('WAVE突破ごとに、自工場と生存ロボのHPを回復。','Restore base and surviving bot HP after every wave.'),
+ T('Lv.12の全ロボの耐久と攻撃力・修理力が上がる。','Boost HP, attack and repair power for all Lv.12 bots.'),
+ T('全ロボの出撃に必要な電力を節約。','Reduce the power cost of deploying any bot.')
+ ];
+ const next=locked?(!P.stars[5]?T('1-6のあと、WAVE '+wave+' 突破で解放','Clear 1-6, then wave '+wave+' to unlock'):T('WAVE '+wave+' 突破で解放','Clear wave '+wave+' to unlock')):!can&&!max?T('あと '+(n-P.gold).toLocaleString('en-US')+' ナット','Need '+(n-P.gold).toLocaleString('en-US')+' more nuts'):'';
+ const tag=max?'<span class="labMax">MAX</span>':button('research:'+(i*10+l),T('強化','Upgrade')+money(n),'gold buyLab',!can,T(L(a)+'を強化　'+n+'ナット','Upgrade '+L(a)+' for '+n+' nuts'));
+ return '<section class="labCard lab'+i+'"><div class="labTitle"><div class="labIcon">'+icon(a[2])+'</div><div><h3>'+L(a)+'</h3><div class="pips">'+a[3].map((_,j)=>'<i class="'+(j<l?'lit':'')+'"></i>').join('')+'<small>Lv.'+l+'/'+a[3].length+'</small></div></div></div><p>'+descriptions[i]+'</p>'+
+ '<div class="labBottom"><div><b>'+labValues(i,l)+'</b>'+(!max?'<small>'+T('次　','Next ')+labValues(i,l+1)+'</small>':'')+'</div>'+tag+'</div>'+
+ (next?'<div class="labNote">'+(locked?icon('lock'):'')+next+'</div>':'')+'</section>';
+}
+let labFrom=0;
+function defenseLab(from,keep=0){
+ labFrom=from;
+ const leave=from===1?survival:from===2?()=>{G=null;paused=false;survival()}:()=>garage();
+ const title='<div class="labIntro"><div><strong>'+T('無限防衛専用','Survival only')+'　<span>BEST '+P.wave+'</span></strong><p>'+T('突破したWAVEに応じて解放。ナットで永久強化！','Clear waves to unlock permanent upgrades. Spend nuts to build them.')+'</p></div>'+pic(owned(15)?15:0)+'</div>';
+ sheet(labName(),title+'<div class="labGrid">'+list(defenseTree,labCard)+'</div><div class="actions labExit">'+button('back',from===0?T('整備室へ','Garage'):T('無限防衛へ','Survival'))+(P.stars[5]?button('endless',icon('play')+T('防衛開始','Start survival'),'gold'):'')+'</div>',leave,'shield',false,true,keep);
+}
 function survival(){
- sheet(T('無限防衛','Survival'),'<div class="stack centered"><h3>BEST　WAVE '+P.wave+'</h3><p>'+T('敵が次々と現れる転送ゲートに挑戦。4ウェーブごとにボスが現れます。自工場が壊れるまでに突破したウェーブ数を競おう。','Hold off endless arrivals from the portal. A boss appears every fourth wave. Keep your factory standing to beat your record.')+'</p>'+(!P.stars[5]?'<b>'+T('1-6 クリアで解放','Clear 1-6 to unlock')+'</b>':button('endless',T('防衛開始','Start survival'),'gold big'))+'</div>',mapPage,'burst',true)
+ const ok=!!P.stars[5];
+ const crew='<div class="crew labCrew">'+P.team.map(i=>'<div>'+pic(i)+'<small'+(defenseLevel(i)>12?' class="boosted"':'')+'>Lv.'+defenseLevel(i)+'</small></div>').join('')+'</div>';
+ sheet(T('無限防衛','Survival'),'<div class="stack centered"><h3>BEST　WAVE '+P.wave+'</h3><p>'+T('4ウェーブごとにボスが出現。自工場が壊れるまでに突破したウェーブ数を競おう。','A boss appears every fourth wave. Keep your factory standing to beat your record.')+'</p>'+
+ (ok?crew+labButton(1)+button('endless',icon('play')+T('防衛開始','Start survival'),'gold big'):'<b>'+T('1-6 クリアで解放','Clear 1-6 to unlock')+'</b>')+'</div>',mapPage,'burst',true);
 }
 function botTile(i,mode){
  const bad=mode==='enemy',slot=P.team.indexOf(i),a=bad?foes[i]:bots[i],vis=bad?P.seen.includes(i):owned(i);
@@ -56,7 +87,7 @@ function botTile(i,mode){
 function garage(keep=0){
  const content=tab===0?'<div class="stack"><div class="panel"><div class="spread"><b>'+T('出撃メンバー','Active team')+'</b><small class="sub">'+T('タップで強化・交代','Tap to upgrade or swap')+'</small></div><div class="crew" style="margin-top:9px">'+P.team.map(i=>button('unit:'+i,pic(i)+L(bots[i]))).join('')+'</div></div><h3>'+T('所有ロボ','Unlocked')+' '+bots.filter((a,i)=>owned(i)).length+' / 16</h3><div class="grid">'+list(bots,(_,i)=>botTile(i,'unit'))+'</div></div>':
  '<div class="list">'+list(techs,(a,i)=>'<div class="item spread"><div class="row">'+icon(a[4])+'<div>'+L(a)+' Lv.'+P.tech[i]+'<div class="sub">'+a[2+Number(P.en)]+' +'+P.tech[i]*a[5]+(i===1?'':'%')+'</div></div></div>'+(P.tech[i]<8?cost('tech:'+i,T('強化','Up'),techPrice(i)):'MAX')+'</div>')+'</div>';
- sheet(labelGarage(),'<div class="tabs">'+button('tab:0',T('ロボ強化・編成','Team & upgrades'),tab?'':'on')+button('tab:1',T('工場強化','Factory'),tab?'on':'')+'</div>'+content,home,'garage',false,true,keep)
+ sheet(labelGarage(),'<div class="tabs">'+button('tab:0',T('ロボ・編成','Team'),tab?'':'on')+button('tab:1',T('工場強化','Factory'),tab?'on':'')+button('lab:0',labName(),'sky')+'</div>'+content,home,'garage',false,true,keep)
 }
 function book(keep=0){
  const a=catalog?foes:bots;
@@ -103,11 +134,24 @@ function help(){
  ['garage','前衛と後衛','Build a line','カベ吉を先に出し、後ろからスパコで攻撃。整備室ではナットを使って永久強化できます。','Send Brick up front, then Sparky behind. Spend nuts in the garage for permanent upgrades.'],
  ['burst','必殺技を使う','Use your pulse','ゲージが満タンになると全体放電！ 敵全体を押し戻し、仲間の耐久も18%回復。ボスの大技は警告中の放電で阻止！ ボスを先に倒すと敵工場を壊せます。','At full charge, use Pulse to push enemies back and heal allies by 18%. Pulse during a warning to cancel the boss move. Defeat the boss before destroying its factory.'],
  ['star','星を3つ集めよう','Collect three stars','勝利、自工場HP70%以上、目標時間以内で各1つ。110秒で攻撃力が両軍上昇、180秒で時間切れ。','Earn stars for victory, keeping 70% base HP and beating the target time. Both armies hit harder after 110s. Time runs out at 180s.'],
+ ['shield','無限防衛の育成','Survival upgrades','整備室の防衛ラボで、無限防衛だけに効く強化を購入できます。1-6で無限防衛が解放され、WAVE 4突破から強化できます。','Beat 1-6 to unlock Survival. Clear wave 4 to start buying permanent Survival upgrades in the Garage.'],
  ['gear','キーボード','Keyboard','1～5 で出撃、G で発電機、スペースで放電、Esc で一時停止。','1–5 deploy · G generator · Space pulse · Esc pause.']
  ];
  sheet(T('遊び方','How to play'),'<div class="list">'+tips.map(a=>'<div class="row item">'+icon(a[0])+'<div><h3>'+a[1+Number(P.en)]+'</h3><p>'+a[3+Number(P.en)]+'</p></div></div>').join('')+button('back',T('わかった！','Got it!'),'gold big')+'</div>',G?pauseGame:home,'help')
 }
 const actions={
+ lab:from=>defenseLab(from),
+ research(key){
+  const i=Math.floor(key/10),level=key%10;
+  if(!research(i,level))return;
+  const keep=$('content').scrollTop;
+  sfx('level');defenseLab(labFrom,keep);
+  const card=overlay.querySelector('.lab'+i);
+  card.classList.add('justBuilt');
+  const target=card.querySelector('button');
+  if(target&&!target.disabled)target.focus({preventScroll:true});
+  toast(L(defenseTree[i])+' Lv.'+P.defense[i]+'！');
+ },
  back(){backAction?.()},home,map(){viewChapter=chapter(P.stage);hardView=P.hard;mapPage()},
  world(i){viewChapter=i;mapPage()},hard(v){hardView=!!v;mapPage()},stage:stageInfo,
  set(n){P.stage=n;P.hard=hardView;save();home()},launch(n){P.stage=n;P.hard=hardView;save();start(n,P.hard)},

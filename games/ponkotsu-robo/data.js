@@ -1,17 +1,29 @@
 'use strict';
 const SAVE='ponkotsu-town-v1';
-const fresh=()=>({ver:1,en:false,music:true,fx:true,shake:true,gold:220,stage:0,hard:false,
+// [name, English name, icon, best waves required, cost in nuts]
+const defenseTree=[
+ ['放電リサイクル','Pulse recycle','burst',[4,12,20],[350,750,1250]],
+ ['特殊装甲','Boss armor','shield',[4,8,12,16,20],[250,400,650,950,1250]],
+ ['自動修復','Auto repair','repair',[4,8,12,16,20],[250,400,650,950,1250]],
+ ['限界突破','Limit break','garage',[12,16,20],[900,1500,2100]],
+ ['省エネ出撃','Efficiency','bolt',[24,28,32,36],[1500,2000,2500,3000]]
+];
+const defenseTotal=defenseTree.reduce((n,a)=>n+a[3].length,0);
+const fresh=()=>({ver:1,en:false,music:true,fx:true,shake:true,gold:220,defense:defenseTree.map(()=>0),stage:0,hard:false,
   team:[0,1,2,3,4],lv:Array(16).fill(1),tech:[0,0,0,0],stars:Array(72).fill(0),times:Array(72).fill(0),seen:[],claims:[],wins:0,kills:0,drops:0,pulses:0,wave:0,guide:false});
 const natural=n=>Number.isSafeInteger(n)&&n>=0&&n<1e10;
 function checked(v){
  if(!v||v.ver!==1)throw Error();
  const d=fresh();
  for(const k in d){
+   // Saves and transfer codes from before the workshop have no defense field.
+   if(k==='defense'&&!Object.hasOwn(v,k))continue;
    const x=v[k];
    if(typeof d[k]==='boolean'?typeof x!=='boolean':Array.isArray(d[k])?(!Array.isArray(x)||!x.every(natural)||(d[k].length>0&&d[k].length!==x.length)):!natural(x))throw Error();
    d[k]=x;
  }
  if(d.stage>35||Math.max(...d.stars)>3||Math.max(...d.lv)>12||Math.min(...d.lv)<1||Math.max(...d.tech)>8||new Set(d.team).size!==5||d.team.some(i=>i>15||!owned(i,d))||!available(d.stage,d.hard,d))throw Error();
+ if(d.defense.some((l,i)=>l>defenseTree[i][3].length||(l>0&&(!d.stars[5]||d.wave<defenseTree[i][3][l-1]))))throw Error();
  return d;
 }
 let P=fresh(),canSave=true;
@@ -98,6 +110,25 @@ const techs=[
 ['初期充電','Starter cell','戦闘開始時の電力','Starting power','bolt',25],
 ['発電効率','Dynamo','毎秒の発電量','Power per second','gear',5],
 ['急速チャージ','Quick charge','必殺技の充電速度','Pulse charging speed','burst',10]];
+function researchStatus(i,d=P){
+ const a=defenseTree[i],level=d.defense[i],wave=a[3][level],cost=a[4][level];
+ const max=level===a[3].length,locked=!d.stars[5]||d.wave<wave;
+ return {level,wave,cost,max,locked,can:!max&&!locked&&cost<=d.gold};
+}
+function research(i,level){
+ if(!Number.isInteger(i)||!defenseTree[i])return false;
+ const r=researchStatus(i);
+ if(!r.can||r.level!==level)return false;
+ P.gold-=r.cost;P.defense[i]++;
+ save();return true;
+}
+function defenseLevel(i,d=P){
+ return d.lv[i]===12 ? 12+d.defense[3] : d.lv[i];
+}
+function defenseStats(i,d=P){
+ const v=stats(i,d.lv[i]),k=1+(defenseLevel(i,d)-d.lv[i])*.12;
+ return {hp:Math.round(v.hp*k),atk:Math.round(v.atk*k)};
+}
 const missions=[
 ['初めての勝利','First victory',()=>count(),1,120],['小隊結成','Assemble a squad',()=>P.drops,25,140],
 ['親方に勝て！','Defeat the foreman',()=>count(),6,280],['ロボをLv.5に','A robot at Lv.5',()=>Math.max(...P.lv),5,220],

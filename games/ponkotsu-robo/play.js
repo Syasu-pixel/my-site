@@ -13,7 +13,7 @@ function start(n,h=false,endless=false){
  mountBattle(n,h,endless);
 }
 function mountBattle(n,h,endless){
- const team=P.team.map((i,k)=>button('deploy:'+k,'<b>'+L(bots[i])+'</b>'+pic(i)+'<span>'+icon('bolt')+bots[i][4]+'</span><i class="wait" id="wait'+k+'"></i>','card',false,L(bots[i])+'　'+bots[i][4])).join('');
+ const team=P.team.map((i,k)=>button('deploy:'+k,'<b>'+L(bots[i])+'</b>'+pic(i)+'<span>'+icon('bolt')+deployCost(G,i)+'</span><i class="wait" id="wait'+k+'"></i>','card',false,L(bots[i])+'　'+deployCost(G,i))).join('');
  app.innerHTML='<div class="battle screen"><div class="arena"><canvas id="field" aria-label="'+T('戦闘フィールド','Battlefield')+'"></canvas><div class="hud"><div class="hudline"><div class="hudTitle">'+
  (endless?T('無限防衛','Survival'):'<span>'+code(n)+(h?' H':'')+'</span>'+L(names[n]))+'</div><div class="group">'+button('speed','×1','square',false,T('速度切替','Speed'))+sq('pause','pause',T('一時停止','Pause'))+'</div></div>'+
  '<div class="lives">'+life('friend',T('自工場','Our base'))+'<div class="time"><b id="timer"></b><small id="target"></small></div>'+life('rival',endless?T('転送ゲート','Portal'):T('敵工場','Rival base'))+'</div>'+
@@ -45,7 +45,7 @@ function send(k,quiet=false){
    sfx('deploy');
    if(tutorial&&G.sent===1){P.guide=true;save()}
  }else if(!quiet&&G.cd[k]<=0){
-   hint(G.power<bots[P.team[k]][4]?T('電力がたまるまで待とう','Wait for more power'):T('出撃は25体まで','Team limit reached'),1.2)
+   hint(G.power<deployCost(G,P.team[k])?T('電力がたまるまで待とう','Wait for more power'):T('出撃は25体まで','Team limit reached'),1.2)
  }
 }
 function updateHUD(){
@@ -71,7 +71,7 @@ function updateHUD(){
  $('charge').style.height=g.pulse+'%';$('pulse').parentNode.classList.toggle('charged',g.pulse>=100);
  P.team.forEach((i,k)=>{
   set('wait'+k,g.cd[k]>0?(Math.ceil(g.cd[k]*10)/10).toFixed(1):'');
-  $('wait'+k).parentNode.classList.toggle('empty',g.power<bots[i][4]||s>=25);
+  $('wait'+k).parentNode.classList.toggle('empty',g.power<deployCost(G,i)||s>=25);
  });
  let txt='';
  if(tutorial&&g.time<40){
@@ -92,9 +92,9 @@ function updateHUD(){
 }
 function particles(g){
  for(const e of g.events){
-  if(e.type==='cancel'){hint(T('ボスの大技を阻止！','Boss move cancelled!'));continue}
+  if(e.type==='cancel'){hint(T('ボスの大技を阻止！','Boss move cancelled!')+(e.a?' +'+e.a+'%':''));continue}
   if(e.type==='skill'){hint(L(specials[e.a])+'！',1.8);vibrate=9;sfx('boss');effects.push({...e,age:0,d:.56});continue}
-  if(e.type==='wave'){hint('WAVE '+e.a,1.65);continue}
+  if(e.type==='wave'){hint('WAVE '+e.a+(e.a>1&&P.defense[2]?T('　自動修復',' · Repair'):''),1.65);continue}
   if(e.type==='boss'){sfx('boss');warningEnd=g.time+1.7;$('chief').textContent='BOSS　'+L(foes[e.a]);vibrate=11;continue}
   if(e.type==='upgrade'){sfx('level');hint(T('発電機 Lv.','Generator Lv.')+(e.a+1)+'　+'+Math.round(income(e.a))+T(' 電力/秒',' power/s'));continue}
   if(e.type==='pop'){sfx('pop');vibrate=Math.max(vibrate,e.b?12:2);
@@ -202,7 +202,7 @@ function draw(g){
 
 function pauseGame(){
  if(!G||G.won!==null)return;paused=true;held=null;
- sheet(T('一時停止','Paused'),'<div class="stack centered"><h3>'+(G.endless?'WAVE '+G.wave:titleStage(G.n,G.h))+'</h3><div class="crew">'+P.team.map(i=>'<div>'+pic(i)+'<small>'+L(skills[bots[i][3]])+'</small></div>').join('')+'</div>'+
+ sheet(T('一時停止','Paused'),'<div class="stack centered"><h3>'+(G.endless?'WAVE '+G.wave:titleStage(G.n,G.h))+'</h3><div class="crew">'+P.team.map(i=>'<div>'+pic(i)+'<small>'+(G.endless?'Lv.'+defenseLevel(i)+'<br>':'')+L(skills[bots[i][3]])+'</small></div>').join('')+'</div>'+
  '<div class="actions">'+button('help',T('遊び方','Help'))+button('silent',icon(P.fx||P.music?'sound':'mute')+T('音','Audio'))+(document.fullscreenEnabled?sq('full','full',T('全画面','Fullscreen')):'')+'</div>'+
  button('resume',icon('play')+T('再開','Resume'),'gold big')+'<div class="actions">'+button('retry',T('最初から','Restart'))+button('quit',T('撤退する','Retreat'))+'</div></div>',resume,'pause',true)
 }
@@ -216,11 +216,15 @@ function outcome(g){
    n===0?worlds[0][2+Number(P.en)]+' '+T('整備室でナットを使ってロボを強化しよう！','Upgrade your robots with nuts in the garage!'):
    r.best?T('最速記録！','New best time!'):T('ステージクリア！','Stage clear!')):
    (g.time>=180?T('時間切れ。範囲攻撃や突破が得意なロボを試そう。','Time up. Try area damage or a siege bot.'):g.level<2?T('カベ吉で工場を守りながら発電機を強化しよう。','Use Brick to defend while upgrading the generator.'):T('整備室で味方を強化し、範囲攻撃や修理を組み合わせよう。','Upgrade your team. Combine area attacks with repairs.'));
+ if(g.endless&&g.wave===25&&owned(12)&&!P.team.includes(12)){
+  msg+='<br>'+T('次はガッタイを前衛に。範囲攻撃で集まった敵を押し戻せます。','Try Atlas up front. Its stomp pushes groups of enemies back.');
+ }
  const next=n<35&&available(n+1,g.h)&&g.won;
  let html='<div class="stack centered"><h3>'+(g.endless?'WAVE '+Math.max(0,g.wave-1)+T(' 突破',' cleared'):titleStage(n,g.h))+'</h3>'+
  (g.won?'<div class="row center reward">'+stars(r.star)+'</div><div class="sub">'+T('勝利　','Win · ')+(g.friend.hp>=g.friend.max*.7?'✓':'×')+' HP 70%　'+(Math.ceil(g.time)<=limit(n,g.h)?'✓':'×')+' '+limit(n,g.h)+'s</div>':'')+
  '<div class="item row center">'+money(r.gold)+'<span>'+Math.ceil(g.time)+'s</span><b>'+T('撃破 ','KOs ')+g.kills+'</b></div><p>'+msg+'</p>'+
  r.unlock.map(i=>'<div class="panel group center">'+pic(i)+L(bots[i])+T('が仲間になった！',' joined!')+'</div>').join('')+
+ (g.endless?labButton(2):'')+
  (g.won?'':button('retry',T('再挑戦','Retry'),'gold big'))+
  (next?button('next',T('次のステージ','Next stage')+' '+code(n+1),'gold big'):g.won?button('map',labelMap(),'gold big'):'')+
  '<div class="actions">'+button('home',T('ホーム','Home'))+button('garage',labelGarage())+(g.won?button('retry',T('再挑戦','Replay')):'')+(missions.some((_,i)=>ready(i))?button('cup',T('報酬','Rewards')+alertBadge()):'')+'</div></div>';

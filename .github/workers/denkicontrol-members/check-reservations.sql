@@ -1,0 +1,2 @@
+SELECT n.code,n.kind,a.state,a.created_at FROM dc_number n JOIN dc_account a ON a.subject=n.subject ORDER BY n.code;
+SELECT COUNT(*) AS accounts,COUNT(DISTINCT subject) AS distinct_accounts,SUM(state='reserved') AS reserved,(SELECT COUNT(*) FROM dc_number) AS total_numbers,(SELECT COUNT(*) FROM sqlite_schema WHERE type='trigger' AND tbl_name IN ('dc_number','dc_account')) AS guards FROM dc_account;

@@ -280,3 +280,13 @@
 - [x] `articles/vacuum-switch-basic.html` — [PR #2005](https://github.com/Syasu-pixel/my-site/pull/2005)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
 - [x] `articles/voltage-current-resistance-basic.html` — [PR #2080](https://github.com/Syasu-pixel/my-site/pull/2080)／2026-11-30（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
 - [x] `articles/wiring-duct-basic.html` — [PR #2013](https://github.com/Syasu-pixel/my-site/pull/2013)／2026-11-20（JST）。公開済みの本文刷新を記録補完。今回の再編集・再審査なし。[統合更新台帳](article-refresh-log.md)。
+
+## 2026年12月13日｜Google・Bing検索パフォーマンス及びAI引用分析に基づく記事改善
+
+### 第1優先：端子台の渡り線（改稿候補・未公開）
+
+- 対象：[端子台の渡り線](https://denkicontrol.com/articles/terminal-block-jumper-basic.html)。2026年9月11日の実質更新から90日を経過しており、例外なし。既存の公開履歴・機械集計欄は維持。
+- 比較期間：2026年10月17日～11月13日と11月14日～12月11日。補助確認は別期間とし、検索サービスごとに異なる集計を合算しない。更新前の実測値は非公開で保管。
+- 理由：検索結果での問いと本文の答えを一致させ、電線・バーの呼称と、見た目の幅だけでは分からない接続範囲を区別する。サイト全体の動向を当該ページの原因と断定しない。
+- 改稿案：タイトル、冒頭の比較表と既存比較図、ピン配置の模式図、現場の注意点・質問と回答、公式資料の導線、共有画像とサイト内検索を見直す。
+- 公開日：未定。再評価予定：公開当日を除く28日分が確定してから。改善結果：未判定。

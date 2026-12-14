@@ -1,4 +1,4 @@
-import {Soundtrack,tracks,theme} from './music.js';
+import {Soundtrack,LevelCue,tracks,theme} from './music.js?v=7';
 import {drawRadar} from './radar.js';
 import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=6';
 import {botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble} from './training.js';
@@ -56,6 +56,14 @@ function tone(freq=400,len=.09,kind='square',vol=.023,wait=0,end=0){
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
  n.connect(g);g.connect(audio.destination);n.start(t);n.stop(t+len+.01)
 }
+let cue;
+function levelSound(kind,id){
+ if(!audio||!sfx||document.hidden||audio.state==='closed')return;
+ try{
+   cue??=new LevelCue(audio);
+   cue.play(kind,id)
+ }catch{jingle()}
+}
 function wake(){
  try{
    audio??=new AudioContext();
@@ -105,7 +113,7 @@ async function full(){
 document.addEventListener('fullscreenchange',()=>{if(view!=='run')draw()});
 function clear(){keys.clear();stick=null}
 function switchTo(name){
- if(view==='jukebox'&&name!==view){audition=-1;trackState=''}
+ if(view==='jukebox'&&name!==view){cue?.stop();audition=-1;trackState=''}
  view=name;clear();menuTime=performance.now();draw();syncMusic()
 }
 function frame(title,body,cl='',exit='home',tag='VOLT RUSH'){
@@ -160,6 +168,11 @@ function jukebox(){
      svg(i===audition?'stop':'play'),'song '+(i===audition?'sel':''))
  };
  return frame(l('BGM試聴','Music player'),'<p id="trackInfo" aria-live="polite">'+trackInfo()+'</p>'+
+   '<div class="actions" role="group" aria-label="'+l('レベルアップ音','Level-up sounds')+'">'+
+   btn('tryLevel',l('♪ レベルアップ','♪ Level up'),'sub',!sfx)+
+   btn('tryStar',l('♪ Lv.5・10…','♪ Lv.5, 10…'),'sub',!sfx)+
+   btn('trySiege',l('♪ 最終包囲','♪ Siege'),'sub',!sfx)+'</div>'+
+   (!sfx?'<small>'+l('試聴するには設定で効果音をオンにしてください。','Turn on Sound FX to hear the level-up sounds.')+'</small>':'')+
    '<div class="songs">'+tracks.map(song).join('')+'</div><div class="actions">'+volumeButton()+
    btn('backSound',l('設定に戻る','Settings'),'primary')+'</div>','jukebox','backSound','VOLT RUSH　/　SOUNDTRACK')
 }
@@ -488,8 +501,8 @@ function fx(ev,a,b,c,d){
  case 'siege':tone(392,.22,'triangle',.09);tone(523,.36,'triangle',.09,.16);break;
  case 'siegeLevel':
    if($('#loadBelt'))$('#loadBelt').innerHTML=belt(s,true);
-   tone(880,.13,'sine',.04);break;
- case 'level':jingle();break;
+   levelSound('siege',score?.live?.id??s.map);break;
+ case 'level':levelSound(s.level%5===0?'star':'normal',score?.live?.id??s.map);break;
  case 'part':notify(T(maps[a],6)+l('を回収！',' recovered!'),85);jingle();break;
  case 'secret':notify('★ '+T(cards[a])+l(' 解放！',' unlocked!'),70);jingle();break;
  case 'bonus':jingle();break;
@@ -573,7 +586,14 @@ let bookFrom='home',rankFrom='home';
 function action(a){
  if(!a||locked)return;
  if(['level','result'].includes(view)&&performance.now()-menuTime<150)return;
- wake();tone(374,.07,'square',.018);
+ wake();
+ if(view==='jukebox'&&['tryLevel','tryStar','trySiege'].includes(a)){
+   if(!sfx)return;
+   if(a!=='trySiege')score?.previewCue(a==='tryStar');
+   levelSound(a==='trySiege'?'siege':a==='tryStar'?'star':'normal',audition);
+   return
+ }
+ tone(374,.07,'square',.018);
  if(/^track[0-6]$/.test(a)){
    const id=+a[5];
    audition=audition===id?-1:id;trackState=audition<0?'':'loading';
@@ -642,7 +662,7 @@ function action(a){
  case 'return':switchTo(prev);break;
  case 'full':full();break;
  case 'lang':locale(lang==='ja'?'en':'ja');break;
- case 'sfx':sfx=!sfx;save('sfx',sfx);draw();break;
+ case 'sfx':sfx=!sfx;if(!sfx)cue?.stop();save('sfx',sfx);draw();break;
  case 'jukebox':switchTo('jukebox');break;
  case 'backSound':switchTo('settings');break;
  case 'volume':volume=volume%100+25;save('volume',volume);draw();syncMusic();break;
@@ -703,11 +723,11 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])arena.addEven
 window.addEventListener('blur',()=>{clear();suspend()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-   suspend();
+   cue?.stop();suspend();
    if(view==='jukebox'){audition=-1;trackState='';draw()}
  }
  syncMusic()
 });
-window.addEventListener('pagehide',()=>{score?.select(-1);if(['run','level','pause','inventory','retire'].includes(view))checkpoint()});
+window.addEventListener('pagehide',()=>{cue?.stop();score?.select(-1);if(['run','level','pause','inventory','retire'].includes(view))checkpoint()});
 new ResizeObserver(()=>{if(game&&root.classList.contains('live'))art.draw(game,stick,false,reduce)}).observe(root);
 shell();switchTo('home');requestAnimationFrame(loop);

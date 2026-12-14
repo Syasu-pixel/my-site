@@ -68,27 +68,97 @@ function sampleNumber(){
   return id;
 }
 function newSample(name,icon){
-  return {number:sampleNumber(),name,icon,active:true,stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
+  return {number:sampleNumber(),name,icon,active:true,display:['shelf','watcher','factory'],milestones:[],stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
     software:{gx3:{ver:products.gx3[4],notify:true,read:false},gt2:{ver:products.gt2[4],notify:true,read:true}}};
 }
 let blocked = false, limit = 12;
 function load(){
   try {
     const a=JSON.parse(sessionStorage.getItem(key));
-    if(!a || !validName(a.name) || !has(avatars,a.icon) || !Array.isArray(a.stars) || !a.software) return null;
+    if(!a || !validName(a.name) || typeof a.icon!=='string' || !has(avatars,a.icon) || !Array.isArray(a.stars) || !a.software || typeof a.software!=='object' || Array.isArray(a.software))return null;
     if (!isPublicId(a.number)) {
       a.number=sampleNumber();
       sessionStorage.setItem(key,JSON.stringify(a));
     }
     a.stars = [...new Set(a.stars.filter(id=>games.has(id)||articles.has(id)))];
     for(const [id,p] of Object.entries(a.software)) if(!has(products,id)||!validVer(p?.ver)) return null;
+    for(const p of Object.values(a.software)){p.notify=p.notify===true;p.read=p.read===true}
+    for(const k of ['active','rank','noRecords','secondEmail','deviceRemoved'])a[k]=a[k]===true;
+    if(!Array.isArray(a.milestones))a.milestones=[];
+    learn(a);
     return a;
   }catch{blocked=true;return null}
 }
+// Illustrative awards only. The preview never grants a badge on the live site.
+const medalCatalog={
+  shelf:['book','#1681d5','#003270',t('現場の本棚','Field library'),t('記事を3件お気に入りに追加','Save 3 articles')],
+  watcher:['bell','#029f92','#005354',t('更新ウォッチャー','Update watcher'),t('ソフトを2本登録','Track 2 products')],
+  debut:['note','#a57be9','#54339c',t('初コメント','First comment'),t('コメントが初めて公開された','Publish a comment')],
+  factory:['helmet','#e06534','#89260d',t('工場王・初出荷','First shipment'),t('工場王で初出荷','Ship a product in Factory Tycoon')],
+  rush:['bolt','#efac23','#914811',t('電工サバイバー','Volt Rush'),t('最初のステージをクリア','Clear the first stage')],
+  archive:['star','#e0588a','#832550',t('技術資料コレクター','Reference collector'),t('記事を5件お気に入りに追加','Save 5 articles')],
+  suite:['chip','#499dc2','#174177',t('制御ソフト通','Control specialist'),t('ソフトを3本登録','Track 3 products')]
+};
+const usual=['shelf','watcher','factory'];
+const gameAwards=new Set(['factory','rush']);
+const isMedal=k=>typeof k==='string'&&has(medalCatalog,k);
+function learn(sample){
+ const earned=new Set(['shelf','watcher','debut','factory','rush']);
+ if(Array.isArray(sample.milestones))for(const k of sample.milestones)if(k==='archive'||k==='suite')earned.add(k);
+ if(sample.stars.filter(id=>articles.has(id)).length>=5)earned.add('archive');
+ if(Object.keys(sample.software).length>=3)earned.add('suite');
+ const extra=[...earned].filter(k=>['archive','suite'].includes(k));
+ const gained=extra.filter(k=>!sample.milestones?.includes(k));
+ sample.milestones=extra;
+ const chosen=Array.isArray(sample.display)?sample.display:usual;
+ sample.display=[...new Set(chosen)].filter(k=>isMedal(k)&&earned.has(k)).slice(0,3);
+ return gained;
+}
+function canWear(k){
+ return isMedal(k)&&(!(a.noRecords&&gameAwards.has(k)))&&(!['archive','suite'].includes(k)||a.milestones.includes(k));
+}
+function medal(k,size=30){
+ const [i,light,dark,label]=medalCatalog[k];
+ const outline=gameAwards.has(k)?'M28 2 51 15V41L28 54 5 41V15Z':'M28 2 51 10V29Q50 44 28 54 6 44 5 29V10Z';
+ return '<svg role="img" aria-label="'+label+'" class="medal" width="'+size+'" height="'+size+'" viewBox="0 0 56 56"><title>'+label+'</title>'+
+ '<path d="'+outline+'" fill="'+dark+'" stroke="#84521a" stroke-width="2"/><path d="'+outline+'" fill="none" stroke="#ffcf67" stroke-width="3"/>'+
+ '<path d="M28 6 47 15V26L28 35 9 26V15Z" fill="'+light+'"/><path d="M9 15 28 6 47 15" fill="none" stroke="#fff6ce" stroke-width="2"/>'+
+ '<circle cx="28" cy="26" r="16" fill="'+dark+'" stroke="'+light+'" stroke-width="2"/><g transform="translate(16 14)" fill="none" stroke="#fff8de" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></g><path d="M23 44h10l-5 5z" fill="#ffdb72"/></svg>';
+}
+const wearing=()=>a.display.filter(canWear);
+function insignia(list=wearing(),size=29){
+ return list.length?'<span class="pinbar">'+list.map(k=>medal(k,size)).join('')+'</span>':'';
+}
+function publicName(){
+ return '<span class="named"><b>'+esc(a.name)+'</b>'+insignia()+'</span>';
+}
+function badgeEditor(){
+ const w=wearing(),savedCount=Object.keys(medalCatalog).filter(canWear).length;
+ const chosen=w.map((id,i)=>{
+  const label=medalCatalog[id][3];
+  const act=(verb,text,content,locked=false)=>btn(verb+':'+id,content,'reorder','aria-label="'+label+' · '+text+'" title="'+text+'" '+(locked?'disabled':''));
+  return '<li class="worn">'+medal(id,38)+'<b>'+label+'</b><div>'+act('earlier',t('左へ','Move left'),'←',!i)+act('later',t('右へ','Move right'),'→',i===w.length-1)+act('unpin',t('外す','Remove'),'×')+'</div></li>';
+ }).join('');
+ const collection=Object.entries(medalCatalog).map(([id,[,,,label,rule]])=>{
+    const on=w.includes(id),available=canWear(id);
+    const count=id==='archive'?saved(articles).length+' / 5':id==='suite'?watched().length+' / 3':'';
+    const action=available?btn('pin:'+id,on?ic('check',15)+t('表示中','On display'):ic('add',15)+t('付ける','Show'),'secondary mini','aria-label="'+label+' · '+(on?t('外す','Remove'):t('付ける','Show'))+'" aria-pressed="'+on+'"'):
+       gameAwards.has(id)?link('privacy',t('保存設定','Privacy')):link(id==='archive'?'favorites':'software',count);
+    return '<div class="collect '+(available?'':'locked')+'">'+medal(id,49)+'<div><b>'+label+'</b><small>'+rule+'</small></div>'+action+'</div>';
+ }).join('');
+ return '<section class="card badge-profile">'+wrap('trophy',t('名前の右に飾るバッジ','Badges next to your name'),tag(w.length+' / 3'))+
+ '<div class="badge-preview">'+signature()+'</div>'+hint(t('最大3個。矢印で順番を変えられます。変更はこのタブのプロフィール・コメント・順位表の見本にすぐ反映されます。','Choose up to three. Use the arrows to reorder. Your profile, comment previews and sample ranking update in this tab.'))+
+ (chosen?'<ol class="slots">'+chosen+'</ol>':empty(t('下の獲得済みバッジから選んでください。','Choose earned badges below.')))+
+ '<div class="line">'+link('comments',t('コメントで確認','See on comments'))+(w.length?btn('clearPins',t('すべて外す','Hide all'),'more'):'')+'</div></section>'+
+ '<section class="card">'+wrap('star',t('バッジコレクション','Badge collection'),tag(t('利用可能 ','Available ')+savedCount,'ok'))+'<div class="gallery">'+collection+'</div>'+
+ '<div class="line special">'+medallion(46)+'<div><b>'+memberLabel+'</b>'+hint(t('最初の15人だけの記念バッジです。','Reserved for the first 15 members.'))+'</div>'+link('numbers',t('限定バッジを見る','View badge'))+'</div></section>'+backSettings();
+}
+
 let a=load(), page='', timer, draft=null, favoriteTab='articles', commentTab='all', query='', editId='';
 const pending = params.get('star');
 const requested = games.has(pending)||articles.has(pending) ? pending : '';
 function persist(){
+  if(a)learn(a);
   try{if(a) sessionStorage.setItem(key,JSON.stringify(a));else sessionStorage.removeItem(key)}
   catch{blocked=true}
 }
@@ -102,7 +172,7 @@ const pages = {
  home:['home',t('ホーム','Home')], software:['soft',t('ソフト管理','Software')],
  favorites:['star',t('お気に入り','Favorites')],comments:['note',t('自分のコメント','My comments')],
  games:['games',t('ゲーム','Games')],settings:['user',t('アカウント管理','Account')],alerts:['bell',t('お知らせ','Notifications')], numbers:['trophy',t('会員番号とバッジ','Member IDs & badges')],
- profile:['edit',t('プロフィール','Profile')],access:['mail',t('ログイン管理','Sign-in settings')],
+ badges:['trophy',t('バッジを飾る','Showcase badges')],profile:['edit',t('プロフィール','Profile')],access:['mail',t('ログイン管理','Sign-in settings')],
  preferences:['bell',t('通知設定','Notifications')],privacy:['user',t('公開範囲と保存','Privacy and saves')]
 };
 const btn = (action,body,cls='secondary',attr='')=>'<button type="button" data-act="'+action+'" class="'+cls+'" '+attr+'>'+body+'</button>';
@@ -205,7 +275,7 @@ function signature(example='member'){
  const official=example==='official', first=example==='founder', personal=example==='personal';
  const number=official?owners.official:personal?owners.personal:first?founding[serial-1]:a.number;
  const name=official?t('電気コントロール','Denki Control'):personal?t('オーナー','Owner'):first?t('リレー職人','Relay Pro'):esc(a.name);
- const badge=official?'<span class="seal">'+ic('check',14)+t('運営者','Administrator')+'</span>':first?'<a class="founder" href="#numbers">'+medallion()+memberLabel+'</a>':'';
+ const badge=official?'<span class="seal">'+ic('check',14)+t('運営者','Administrator')+'</span>':first?'<a class="founder" href="#numbers">'+medallion()+memberLabel+'</a>'+insignia(['watcher','debut'],25):personal?'':insignia();
  const icon=official?'<span class="official">'+ic('bolt',19)+'</span>':avatar(first?'tool':personal?'chip':a.icon);
  return '<div class="signature">'+icon+'<span class="byline"><span class="author"><b>'+name+'</b>'+badge+'</span><span class="number">'+t('会員番号','Member ID')+' <code>'+number+'</code></span></span></div>';
 }
@@ -214,7 +284,7 @@ function publicPreview(){
  '<div class="example">'+signature()+'<p>'+t('モニタの見方がよく分かりました。関連記事も読みたいです。','The monitor explanation was helpful. Where can I read more?')+'</p></div>'+
  '<div class="example first">'+signature('founder')+'<p>'+t('私はデバイスの使用箇所を調べるときに、クロスリファレンスも一緒に使っています。','I also use cross-reference to find where a device appears.')+'</p></div>'+
  '<div class="example reply">'+signature('official')+'<p>'+t('ありがとうございます。GX Works3のクロスリファレンスの使い方も、別の記事にまとめています。','Thank you! We have a separate article on cross-reference in GX Works3.')+'</p></div>'+
- '<div class="line">'+hint(t('会員番号はニックネームを変えても同じです。','Changing your nickname keeps your ID.'))+link('numbers',numberLabel)+'</div></section>';
+ '<div class="line">'+hint(t('会員番号はニックネームを変えても同じです。','Changing your nickname keeps your ID.'))+link('badges',t('バッジを飾る','Showcase badges'))+'</div></section>';
 }
 function numbers(){
  const order=String(serial).padStart(2,'0');
@@ -262,12 +332,12 @@ function play(){
  '<div class="line record"><b>'+games.get('factory-tycoon').title+'</b><span>'+t('第2工場　Lv. 24　累計出荷 672個','Factory 2 · Lv. 24 · 672 shipped')+'</span></div>'+
  '<div class="line record"><b>'+games.get('volt-rush').title+'</b><span>18,450 pt</span></div>')+
  '<div class="tools line"><div><h3>'+t('ランキングの表示名','Ranking name')+'</h3>'+hint(t('参加は任意です。ニックネームが自動で入ります。','Optional. We use your nickname automatically.'))+'</div>'+btn('rank',ic('trophy')+t(a.rank?'表示を取り消す':'順位表で試す',a.rank?'Hide sample':'Try ranking'))+'</div>'+
- (a.rank?'<div class="versions ranking"><b>04</b><b>'+esc(a.name)+'</b><strong>18,450 pt</strong></div>':'')+
+ (a.rank?'<div class="versions ranking"><b>04</b>'+publicName()+'<strong>18,450 pt</strong></div>':'')+
  hint(t('ゲーム本体や公開ランキングには接続していません。ゲームごとの端末内保存は従来どおりです。','Not connected to game saves or public rankings. Games keep their existing device storage behavior.'))+'</section>';
 }
 function changeProfile(){
  return '<form class="card" id="settings-form">'+wrap('user',t('プロフィール','Profile'))+
- '<div class="id-card">'+signature()+hint(t('ニックネームを変更しても番号は同じです。会員番号はログインには使えません。','Your ID stays the same after a name change and cannot be used to sign in.'))+'<div class="line">'+link('comments',t('コメントの表示を確認','Preview comment appearance'))+link('numbers',numberLabel)+'</div>'+'</div>'+profile(a.name,a.icon)+
+ '<div class="id-card">'+signature()+hint(t('ニックネームを変更しても番号は同じです。会員番号はログインには使えません。','Your ID stays the same after a name change and cannot be used to sign in.'))+'<div class="line">'+link('comments',t('コメントの表示を確認','Preview comment appearance'))+link('badges',t('バッジを飾る','Showcase badges'))+'</div>'+'</div>'+profile(a.name,a.icon)+
  '<button class="primary">'+t('変更を保存','Save changes')+'</button></form>'+backSettings();
 }
 let changingEmail=false;
@@ -277,13 +347,14 @@ const option=(act,label,flag)=>btn(act,label+'<span class="toggle"></span>','swi
 function settings(){
  const links=[
   ['profile',t('ニックネームとアイコンを変更','Edit your nickname and icon')],
+  ['badges',t('名前の横に最大3個・並べ替え','Choose and reorder up to 3 badges')],
   ['access',t('確認メールとログイン中の端末','Email and signed-in devices')],
   ['preferences',t('ソフトごとの更新通知を選択','Choose which products send alerts')],
   ['privacy',t('ランキング参加・記録の保存','Rankings and record preferences')],
   ['numbers',t('初期メンバーの記念番号を確認','Preview early member numbers')],
   ['comments',t('投稿履歴と名前の見え方','Your posts and public byline')]
  ];
- return '<section class="card summary line">'+signature()+tag(t('体験用アカウント','Demo account'),'ok')+'</section>'+
+ return '<section class="card summary line">'+signature()+link('badges',t('バッジを飾る','Showcase badges'))+'</section>'+
  '<div class="pairs account">'+links.map(([key,subtitle])=>'<a class="card row" href="#'+key+'"><span class="square">'+ic(pages[key][0],23)+'</span><span><b>'+pages[key][1]+'</b><small>'+subtitle+'</small></span>'+ic('go',18)+'</a>').join('')+'</div>'+
  '<section class="card">'+wrap('logout',t('体験を終了','End preview'))+
  hint(t('ログアウト後もこのタブで再ログインできます。リセットすると体験用の変更だけを削除します。','You can sign back in within this tab. Reset clears only this demo.'))+'<div class="line tools">'+btn('logout',t('ログアウト','Sign out'))+btn('reset',t('体験データをリセット','Reset preview'),'danger')+'</div></section>';
@@ -319,14 +390,15 @@ function draw(){
  const caption=active&&page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):navTitle;
  const n=active?unread():0;
  const bells=active?'<a class="alarm" href="#alerts" aria-label="'+t('お知らせ 未読','Unread notifications ')+n+'">'+ic('bell',23)+(n?'<b>'+n+'</b>':'')+'</a>':'';
- const nav=active?'<aside class="card side"><a class="who" href="#settings">'+avatar(a.icon)+'<span><b>'+name+'</b><small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>['home','software','favorites','comments','games','settings'].includes(id)).map(([id,[icon,label]])=>'<a href="#'+id+'" '+((page===id||id==='settings'&&['profile','privacy','preferences','access','numbers'].includes(page))?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
- const content={home,software,favorites,comments,games:play,settings,numbers,alerts:notifications,profile:changeProfile,access,preferences,privacy};
+ const nav=active?'<aside class="card side"><a class="who" href="#settings">'+avatar(a.icon)+'<span><b>'+name+'</b>'+insignia(wearing(),21)+'<small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>['home','software','favorites','comments','games','settings'].includes(id)).map(([id,[icon,label]])=>'<a href="#'+id+'" '+((page===id||id==='settings'&&['profile','privacy','preferences','access','numbers','badges'].includes(page))?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
+ const content={home,software,favorites,comments,games:play,settings,numbers,badges:badgeEditor,alerts:notifications,profile:changeProfile,access,preferences,privacy};
  root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span></div></div>'+
- (active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY PAGE</div><h1>'+caption+'</h1></div>'+bells+'</div>'+content[page]()+
+ (active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY PAGE</div><h1>'+caption+(page==='home'?'<a class="hero-pins" href="#badges" aria-label="'+t('バッジを飾る','Showcase badges')+'">'+(insignia(wearing(),34)||ic('trophy'))+'</a>':'')+'</h1></div>'+bells+'</div>'+content[page]()+
  '<p class="demo">'+t('体験版です。記録・投稿・通知は見本で、実際のアカウントには紐づきません。','Example records, posts and alerts. No live account is connected.')+'</p></div></div>':signup());
  const other=new URLSearchParams(location.search);
- other.set('lang',t('en','ja'));other.delete('demo');
- document.querySelector('.dc-alternative').href='?'+other+'#'+page;
+ other.delete('lang');other.delete('demo');
+ document.querySelector('.dc-alternative').href=t('/en/mypage/','/mypage/')+(other.size?'?'+other:'')+'#'+page;
+ if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('dc-preview-profile'));
 }
 function sync(){
  const id=location.hash.slice(1);
@@ -359,7 +431,8 @@ root.addEventListener('submit',event=>{
    if(!validVer(ver)){input.setCustomValidity(t('1.130L のように半角で入力してください。','Use a version such as 1.130L.'));input.reportValidity();return}
    const old=a.software[id];
    a.software[id]={ver,notify:old?.notify??true,read:old?.ver===ver?old.read:false};
-   editId='';persist();draw();flash(products[id][0]+t(' の使用版を保存しました',' version saved'));return;
+   const awards=learn(a);
+   editId='';persist();draw();flash(awards.length?t('バッジ獲得！ ','Badge earned! ')+medalCatalog[awards[0]][3]:products[id][0]+t(' の使用版を保存しました',' version saved'));return;
  }
  const input=$('#nickname'), name=input.value.trim(), icon=$('input[name="icon"]:checked').value;
  if(!validName(name)){input.setCustomValidity(t('空白を入れず、文字・数字・「_」「-」「・」で入力してください。','Use letters, numbers, underscores or hyphens without spaces.'));input.reportValidity();return}
@@ -391,6 +464,22 @@ root.addEventListener('click',e=>{
  const pendingEdit=action==='notify'&&editId?[$('#product').value,$('#version').value]:null;
  let msg='';
  switch(action){
+  case 'pin':case 'unpin':case 'earlier':case 'later':case 'clearPins':{
+   const selected=wearing(),i=selected.indexOf(id);
+   if(action==='clearPins')selected.length=0;
+   else if(!canWear(id))return;
+   else if(action==='pin'&&i===-1){
+     if(selected.length===3){flash(t('3個まで表示できます。先に1個外してください。','Remove a badge before adding another.'));return}
+     selected.push(id);
+   }else if(action==='pin'||action==='unpin'){
+     if(i>=0)selected.splice(i,1);
+   }else{
+     const j=i+(action==='earlier'?-1:1);
+     if(i<0||j<0||j>=selected.length)return;
+     [selected[i],selected[j]]=[selected[j],selected[i]];
+   }
+   a.display=selected;msg=t('バッジの表示を変更しました','Badge display updated');break;
+  }
   case 'serial':if(founding[Number(id)-1])serial=Number(id);break;
   case 'find':favoriteTab='search';go('favorites');return;
   case 'star':{
@@ -422,6 +511,7 @@ root.addEventListener('click',e=>{
   case 'reset':if(!confirm(t('このタブの体験データを消去しますか？','Clear this demo profile?')))return;a=null;persist();go('join');return;
   default:return;
  }
+ const won=learn(a);if(won.length)msg=t('バッジ獲得！ ','Badge earned! ')+medalCatalog[won[0]][3];
  persist();draw();
  if(pendingEdit){
    $('#product').value=pendingEdit[0];

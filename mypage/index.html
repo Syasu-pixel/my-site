@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<script>
+(() => {
+ const l = new URLSearchParams(location.search).get('lang');
+ if((l==='ja'||l==='en') && document.documentElement.lang!==l){
+   location.replace((l==='en'?'/en/mypage/':'/mypage/')+location.search+location.hash);
+ }
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f7fc">
@@ -581,6 +589,7 @@ html[data-dc-theme=dark] footer .dc-footer-x svg {color:#fff}
 html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) {background:#213953; border-color:#8cbcf4}
 </style>
 <link href="/mypage/desk.css" rel="stylesheet">
+<link rel="stylesheet" href="/mypage/header.css">
 </head>
 <body>
 <div id="page"><header class="site-header dc-shell" data-lang="ja">
@@ -591,7 +600,7 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
       <span><strong>電気と制御の実務メモ</strong><small>現場で使える考え方と制御の基礎をわかりやすく解説</small></span>
     </a>
     <div class="dc-actions">
-      <a class="dc-consult" href="/services/gxworks2-online-support.html"><span>GX Works2</span><strong>オンライン相談</strong></a>
+      <a class="dc-member" href="/mypage/"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2Z"/></svg><strong>マイページ</strong></a>
       <a class="arc-nav desk-nav" data-arcade href="/games/?lang=ja"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8c3 0 4 2 4.6 5l1.2 6.2C22.4 20 19 21 17 18l-2-2H9l-2 2c-2 3-5.4 2-4.8-1.8L3.4 10C4 7 5 5 8 5Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.6" cy="9.4" r="1.15" fill="currentColor" stroke="none"/></svg><span>ゲーム</span></a><button class="dc-icon-button" id="dc-search-toggle" aria-label="サイト内検索" aria-expanded="false" aria-controls="dc-search-drawer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span>検索</span></button>
       <button class="dc-icon-button" id="dc-menu-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="dc-menu-drawer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>メニュー</span></button>
     </div>
@@ -604,7 +613,7 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
     </form>
   </div>
   <nav class="dc-drawer dc-menu-drawer" id="dc-menu-drawer" aria-label="メニュー" hidden>
-    <a class="arc-nav pocket-nav" data-arcade href="/games/?lang=ja"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8c3 0 4 2 4.6 5l1.2 6.2C22.4 20 19 21 17 18l-2-2H9l-2 2c-2 3-5.4 2-4.8-1.8L3.4 10C4 7 5 5 8 5Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.6" cy="9.4" r="1.15" fill="currentColor" stroke="none"/></svg><span>ゲーム</span></a><a class="dc-contact" href="/contact/index.html"><span>お問い合わせ</span><span aria-hidden="true">↗</span></a>
+    <a class="dc-account-menu" href="/mypage/"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2Z"/></svg><span><strong>マイページ</strong><small>新規登録・ログイン</small></span><span aria-hidden="true">›</span></a><a class="arc-nav pocket-nav" data-arcade href="/games/?lang=ja"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8c3 0 4 2 4.6 5l1.2 6.2C22.4 20 19 21 17 18l-2-2H9l-2 2c-2 3-5.4 2-4.8-1.8L3.4 10C4 7 5 5 8 5Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.6" cy="9.4" r="1.15" fill="currentColor" stroke="none"/></svg><span>ゲーム</span></a><a class="dc-contact" href="/contact/index.html"><span>お問い合わせ</span><span aria-hidden="true">↗</span></a>
     <div class="dc-theme">
       <p class="dc-theme-caption"><span class="dc-lang-ja">表示テーマ</span><span class="dc-lang-en">DISPLAY THEME</span></p>
       <button class="dc-theme-toggle" id="dc-theme-toggle" type="button" role="switch" aria-checked="false">
@@ -614,7 +623,7 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
       </button>
     </div>
     <div class="dc-language"><p>ページの言語</p><div class="dc-current"><strong lang="ja">日本語</strong><span>現在の言語</span></div>
-    <a class="dc-alternative" data-pick="en" href="?lang=en" lang="en" hreflang="en"><span>English</span><span aria-hidden="true">→</span></a></div>
+    <a class="dc-alternative" data-pick="en" href="/en/mypage/" lang="en" hreflang="en"><span>English</span><span aria-hidden="true">→</span></a></div>
   </nav>
 </header>
 <main id="desk"><noscript>体験版は JavaScript を有効にしてお試しください。 Please enable JavaScript.</noscript></main>
@@ -636,75 +645,8 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
     </a>
   </div>
 <p class="dc-affiliate-disclosure" style="display:block;box-sizing:border-box;width:100%;max-width:72rem;margin:12px auto 0;padding:0 16px;color:inherit;font-size:13px;font-weight:400;line-height:1.7;text-align:center;white-space:normal;overflow-wrap:anywhere">当サイトはアフィリエイト広告を利用しています。</p></footer></div>
-<template id="english"><header class="site-header dc-shell" data-lang="en">
-  
-  <div class="dc-bar">
-    <a class="dc-brand" href="/en/" aria-label="English home">
-      <img src="/assets/images/common/site-logo-dcl.png" alt="" width="46" height="46">
-      <span><strong>Denki Control Lab</strong><small>Practical electrical control notes</small></span>
-    </a>
-    <div class="dc-actions">
-      <a class="dc-consult" href="/en/services/gxworks2-online-support.html"><span>GX Works2</span><strong>Online Consultation</strong></a>
-      <a class="arc-nav desk-nav" data-arcade href="/en/games/?lang=en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8c3 0 4 2 4.6 5l1.2 6.2C22.4 20 19 21 17 18l-2-2H9l-2 2c-2 3-5.4 2-4.8-1.8L3.4 10C4 7 5 5 8 5Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.6" cy="9.4" r="1.15" fill="currentColor" stroke="none"/></svg><span>Games</span></a><button class="dc-icon-button" id="dc-search-toggle" aria-label="Search this site" aria-expanded="false" aria-controls="dc-search-drawer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span>Search</span></button>
-      <button class="dc-icon-button" id="dc-menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="dc-menu-drawer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Menu</span></button>
-    </div>
-  </div>
-  <div class="dc-drawer dc-search-drawer" id="dc-search-drawer" hidden>
-    <form class="search-box dc-search-form" id="siteSearch" aria-label="Search this site" role="search">
-      <label class="dc-search-label" for="site-search-input">Search this site</label>
-      <div class="dc-search-row"><input id="site-search-input" class="search-box-input" type="search" placeholder="Search by keyword" autocomplete="off" enterkeyhint="search"><button class="search-box-button dc-submit" type="submit">Search</button></div>
-      <div class="search-box-panel" id="site-search-panel" hidden><ul class="search-box-results" id="site-search-results"></ul><p class="search-box-empty" id="site-search-empty" hidden>No matching articles found.</p></div>
-    </form>
-  </div>
-  <nav class="dc-drawer dc-menu-drawer" id="dc-menu-drawer" aria-label="Menu" hidden>
-    <a class="arc-nav pocket-nav" data-arcade href="/en/games/?lang=en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8c3 0 4 2 4.6 5l1.2 6.2C22.4 20 19 21 17 18l-2-2H9l-2 2c-2 3-5.4 2-4.8-1.8L3.4 10C4 7 5 5 8 5Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="17.6" cy="9.4" r="1.15" fill="currentColor" stroke="none"/></svg><span>Games</span></a><a class="dc-contact" href="/en/contact/"><span>Contact</span><span aria-hidden="true">↗</span></a>
-    <div class="dc-theme">
-      <p class="dc-theme-caption"><span class="dc-lang-ja">表示テーマ</span><span class="dc-lang-en">DISPLAY THEME</span></p>
-      <button class="dc-theme-toggle" id="dc-theme-toggle" type="button" role="switch" aria-checked="false">
-        <span class="dc-theme-symbol" aria-hidden="true">🌙</span>
-        <span class="dc-theme-name"><span class="dc-lang-ja">ダークモード</span><span class="dc-lang-en">Dark mode</span></span>
-        <span class="dc-theme-switch" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="dc-language"><p>PAGE LANGUAGE</p><div class="dc-current"><strong lang="en">English</strong><span>Current</span></div>
-    <a class="dc-alternative" data-pick="ja" href="?lang=ja" lang="ja" hreflang="ja"><span>日本語</span><span aria-hidden="true">→</span></a></div>
-  </nav>
-</header>
-<main id="desk"><noscript>体験版は JavaScript を有効にしてお試しください。 Please enable JavaScript.</noscript></main>
-<footer class="site-footer dc-shared-footer">
-      <p class="footer-copy">
-        Practical notes for learning electrical control, PLC basics, and circuit concepts without getting lost.
-      </p>
-      <div class="footer-links">
-        <a href="/en/privacy-policy/">Privacy Policy</a>
-        <span class="footer-separator" aria-hidden="true">|</span>
-        <a href="/en/contact/">Contact</a>
-        <span class="footer-separator" aria-hidden="true">|</span>
-        <a href="/">Japanese top page</a>
-      </div>
-    
-  <nav class="dc-footer-profile-link" aria-label="About this site">
-    <a href="/en/profile/">About the operator &amp; editorial policy</a>
-  </nav>
-  <div class="dc-footer-social" id="footer-accounts-en" role="group" aria-label="Social media">
-    <a class="dc-footer-instagram" href="https://www.instagram.com/denkicontrol/" target="_blank" rel="noopener noreferrer" aria-label="Denkicontrol Instagram @denkicontrol">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.9" cy="6.3" r="1.25" fill="currentColor" stroke="none"/></svg>
-      <span><span class="dc-social-brand">Denkicontrol </span>Instagram</span>
-    </a>
-    <a class="dc-footer-x" href="https://x.com/denkicontrol" target="_blank" rel="noopener noreferrer" aria-label="Denkicontrol X @denkicontrol">
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.66 8.74L23.35 22H16.3l-5.52-7.22L4.46 22H1.35l7.97-9.11L.69 2h7.23l4.99 6.6zm-1.13 17.98h1.73L6.98 3.89H5.13z"/></svg>
-      <span><span class="dc-social-brand">Denkicontrol </span>X</span>
-    </a>
-  </div>
-<p class="dc-affiliate-disclosure" style="display:block;box-sizing:border-box;width:100%;max-width:72rem;margin:12px auto 0;padding:0 16px;color:inherit;font-size:13px;font-weight:400;line-height:1.7;text-align:center;white-space:normal;overflow-wrap:anywhere">This site uses affiliate links and may earn a commission from purchases.</p></footer></template>
+
 <div id="toast" role="status" aria-live="polite"></div>
-<script>
-if(new URLSearchParams(location.search).get('lang')==='en'){
- document.documentElement.lang='en';
- document.title='My Page Preview | Denki Control';
- document.getElementById('page').replaceChildren(document.getElementById('english').content.cloneNode(true));
-}
-</script>
 <script data-shell-extension="header">(() => {
   const header=document.querySelector('.dc-shell');if(!header)return;
   const root=document.documentElement,themeButton=document.getElementById('dc-theme-toggle'),themeKey='dc-theme',explicitKey='dc-theme-explicit-v2';
@@ -737,5 +679,6 @@ if(new URLSearchParams(location.search).get('lang')==='en'){
 <script src="/assets/js/site-search.js" defer></script>
 <script src="/mypage/data.js"></script>
 <script src="/mypage/desk.js"></script>
+<script defer src="/mypage/header.js"></script>
 </body>
 </html>

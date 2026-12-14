@@ -1,0 +1,62 @@
+-- Offline candidate. No public endpoint or live D1 binding.
+-- Deploy before enabling enrollment. Subjects must be opaque internal keys,
+-- never an email, display number or unverified input.
+CREATE TABLE dc_number (
+  code TEXT NOT NULL PRIMARY KEY CHECK (
+    length(code)=10 AND length(CAST(code AS BLOB))=10
+    AND code NOT GLOB '*[^0-9A-F]*'
+  ),
+  kind TEXT NOT NULL CHECK(kind=CASE
+    WHEN code='0000000000' THEN 'personal'
+    WHEN code='FFFFFFFFFF' THEN 'official'
+    WHEN code BETWEEN '0000000001' AND '000000000F' THEN 'founder'
+    ELSE 'regular' END),
+  subject TEXT UNIQUE CHECK(subject IS NULL OR
+    (length(subject) BETWEEN 16 AND 128 AND subject NOT GLOB '*[^a-zA-Z0-9_-]*')),
+  CHECK (kind<>'regular' OR subject IS NOT NULL)
+) STRICT;
+INSERT INTO dc_number (code,kind) VALUES
+  ('0000000000','personal'), ('FFFFFFFFFF','official');
+WITH RECURSIVE s(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM s WHERE n<15)
+INSERT INTO dc_number(code,kind) SELECT printf('%010X',n),'founder' FROM s;
+
+-- No number recycling, including on delete or INSERT OR REPLACE.
+CREATE TRIGGER dc_no_replacement BEFORE INSERT ON dc_number
+WHEN NEW.kind<>'regular' OR EXISTS (
+  SELECT 1 FROM dc_number WHERE code=NEW.code OR subject=NEW.subject
+)
+BEGIN SELECT RAISE(ABORT,'number unavailable'); END;
+CREATE TRIGGER dc_no_deletion BEFORE DELETE ON dc_number
+BEGIN SELECT RAISE(ABORT,'number permanently allocated'); END;
+CREATE TRIGGER dc_no_reassignment BEFORE UPDATE ON dc_number
+WHEN OLD.subject IS NOT NULL OR NEW.code<>OLD.code OR OLD.kind<>NEW.kind OR
+  NEW.subject IS NULL OR EXISTS(SELECT 1 FROM dc_number WHERE subject=NEW.subject)
+BEGIN SELECT RAISE(ABORT,'identity is immutable'); END;
+
+-- Owner assignment is a separate private provisioning step. No role is
+-- implied by the number, including the official account.
+CREATE TABLE dc_badge_award (
+  subject TEXT NOT NULL REFERENCES dc_number(subject),
+  badge TEXT NOT NULL CHECK(badge IN ('shelf','watcher','debut','factory','rush','archive','suite','founder')),
+  PRIMARY KEY(subject,badge)
+) STRICT;
+CREATE TRIGGER dc_founder_only BEFORE INSERT ON dc_badge_award
+WHEN NEW.badge='founder' AND NOT EXISTS (
+ SELECT 1 FROM dc_number WHERE subject=NEW.subject AND kind='founder'
+)
+BEGIN SELECT RAISE(ABORT,'not a founding allocation'); END;
+CREATE TRIGGER dc_no_award_swap BEFORE UPDATE ON dc_badge_award
+BEGIN SELECT RAISE(ABORT,'cannot transfer a badge'); END;
+CREATE TRIGGER dc_award_on_enroll AFTER UPDATE OF subject ON dc_number
+WHEN NEW.kind='founder' AND NEW.subject IS NOT NULL
+BEGIN INSERT INTO dc_badge_award VALUES(NEW.subject,'founder'); END;
+CREATE TABLE dc_badge_view (
+  subject TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 3), badge TEXT NOT NULL,
+  PRIMARY KEY(subject,slot), UNIQUE(subject,badge),
+  FOREIGN KEY(subject,badge) REFERENCES dc_badge_award(subject,badge) ON DELETE CASCADE
+) STRICT;
+CREATE TRIGGER dc_earned_only BEFORE INSERT ON dc_badge_view
+WHEN NOT EXISTS (SELECT 1 FROM dc_badge_award WHERE subject=NEW.subject AND badge=NEW.badge)
+BEGIN SELECT RAISE(ABORT,'not awarded'); END;
+CREATE TRIGGER dc_no_slot_swap BEFORE UPDATE ON dc_badge_view
+BEGIN SELECT RAISE(ABORT,'use an atomic replacement'); END;

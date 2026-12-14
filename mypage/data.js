@@ -261,3 +261,5 @@ deskData.articles.push(...[["a-contact-b-contact-basic","a接点・b接点とは
 ["wire-number-marker-basic","線番・マークチューブとは？制御盤の配線を追う基本をやさしく解説","Wire Numbers and Marker Tubes: Trace the Wire, Not Just the Tag","",true],
 ["wiring-duct-basic","配線ダクトとは？制御盤で電線を整理する基本をやさしく解説","Wiring Duct Basics: Plan for the Exit, Not Just the Bundle","",true],
 ["clamp-meter","クランプメーターの選び方｜交流専用と直流対応の4機種比較","クランプメーターの選び方｜交流専用と直流対応の4機種比較 (JA)","",false]]);
+
+deskData.games.push(['ponkotsu-robo','ポンコツロボ大戦争','Ponkotsu Robo Wars','/games/ponkotsu-robo/ponkotsu-robo-ogp.jpg','/games/ponkotsu-robo/ponkotsu-robo-ogp-en.jpg']);

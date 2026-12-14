@@ -20,6 +20,10 @@ export async function adminMembers(request,env,headers,readBody){
   check(response.ok,403,'access');
   const u=await response.json();
   check(u.id===env.ADMIN_USER_ID&&u.is_anonymous===false&&u.role==='authenticated',403,'access');
+  return memberOperations(request,env,headers,readBody,u,pilot,write);
+}
+// Only called after the caller has checked its own operator session.
+export async function memberOperations(request,env,headers,readBody,u,pilot,write){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;

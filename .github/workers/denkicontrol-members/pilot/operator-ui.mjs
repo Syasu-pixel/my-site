@@ -1,0 +1,56 @@
+// Input files are pinned to the reviewed dashboard PR. Only same-origin requests.
+export function operatorUI(html,js,shell,style){
+ const title='試験会員管理';
+ const page=html.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'')
+  .replace(/<img[^>]+>/g,'').replace(/<nav class="(nav|mobile-admin-nav)"[\s\S]*?<\/nav>/g,
+   '<nav class="$1"><a class="active" href="./members.html">試験会員管理</a><a href="/mypage/">マイアカウント</a></nav>')
+  .replace('href="./"','href="./members.html"').replaceAll('denkicontrol.com','確認環境 ・ 本番とは別です')
+  .replace('<h2>会員管理</h2>','<h2>'+title+'</h2>')
+  .replace('<div id="board"','<section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
+  .replace('</body>','<script type="module" src="./members.mjs"></script></body>');
+ const client=js.slice(0,js.indexOf('const sandbox='))+'const sandbox=false;\n'+js.slice(js.indexOf('const esc='),js.indexOf('const sample='))+
+ js.slice(js.indexOf("$('theme').onclick"),js.indexOf('async function submitDecision')).replace(/\+\(writable\(\)\?button\(data.open[^\n]*?:''\)/,'')
+ .replace('認証失敗／日','メール送信失敗／日').replace('招待制環境に反映し','試験会員だけに反映し')
+ .replace('ゲーム別のクラウド保存','ブラウザ内のゲーム記録').replace('一般会員の保存記録はありません。','進行状況は各ブラウザに保存されます。ここには送信されません。')
+ .replace("+' ・ 保存 '+Number(p.slots)+'枠'","")+
+ `
+let timer;
+async function api(path,input){
+ const res=await fetch('/ops/'+path,{method:input?'POST':'GET',body:input?JSON.stringify(input):undefined,cache:'no-store',credentials:'same-origin',redirect:'error',headers:{'X-Pilot-Desk':'1','Content-Type':'application/json'}});
+ if(!res.ok)throw Error(String(res.status));
+ return res.json();
+}
+function lock(){
+ clearTimeout(timer);clear();$('proof').textContent='';$('approval').hidden=true;$('logout').hidden=true;
+}
+async function refresh(){
+ lock();const seq=epoch;
+ try{
+  const result=await api('session',{});
+  if(seq!==epoch)return;
+  if(!result.expires){
+   $('notice').textContent='未承認 ・ 会員情報は非表示です。';
+   $('proof').textContent=result.approval;$('approval').hidden=false;return;
+  }
+  const next=await api('members');
+  if(seq!==epoch)return;
+  data=next;render();$('logout').hidden=false;
+  const until=result.expires*1000;
+  $('notice').textContent='試験用D1に接続中 ・ '+new Date(until).toLocaleTimeString('ja')+' まで有効 ・ 一般受付の変更はできません。';
+  timer=setTimeout(()=>{lock();$('notice').textContent='管理者の確認期限が切れました。'},Math.max(0,until-Date.now()));
+ }catch{if(seq===epoch){lock();$('notice').textContent='確認環境に接続できません。再度更新してください。'}}
+}
+async function submitDecision(input){
+ lock();const seq=epoch;
+ try{await api('members',input);if(seq===epoch)await refresh()}
+ catch{if(seq===epoch)$('notice').textContent='反映を確認できません。更新して対応履歴を確認してください。'}
+}
+$('refresh').onclick=refresh;
+$('logout').onclick=async()=>{lock();try{await api('logout',{});$('notice').textContent='ログアウトしました。'}catch{$('notice').textContent='ログアウトを確認できません。再確認してください。'}};
+window.addEventListener('pagehide',lock);
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+refresh();
+`;
+ if(!client.includes('function render()')||client.includes('受付を再開')||client.includes('supabase')||page.includes('cdn.jsdelivr'))throw Error('dashboard version mismatch');
+ return {'/ops/members.html':page,'/ops/members.mjs':client,'/ops/members.css':style,'/ops/admin-shell.css':shell};
+}

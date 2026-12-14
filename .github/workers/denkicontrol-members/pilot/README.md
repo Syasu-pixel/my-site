@@ -77,3 +77,11 @@ node pilot/local-server.mjs
 3. 確認用 Worker のエントリーだけを生成物に指定する。既存の招待環境の制約を維持し、専用の HTTPS オリジンと MODE=invitation、PILOT_DESK_ENABLED=1 がそろった場合にだけ新しい画面を返す。設定解除で旧画面に戻る。受付状態や許可リストを自動変更しない。
 4. /mypage/ と /en/mypage/ から試験する。メールリンク先は同一オリジンの /account-check/ と /en/account-check/。メール画面にコードを埋め込む処理は local-server.mjs に限定し、通常の送信応答は受付結果だけを使う。端末内試験用のサーバーは配置対象外。
 5. 実際の配送とリンク、Cookie の維持、スマホでの入力、規約案のリンク、ヘッダーでのログアウト、別タブでの失効は実機で要確認。試験用の規約案と外部遷移制限を一般公開に流用しない。
+
+## 試験会員管理の実接続
+
+対象は denkicontrol-members-pilot の /ops/members.html と denkicontrol-members-d1-pilot に限定する。本番の管理API、認証先、Pages の見本は変更しない。管理者はログインした Cloudflare の試験用 D1 コンソールで自分が開いた画面の照合値だけを承認する。第三者が送った値は使わない。新規受付の変更はこの画面では行えない。
+
+- 試験用D1に operator.sql を一度適用。既存の会員テーブルは作り直さない。開始時に期限切れ行を整理する。承認は dc_pilot_operator に画面の digest と unixepoch()+1800 を登録する。ブラウザの HttpOnly Cookie と組になり、照合値単独では使えない。承認後に「最新の状態に更新」を押す。終了時はログアウトで無効化する。
+- 表示は #2249 の f4eb4bb716557507cc0d24db45a54c081dc518ed の admin 配下から members.html、members.mjs、admin-shell.css、members.css の順で operatorUI に渡す。試験Workerで /ops/ のみ operatorRequest(request, bindings.MEMBERS, assets) に渡す。運営者用本番 Worker には組み込まない。
+- node --test pilot/operator-test.mjs で無承認、期限、別サイトからの操作、審査、二重処理、受付操作の拒否、ログアウトを確認する。事前抽出時は上記4ファイルの文字列配列を snapshot/dashboard.json に置く。

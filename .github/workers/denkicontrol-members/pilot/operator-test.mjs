@@ -1,0 +1,60 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {Script} from 'node:vm';
+import {database} from '../sqlite-test.mjs';
+import {operatorRequest} from './operator.mjs';
+import {operatorUI} from './operator-ui.mjs';
+const file=k=>readFileSync(new URL(k,import.meta.url),'utf8');
+const dashboard=process.env.DC_TRIAL_FIXTURES==='1'?JSON.parse(file('../snapshot/dashboard.json')):
+ ['members.html','members.mjs','admin-shell.css','members.css'].map(name=>execFileSync('git',['show','f4eb4bb716557507cc0d24db45a54c081dc518ed:admin/'+name],{encoding:'utf8',cwd:new URL('.',import.meta.url)}));
+const assets=operatorUI(...dashboard);
+const host='https://denkicontrol-members-pilot.syasuta0819.workers.dev';
+function setup(t){
+ const db=database(':memory:',false);
+ t.after(()=>db.db.close());db.db.exec(file('schema.sql')+file('operator.sql'));
+ db.db.exec(`INSERT INTO dc_number VALUES(16,'0000000010','regular','p1','hidden-email','test');
+ INSERT INTO dc_identity VALUES('p1','hidden-email',1);
+ INSERT INTO dc_profile VALUES('p1',1,NULL,'{"name":"Member","photo":"test"}');
+ INSERT INTO dc_review(subject,kind,note,opened) VALUES('p1','通報','test',1);`);
+ let cookie='member=member-only';
+ const call=async(path='members',body,extra={})=>{
+  const res=await operatorRequest(new Request(host+'/ops/'+path,{headers:{Origin:host,'Sec-Fetch-Site':'same-origin','X-Pilot-Desk':'1','Content-Type':'application/json',Cookie:cookie,...extra},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined}),db,assets);
+  if(res.headers.has('Set-Cookie'))cookie=res.headers.get('Set-Cookie').split(';')[0];
+  return res;
+ };
+ async function approve(){
+  const {approval}=await (await call('session',{})).json();
+  db.db.prepare('INSERT INTO dc_pilot_operator VALUES(?,unixepoch()+1750)').run(approval);
+  return approval;
+ }
+ return {db,call,approve};
+}
+test('isolated dashboard requires D1 approval, not the displayed digest or a member cookie',async t=>{
+ const {db,call,approve}=setup(t);
+ assert.equal((await call()).status,401);
+ assert.equal((await call('members.html')).status,200);
+ new Script(await (await call('members.mjs')).text());
+ const digest=await approve();
+ assert.equal((await call('members',null,{Cookie:'__Host-dc-pilot-operator='+digest})).status,401);
+ assert.equal((await call('members',null,{'Sec-Fetch-Site':'cross-site'})).status,403);
+ const data=await (await call()).json();assert.equal(data.total,1);assert.equal(data.pending,2);
+ assert.ok(!JSON.stringify(data).includes('hidden-email'));
+ db.db.exec('UPDATE dc_pilot_operator SET expires=unixepoch()-1');
+ assert.equal((await call()).status,401);
+});
+test('limited operations, stale review, gate protection, session revocation',async t=>{
+ const {db,call,approve}=setup(t);await approve();
+ const input={number:'0000000010',action:'承認',version:0,ticket:1,reason:'review'};
+ assert.equal((await call('members',{...input,number:'',action:'受付を再開',ticket:0})).status,403);
+ assert.equal((await call('members',input,{Origin:'https://denkicontrol.com'})).status,403);
+ assert.equal((await call('members',input)).status,200);
+ assert.equal((await call('members',input)).status,409);
+ assert.equal((await call('members',{...input,ticket:2,action:'問題なし',version:1})).status,200);
+ assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
+ assert.equal((await (await call()).json()).pending,0);
+ await call('logout',{});
+ assert.equal((await call()).status,401);
+ assert.equal(db.db.prepare('SELECT count(*) n FROM dc_pilot_operator').get().n,0);
+});

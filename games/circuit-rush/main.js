@@ -1,6 +1,11 @@
 "use strict";
 let frameTime=.016,lastFrame=performance.now();
 const pointers=new Map();
+let mouseControls=false;
+function canClickBuild(p,s){
+ return !!(s&&isBench(s)&&s.items&&!s.item&&!s.run&&!p.item&&!p.job&&!p.tasks.length&&p!==bottleOwner()&&(!net.active()||!net.walkPending()))
+}
+function shiftHeld(){return input.has('ShiftLeft')||input.has('ShiftRight')}
 function resume(){input.clear();$('#pop').hidden=true;state='play';lastFrame=performance.now();resize()}
 function action(go){
  unlock();sfx('tap');
@@ -46,6 +51,9 @@ document.addEventListener('keydown',e=>{
  if(!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyE','Enter','NumpadEnter','ShiftLeft','ShiftRight','Slash','KeyQ','KeyF','KeyG','Comma','Period'].includes(k))return;
  e.preventDefault();if(e.repeat)return;
  input.add(k);
+ // On an actionable bench Shift changes the click to removal. Keep movement dashes.
+ if(k.startsWith('Shift')&&canClickBuild(game.crew[game.active],hover)&&
+    !['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].some(key=>input.has(key)))return;
  if(net.active()){net.key(k);return}
  const id=players===2&&(/Arrow|Enter|Right|Slash|Comma|Period/.test(k))?1:0,p=game.crew[id];
  if(['Space','KeyE','Enter','NumpadEnter'].includes(k))control(p);
@@ -59,16 +67,19 @@ window.addEventListener('blur',()=>{if(net.online()){net.stopKeys();return}input
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){if(net.online())net.stopKeys();else pause()}});
 window.addEventListener('resize',resize);
 new ResizeObserver(resize).observe(sky);
-field.addEventListener('pointermove',e=>{if(state==='play'&&e.pointerType==='mouse'){const s=hit(e);hover=s?.k?s:null;field.style.cursor=hover?'pointer':'crosshair'}});
+field.addEventListener('pointermove',e=>{if(state==='play'&&e.pointerType==='mouse'){mouseControls=true;const s=hit(e);hover=s?.k?s:null;field.style.cursor=hover?'pointer':'crosshair'}});
 field.addEventListener('pointerleave',()=>hover=null);
 field.addEventListener('pointerdown',e=>{
  if(state!=='play'||e.button!==0)return;
  e.preventDefault();const s=hit(e);if(!s)return;
  field.setPointerCapture(e.pointerId);
  const p=players===2&&!s.k&&game.crew.find(p=>(!net.active()||p.id===net.me())&&dist(p,s)<.8);
- pointers.set(e.pointerId,{p:p||game.crew[game.active],start:s,drag:!!p});
  if(p)game.active=p.id;
- if(e.pointerType!=='mouse')hover=null;
+ mouseControls=e.pointerType==='mouse';
+ if(!mouseControls)hover=null;
+ const worker=game.crew[game.active];
+ const build=mouseControls&&!p&&!e.shiftKey&&canClickBuild(worker,s)?s.items:null;
+ pointers.set(e.pointerId,{p:worker,start:s,drag:!!p,build});
 });
 field.addEventListener('pointerup',e=>{
  const a=pointers.get(e.pointerId);pointers.delete(e.pointerId);
@@ -76,6 +87,11 @@ field.addEventListener('pointerup',e=>{
  const s=hit(e);if(!s)return;
  if(a.drag&&!s.k&&s.x===a.start.x&&s.y===a.start.y)return;
  if(a.drag&&!s.k&&dist(game.crew[1-a.p.id],s)<.8){if(net.active())net.cmd('pass');else handoff(a.p);return}
+ // Reuse the Build button command. Never commit a changed batch or a drag.
+ if(a.build&&s===a.start&&!e.shiftKey){
+  if(game.crew[game.active]===a.p&&canClickBuild(a.p,s)&&s.items===a.build)action('build'+s.k);
+  return
+ }
  if(net.active())net.walk(s);else orderWalk(a.p,s)
 });
 field.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));

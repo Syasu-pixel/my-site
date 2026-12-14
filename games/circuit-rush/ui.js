@@ -190,7 +190,7 @@ function ticketView(id){
  dialog(`<div class="heading"><h2>${product(o.r)}${o.urgent?' ×2':''}</h2>${orb('resume',t('閉じる','Close'),'close')}</div>
  <p>${o.bench?word(o.bench):t('組立 A または B','Bench A or B')}　·　${game.cfg.ordered?t('番号順','In order'):t('順不同','Any order')}</p>
  ${rows.join('')}
- <p>${t('台と部品を確認 → 画面下の組立ボタン → 検査 → 合格品を取って納品。注文に合わない不良品はゴミ箱へ！','Check the bench and parts, then press Build below. Test, collect and ship. If no ticket matches, take the defect to Trash!')}</p>
+ <p>${t('台と部品を確認 → 台をクリック、または下のボタンで組立 → 検査 → 合格品を取って納品。注文に合わない不良品はゴミ箱へ！','Check the bench and parts, then click the bench or press Build below. Test, collect and ship. If no ticket matches, take the defect to Trash!')}</p>
  <div class="actions">${btn('resume',t('戻る','Resume'),'play','primary')}</div>`,true)
 }
 let fromHelp='title';
@@ -199,7 +199,7 @@ function help(){
  const rows=[
  [pic('!1'),t('オンライン協力','Online co-op'),t('自動マッチングで相棒と合流。2人が準備OKを押すと開始！ 自分のアイコンで近くの相棒に手渡し、相棒のアイコンで合図。メニュー中も時間は進むよ。通信切断から15秒で相棒が戻らなければ、そのステージはBotと続けられます。','Find a teammate and both press Ready. Tap yourself to hand off nearby or tap your partner to signal. Menus don’t pause play. If a teammate disconnects for 15 seconds, a bot finishes the stage with you.')],
  [pic('=LR'),t('注文票と同じ部品を集めよう','Read the orders'),t('練習は順不同。本編と下見は注文の番号順に同じ台へ。A・Bの指定を確認しよう。抵抗器1本だけでも組立が必要だよ。','Training allows any order. In campaign and rehearsal, follow the numbers and bench letter. Even one resistor needs assembly.')],
- [pic('A'),t('「組立 A」「組立 B」で確定','Press Build A or Build B'),t('部品1個から押せるよ。押す前なら手ぶらで台に触れて最後の部品を外せるよ。押したら追加も取り消しもできないよ。台のそばで待てば自動で受け取れるよ。','One part is enough to start. Before pressing Build, use the bench empty-handed to remove the last part. Building locks it. Wait nearby to collect automatically.')],
+ [pic('A'),t('「組立 A」「組立 B」で確定','Press Build A or Build B'),t('部品1個から組立OK。PCは手ぶらで予約がないときに台をクリック。最後の部品を外すならShift＋クリック。タッチ操作は下のボタンで組立、手ぶらで台をタップすると外せるよ。組立を始めたら変更できないよ。台のそばで待つと自動で受け取れるよ。','Start with one part. With empty hands and no queued tasks, click the bench to build or Shift-click to remove the last part. On touchscreens, press Build to start or tap the bench empty-handed to undo. Building locks the parts. Wait nearby to collect automatically.')],
  [pic('Z'),t('早押し注意！ 不良品はゴミ箱へ','Too soon? Take defects to Trash'),t('押した瞬間にどの注文にも合わなければ赤い×の不良品。検査も納品もできないよ。ゴミ箱に捨てて作り直そう。','If no order matches when you press Build, the board gets a red X. It cannot be tested or shipped. Take it to Trash and start over.')],
  [pic('T'),t('検査機に置いて、緑で取り出す','Test, then collect on green'),t('検査は自動。待つ間に次の部品を準備しよう。電線は圧着、ICは書込が必要だよ。','The tester runs on its own. Prepare the next parts while you wait. Use Crimp for wire and Flash for ICs before assembly.')],
  [pic('E'),t('練習5から検査機に火花！','Fire drill from lesson 5'),t('火が出たら、赤い消火器 → 燃えている検査機の順に操作。消火が終わると検査が再開。消火器は自動で元に戻るよ。','Use the red extinguisher stand, then the burning tester. Testing resumes after the spray. The extinguisher returns on its own.')],
@@ -325,9 +325,11 @@ function hud(goal){
   a.carrier?(a.carrier.id+1)+'P '+t('が消火器を装備中','has the extinguisher'):t(...faultWords[a.kind])):'';
  const discard=held(p)==='Z'&&goalStation?.k==='X';
  const msg=g.msg,manual=ordered&&!practice&&guide&&!goalStation&&!goal.build&&!p.job,visible=(guide||rescue||discard)&&goalStation&&!p.job;
- const next=(players===2?(p.id+1)+'P　':'')+(waiting?t('予約を取り消す','Cancel queue')+' ×'+p.tasks.length:guide||rescue||discard||p.job?.rescue?goal.text:t('注文に合わせて組み立てよう','Build to order'));
+ const direct=mouseControls&&canClickBuild(p,goal.build);
+ const step=direct?t('組立台 '+goal.build.k+' をクリック','Click bench '+goal.build.k+' to build'):goal.text;
+ const next=(players===2?(p.id+1)+'P　':'')+(waiting?t('予約を取り消す','Cancel queue')+' ×'+p.tasks.length:guide||rescue||discard||p.job?.rescue?step:t('注文に合わせて組み立てよう','Build to order'));
  const note=guide&&benches.some(b=>b.items&&!ticket(b.items,b))?t('部品が足りないまま組み立てると不良品になるよ','Building too soon makes a defect'):'';
- const lower=msg?.text||alertText||note||(p.pointer?t('作業台をタップで予約・床で取消','Tap to queue • Tap floor to cancel'):sub);
+ const lower=msg?.text||alertText||note||(direct?t('Shift＋クリックで最後の部品を外す','Shift + click to remove the last part'):'')||(p.pointer?t('作業台をタップで予約・床で取消','Tap to queue • Tap floor to cancel'):sub);
  const hint=next+lower+!!visible+waiting+!!rescue+!!discard+!!manual+!!msg?.bad;
  if(oldHud.hint!==hint){
   oldHud.hint=hint;$('#hint').innerHTML=(waiting?icon('close'):visible?icon('bolt'):'')+next;

@@ -24,10 +24,13 @@ class WorkshopLink{
   if(this.box.length>45)return this.close();
   this.box.push(line);this.flush()
  }
+ // Include unacknowledged walks in the queue until the server updates our hands.
+ get walkPending(){return this.walkInFlight||this.box.some(line=>JSON.parse(line).op==='walk')}
  async flush(){
   if(this.sending||this.readyState!==1)return;
   clearTimeout(this.timer);this.sending=true;
   const lines=this.box.splice(0,18);
+  this.walkInFlight=lines.some(line=>JSON.parse(line).op==='walk');
   const stop=new AbortController(),limit=setTimeout(()=>stop.abort(),7800);
   const sent=performance.now();
   try{
@@ -50,6 +53,7 @@ class WorkshopLink{
    if(out.closed)this.close()
   }catch{this.close()}
   finally{
+   this.walkInFlight=false;
    clearTimeout(limit);this.sending=false;
    const elapsed=performance.now()-sent;
    const pace=this.phase==='wait'?750:this.phase==='play'?135:300;
@@ -334,5 +338,5 @@ const net=(()=>{
   clearInterval(clock);clock=setInterval(check,300);connect(true)
  });
  document.addEventListener('change',e=>{if(e.target.id==='netStage')stage=Number(e.target.value)});
- return {online,active,act,me,leave,locale,options,resultActions,stopKeys,key,motion,walk,cmd,render}
+ return {online,active,act,me,walkPending:()=>!!ws?.walkPending,leave,locale,options,resultActions,stopKeys,key,motion,walk,cmd,render}
 })();

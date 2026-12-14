@@ -23,6 +23,19 @@ export function registry({db,verifiedPrincipal}){
  }
  const sql=(statement,...args)=>db.prepare(statement).bind(...args);
  return Object.freeze({
+   async saveDisplayName(input){
+     const id=await identity();
+     if(!input || Object.keys(input).join()!=='name'||typeof input.name!=='string')throw Error('invalid request');
+     const name=input.name.trim().normalize('NFC');
+     if(!/^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(name))throw Error('invalid name');
+     // All operations, including the time check, run in one DB transaction.
+     const result=await db.batch([
+       sql('INSERT INTO dc_profile_name(subject,label) SELECT ?1,?2 WHERE NOT EXISTS(SELECT 1 FROM dc_profile_name WHERE subject=?1)',id,name),
+       sql('UPDATE dc_profile_name SET label=?2,changed_at=unixepoch() WHERE subject=?1 AND label<>?2',id,name),
+       sql('SELECT label AS name,changed_at+259200 AS nextChange FROM dc_profile_name WHERE subject=?1',id)
+     ]);
+     return result[2].results[0];
+   },
    async enroll(){
      const id=await identity();
      for(let retry=0;retry<6;retry++){

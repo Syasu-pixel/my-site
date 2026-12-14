@@ -37,7 +37,7 @@ BEGIN SELECT RAISE(ABORT,'identity is immutable'); END;
 -- implied by the number, including the official account.
 CREATE TABLE dc_badge_award (
   subject TEXT NOT NULL REFERENCES dc_number(subject),
-  badge TEXT NOT NULL CHECK(badge IN ('shelf','watcher','debut','factory','rush','archive','suite','founder')),
+  badge TEXT NOT NULL CHECK(badge IN ('shelf','watcher','debut','factory','rush','archive','suite','master','founder')),
   PRIMARY KEY(subject,badge)
 ) STRICT;
 CREATE TRIGGER dc_founder_only BEFORE INSERT ON dc_badge_award
@@ -60,3 +60,21 @@ WHEN NOT EXISTS (SELECT 1 FROM dc_badge_award WHERE subject=NEW.subject AND badg
 BEGIN SELECT RAISE(ABORT,'not awarded'); END;
 CREATE TRIGGER dc_no_slot_swap BEFORE UPDATE ON dc_badge_view
 BEGIN SELECT RAISE(ABORT,'use an atomic replacement'); END;
+
+-- Display names are independent of member codes, roles, badges and pictures.
+-- The first name is set during signup. Only a subsequent rename starts a wait.
+CREATE TABLE dc_profile_name (
+  subject TEXT PRIMARY KEY NOT NULL REFERENCES dc_number(subject),
+  label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 12 AND instr(label,char(0))=0),
+  changed_at INTEGER CHECK(changed_at IS NULL OR changed_at>0)
+) STRICT;
+CREATE TRIGGER dc_name_register BEFORE INSERT ON dc_profile_name
+WHEN NEW.changed_at IS NOT NULL OR EXISTS(SELECT 1 FROM dc_profile_name WHERE subject=NEW.subject)
+  OR NOT EXISTS(SELECT 1 FROM dc_number WHERE subject=NEW.subject)
+BEGIN SELECT RAISE(ABORT,'invalid name registration'); END;
+CREATE TRIGGER dc_name_keep BEFORE DELETE ON dc_profile_name
+BEGIN SELECT RAISE(ABORT,'name record cannot be reset'); END;
+CREATE TRIGGER dc_name_clock BEFORE UPDATE ON dc_profile_name
+WHEN OLD.subject<>NEW.subject OR NEW.changed_at IS NOT unixepoch()
+  OR NEW.label=OLD.label OR (OLD.changed_at IS NOT NULL AND unixepoch()<OLD.changed_at+259200)
+BEGIN SELECT RAISE(ABORT,'invalid rename or waiting period'); END;

@@ -344,3 +344,123 @@ html[data-dc-theme=dark] #desk{--ink:#eaf2ff;--sub:#acc2db;--accent:#91c4ff;--so
  #desk .worn .medal{display:none}
  #desk .collect .mini svg{display:none}
 }
+
+/* Collection: full-color collectible artwork remains visible before unlocking. */
+#desk .vault-intro{margin:8px 0 20px;gap:16px}
+#desk .vault-intro .eyebrow{letter-spacing:.16em}
+#desk .display-case{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:16px;background:var(--paper);padding:12px 20px;border:1px solid var(--line)}
+#desk .vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#desk .pin-tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--lift)}
+#desk .inspect{display:grid;position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;width:100%;background:transparent;text-align:center;flex:1;isolation:isolate}
+#desk .inspect:before,#desk .pin-art:before{
+ position:absolute;content:"";inset:0 0 auto;height:184px;z-index:-1;background:
+ radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 63%),
+ repeating-radial-gradient(circle at 50% 53%,transparent 0 27px,#c5e8ff13 28px,transparent 29px 37px),
+ linear-gradient(145deg,#142b45,#071327)}
+#desk .exclusive .inspect:before{background:radial-gradient(ellipse at 50% 76%,#8b5a1b77,transparent 63%),repeating-radial-gradient(circle at 50% 53%,transparent 0 27px,#ffd98919 28px,transparent 29px 37px),linear-gradient(145deg,#2f2834,#120f17)}
+#desk .exclusive{border-color:#d5a855}
+#desk .inspect:focus-visible{outline-offset:-4px}
+#desk .edition,#desk .pin-state{position:absolute;top:12px;left:15px;color:var(--glow);font:800 11px/1.5 system-ui,sans-serif;letter-spacing:.12em}
+#desk .pin-state{color:#d1e0ed;right:13px;left:auto;letter-spacing:.02em;font-weight:650}
+#desk .pin-state.on{color:#77e7be}
+#desk .exclusive .pin-state{color:#ffdf8d}
+#desk .inspect .medal{margin:31px auto 9px;display:block;object-fit:contain;filter:drop-shadow(0 8px 7px #0008)}
+#desk .inspect strong{font-size:18px;line-height:1.45;margin:16px 12px 4px}
+#desk .condition{color:var(--sub);font-size:13px;line-height:1.55;padding:0 14px}
+#desk .tile-footer{padding:8px 10px 14px;display:flex;align-items:center;justify-content:center}
+#desk .tile-footer .mini,#desk .modal-actions .mini{min-width:110px}
+#desk :is(.tile-footer,.modal-actions) [aria-pressed=true]{background:var(--good);color:var(--mint);border-color:var(--good)}
+#desk :is(.tile-footer,.modal-actions) .more{font-size:13px;min-height:40px}
+#desk .pin-modal{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:22px;width:min(420px,92%);max-height:90dvh;padding:0;text-align:center;box-shadow:0 20px 100px #0007}
+#desk .pin-modal::backdrop{background:#050f20b8;backdrop-filter:blur(5px)}
+#desk .pin-art{position:relative;padding:40px 14px 12px;isolation:isolate}
+#desk .pin-art:before{height:100%}
+#desk .pin-art .medal{object-fit:contain;margin:auto;max-width:84%;height:auto;max-height:38dvh;filter:drop-shadow(0 8px 9px #0008)}
+#desk .pin-modal h2{justify-content:center;margin:18px 12px 4px}
+#desk .pin-modal p{font-size:14px;color:var(--sub);margin:0 18px}
+#desk .pin-modal .x-pin{position:absolute;right:8px;top:8px;color:white;font-size:24px;width:44px;height:44px;border-radius:50%;background:#ffffff1c}
+#desk .name-sample{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 12px 4px}
+#desk .modal-actions{padding:16px}
+#desk .modal-actions button{min-height:44px}
+#desk .gallery .peek{flex:none;display:grid;place-items:center}
+#desk .gallery .collect{background:var(--wash)}
+#desk .collect .medal{width:66px;height:66px}
+#desk .collect .more{font-size:12px;max-width:108px}
+#desk .medal{object-fit:contain}
+#desk .who .pinbar{display:flex;align-items:center}
+#desk .award>.medal{filter:drop-shadow(0 6px 8px #0006)}
+#desk .badge-profile .heading .more{font-size:14px}
+#desk .swap-choice{display:flex;gap:8px;padding:18px;justify-content:center}
+#desk .swap-choice button{display:grid;gap:4px;justify-items:center;align-content:start;flex:1;font-weight:bold;font-size:12px;min-height:88px;padding:9px 3px;background:var(--wash);border-radius:10px}
+#desk .swap-choice button:hover{background:var(--soft)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #desk .inspect .medal,#desk .peek img{transition:transform .22s}
+ #desk :is(.inspect,.peek):hover .medal{transform:scale(1.06)}
+}
+@media(max-width:965px){
+ #desk .vault-grid{gap:12px}
+ #desk .display-case{padding:9px 14px;gap:10px}
+ #desk .inspect strong{font-size:16px}
+}
+@media(max-width:755px){
+ #desk .vault-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #desk .inspect:before{height:147px}
+ #desk .inspect .medal{margin:33px auto 10px;width:104px;height:104px}
+ #desk .edition,#desk .pin-state{font-size:10px;left:10px;letter-spacing:.04em}
+ #desk .pin-state{left:auto;right:10px}
+ #desk .condition{padding:0 8px;font-size:12px}
+ #desk .inspect strong{margin:12px 6px 4px;font-size:15px}
+ #desk .vault-intro{margin:0 0 14px;gap:10px}
+ #desk .display-case{width:100%;justify-content:space-between}
+ #desk .tile-footer .mini{min-width:90px}
+ #desk .vault-grid .exclusive{grid-column:1/-1}
+ #desk .collect .medal{width:53px;height:53px}
+}
+@media(max-width:443px){
+ #desk .tile-footer .more{font-size:12px}
+ #desk .tile-footer{padding:6px 6px 10px}
+ #desk .vault-grid .pin-state{font-size:9px}
+ #desk .pin-tile .edition{font-size:9px}
+ #desk .display-case{gap:4px}
+ #desk .display-case .more{margin-left:auto;font-size:13px;min-height:36px}
+ #desk .collect .medal{width:46px;height:46px}
+ #desk .collect .more{max-width:76px}
+}
+
+#desk [hidden]{display:none!important}
+#desk .portrait{overflow:hidden;background:var(--soft)}
+#desk .portrait img{object-fit:cover;border-radius:50%;width:100%;height:100%;display:block}
+#desk #local-face{width:56px;height:56px}
+#desk .avatars.custom :checked+.avatar{outline:none}
+#desk .photo-controls{margin:-4px 0 20px}
+#desk .photo-controls .row,#desk #photo-result{flex-wrap:wrap;gap:8px}
+#desk #photo-result{display:flex;align-items:center;font-size:13px;color:var(--mint)}
+#desk .pick-photo{position:relative;cursor:pointer;overflow:hidden;margin:0;padding:10px;min-height:44px}
+#desk .pick-photo:focus-within{outline:3px solid #348aff;outline-offset:2px}
+#desk .pick-photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#desk #cooldown{padding:10px 13px;border-radius:10px;color:var(--accent);background:var(--soft);margin:6px 0 18px;font-size:14px}
+#desk .field:has(#nickname[readonly]){background:var(--wash);color:var(--sub)}
+#desk .crop-panel{padding:0 22px 20px;max-height:94dvh;overscroll-behavior:contain}
+#desk .crop-stage{margin:16px auto 14px;overflow:hidden;position:relative;background:var(--wash);width:min(100%,284px,39dvh);aspect-ratio:1;border-radius:12px}
+#desk .crop-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#desk .crop-stage canvas:active{cursor:grabbing}
+#desk .crop-stage:after{position:absolute;content:"";inset:0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 99vmax #041226bf;pointer-events:none}
+#desk .range-row{display:grid;grid-template-columns:minmax(68px,26%) minmax(0,1fr);align-items:center;margin:0;font-size:13px;text-align:left;min-height:36px;color:var(--sub)}
+#desk .range-row input{width:100%;min-width:0;margin:0;accent-color:#1471d4;min-height:30px}
+#desk .crop-options{margin:0 0 8px}
+#desk .crop-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#desk .crop-actions button{padding-inline:6px}
+#desk .editor .update-pref{display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:14px}
+#desk .editor .update-pref input{width:20px;min-height:20px;margin:0;accent-color:#1663c4}
+#desk .product-link{margin:6px 0;line-height:1.4;text-align:left}
+#desk .product-link svg{flex-shrink:0}
+#desk .avatars{flex-wrap:wrap}
+#desk .ranking .avatar{width:32px;height:32px}
+@media(max-width:480px){
+ #desk .crop-panel{padding-inline:14px}
+ #desk .photo-controls .row{gap:4px}
+ #desk .photo-controls .pick-photo{font-size:12px}
+ #desk .photo-controls .more{font-size:13px}
+ #desk .display-case .signature{max-width:100%}
+ #desk .crop-actions button{font-size:13px}
+}

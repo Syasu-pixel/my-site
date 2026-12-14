@@ -1,21 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>
-(() => {
- const l = new URLSearchParams(location.search).get('lang');
- if((l==='ja'||l==='en') && document.documentElement.lang!==l){
-   location.replace((l==='en'?'/en/mypage/':'/mypage/')+location.search+location.hash);
- }
-})();
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3f7fc">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3f7fc">
 <title>My Page Preview | Denki Control</title>
 <script data-dc-theme-init>(()=>{let saved=null,explicit=false;try{explicit=localStorage.getItem('dc-theme-explicit-v2')==='1';if(explicit)saved=localStorage.getItem('dc-theme')}catch{}let systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;try{const v=navigator.preferences?.colorScheme?.value;if(v==='dark')systemDark=true;else if(v==='light')systemDark=false}catch{}document.documentElement.dataset.dcTheme=explicit?(saved==='dark'?'dark':'light'):(systemDark?'dark':'light')})()</script>
+<script>
+(() => {
+ const l=new URLSearchParams(location.search).get('lang');
+ if((l==='ja'||l==='en')&&document.documentElement.lang!==l)
+   location.replace((l==='en'?'/en/mypage/':'/mypage/')+location.search+location.hash);
+})();
+</script>
 <style data-shell-extension="header">.dc-shell.site-header{padding:10px 20px;background:#fff!important;color:#14263d;border-bottom:1px solid #d9e3ed;box-shadow:0 3px 16px #102b4310;position:fixed;inset:0 0 auto;width:100%;z-index:999;box-sizing:border-box}
 .dc-shell *{box-sizing:border-box}.dc-shell [hidden]{display:none!important}
 .dc-bar{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -588,12 +587,19 @@ html[data-dc-theme=dark] footer .dc-footer-instagram svg {color:#ff8db5}
 html[data-dc-theme=dark] footer .dc-footer-x svg {color:#fff}
 html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) {background:#213953; border-color:#8cbcf4}
 </style>
+<style data-shell-extension="english-localization">/* Color-only additions: no layout or behavior changes. */
+html[data-dc-theme=dark] .dc-search-form .search-box-input::placeholder{color:#9caec1;opacity:1}
+html[data-dc-theme=dark] :is(.dc-home-guide-detail a,.dc-home-guide-action){color:#a8cfff!important}
+html[data-dc-theme=dark] :is(.dc-home-guide-card summary,.dc-home-guide-topic,.dc-home-guide-detail a):focus-visible{outline-color:#a8cfff}
+html[data-dc-theme=dark] #category :is(#shelf-control,#shelf-circuit) :is(.shelf-list,.link-list) a:is(:hover,:focus-visible){color:#b9d6ff!important}
+html[lang="en"] .dc-theme .dc-lang-en{display:inline!important}
+@media(max-width:350px){html[lang="en"],html[lang="en"] body{min-width:0!important}}
+</style>
 <link href="/mypage/desk.css" rel="stylesheet">
 <link rel="stylesheet" href="/mypage/header.css">
 </head>
 <body>
-<div id="page"><header class="site-header dc-shell" data-lang="en">
-  
+<header class="site-header dc-shell" data-lang="en">
   <div class="dc-bar">
     <a class="dc-brand" href="/en/" aria-label="English home">
       <img src="/assets/images/common/site-logo-dcl.png" alt="" width="46" height="46">
@@ -623,10 +629,10 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
       </button>
     </div>
     <div class="dc-language"><p>PAGE LANGUAGE</p><div class="dc-current"><strong lang="en">English</strong><span>Current</span></div>
-    <a class="dc-alternative" data-pick="ja" href="/mypage/" lang="ja" hreflang="ja"><span>日本語</span><span aria-hidden="true">→</span></a></div>
+    <a class="dc-alternative" href="/mypage/" lang="ja" hreflang="ja"><span>日本語</span><span aria-hidden="true">→</span></a></div>
   </nav>
 </header>
-<main id="desk"><noscript>体験版は JavaScript を有効にしてお試しください。 Please enable JavaScript.</noscript></main>
+<main id="desk"><noscript>Please enable JavaScript to try this preview.</noscript></main>
 <footer class="site-footer dc-shared-footer">
       <p class="footer-copy">
         Practical notes for learning electrical control, PLC basics, and circuit concepts without getting lost.
@@ -652,7 +658,7 @@ html[data-dc-theme=dark] footer .dc-footer-social > a:is(:hover,:focus-visible) 
       <span><span class="dc-social-brand">Denkicontrol </span>X</span>
     </a>
   </div>
-<p class="dc-affiliate-disclosure" style="display:block;box-sizing:border-box;width:100%;max-width:72rem;margin:12px auto 0;padding:0 16px;color:inherit;font-size:13px;font-weight:400;line-height:1.7;text-align:center;white-space:normal;overflow-wrap:anywhere">This site uses affiliate links and may earn a commission from purchases.</p></footer></div>
+<p class="dc-affiliate-disclosure" style="display:block;box-sizing:border-box;width:100%;max-width:72rem;margin:12px auto 0;padding:0 16px;color:inherit;font-size:13px;font-weight:400;line-height:1.7;text-align:center;white-space:normal;overflow-wrap:anywhere">This site uses affiliate links and may earn a commission from purchases.</p></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script data-shell-extension="header">(() => {
   const header=document.querySelector('.dc-shell');if(!header)return;

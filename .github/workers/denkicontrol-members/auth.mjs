@@ -27,7 +27,7 @@ function readCookie(request,name) {
   return matches.length===1 && /^[a-f0-9]{64}$/.test(value) ? value : '';
 }
 export function ready(env,url) {
-  return env.MODE==='owners' && env.MEMBERS && url.protocol==='https:' &&
+  return (env.MODE==='owners'||(env.MODE==='invitation'&&env.PILOT_ORIGIN===url.origin&&url.hostname!=='denkicontrol-members.syasuta0819.workers.dev')) && env.MEMBERS && url.protocol==='https:' &&
     env.MEMBER_ORIGIN===url.origin && /^[0-9a-f]{64}$/.test(env.MEMBER_KEY||'') &&
     email(env.OWNER_EMAIL) && email(env.MAIL_FROM) && env.RESEND_API_KEY;
 }
@@ -61,7 +61,7 @@ async function deliver(env,to,code,language,ticket) {
   if (!response.ok) throw new Error('delivery');
 }
 export async function context(request,env,ctx,headers) {
-  const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
+  const pilot=env.MODE==='invitation';const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
   const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
   const key=await crypto.subtle.importKey('raw',bytes.encode(env.MEMBER_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const digest=async (...values)=>asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(values))));
@@ -96,7 +96,7 @@ export async function context(request,env,ctx,headers) {
     return {code:new TextDecoder().decode(raw)};
   }
   async function begin(data) {
-    shape(data,['email','lang']);
+    shape(data,pilot?['email','lang','consent']:['email','lang']);if(pilot)check(data.consent===true);
     const to=email(data.email);
     check(to && ['ja','en'].includes(data.lang));
     const nonce=random(), requestKey=await digest('request',nonce);
@@ -105,19 +105,33 @@ export async function context(request,env,ctx,headers) {
     // Respond identically before any mailbox-specific work. Never send to an unlisted address.
     ctx.waitUntil((async()=>{
       const [ip,all]=await db.batch([limit('ip:'+network,900,12),limit('total',3600,120)]);
-      if (!ip.results.length || !all.results.length || to!==owner) return;
-      const mail=ownerKey;
+      if (!ip.results.length || !all.results.length || (!pilot&&to!==owner)) return;
+      const mail=pilot?await digest('mail',to):ownerKey;
+      if(pilot) {
+        const existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
+        if(!existing&&(!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to)||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
+        if(to===owner)return;
+      }
       const [cooldown]=await db.batch([limit('cool:'+mail,60,1)]);
       if (!cooldown.results.length) return;
       const [hour,day]=await db.batch([limit('hour:'+mail,3600,6),limit('day:'+mail,86400,20)]);
       if (!hour.results.length || !day.results.length) return;
+      const date=new Date(now*1000).toISOString().slice(0,10);
+      if(pilot){
+        const known=await stmt('SELECT 1 FROM dc_identity WHERE mail_key=?',mail).first();
+        const allowed=await stmt(`INSERT INTO dc_meter(day,attempts) SELECT ?,1 WHERE
+          (SELECT COALESCE(sum(attempts),0) FROM dc_meter WHERE day>=?)<?
+          ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`,date,date.slice(0,8)+'01',known?3000:2400,known?100:80).first();
+        if(!allowed)return;
+      }
       const code=pin(), proof=await digest('pin',requestKey,code);
       await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
       try { await deliver(env,to,code,data.lang,await seal(requestKey,code)); }
       catch {
         await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
-        console.error('member_delivery_failed');
+        console.error('member_delivery_failed');return;
       }
+      if(pilot)await stmt('UPDATE dc_meter SET sent=sent+1 WHERE day=?',date).run();
     })().catch(()=>console.error('member_request_failed')));
     return {accepted:true};
   }
@@ -131,6 +145,32 @@ export async function context(request,env,ctx,headers) {
     const scope=random();
     // The random claim exists only in the successful transaction. Concurrent/replayed
     // submissions cannot mint a second session, even if they have the same proof.
+    if(pilot){
+      const subject=random();
+      const challenge=await stmt('SELECT mail_key FROM dc_challenge WHERE request_key=?',requestKey).first();
+      const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
+      const mayJoin=listed.includes(challenge?.mail_key)?1:0;
+      const rows=await db.batch([
+        stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
+        stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
+          SELECT next,printf('%010X',next),'regular',?,c.mail_key,'pilot-20261214'
+          FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
+          WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,claim,mayJoin),
+        stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
+        stmt(`INSERT INTO dc_session(session_key,scope,subject,expires)
+          SELECT ?,?,i.subject,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
+          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) RETURNING scope`,hash,scope,now+lifetime,claim,now,now-2592000),
+        stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
+        stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
+      ]);
+      if(!rows[3].results.length){
+        await stmt("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1",now).run();
+        check(false,401,'code');
+      }
+      headers.append('Set-Cookie',cookie(challengeName,'',0));
+      headers.append('Set-Cookie',cookie(cookieName,token,lifetime));
+      return {verified:true,newAccount:!!rows[1].results.length};
+    }
     const result=await db.batch([
       stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END
         WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
@@ -155,6 +195,14 @@ export async function context(request,env,ctx,headers) {
     return {verified:true};
   }
   async function current() {
+    if(pilot){
+      const item=await stmt(`SELECT s.subject,s.scope,s.expires,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
+        FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
+        WHERE session_key=? AND s.expires>? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?)`,sessionKey,now,now,now-2592000).first();
+      check(item,401,'login');
+      if(!item.closed_at&&now-item.last_active>86400)await stmt('UPDATE dc_account SET last_active=? WHERE subject=?',now,item.subject).run();
+      return item;
+    }
     const row=await stmt(`SELECT s.subject,s.scope,s.expires,n.code,n.kind,i.mail_key
       FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject)
       JOIN dc_account a USING(subject) WHERE session_key=? AND s.expires>? AND a.state='reserved'`,sessionKey,now).first();
@@ -162,6 +210,7 @@ export async function context(request,env,ctx,headers) {
     return row;
   }
   async function switchOwner(row) {
+    check(!pilot,403,'access');
     const token=random(), target=row.kind==='personal'?'official':'personal';
     const changed=await stmt(`UPDATE dc_session SET session_key=?,scope=?,subject=(
       SELECT n.subject FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject)
@@ -181,7 +230,7 @@ export async function context(request,env,ctx,headers) {
     headers.append('Set-Cookie',cookie(challengeName,'',0));
     return {signedOut:true};
   }
-  return {db,stmt,now,begin,prefill,verify,current,switchOwner,logout,sessionKey};
+  return {pilot,db,stmt,now,begin,prefill,verify,current,switchOwner,logout,sessionKey};
 }
 export async function expire(db) {
   const now=Math.floor(Date.now()/1000);

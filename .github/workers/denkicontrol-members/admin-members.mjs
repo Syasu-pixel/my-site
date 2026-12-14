@@ -2,14 +2,15 @@ import {check} from './auth.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 const site='https://denkicontrol.com';
 const identity='https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user';
-export async function adminMembers(request,env,headers){
+export async function adminMembers(request,env,headers,readBody){
   check(request.headers.get('Origin')===site,403,'access');
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
-  headers.set('Access-Control-Allow-Methods','GET');
-  headers.set('Access-Control-Allow-Headers','Authorization');
+  const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
+  headers.set('Access-Control-Allow-Methods',write?'GET, POST':'GET');
+  headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  check(request.method==='GET',405,'method');
+  check(request.method==='GET'||(write&&request.method==='POST'),405,'method');
   check(env.ADMIN_READ_ENABLED==='1'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(env.ADMIN_USER_ID)&&
     /^sb_publishable_[\w-]+$/.test(env.ADMIN_PUBLISHABLE_KEY),503,'closed');
   const auth=request.headers.get('Authorization')||'';
@@ -21,16 +22,52 @@ export async function adminMembers(request,env,headers){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(request.method==='POST'){
+    check(/^application\/json$/i.test(request.headers.get('Content-Type')||''));
+    const {version,number,ticket,action,reason}=await readBody(request,2048);
+    check(Number.isSafeInteger(version)&&Number.isSafeInteger(ticket)&&ticket>=0&&typeof reason==='string'&&reason.trim()&&reason.length<=120);
+    const gate=action==='受付を停止'||action==='受付を再開';
+    const target=gate?null:await db.prepare('SELECT n.subject,a.until_at FROM dc_number n JOIN dc_account a USING(subject) WHERE code=? AND a.closed_at IS NULL AND n.kind=?').bind(number,'regular').first();
+    check(gate?ticket===0&&number==='':!!target);
+    const item=ticket?await db.prepare('SELECT kind FROM dc_review WHERE id=? AND subject=?').bind(ticket,target.subject).first():null;
+    check(!ticket||!!item,409,'stale');
+    if(!gate)check((item?.kind==='画像'?['承認','差し戻し']:item?['警告','問題なし','7日間停止','30日間停止']:target.until_at>now?['停止解除']:['7日間停止']).includes(action));
+    if(action==='7日間停止')check(target.until_at<=now,409,'stale');
+    const nonce=crypto.randomUUID(),subject=target?.subject||'';
+    const statements=[db.prepare(`INSERT INTO dc_audit(stamp,actor,number,action,reason,nonce)
+      SELECT ?,?,?,?,?,? WHERE (SELECT version FROM dc_gate WHERE id=1)=? AND
+      (?=0 OR EXISTS(SELECT 1 FROM dc_review WHERE id=? AND subject=?)) AND
+      (?='' OR EXISTS(SELECT 1 FROM dc_account WHERE subject=? AND closed_at IS NULL)) RETURNING id`).bind(now,u.id,number,action,reason.trim(),nonce,version,ticket,ticket,subject,subject,subject)];
+    if(action==='承認')statements.push(db.prepare(`INSERT INTO dc_picture(subject,photo) SELECT subject,photo FROM dc_review
+      WHERE id=? AND kind='画像' AND EXISTS(SELECT 1 FROM dc_audit WHERE nonce=?) ON CONFLICT(subject) DO UPDATE SET photo=excluded.photo`).bind(ticket,nonce));
+    if(ticket)statements.push(db.prepare('DELETE FROM dc_review WHERE id=? AND EXISTS(SELECT 1 FROM dc_audit WHERE nonce=?)').bind(ticket,nonce));
+    const [receipt]=await db.batch(statements);
+    check(receipt.results.length,409,'stale');
+    return Response.json({ok:true},{headers});
+  }
   // Exclude both reserved identities. Never expose raw profiles or save payloads.
   const fromMembers=" FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.kind IN ('regular','founder') AND a.state='active'";
   const [counts,people,games,owners]=await db.batch([
     db.prepare('SELECT count(*) total,count(CASE WHEN i.verified_at>=? THEN 1 END) today,count(CASE WHEN EXISTS(SELECT 1 FROM dc_session s WHERE s.subject=n.subject AND s.expires>?) THEN 1 END) active'+fromMembers).bind(day,now),
-    db.prepare("SELECT n.code number,coalesce((SELECT json_extract(details,'$.name') FROM dc_profile WHERE subject=n.subject),'') name,(SELECT count(*) FROM dc_save WHERE subject=n.subject AND payload IS NOT NULL) slots,'利用中' status"+fromMembers+' ORDER BY i.verified_at DESC,n.code LIMIT 100'),
+    db.prepare("SELECT n.code number,coalesce((SELECT json_extract(details,'$.name') FROM dc_profile WHERE subject=n.subject),'') name,(SELECT count(*) FROM dc_save WHERE subject=n.subject AND payload IS NOT NULL) slots,"+(pilot?"CASE WHEN a.closed_at IS NOT NULL THEN '退会申請中' WHEN a.until_at>"+now+" THEN '停止中' ELSE '利用中' END":"'利用中'")+" status"+fromMembers+' ORDER BY i.verified_at DESC,n.code LIMIT 100'),
     db.prepare("SELECT s.game,count(distinct s.subject) users,count(*) slots FROM dc_save s JOIN dc_number n USING(subject) JOIN dc_account a USING(subject) WHERE n.kind IN ('regular','founder') AND a.state='active' AND s.payload IS NOT NULL GROUP BY s.game ORDER BY users DESC"),
     db.prepare("SELECT count(*) amount FROM dc_number WHERE kind IN ('personal','official')")
   ]);
   const bytes=counts.meta?.size_after;
+  let ops={open:false,queue:null,log:null,backup:null,daily:null,monthly:null,failed:null,sync:null};
+  if(pilot){
+    const date=new Date(now*1000).toISOString().slice(0,10);
+    const [gate,meter,queue,log,backup]=await db.batch([
+      db.prepare('SELECT version,opened,(SELECT count(*) FROM dc_review) pending FROM dc_gate WHERE id=1'),
+      db.prepare('SELECT coalesce(sum(sent),0) monthly,coalesce(sum(sent) FILTER (WHERE day=?),0) daily,coalesce(sum(failed) FILTER (WHERE day=?),0) failed,coalesce(sum(sync) FILTER (WHERE day=?),0) sync FROM dc_meter WHERE day>=?').bind(date,date,date,date.slice(0,8)+'01'),
+      db.prepare("SELECT id,code number,r.kind type,note,photo FROM dc_review r JOIN dc_number n USING(subject) ORDER BY id LIMIT 10"),
+      db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours')||' '||number||' '||action title,reason FROM dc_audit ORDER BY id DESC LIMIT 50"),
+      db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours') ts FROM dc_backup ORDER BY stamp DESC LIMIT 1")
+    ]);
+    const {opened,version,pending}=gate.results[0];
+    ops={write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
+  }
   return Response.json({...counts.results[0],owners:owners.results[0].amount,people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
-    open:false,queue:null,log:null,backup:null,daily:null,monthly:null,failed:null,sync:null},{headers});
+    ...ops},{headers});
 }

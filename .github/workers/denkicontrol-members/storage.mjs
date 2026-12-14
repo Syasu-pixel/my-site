@@ -52,17 +52,19 @@ export async function storage(c,row,route,data) {
     /公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(canonicalName(name).replace(/[_・-]/g,''))||
     others.some(x=>JSON.parse(x.holds||'[]').some(h=>h.until>now&&h.name===canonicalName(name)))||
     others.some(x=>x.name&&canonicalName(x.name)===canonicalName(name)));
+  const busy=async name=>c.pilot? (taken(name,[])||!!(await stmt(`SELECT 1 FROM dc_profile WHERE json_extract(details,'$.normalized')=? AND subject<>?
+      UNION ALL SELECT 1 FROM dc_hold WHERE name=? AND subject<>? AND until_at>? LIMIT 1`,canonicalName(name),subject,canonicalName(name),subject,now).first())):taken(name,(await peers()).results);
   if(route==='/name-check'){
     shape(data,['scope','name']);
     check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(data.name.normalize('NFC')));
-    return {available:!taken(data.name,(await peers()).results)};
+    return {available:!await busy(data.name)};
   }
   if(route==='/me' || route==='/profile') {
     const stored=await stmt('SELECT revision,renamed_at,details FROM dc_profile WHERE subject=?',subject).first();
     const details=stored?JSON.parse(stored.details):defaultProfile(), revision=stored?.revision??0;
     // Exclude reservation history from the API and from user-editable fields.
     const holds=(details.holds||[]).filter(h=>h.until>now);
-    delete details.holds;
+    delete details.holds; delete details.normalized;
     let renamedAt=stored?.renamed_at??null;
     if(route==='/me') {
       shape(data,[]);
@@ -74,14 +76,28 @@ export async function storage(c,row,route,data) {
     check(validRevision(data.revision));
     check(data.revision===revision,409,'stale');
     const fresh=validate(data.profile,details);
-    const other=(await peers()).results;
+    const other=c.pilot?[]:(await peers()).results;
     check(other.length<=1,409,'stale');
     if(fresh.name!==details.name) {
-      check(!taken(fresh.name,other),409,'duplicate');
+      check(c.pilot?!!fresh.name&&!await busy(fresh.name):!taken(fresh.name,other),409,'duplicate');
       check(renamedAt===null || now-renamedAt>=259200,409,'cooldown');
       const before=canonicalName(details.name),after=canonicalName(fresh.name);
       if(before&&before!==after)holds.push({name:before,until:now+30*86400});
       renamedAt=details.name?now:null;
+    }
+    if(c.pilot){
+      const norm=canonicalName(fresh.name);
+      check(!!norm);
+      let changed;try{changed=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)
+        SELECT ?,?,?,? WHERE ${authorized} AND NOT EXISTS(SELECT 1 FROM dc_hold WHERE name=? AND subject<>? AND until_at>?)
+        AND (?=0 OR EXISTS(SELECT 1 FROM dc_profile WHERE subject=?))
+        ON CONFLICT(subject) DO UPDATE SET revision=excluded.revision,renamed_at=excluded.renamed_at,details=excluded.details
+        WHERE dc_profile.revision=? RETURNING revision`,
+        subject,revision+1,renamedAt,JSON.stringify({...fresh,normalized:norm}),...guard,norm,subject,now,revision,subject,revision).first();}catch(error){
+          if(String(error).includes('profile_name'))check(false,409,'duplicate');throw error;
+        }
+      check(changed,409,'stale');
+      return {revision:changed.revision,renamedAt,profile:fresh};
     }
     const result=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)
       SELECT ?,?,?,? WHERE ${authorized}

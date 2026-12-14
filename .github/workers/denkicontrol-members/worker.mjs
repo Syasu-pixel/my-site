@@ -1,3 +1,4 @@
+import {weekly} from './pilot-backup.mjs';
 import {context,check,shape,ready,expire} from './auth.mjs';
 import {storage} from './storage.mjs';
 import {adminMembers} from './admin-members.mjs';
@@ -26,10 +27,51 @@ async function api(c,route,data) {
     shape(data,['scope']);
     return route==='/switch'?c.switchOwner(row):c.logout(row,route==='/logout-all');
   }
+  if(c.pilot){
+    const {stmt,now,sessionKey}=c;
+    if(route==='/close'||route==='/restore'){
+      shape(data,['scope']);
+      check(row.expires-now>=12*3600-600,403,'access');
+      const closing=route==='/close';
+      const [result]=await c.db.batch([
+        stmt(`UPDATE dc_account SET closed_at=? WHERE subject=? AND closed_at IS ${closing?'NULL':'NOT NULL'} AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=? AND scope=?) RETURNING subject`,closing?now:null,row.subject,sessionKey,row.scope),
+        stmt('DELETE FROM dc_session WHERE subject=? AND session_key<>? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',row.subject,sessionKey,sessionKey)
+      ]);
+      check(result.results.length,409,'stale');
+      return {closed:closing};
+    }
+    if(row.closed_at){
+      check(route==='/me',403,'access');
+      return {scope:row.scope,closedAt:row.closed_at};
+    }
+    if(route==='/report'){
+      shape(data,['scope','number','reason']);
+      check(typeof data.number==='string'&&/^[0-9A-F]{10}$/.test(data.number)&&typeof data.reason==='string'&&data.reason.trim()&&data.reason.length<=120);
+      await stmt(`INSERT OR IGNORE INTO dc_review(subject,kind,note,opened,reporter)
+        SELECT n.subject,'通報',?,?,? FROM dc_number n JOIN dc_account a USING(subject) WHERE code=? AND n.subject<>? AND a.closed_at IS NULL AND
+        (SELECT count(*) FROM dc_review WHERE reporter=?)<5`,data.reason.trim(),now,row.subject,data.number,row.subject,row.subject).run();
+      return {accepted:true};
+    }
+    if(route==='/save'){
+      try{return await storage(c,row,route,data)}catch(e){
+        if(e.status!==400)await stmt("INSERT INTO dc_meter(day,sync) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET sync=sync+1",now).run();
+        throw e;
+      }
+    }
+  }
   return storage(c,row,route,data);
 }
 export default {
-  async scheduled(event,env) { if(env.MEMBERS) await expire(env.MEMBERS); },
+  async scheduled(event,env) { if(env.MEMBERS)await expire(env.MEMBERS);
+    if(env.MODE==='invitation'){
+      const now=Math.floor(Date.now()/1000);
+      await env.MEMBERS.batch([
+        env.MEMBERS.prepare('DELETE FROM dc_hold WHERE until_at<=?').bind(now),
+        env.MEMBERS.prepare("DELETE FROM dc_meter WHERE day<date(?,'unixepoch','-90 days')").bind(now),
+        env.MEMBERS.prepare('DELETE FROM dc_audit WHERE stamp<=?').bind(now-365*86400)
+      ]);
+      await weekly(env,now);
+    } },
   async fetch(request,env,ctx) {
     const url=new URL(request.url);
     const headers=new Headers({
@@ -41,7 +83,14 @@ export default {
     });
     try {
       check(ready(env,url),503,'closed');
-      if(url.pathname==='/admin/members'&&!url.search)return await adminMembers(request,env,headers);
+      if(url.pathname==='/admin/members'&&!url.search){
+        // Optional: use a separate binding to the invitation DB from the existing
+        // management endpoint. Never grant writes against the owner binding.
+        const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
+          ?{...env,MODE:'invitation',MEMBERS:env.PILOT_MEMBERS}:env;
+        check(target.MEMBERS,503,'closed');
+        return await adminMembers(request,target,headers,readBody);
+      }
       if(request.method==='GET' && url.pathname==='/') {
         headers.set('Location','/account-check/#code');
         return new Response(null,{status:302,headers});
@@ -50,7 +99,7 @@ export default {
         const nonce=crypto.randomUUID().replaceAll('-','');
         headers.set('Content-Type','text/html; charset=UTF-8');
         headers.set('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src blob:; connect-src 'self'`);
-        return new Response(render(url.pathname.startsWith('/en/'),nonce),{headers});
+        return new Response(render(url.pathname.startsWith('/en/'),nonce,env.MODE==='invitation'),{headers});
       }
       check(url.pathname.startsWith('/member-api/') && !url.search,404,'missing');
       check(request.method==='POST',405,'method');

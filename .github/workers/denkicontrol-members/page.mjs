@@ -1,9 +1,9 @@
 import {titles,games,products,badges} from './catalog.mjs';
 
 // Owner-only acceptance screen. Shared bilingual layout, no sample data or local tokens.
-export function render(en,nonce) {
+export function render(en,nonce,pilot=false) {
   const t=(ja,english)=>en?english:ja;
-  const catalog=JSON.stringify({titles,games,products,badges}).replaceAll('<','\\u003c');
+  const catalog=JSON.stringify({pilot,titles,games,products,badges}).replaceAll('<','\\u003c');
   return `<!doctype html><html lang="${en?'en':'ja'}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('マイアカウント｜電気コントロール','My account | Denki Control')}</title>
 <style nonce="${nonce}">
@@ -78,7 +78,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-
 <script nonce="${nonce}">(${client.toString()})(${catalog})</script></html>`;
 }
 
-function client({titles,games,products,badges}) {
+function client({pilot,titles,games,products,badges}) {
   const lang=document.documentElement.lang,en=lang==='en', t=(ja,eng)=>en?eng:ja;
   const app=document.querySelector('#app'),status=document.querySelector('#status');
   const localName=item=>typeof item==='string'?item:item[Number(en)];
@@ -137,7 +137,8 @@ function client({titles,games,products,badges}) {
     const section=block(verify?t('確認コードの入力','Enter your code'):t('メールでログイン','Sign in by email'));
     if(verify) element(section,'p',filled?t('コードを自動入力しました。「ログイン」を押してください。','Code filled in. Select Sign in to continue.'):t('メールに届いた8桁を下の枠に貼り付けて「ログイン」を押してください。発行から10分間有効です。','Paste the eight digits from your email below and select Sign in within 10 minutes.'));
     else element(section,'p',t('登録済みのメールアドレスに、10分間有効な確認コードを送ります。','We’ll send a code to your registered email. It expires in 10 minutes.'));
-    if(!verify)element(section,'small',t('運営者専用です。一般登録は準備中です。','Owner access only. Public registration is closed.'));
+    if(!verify&&pilot)element(section,'small',t('招待された方の先行確認用です。一般受付は停止中です。','Invitation-only preview. Public registration is closed.'));
+    if(!verify&&!pilot)element(section,'small',t('運営者専用です。一般登録は準備中です。','Owner access only. Public registration is closed.'));
     const form=element(section,'form',null);
     const input=verify?field(form,t('8桁のコード','8-digit code'),{required:true,inputMode:'numeric',pattern:'[0-9]{8}',maxLength:8})
       :field(form,t('メールアドレス','Email'),{type:'email',required:true,autocomplete:'email',maxLength:254});
@@ -150,12 +151,16 @@ function client({titles,games,products,badges}) {
       });
       if(!filled)setTimeout(()=>input.focus(),0);
     }
+    if(pilot&&!verify){
+      const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://4f9706e7.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
+      field(form,t('先行確認の内容に同意します','I agree to these pilot terms'),{type:'checkbox',required:true});
+    }
     element(form,'button',verify?t('ログイン','Sign in'):t('確認コードを送る','Send code'),{className:'primary',type:'submit'});
     form.onsubmit=event=>{
       event.preventDefault();
       action(async()=>{
         if(verify) { await call('verify',{code:input.value});await home(); }
-        else { await call('request',{email:input.value,lang});signIn(true); }
+        else { await call('request',{email:input.value,lang,...(pilot?{consent:true}:{})});signIn(true); }
       });
     };
     if(verify) button(section,t('新しいコードをリクエスト','Request a new code'),()=>signIn());
@@ -178,14 +183,20 @@ function client({titles,games,products,badges}) {
     draw();return ()=>Array.from(selected);
   }
   async function home() {
-    const {number,kind,profile,scope,revision,saves,renamedAt}=await call('me');
+    const {number,kind,profile,scope,revision,saves,renamedAt,closedAt}=await call('me');
     dirty=false; app.replaceChildren(); message('');
+    if(closedAt){
+      const pending=block(t('退会申請中','Closure pending'));
+      element(pending,'p',new Date((closedAt+2592000)*1000).toLocaleString(lang));
+      button(pending,t('申請を取り消す','Cancel closure'),async()=>{await call('restore',{scope});await home()});
+      button(pending,t('ログアウト','Sign out'),async()=>{await call('logout',{scope});signIn()});return;
+    }
     const personal=kind==='personal';
     main.className='';
     const identity=element(app,'section',null,{className:'hero'});
     identity.append(document.querySelector('template').content.cloneNode(true));
     const info=element(identity,'div',null);
-    element(info,'strong',personal?t('個人用','Personal'):t('運営公式用','Official'));
+    element(info,'strong',pilot?t('先行会員','Pilot member'):personal?t('個人用','Personal'):t('運営公式用','Official'));
     element(info,'h2',profile.name||t('名前を設定する','Set a display name'));
     element(info,'code','ID  '+number);
     const meta=element(app,'div',null,{className:'meta'});
@@ -194,16 +205,42 @@ function client({titles,games,products,badges}) {
     bar.append(status);
     const session=element(identity,'div',null,{className:'row'});
     const proceed=()=>!dirty || confirm(t('保存していない入力を破棄しますか？','Discard unsaved edits?'));
-    button(session,personal?t('公式用に切替','Switch to official'):t('個人用に切替','Switch to personal'),async()=>{
+    if(!pilot)button(session,personal?t('公式用に切替','Switch to official'):t('個人用に切替','Switch to personal'),async()=>{
       if(!proceed()) {message('');return;}
       await call('switch',{scope});await home();window.scrollTo(0,0);
     });
+    if(pilot){
+      button(meta,t('違反を報告','Report abuse'),async()=>{
+        const number=prompt(t('対象の会員番号','Member ID'))?.trim().toUpperCase();if(!number)return;
+        const reason=prompt(t('内容（120文字まで、個人情報を除く）','Details, up to 120 characters. Omit personal data.'))?.trim();if(!reason)return;
+        await call('report',{scope,number,reason});message(t('送信しました','Report sent'));
+      });
+      button(meta,t('退会申請','Request closure'),async()=>{
+        if(!confirm(t('ログイン後10分以内に申請できます。公開を停止し、30日以内は取り消せます。退会を申請しますか？','Within 10 minutes of login you can request closure. Hide your profile and start the 30-day cancellation period?')))return;
+        await call('close',{scope});await home();
+      });
+    }
     for(const all of [false,true]) button(meta,all?t('全端末でログアウト','Sign out everywhere'):t('ログアウト','Sign out'),async()=>{
       if(!proceed()) {message('');return;}
       await call(all?'logout-all':'logout',{scope});signIn();
     });
     const details=block(t('プロフィール','Profile'));
     const name=field(details,t('表示名（2〜16文字）','Display name (2–16 characters)'),{value:profile.name});
+    if(pilot){
+      const chooser=field(details,t('プロフィール画像（確認後に公開）','Picture for review'),{type:'file',accept:'image/jpeg,image/png,image/webp'});
+      const canvas=element(details,'canvas',null,{width:128,height:128});
+      const pen=canvas.getContext('2d');
+      canvas.hidden=!profile.photo;
+      if(profile.photo)pen.putImageData(new ImageData(Uint8ClampedArray.from(atob(profile.photo),v=>v.charCodeAt(0)),128,128),0,0);
+      chooser.onchange=()=>action(async()=>{
+        const file=chooser.files[0];if(!file)return;
+        if(file.size>4000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('size');
+        const bmp=await createImageBitmap(file),side=Math.min(bmp.width,bmp.height);
+        pen.clearRect(0,0,128,128);pen.drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,128,128);bmp.close();
+        canvas.hidden=false;profile.photo=btoa(Array.from(pen.getImageData(0,0,128,128).data,n=>String.fromCharCode(n)).join(''));dirty=true;message(t('保存すると審査に進みます。','Save to submit for review.'));
+      });
+      button(details,t('写真を外す','Remove picture'),async()=>{profile.photo='';canvas.hidden=true;chooser.value='';dirty=true});
+    }
     const availability=element(details,'small','',{role:'status'});
     let ticket=0;
     name.oninput=()=>{

@@ -1,6 +1,6 @@
 // Both languages use the same queue. No credentials in the URL, no chat,
 // no client scores, no persistent player IDs or database of matches.
-const PATH='/v1/workshop', MAX_SOCKETS=48, FRAME=65, GRACE=15000;
+const PATH='/v1/workshop', MAX_SOCKETS=48, MAX_ROOMS=5, FRAME=65, GRACE=15000;
 const validStage=n=>Number.isInteger(n)&&n>=0&&n<24;
 const deny=(status=403)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 export default {
@@ -26,10 +26,17 @@ function send(peer,m){
 function close(ws){
  try{ws.close(1000,'closed')}catch{}
 }
+// Count only active shifts as playing. A held shift still owns its room.
+export function roomSummary(phases,queued=0){
+ const count=phase=>phases.filter(p=>p===phase).length;
+ return {type:'capacity',limit:MAX_ROOMS,used:phases.length,playing:count('play'),
+  waiting:count('wait'),ready:count('ready')+count('count'),hold:count('hold'),
+  results:count('result'),queued}
+}
 export class WorkshopHub {
  constructor(){
   this.rooms=new Set();this.connections=new Set();this.buckets=new Map();
-  this.timer=null;this.lastSweep=0
+  this.timer=null;this.lastSweep=0;this.line=[]
  }
  fetch(req){
   const now=Date.now(),key=req.headers.get('CF-Connecting-IP')||'local';
@@ -59,6 +66,9 @@ export class WorkshopHub {
   if(typeof raw!=='string'||raw.length>256||--c.budget<0)return this.reject(c,'limit');
   let m;try{m=JSON.parse(raw)}catch{return this.reject(c,'invalid')}
   if(!m||typeof m.op!=='string'||Array.isArray(m))return this.reject(c,'invalid');
+  if(m.op==='capacity'){
+   c.seen=now;c.ws.send(JSON.stringify(this.summary()));return
+  }
   const p=c.peer;
   if(!p){
    if(m.op==='resume')return this.resume(c,m.token,now);
@@ -70,9 +80,18 @@ export class WorkshopHub {
   if(p.socket!==c.ws)return;
   c.seen=now;
   const r=p.room;
+  if(!r){
+   if(m.op==='leave'||m.op==='away'){this.lost(c,true);close(c.ws)}
+   else if(m.op==='ping')send(p,{...this.summary(),position:this.line.indexOf(p)+1});
+   return
+  }
   if(m.op==='leave'){this.lost(c,true);close(c.ws);return}
   if(m.op==='away'){this.lost(c);close(c.ws);return}
-  if(m.op==='ping'){send(p,{type:'pong'});return}
+  if(m.op==='ping'){
+   send(p,{type:'pong'});
+   if(r.phase==='wait'||r.phase==='ready')send(p,this.summary());
+   return
+  }
   if(r.phase==='ready'&&m.op==='ready'&&typeof m.yes==='boolean'){
    p.ready=m.yes;
    if(r.people.every(q=>q.ready)){
@@ -97,17 +116,38 @@ export class WorkshopHub {
   }
   r.sim.command(p.seat,m)
  }
- match(p,now){
+ summary(){return roomSummary([...this.rooms].map(r=>r.phase),this.line.length)}
+ notifyLine(){
+  if(!this.line.length)return;
+  const summary=this.summary();
+  this.line.forEach((p,i)=>send(p,{...summary,position:i+1}))
+ }
+ fill(now){
+  while(this.line.length){
+   if(this.rooms.size>=MAX_ROOMS&&![...this.rooms].some(r=>r.phase==='wait'&&r.deadline>now&&r.people[0].socket?.readyState===1))break;
+   const p=this.line.shift();
+   if(p.socket?.readyState===1)this.match(p,now,true)
+  }
+  this.notifyLine()
+ }
+ match(p,now,fromQueue=false){
   const waiting=[...this.rooms].find(r=>r.phase==='wait'&&r.deadline>now&&r.people[0].socket?.readyState===1);
+  if(!waiting&&this.rooms.size>=MAX_ROOMS){
+   p.room=null;this.line.push(p);this.notifyLine();return
+  }
   const r=waiting||{key:crypto.randomUUID().slice(0,6).toUpperCase(),people:[],stage:p.stage,phase:'wait',deadline:now+180000,round:1};
   p.room=r;p.seat=r.people.length;p.ready=false;p.offline=0;r.people.push(p);
   if(waiting){r.phase='ready';r.deadline=now+45000}
-  this.rooms.add(r);this.status(r,now)
+  this.rooms.add(r);this.status(r,now);
+  if(!fromQueue)this.fill(now)
  }
  status(r,now){
   const ready=r.people.map(p=>p.ready);
   for(const p of r.people)send(p,{type:'room',phase:r.phase,room:r.key,stage:r.stage,round:r.round,
    seat:p.seat,ready,token:p.token,bot:r.bot??null,left:Math.max(0,r.deadline-now)})
+  if(this.timer&&['wait','ready','count'].includes(r.phase)){
+   const current=this.summary();for(const p of r.people)send(p,current)
+  }
  }
  broadcast(r,m){
   const line=JSON.stringify(m);
@@ -118,6 +158,9 @@ export class WorkshopHub {
   const p=c.peer;if(!p||p.socket!==c.ws)return;
   const r=p.room,now=Date.now();
   p.socket=null;
+  if(!r){
+   this.line=this.line.filter(q=>q!==p);this.fill(now);return
+  }
   if(!this.rooms.has(r))return;
   if(!explicit&&(r.phase==='play'||r.phase==='hold')){
    p.offline=now;r.sim.move(0,0);r.sim.move(1,0);
@@ -130,6 +173,7 @@ export class WorkshopHub {
    if(['ready','count'].includes(r.phase))this.match(other,now);
    else this.finishPeer(other,'left')
   }
+  this.fill(now)
  }
  resume(c,token,now){
   if(typeof token!=='string'||!token)return this.reject(c,'expired');
@@ -174,7 +218,8 @@ export class WorkshopHub {
  }
  end(r,why){
   this.rooms.delete(r);
-  for(const p of r.people)this.finishPeer(p,why)
+  for(const p of r.people)this.finishPeer(p,why);
+  this.fill(Date.now())
  }
  publish(r,done=false){
   this.broadcast(r,{type:'frame',round:r.round,stage:r.stage,done,bot:r.bot??null,data:r.sim.snapshot()})
@@ -204,6 +249,7 @@ export class WorkshopHub {
   if(r.phase==='ready'&&r.people.some(p=>p.ready)){
    this.rooms.delete(r);
    for(const p of r.people)if(p.ready)this.match(p,now);else this.finishPeer(p,'timeout');
+   this.fill(now);
    return
   }
   this.end(r,'timeout')

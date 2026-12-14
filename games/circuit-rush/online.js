@@ -18,7 +18,7 @@ class WorkshopLink{
  send(line){
   if(this.readyState!==1)return;
   if(line==='{"op":"away"}'||line==='{"op":"leave"}'){
-   if(this.slot)this.post([line],true).catch(()=>{});
+   if(this.slot!=null)this.post([line],true).catch(()=>{});
    return
   }
   if(this.box.length>45)return this.close();
@@ -46,7 +46,7 @@ class WorkshopLink{
    if(out.retry){this.box.unshift(...lines);return}
    this.slot=out.slot;
    if(this.readyState!==1){
-    if(this.slot&&!this.phase)this.post(['{"op":"leave"}'],true).catch(()=>{});
+    if(this.slot!=null)this.post(['{"op":"leave"}'],true).catch(()=>{});
     return
    }
    if(input)this.flight=[];
@@ -55,6 +55,7 @@ class WorkshopLink{
     if(this.readyState!==1)break;
     const m=JSON.parse(data);
     if(m.type==='room')this.phase=m.phase;
+    if(m.type==='capacity'&&m.position)this.phase='queued';
     this.onmessage?.({data})
    }
    if(out.closed)this.close()
@@ -63,7 +64,7 @@ class WorkshopLink{
    if(input){this.sending=false;this.flight=[]}else this.polling=false;
    clearTimeout(limit);
    const elapsed=performance.now()-sent;
-   const pace=this.phase==='wait'?750:this.phase==='play'?135:300;
+   const pace=this.phase==='queued'?2200:this.phase==='wait'?750:this.phase==='play'?135:300;
    clearTimeout(this.timer);
    if(this.readyState===1&&!this.sending&&(!this.polling||this.box.length))this.timer=setTimeout(()=>this.flush(),this.box.length?0:Math.max(16,pace-elapsed))
   }
@@ -94,7 +95,73 @@ const net=(()=>{
   if(op==='build'&&ws?.pendingInputs)return requestPress(data.bench);
   send({op,...data})
  }
+ let load=null,probe=null,refresh=0,probeLimit=0;
+ function link(){
+  const protocol=location.protocol==='https:'?'wss://':'ws://';
+  return location.hostname==='denkicontrol.com'?new WorkshopLink():new WebSocket(protocol+location.host+'/v1/workshop')
+ }
+ function stopProbe(){
+  clearTimeout(refresh);clearTimeout(probeLimit);
+  const current=probe;probe=null;
+  try{current?.close()}catch{}
+ }
+ // A menu visitor does not reserve a seat. Stop checking as soon as they leave.
+ function observe(){
+  stopProbe();
+  if(!['select','wait','ready'].includes(mode))return;
+  refresh=setTimeout(observe,7600);
+  if(document.hidden)return;
+  const failed=()=>{stopProbe();load=false;paintMeter();refresh=setTimeout(observe,7600)};
+  try{
+   const channel=probe=link();
+   probeLimit=setTimeout(failed,6500);
+   channel.onopen=()=>{if(probe===channel)channel.send('{"op":"capacity"}')};
+   channel.onclose=()=>{if(probe===channel)failed()};
+   channel.onmessage=e=>{
+    if(probe!==channel)return;
+    const m=JSON.parse(e.data);
+    if(m.type==='pong')return;
+    if(m.type!=='capacity')return failed();
+    stopProbe();updateCapacity(m);refresh=setTimeout(observe,7600)
+   }
+  }catch{failed()}
+ }
+ function updateCapacity(m){
+  if(!['connect','queued','wait','select','ready','count'].includes(mode))return;
+  if(!['limit','playing','used','queued','waiting','ready','results','hold'].every(k=>Number.isInteger(m[k])&&m[k]>=0&&m[k]<=64)||!m.limit)return;
+  const changed=!load||Object.keys(m).some(k=>m[k]!==load[k]);
+  load=m;
+  if(Number.isInteger(m.position)&&m.position>0&&(mode==='connect'||mode==='queued')){
+   if(mode!=='queued'){mode='queued';stopProbe();show()}
+   else if(changed)paintMeter()
+  }else if(changed)paintMeter()
+ }
+ function paintMeter(){
+  const el=$('#roomMeter');
+  if(el)el.innerHTML=meterContent()
+ }
+ function meter(){
+  return '<div id="roomMeter" role="status" aria-live="polite" aria-atomic="true">'+meterContent()+'</div>'
+ }
+ function meterContent(){
+  if(!load)return '<b>'+ (load===false?t('混雑状況を再確認中…','Rechecking availability…'):t('空き状況を確認中…','Checking room availability…'))+'</b>';
+  const {limit,playing,used,waiting,ready,results,hold,queued,position}=load;
+  const free=Math.max(0,limit-used);
+  const label=playing+' / '+limit+t(' 組がプレイ中',' rooms in play');
+  const parts=[];
+  if(waiting)parts.push(t('相棒募集中 '+waiting+'組',waiting+' seeking a player'));
+  if(ready)parts.push(t('準備中 '+ready+'組',ready+' getting ready'));
+  if(hold)parts.push(t('復帰待ち '+hold+'組',hold+' reconnecting'));
+  if(results)parts.push(t('結果確認中 '+results+'組',results+' finishing up'));
+  if(free)parts.push(t('空き '+free+'組',free+' open'));
+  if(!free&&!waiting&&(mode==='select'||mode==='queued'))parts.push(t('満員','Full'));
+  if(queued&&mode==='select')parts.push(t(queued+'人待ち',queued+' in line'));
+  const line=Array.from({length:limit},(_,i)=>'<i class="'+(i<playing?'busy':i<used?'held':'open')+'"></i>').join('');
+  const place=mode==='queued'&&position?'<strong>'+t('あなたの順番　'+position+'番目','Your place in line · '+position)+'</strong>':'';
+  return '<b>'+label+'</b><span class="roomBars" aria-hidden="true">'+line+'</span><small>'+parts.join(' · ')+'</small>'+place
+ }
  function drop(){
+  stopProbe();load=null;
   const socket=ws;ws=null;
   if(socket){try{if(socket.readyState===1)socket.send('{"op":"leave"}');socket.close()}catch{}}
   clearInterval(clock);clearTimeout(retryTimer);token='';room=null;round=0;mode='';lastMotion='';previous=0;
@@ -103,7 +170,7 @@ const net=(()=>{
  function leave(){drop();title()}
  function menu(){
   drop();title();stage=Number.isInteger(prefs.onlineStage)?clamp(prefs.onlineStage,0,23):6;
-  mode='select';show()
+  mode='select';show();observe()
  }
  function start(){
   drop();players=2;game=null;mode='connect';state='lobby';showSection('cover');show();
@@ -119,15 +186,13 @@ const net=(()=>{
   const now=Date.now();
   connectBy=now+8000;received=heartbeat=now;
   let s;
-  try{
-   const protocol=location.protocol==='https:'?'wss://':'ws://';
-   s=ws=location.hostname==='denkicontrol.com'?new WorkshopLink():new WebSocket(protocol+location.host+'/v1/workshop')
-  }catch{return finish('unavailable')}
-  s.onopen=()=>{if(s===ws)send(resuming?{op:'resume',token}:{op:'join',stage})};
+  try{s=ws=link()}catch{return finish('unavailable')}
+  s.onopen=()=>{if(s===ws)send(resuming?{op:'resume',token}:{op:'join',stage,queue:true})};
   s.onmessage=e=>{
    if(s!==ws)return;
    received=Date.now();
    let m;try{m=JSON.parse(e.data)}catch{return finish('invalid')}
+   if(m.type==='capacity')updateCapacity(m);
    if(m.type==='room')accept(m);
    if(m.type==='frame'&&active()&&m.round===room.round)sync(m);
    if(m.type==='signal')notify(m);
@@ -156,6 +221,10 @@ const net=(()=>{
  function accept(m){
   if(m.phase!=='play')clearLocal();
   const old=mode,changed=m.bot!=null&&room?.bot!==m.bot;room=m;token=m.token;mode=m.phase;until=Date.now()+m.left;
+  if(mode!==old){
+   stopProbe();
+   if(mode==='wait'||mode==='ready')refresh=setTimeout(observe,6900)
+  }
   if(mode==='play'){
    if(round!==m.round||!game||old==='count'||old==='ready'){
     previous=0;players=2;level=m.stage;round=m.round;openShift(false);game.active=m.seat;
@@ -183,40 +252,45 @@ const net=(()=>{
   const s=room?.stage??stage;
   const heading=mode==='select'?t('オンライン協力','Online co-op'):
     mode==='connect'?t('サーバーに接続中','Connecting…'):
+    mode==='queued'?t('回線の空き待ち中','Waiting for a free room'):
     waiting?t('相棒を探しています','Finding a teammate'):
     paired?(mode==='count'?t('まもなくスタート！','Get ready!'):t('相棒が見つかった！','Team assembled!')):
     lost?(mode==='hold'?t('相棒の復帰待ち','Waiting for teammate'):t('再接続中','Reconnecting…')):
     t('オンライン協力','Online co-op');
   const cards=[0,1].map(i=>{
    const missing=i===1&&!paired&&!lost,ready=room?.ready[i];
-   const name=missing?t('募集中','Open seat'):(i===0?t('先輩','Senpai'):t('後輩','Junior'));
-   const status=missing?t('待機中…','Searching…'):ready?t('準備OK','Ready'):t('準備中','Not ready');
+   const name=missing?t('相棒','Teammate'):(i===0?t('先輩','Senpai'):t('後輩','Junior'));
+   const status=missing?t('募集中…','Searching…'):waiting?t('待機中','Waiting'):ready?t('準備OK','Ready'):t('準備中','Not ready');
    return '<div class="netSeat s'+i+(missing?' vacancy':'')+(i===self?' mine':'')+'"><strong>'+(i+1)+'P '+(i===self?t('あなた','You'):name)+'</strong>'+pic('!'+i)+'<span class="'+(ready?'lit':'')+'">'+status+'</span></div>'
   }).join('');
-  const quit=btn('netLeave',t('退出する','Leave room'),'back','subtle');
+  const quit=btn('netLeave',mode==='connect'?t('キャンセル','Cancel'):t('退出する','Leave room'),'back','subtle');
   let body='';
   if(mode==='select'){
    const options=districts.map((district,j)=>'<optgroup label="'+t(...district)+'">'+missions.slice(j*6,j*6+6).map((_,k)=>{
     const i=j*6+k;return '<option value="'+i+'" '+(stage===i?'selected':'')+'>'+stageName(i)+'</option>'
    }).join('')+'</optgroup>').join('');
-   body='<div class="netLead">'+pic('!0')+icon('bolt')+pic('!1')+'</div>'+
-    '<p>'+t('世界中のプレイヤーから相棒を自動で探します。2人とも準備OKでスタート！','Match with a player online. Both players must be ready to start.')+'</p>'+
+   body='<div class="netLead">'+pic('!0')+meter()+pic('!1')+'</div>'+
+    '<p>'+t('満員のときは順番にご案内します。2人とも準備OKでスタート！','If all rooms are full, you’ll join the queue. Both players must be ready to start.')+'</p>'+
     '<label class="pickStage">'+t('希望ステージ','Preferred stage')+'<select id="netStage">'+options+'</select></label>'+
     '<p class="netFine">'+t('先に待っていた人のステージで遊びます。','The first player in the room chooses the stage.')+'</p>'+
     '<div class="netActions">'+btn('netJoin',t('自動マッチング','Find a teammate'),'pair','warm')+
     graphicsButton()+btn('netLocal',t('同じ端末で遊ぶ','Share one device'),'play','subtle')+'</div>'
+  }else if(mode==='queued'){
+   body='<div class="queuePanel">'+meter()+
+    '<p>'+t('空きが出たら、順番に自動で入室します。この画面のままお待ちください。','You’ll enter automatically when it’s your turn. Keep this screen open.')+'</p>'+
+    btn('netLeave',t('待機をやめる','Leave queue'),'back','subtle')+'</div>'
   }else if(paired||waiting){
-   body='<div class="netLine"><b>ROOM '+room.room+'</b><span>'+(paired?'2 / 2':'1 / 2')+'</span></div>'+
+   body='<div class="roomHead"><div class="netLine"><b>'+t('ルーム ','Room ')+room.room+'</b><span>'+(paired?'2 / 2':'1 / 2')+'</span></div>'+meter()+'</div>'+
     '<div class="netSeats">'+cards+'</div><div class="netStage">'+stageName(s)+' <small>· '+missions[s].time+t('秒','s')+'</small></div>'+
     '<p class="netFine">'+t(...missions[s].intro)+'</p>';
    if(mode==='count')body+='<div class="netCount" aria-live="assertive">'+Math.max(1,Math.ceil(room.left/1000))+'</div>';
    else{
     const yes=room.ready[self];
-    body+='<div class="netRemaining">'+(waiting?t('公開ルームで待機中','Waiting in a public room'):yes?t('相棒の準備待ち','Waiting for partner'):t('準備時間','Ready check'))+' · <span id="roomTime">'+Math.ceil(room.left/1000)+t('秒','s')+'</span></div>'+
+    body+='<div class="netRemaining">'+(waiting?t('あと1人で準備開始','Waiting for one more player'):yes?t('相棒の準備待ち','Waiting for partner'):t('準備OKを押してください','Press Ready to start'))+' · <span id="roomTime">'+Math.ceil(room.left/1000)+t('秒','s')+'</span></div>'+
     '<div class="netActions">'+(paired?btn('netReady',yes?t('準備を取り消す','Not ready'):t('準備OK','Ready!'),'check',yes?'':'warm'):'')+quit+'</div>'
    }
   }else if(mode==='end'){
-   const reasons={left:['相棒が退出しました。','Your teammate left.'],expired:['再接続の時間が切れました。','Reconnect time expired.'],timeout:['待機時間が終わりました。','Room timed out.'],busy:['ただいま満室です。','All rooms are full.'],limit:['しばらく待ってからお試しください。','Please wait a moment before trying again.'],lost:['サーバーとの接続が切れました。','Connection lost.']};
+   const reasons={queueExpired:['待機中に通信が途切れました。もう一度お並びください。','Your place expired after a connection gap. Please rejoin the line.'],left:['相棒が退出しました。','Your teammate left.'],expired:['再接続の時間が切れました。','Reconnect time expired.'],timeout:['待機時間が終わりました。','Room timed out.'],busy:['待機列も満員です。少し待ってからお試しください。','The queue is full too. Please try again shortly.'],limit:['しばらく待ってからお試しください。','Please wait a moment before trying again.'],lost:['サーバーとの接続が切れました。','Connection lost.']};
    body='<p>'+t(...(reasons[failure]||['サーバーに接続できませんでした。通信環境を確認して再試行してください。','Could not connect. Check your network and try again.']))+'</p><div class="netActions">'+btn('netJoin',t('もう一度探す','Find another match'),'ring','warm')+btn('netLeave',t('タイトルへ','Title screen'),'back')+'</div>'
   }else{
    body='<div class="netSpinner"></div><p>'+(lost?(mode==='hold'?t('作業と時計を停止中。相棒が戻らない場合はBotが引き継ぎます。','Shift paused. A bot takes over if your teammate doesn’t return.'):t('作業への復帰を試みています。','Trying to rejoin your shift.'))+' <b id="roomTime">'+Math.max(0,Math.ceil((until-Date.now())/1000))+t('秒','s')+'</b>':t('公開ルームを確認しています。','Checking public rooms…'))+'</p>'+quit

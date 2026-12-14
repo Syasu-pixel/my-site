@@ -203,13 +203,14 @@ function client({titles,games,products,badges}) {
       await call(all?'logout-all':'logout',{scope});signIn();
     });
     const details=block(t('プロフィール','Profile'));
-    const name=field(details,t('表示名（12文字まで）','Display name (up to 12 characters)'),{value:profile.name});
+    const name=field(details,t('表示名（2〜16文字）','Display name (2–16 characters)'),{value:profile.name});
     const availability=element(details,'small','',{role:'status'});
     let ticket=0;
     name.oninput=()=>{
       const current=++ticket, proposed=name.value.trim();
       availability.textContent='';
       if(!proposed||proposed===profile.name)return;
+      if([...proposed.normalize('NFC')].length<2||[...proposed.normalize('NFC')].length>16){availability.textContent=t('2〜16文字で入力してください。','Use 2–16 characters.');return}
       setTimeout(async()=>{
         if(current!==ticket)return;
         try{
@@ -254,7 +255,7 @@ function client({titles,games,products,badges}) {
         const proposed=name.value.trim();
         const {available}=await call('name-check',{scope,name:proposed});
         if(!available)throw new Error('duplicate');
-        if(!confirm(profile.name?t('「'+proposed+'」に変更しますか？ 次の変更は3日（72時間）後です。','Change to '+proposed+'? You must then wait 72 hours to rename again.'):t('「'+proposed+'」で進めますか？ 初回の名前変更はすぐにできます。','Use '+proposed+'? Your first rename is available immediately.'))) {message('');return}
+        if(!confirm(profile.name?t('「'+proposed+'」に変更しますか？ 元の名前は30日間、本人専用です。次の変更は3日（72時間）後です。','Change to '+proposed+'? Your old name is reserved for 30 days. You must then wait 72 hours to rename again.'):t('「'+proposed+'」で進めますか？ 初回の名前変更はすぐにできます。','Use '+proposed+'? Your first rename is available immediately.'))) {message('');return}
       }
       const updated=await call('profile',{scope,revision,profile:{name:name.value.trim(),icon:profile.icon,
         photo:profile.photo,stars:stars(),favorites:favorites(),software,display}});

@@ -11,8 +11,8 @@ function list(keys,valid,max) {
 }
 function validate(next,previous) {
   shape(next,['name','icon','photo','stars','favorites','software','display']);
-  check(typeof next.name==='string' && ((next.name==='' && !previous.name) ||
-    /^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(next.name.normalize('NFC'))));
+  check(typeof next.name==='string' && (next.name===previous.name ||
+    /^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(next.name.normalize('NFC'))));
   next.name=next.name.normalize('NFC');
   check(['helmet','bolt','chip','tool','games'].includes(next.icon));
   // Cropped RGBA pixels only. No SVG, URLs, metadata or uploaded image file in storage.
@@ -47,17 +47,22 @@ export async function storage(c,row,route,data) {
   const guard=[sessionKey,scope,subject,now];
   // Owner pilot only: two accounts. Pin the observed peer revision inside
   // the write so simultaneous claims cannot both win, including legacy names.
-  const peers=async()=>stmt("SELECT revision,json_extract(details,'$.name') AS name FROM dc_profile WHERE subject<>?",subject).all();
+  const peers=async()=>stmt("SELECT revision,json_extract(details,'$.name') AS name,json_extract(details,'$.holds') AS holds FROM dc_profile WHERE subject<>?",subject).all();
   const taken=(name,others)=>!!name&&(reservedNames.has(canonicalName(name))||
+    /公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(canonicalName(name).replace(/[_・-]/g,''))||
+    others.some(x=>JSON.parse(x.holds||'[]').some(h=>h.until>now&&h.name===canonicalName(name)))||
     others.some(x=>x.name&&canonicalName(x.name)===canonicalName(name)));
   if(route==='/name-check'){
     shape(data,['scope','name']);
-    check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{1,12}$/u.test(data.name.normalize('NFC')));
+    check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(data.name.normalize('NFC')));
     return {available:!taken(data.name,(await peers()).results)};
   }
   if(route==='/me' || route==='/profile') {
     const stored=await stmt('SELECT revision,renamed_at,details FROM dc_profile WHERE subject=?',subject).first();
     const details=stored?JSON.parse(stored.details):defaultProfile(), revision=stored?.revision??0;
+    // Exclude reservation history from the API and from user-editable fields.
+    const holds=(details.holds||[]).filter(h=>h.until>now);
+    delete details.holds;
     let renamedAt=stored?.renamed_at??null;
     if(route==='/me') {
       shape(data,[]);
@@ -74,6 +79,8 @@ export async function storage(c,row,route,data) {
     if(fresh.name!==details.name) {
       check(!taken(fresh.name,other),409,'duplicate');
       check(renamedAt===null || now-renamedAt>=259200,409,'cooldown');
+      const before=canonicalName(details.name),after=canonicalName(fresh.name);
+      if(before&&before!==after)holds.push({name:before,until:now+30*86400});
       renamedAt=details.name?now:null;
     }
     const result=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)
@@ -82,7 +89,7 @@ export async function storage(c,row,route,data) {
       AND (?=0 OR EXISTS(SELECT 1 FROM dc_profile WHERE subject=?))
       ON CONFLICT(subject) DO UPDATE SET revision=excluded.revision,renamed_at=excluded.renamed_at,details=excluded.details
       WHERE dc_profile.revision=? RETURNING revision`,
-      subject,revision+1,renamedAt,JSON.stringify(fresh),...guard,subject,other.length?other[0].revision+1:0,revision,subject,revision).first();
+      subject,revision+1,renamedAt,JSON.stringify({...fresh,holds:holds.filter(h=>h.name!==canonicalName(fresh.name))}),...guard,subject,other.length?other[0].revision+1:0,revision,subject,revision).first();
     check(result,409,'stale');
     return {revision:result.revision,renamedAt,profile:fresh};
   }

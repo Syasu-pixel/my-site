@@ -102,3 +102,20 @@ test('verified owner: copy with actual Worker handlers and SQL, read back, isola
    await assert.rejects(api('save',{...slot,revision:0,payload:{}}),/changed/);
  }finally{globalThis.fetch=old;env.MEMBERS.db.close()}
 });
+
+test('shared devices never claim, read or upload guest data',async()=>{
+ const {go,values}=fixture();
+ assert.equal((await go({sharedDevice:true,api:()=>assert.fail()})).state,'shared-device');
+ assert.equal(values.size,0);
+});
+test('factory collision can keep both without overwriting a deleted or occupied slot',async()=>{
+ const {go,rows,put}=fixture();
+ put('dc.factory-tycoon.line01.v1',{version:1,level:18,pos:[1,1]});
+ rows.set('factory-tycoon:1',{revision:2,payload:{level:24}});
+ rows.set('factory-tycoon:2',{revision:1,payload:null});
+ const result=await go({decide:({free})=>free===3?'separate':'later'});
+ assert.equal(result.state,'complete');
+ assert.equal(rows.get('factory-tycoon:1').payload.level,24);
+ assert.equal(rows.get('factory-tycoon:2').payload,null);
+ assert.ok(rows.get('factory-tycoon:3').payload.parts['dc.factory-tycoon.line01.v1.slot3']);
+});

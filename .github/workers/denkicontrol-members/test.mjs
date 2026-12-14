@@ -153,10 +153,17 @@ test('switch rotates session, blocks other tabs, separates owner profiles and sa
   const official=await a.call('me');
   assert.equal(official.number,'FFFFFFFFFF');
   assert.equal(official.profile.name,'');
+  const {earned,...edit}=official.profile;
+  for(const name of ['Ａ','12345678901234567'])await a.call('name-check',{scope:official.scope,name},400);
+  for(const name of ['テスト','運営事務局','ＡＤＭＩＮ','電気コントロール公式']){
+    assert.equal((await a.call('name-check',{scope:official.scope,name})).available,false);
+    assert.equal((await a.call('profile',{scope:official.scope,revision:0,profile:{...edit,name}},409)).error,'duplicate');
+  }
+  assert.equal((await a.call('name-check',{scope:official.scope,name:'1234567890123456'})).available,true);
   const otherName='ＰＩＬＯＴ１';
   assert.equal((await a.call('name-check',{scope:official.scope,name:otherName})).available,false);
   assert.equal((await a.call('name-check',{scope:official.scope,name:'Pilot2'})).available,true);
-  const {earned,...edit}=official.profile;
+
   assert.equal((await a.call('profile',{scope:official.scope,revision:0,profile:{...edit,name:otherName}},409)).error,'duplicate');
   assert.equal(official.saves.length,0);
   await a.call('save',{scope:user.scope,...sample},409);
@@ -185,6 +192,15 @@ test('persistence across DB restart, another device, session cleanup and rename'
   await fresh.call('me',{},401);
   await worker.scheduled({},env);
   assert.equal(db().prepare('SELECT COUNT(*) c FROM dc_session').get().c,0);
+});
+test('expired holds are reusable and hold history is private',async()=>{
+  advance(30*86400+1);
+  const x=client(),row=await login(x);
+  assert.equal('holds' in row.profile,false);
+  await x.call('switch',{scope:row.scope});
+  const other=await x.call('me');
+  assert.equal((await x.call('name-check',{scope:other.scope,name:'テスト'})).available,true);
+  assert.equal((await x.call('name-check',{scope:other.scope,name:'変更後'})).available,false);
 });
 test('a different configured address cannot take over a verified account',async()=>{
   env.OWNER_EMAIL='different@example.invalid';

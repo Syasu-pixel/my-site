@@ -59,7 +59,8 @@ export function scanGuest(store,decodeFactory=JSON.parse,only=null){
 }
 // No local game writes. Lock the source to one account BEFORE issuing writes.
 // Call at verification or on retry, never automatically on an account switch.
-export async function migrateGuest({api,store,locks,verifiedSignup,decodeFactory,decide}){
+export async function migrateGuest({api,store,locks,verifiedSignup,decodeFactory,decide,sharedDevice=false}){
+  if(sharedDevice)return {state:"shared-device"};
   if(!locks?.request)return {state:'unsupported'};
   return locks.request('dc.guest.v1',async()=>{
     const {number,scope,kind}=await api('me',{});
@@ -91,21 +92,45 @@ export async function migrateGuest({api,store,locks,verifiedSignup,decodeFactory
       try{
         if(store.getItem(key)==='done'){report('done');continue}
         if(manifest[game+':'+slot]!==await fingerprint(payload)){report('changed');continue}
-        const remote=await api('load',id);
+        const forSlot=n=>({guestFormat:1,parts:{[factory+(n===1?'':'.slot'+n)]:Object.values(payload.parts)[0]}});
+        const pending=Number(store.getItem(key+'.target'));
+        if(game==='factory-tycoon'&&[1,2,3].includes(pending)&&pending!==slot){
+          const check=await api('load',{scope,game,slot:pending});
+          if(JSON.stringify(check.payload)===JSON.stringify(forSlot(pending))){
+            store.setItem(key,'done');report('matched');continue;
+          }
+        }
+        let remote=await api('load',id);
         if(!Number.isSafeInteger(remote.revision)||remote.revision<0)throw Error('invalid');
         const same=v=>JSON.stringify(v)===JSON.stringify(payload);
         let state='matched';
         if(!same(remote.payload)){
           if(remote.revision!==0||remote.payload!==null){
-            const choice=await decide?.({game,slot,local:payload,cloud:remote.payload,revision:remote.revision,writtenAt:remote.writtenAt});
+            // Only offer a never-written factory slot with no local save or backup.
+            let free=0;
+            if(game==='factory-tycoon'&&decide){
+              for(let n=1;n<=3;n++){
+                if(n===slot||[...items,...issues].some(i=>i.game===game&&i.slot===n))continue;
+                const candidate=await api('load',{scope,game,slot:n});
+                if(candidate.revision===0&&candidate.payload===null){free=n;break}
+              }
+            }
+            const choice=await decide?.({game,slot,free,local:payload,cloud:remote.payload,revision:remote.revision,writtenAt:remote.writtenAt});
             if(choice==='cloud'){store.setItem(key,'done');report('kept-cloud');continue}
-            if(choice!=='local'){report('conflict');continue}
+            if(free&&choice==='separate'){
+              const target=scanGuest(store,decodeFactory,{game,slot:free});
+              if(target.items.length||target.issues.length){report('changed');continue}
+              id.slot=free;
+              remote={revision:0,payload:null};
+            }else if(choice!=='local'){report('conflict');continue}
           }
           const now=scanGuest(store,decodeFactory,{game,slot}).items[0];
           if(!same(now?.payload)||store.getItem(owner)!==number){report('changed');continue}
-          const ack=await api('save',{...id,revision:remote.revision,payload});
+          const outgoing=id.slot===slot?payload:forSlot(id.slot);
+          if(id.slot!==slot)store.setItem(key+'.target',String(id.slot));
+          const ack=await api('save',{...id,revision:remote.revision,payload:outgoing});
           const copy=await api('load',id);
-          if(copy.revision!==ack.revision||!same(copy.payload))throw Error('retry');
+          if(copy.revision!==ack.revision||JSON.stringify(copy.payload)!==JSON.stringify(outgoing))throw Error('retry');
           state='copied';
         }
         store.setItem(key,'done');report(state);
@@ -117,14 +142,14 @@ export async function migrateGuest({api,store,locks,verifiedSignup,decodeFactory
 
 // Mount in the Saves panel ONLY after the account and games share the canonical origin.
 // verifiedSignup must come from the successful new-registration response, never a URL.
-export async function onVerifiedAccount({verifiedSignup,api,container,names,lang,decodeFactory}){
+export async function onVerifiedAccount({verifiedSignup,sharedDevice=false,api,container,names,lang,decodeFactory}){
   if(location.origin!=='https://denkicontrol.com'||window.top!==window)return {state:'wrong-origin'};
   const t=(ja,en)=>lang==='en'?en:ja;
   const title=game=>names[game]?.[lang==='en'?1:0]||game;
   const add=(node,tag,text)=>{const child=document.createElement(tag);child.textContent=text;node.append(child);return child};
   const region=add(container,'section','');
   region.setAttribute('aria-live','polite');
-  function decide({game,slot,local,cloud,writtenAt}){
+  function decide({game,slot,free,local,cloud,writtenAt}){
     return new Promise(resolve=>{
       const d=add(region,'dialog','');
       add(d,'h3',title(game)+' · '+t('保存枠 ','Slot ')+slot);
@@ -135,7 +160,7 @@ export async function onVerifiedAccount({verifiedSignup,api,container,names,lang
         if(payload===cloud&&writtenAt)add(details,'p',new Date(writtenAt*1000).toLocaleString(lang));
         if(payload)add(details,'pre',JSON.stringify(payload,null,2));
       }
-      for(const [value,label] of [['later',t('保留','Decide later')],['cloud',t('クラウドを維持','Keep cloud')],['local',t('端末の記録でクラウドを更新','Replace cloud with device')]]){
+      for(const [value,label] of [...(free?[['separate',t('空き枠 '+free+' に保存','Save in empty slot '+free)]]:[]),['later',t('保留','Decide later')],['cloud',t('クラウドを維持','Keep cloud')],['local',t('端末の記録でクラウドを更新','Replace cloud with device')]]){
         const b=add(d,'button',label);b.type='button';
         b.onclick=()=>{if(value!=='local'||confirm(t('クラウドのこの枠を上書きしますか？','Overwrite this cloud slot?')))d.close(value)};
       }
@@ -147,8 +172,8 @@ export async function onVerifiedAccount({verifiedSignup,api,container,names,lang
     region.replaceChildren();
     const label=add(region,'h3',t('セーブを確認しています','Checking saves'));
     try{
-      const result=await migrateGuest({verifiedSignup,api,store:localStorage,locks:navigator.locks,decodeFactory,decide});
-      if(!result.results){label.textContent=t('自動引き継ぎは行っていません。','No automatic transfer.');return result}
+      const result=await migrateGuest({verifiedSignup,sharedDevice,api,store:localStorage,locks:navigator.locks,decodeFactory,decide});
+      if(!result.results){label.textContent=result.state==='shared-device'?t('共有端末のため引き継ぎを保留しました。','Transfer paused on a shared device.'):t('自動引き継ぎは行っていません。','No automatic transfer.');return result}
       const states={copied:t('引き継ぎ済み','Copied'),matched:t('一致','Matched'),conflict:t('選択を保留中','Pending choice'),retry:t('通信を再確認','Retry connection'),changed:t('端末の内容が変更されています','Device data changed'),oversize:t('容量超過','Too large'),backup:t('予備データを検出','Backup found'),unreadable:t('読み取り不可','Unreadable'),missing:t('元データなし','Source missing'),'kept-cloud':t('クラウドを維持','Cloud kept')};
       const items=result.results.filter(r=>r.state!=='done');
       label.textContent=items.length?t('ゲームの引き継ぎ結果','Game transfer results'):t('新しい引き継ぎはありません','No new saves to transfer');

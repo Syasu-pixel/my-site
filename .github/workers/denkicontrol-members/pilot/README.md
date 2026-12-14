@@ -35,3 +35,22 @@
 ## 一般受付の隔離試験
 
 node --test registration-test.mjs でメモリ内の新規SQLiteと模擬メールを使う。通常のWorkerの登録条件は変更しない。試験では createWorker にローカルの模擬メール関数を渡す。テスト用オリジン、ダミーの送信キー、.invalid 宛先だけを許可し、ネットワーク送信を禁止する。実サービスへの切替フラグは設けない。確認コードの二重利用、受付停止、既存会員の再ログイン、プロフィール・お気に入り、操作上限を試験する。管理者専用の本番環境へ試験設定を適用しない。
+
+## マイページ接続試験（端末内限定）
+
+確認済みの画面 #2231 の HTML、ヘッダー、スタイルとカタログを固定して使う。画面の処理は試験用の linked.mjs に差し替える。確認版や本番への配信設定は変更しない。local-server.mjs と linked.mjs をデプロイに含めない。確認コードを応答に含める処理はこの試験用アダプターだけで使う。
+
+Node 24 と Git がある作業環境で、この Worker のディレクトリから実行する。
+
+```sh
+git fetch origin refs/pull/2231/head
+git cat-file -e 854cb4d88fc2552751efbf31b853164c0ccaa764^{commit}
+node --test pilot/linked-test.mjs
+node pilot/local-server.mjs
+```
+
+固定コミットのあるリポジトリでは取得は不要。Git を使えない試験環境では同コミットの mypage/index.html、en/mypage/index.html を snapshot/ja.html、snapshot/en.html とし、mypage/ 内の desk.css、header.css、header.js、data.js、engineers.webp を snapshot/ に用意して DC_TRIAL_FIXTURES=1 で実行する。複製はコミットしない。
+
+- 127.0.0.1 のみで待受。表示された /mypage/ と /en/mypage/ を使う。架空の .invalid 宛てのみ。メールはメモリ内で受信し、データベースは終了時に破棄。実名・実際の写真・会員情報を入力しない。
+- 自動試験では画面関数から HTTP ハンドラーに直接渡し、実際の Worker の処理とメモリ上の SQLite を通す。日英の再ログイン、名前の競合と変更制限、保存画像の画素、お気に入り、ソフト登録を確認。ブラウザの Cookie 適用や画像描画は模擬。
+- 実ブラウザで確認が残る項目は、ヘッダーからのログアウトの取消と確定、Enter と日本語変換、画像の切り抜きと再表示、別タブでの失効、端末幅ごとの表示。実メールのリンク、管理画面、ランキング、チュートリアルと一般受付はこの接続試験の範囲外。

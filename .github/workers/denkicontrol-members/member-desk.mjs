@@ -9,7 +9,7 @@ export function memberDesk(call){
    if(closedAt)return {screen:'closure',closedAt};
    check(!!scope&&!!number&&!!profile);
    return {screen:profile.name?'home':'setup',number,revision,name:profile.name,
-     icon:profile.icon,hasPhoto:!!profile.photo,nameChangedAt:(renamedAt??0)*1000,
+     icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
      stars:[...profile.stars,...profile.favorites],software:structuredClone(profile.software),
      display:[...profile.display],earned:[...profile.earned]};
  }
@@ -17,6 +17,13 @@ export function memberDesk(call){
    const seq=++epoch;live=null;
    const next=await call('me');
    check(seq===epoch);live=next;return project();
+ }
+ async function available(name){
+   check(live?.profile&&!live.closedAt);
+   const before=live;
+   const result=await call('name-check',{scope:before.scope,name});
+   check(before===live);
+   return result.available;
  }
  async function save(changes){
    check(live?.profile&&!live.closedAt);
@@ -44,5 +51,5 @@ export function memberDesk(call){
    live=null;++epoch;
    await call(all?'logout-all':'logout',{scope});
  }
- return {refresh,save,logout,view:project};
+ return {refresh,available,save,logout,view:project};
 }

@@ -1,5 +1,5 @@
-import {robots,bitSprite,factoryFoes} from './machines.js?v=11';
-import {W,H,clamp,cos,sin,bitPosition,PART_POWER} from './engine.js?v=11';
+import {robots,bitSprite,factoryFoes} from './machines.js?v=12';
+import {W,H,clamp,cos,sin,bitPosition,PART_POWER,STOP_TICKS} from './engine.js?v=12';
 export const colors=['#53e6ff','#ffde42','#b88dff','#40ffbc','#ffae66','#90faff','#ff7441','#fffbbd','#ffe280','#40ffbc'];
 const pal={K:'#0b0b25',d:'#242144',p:'#502762',l:'#8960c0',w:'#fffde5',r:'#ff3956',R:'#a51f52',a:'#fe8d33',y:'#ffca26',Y:'#fff37b',s:'#ffe0ac',b:'#893e2a',h:'#57212a',x:'#43203b',o:'#d16a2c',g:'#7595b7',v:'#a7dbfc',t:'#17ceef',c:'#547bff',n:'#2345b6',m:'#fc64bd',u:'#64fff4',f:'#16bc83',e:'#a0ff58'};
 const hero=[
@@ -86,24 +86,24 @@ const finalBoss=sprite([
  '          KKKKKKK          ']);
 monsters[6]=baron;
 monsters.push(finalBoss);
+// Steel shipping case with locking lugs and a striped orange lid.
 const supply=sprite([
- '   KKKKKKKKKKKK   ',
- '  KguuuuuuuuuvgK  ',
- ' KgfKKfffffffKgYK ',
- 'KvgKKggggggggKKgaK',
- 'KwwvvvuuuuuuvvvgvK',
- 'KgKKKKddggddKKKKgK',
- 'KKigfFFFFFFFffgiKK',
- 'KvifFFMwwwwMFFfigK',
- 'KgifFFMwwwwMFFfigK',
- 'KgifMwwwwwwwwMfivK',
- 'KgifMwwwwwwwwMfigK',
- 'KgifFFMwwwwMFFfigK',
- 'KgifFFMwwwwMFFfigK',
- 'KgigffffffffffgigK',
- 'KKgKKKKKKKKKKKKgKK',
- ' KgyyKKyyKKyyKKgK ',
- ' KKKKKKKKKKKKKKKK '],{F:'#11845d',M:'#24aa6f',i:'#384867'});
+ '   KKKKKKKKKKKKKK   ',
+ '  KvggggggggggggvK  ',
+ ' KgKKaaaaaaaaaaKKgK ',
+ 'KvgKKYYYYYYYYYYKKgvK',
+ 'KggKaayaaayaaayYKggK',
+ 'KKKKKKKKKKKKKKKKKKKK',
+ 'KvvKaaaaggggaaaaKvvK',
+ 'KggKaoooKvvKoooaKggK',
+ 'KgDKaoooKggKoooaKDgK',
+ 'KggKaooobbbboooaKggK',
+ 'KggKbbbbbbbbbbbbKggK',
+ 'KggKKyyKKyyKKyyKKggK',
+ 'KvvKyyKKyyKKyyKKKvvK',
+ 'KgDKKKKKKKKKKKKKKDgK',
+ ' KKKggggggggggggKKK ',
+ '  KKKK        KKKK  '],{a:'#ff9a36',o:'#ca591d',D:'#375174',b:'#7f3925'});
 export const supplyIcon=supply.toDataURL();
 const gems=[['  K  ',' KwuK','KuutK','KttcK',' KnK ','  K  '],[' KKK ','KrrrK','Krw rK'.replace(' ', 'w'),'Kw wwK'.replace(' ', 'w'),'KrrrK',' KKK '],['KK  KK','KvKKvK','KrKKrK','KrKKrK','KrrrrK',' KKKK '],['  KyK  ',' KyYyK ','KyYwYyK','KayYyaK',' KayyK ','  KaK  ']].map(l=>sprite(l));
 // Red and blue poles with white tips, shared by the pickup and the gear.
@@ -145,6 +145,24 @@ gems.push(sprite([
  '    K    ','   KwK   ','  KwvVK  ',' KwvvVPK ','KwvVVMMPK',
  ' KvVVMlK ','  KVMlK  ','   KPK   ','    K    '
 ],{V:'#c280ff',M:'#9741e4',P:'#6124ae'}));
+const stopwatch=sprite([
+ '      KKKKK      ',
+ '      KvvvK      ',
+ '      KKgKK  KK  ',
+ '    KKlllllKKlvK ',
+ '   KlvwwwwwvlKK  ',
+ '  KlwwwwKwwwwlK  ',
+ ' KlvwwwrKwwwwvlK ',
+ ' KlwwwwrKwwwwwlK ',
+ ' KlwwwwrKwwwwwlK ',
+ ' KlwKwwwKKKKKwlK ',
+ ' KlwwwwwwwwwwwlK ',
+ ' KlvwwwwwwwwwvlK ',
+ '  KlwwwwKwwwwlK  ',
+ '   KlvwwKwwvlK   ',
+ '    KKlllllKK    ',
+ '      KKKKK      '],{l:'#b073ff',v:'#d7c2ff'});
+gems.push(stopwatch);
 const crown=sprite(['K   K   K','Ky KyK yK','KYyYYYyYK',' KaaYaaK ',' KYYYYYK ','  KKKKK  ']);
 export function logo(){
  const glyph={
@@ -462,8 +480,8 @@ export class Painter{
    if(name==='hit'&&f.length<130&&(crit||f.length<50))f.push({type:'text',x:a.x,y:a.y-15,t:15,d:b,c:col===9?'#5affb4':crit?'#ffdf54':'#edf6ff',big:crit});
    if(name==='breakBox'||name==='crack'){
      const broken=name==='breakBox';
-     f.push({type:'pop',x:a.x,y:a.y,t:7,size:broken?29:14,c:'#4cf59b'});
-     if(broken)for(let j=0;j<7;j++)f.push({type:'dust',x:a.x,y:a.y,v:cos(36*j)*4,w:sin(36*j)*4,t:8,c:j%2?'#8cefa5':'#c3e4ec'})
+     f.push({type:'pop',x:a.x,y:a.y,t:7,size:broken?29:14,c:'#ffb650'});
+     if(broken)for(let j=0;j<7;j++)f.push({type:'dust',x:a.x,y:a.y,v:cos(36*j)*4,w:sin(36*j)*4,t:8,c:j%2?'#ff9b38':'#c3e4ec'})
    }
    if(name==='magnet')this.pullFx=a?24:13;
    if(name==='evolve')f.push({type:'ascend',t:21,k:a});
@@ -536,15 +554,15 @@ export class Painter{
     const x=q.x,y=q.y;
     if(!q.hp){
       box(x-16,y+9,32,6,'#101d30');box(x-10,y+10,20,3,'#416675');
-      if(q.ready-t<90)box(x-10,y+10,20*(1-(q.ready-t)/90),3,'#62fab7');
+      if(q.ready-t<90)box(x-10,y+10,20*(1-(q.ready-t)/90),3,'#ff9a42');
       continue
     }
-    shadow(x,y+18,25);image(supply,x,y-2,2.65);
+    shadow(x,y+18,25);image(supply,x,y-2,2.4);
     if(q.hp===1){
       line(x-12,y-21,x-5,y-13,'#111733',3);line(x-5,y-13,x-10,y-8,'#111733',3);
       line(x-10,y-8,x-5,y-3,'#111733',3)
     }
-    if(!reduce&&q.hp===2)box(x-12,y-21,7,2,'#cfff97')
+    if(!reduce&&q.hp===2)box(x-12,y-16,7,2,'#fff4ad')
   }
   for(const q of s.gates){
     if(q.ring&&!q.special){
@@ -588,6 +606,10 @@ export class Painter{
       circle(x,y,24,'#091632ec');circle(x,y,22+(reduce?0:2*sin(t*6)),'#6feeff',2);
       image(magnet,x,y,2.95);continue
     }
+    if(q.kind===9){
+      circle(x,y,24,'#100b30eb');circle(x,y,22+(reduce?0:2*sin(t*6)),'#d296ff',2);
+      image(stopwatch,x,y,2.4);continue
+    }
     if(q.boxExpiry){
       circle(x,y,19,'#0b253fd4');circle(x,y,18+(reduce?0:sin(t*4)*2),'#64fca0',2);
       image(gems[1],x,y,4.25);continue
@@ -616,9 +638,9 @@ export class Painter{
     const crowd=s.siege&&(e.special===1||s.revision>=6&&!boss);
     if(e.special&&!crowd)circle(ex,ey,e.r+8,e.special===1?'#d28dff':'#ffe539',3);
     if(!crowd&&(e.slow||s.frost&&!boss))circle(e.x,e.y,e.r+5,'#7cecff99',3);
-    const bob=sin(t*6+e.phase)*3;
+    const bob=s.stopTime?0:sin(t*6+e.phase)*3;
     shadow(ex,ey+e.r,e.r);
-    if(boss){circle(ex,ey,50+sin(t*4)*5,'#ff446d52',3);circle(ex,ey,44,'#d7145544')}
+    if(boss){circle(ex,ey,50+(s.stopTime?0:sin(t*4)*5),'#ff446d52',3);circle(ex,ey,44,'#d7145544')}
     if(e.hit>1)c.globalAlpha=.78;
     const role=e.finalBoss?9:e.special?6+e.special:e.type;
     const sprite=banks[e.origin??s.map][role];
@@ -626,6 +648,11 @@ export class Painter{
     image(sprite,ex,ey+bob-3,size/Math.max(sprite.width,sprite.height)*(e.hit>1&&!boss?1.09:1),e.x>p.x);
     c.globalAlpha=1;
     if(e.hit>1)box(e.x-4,e.y-5,9,9,'#fff4bf');
+    if(s.stopTime){
+      // Compact pause glyph instead of an overlay obscuring a crowded wave.
+      const px=ex+size*.34,py=ey-size*.44;
+      box(px-6,py-6,12,12,'#230d4c');box(px-4,py-4,3,8,'#eed5ff');box(px+1,py-4,3,8,'#eed5ff')
+    }
     if(e.captain)image(crown,ex,ey-e.r-16,2.8);
     if(!boss&&!crowd&&e.hp<e.max&&e.max>=36){box(e.x-13,e.y-e.r-10,26,4,'#140e30');box(e.x-12,e.y-e.r-9,24*e.hp/e.max,2,'#ff6b91')}
   }
@@ -855,7 +882,8 @@ export class Painter{
     c.restore()
   }
   if(s.magnetTime||this.pullFx){
-    circle(p.x,p.y-52,15,'#0a1843ed');image(magnet,p.x,p.y-52,1.82)
+    const x=p.x-(s.stopTime?19:0);
+    circle(x,p.y-52,15,'#0a1843ed');image(magnet,x,p.y-52,1.82)
   }
   if(upgraded(1)&&s.orbs.length){
     for(let j=0;j<s.orbs.length;j++){
@@ -873,7 +901,18 @@ export class Painter{
   if(p.blink>0&&t%4<2)c.globalAlpha=.65;
   image(heroes[s.kit],p.x,p.y-bob-6,2.55,p.face===-1);c.globalAlpha=1;
   box(p.x-21,p.y+28,42,7,'#080b25');box(p.x-19,p.y+30,38*s.hp/s.maxHP,3,s.hp/s.maxHP>.3?'#40ffa4':'#ff455e');
+  if(s.stopTime){
+    const x=p.x+(s.magnetTime||this.pullFx?19:0),y=p.y-52;
+    circle(x,y,17,'#1f1239');image(stopwatch,x,y,1.62);
+    c.beginPath();c.arc(x,y,16,-Math.PI/2,-Math.PI/2+Math.PI*2*s.stopTime/STOP_TICKS);
+    c.lineWidth=3;c.strokeStyle='#e6bcff';c.stroke()
+  }
   for(const d of s.hazards){
+    if(s.stopTime){
+      const x=xx(d),y=yy(d);
+      circle(x,y,d.r+2,'#1c0939');circle(x,y,d.r,d.wait?'#9772b7':'#dd94ff');
+      box(x-4,y-4,3,8,'#fff');box(x+1,y-4,3,8,'#fff');continue
+    }
     if(d.wait){if(d.r===10){line(d.x,d.y,d.x+d.dx*130,d.y+d.dy*130,'#ff58744d',3);circle(d.x,d.y,13,'#ff8958',3)}else circle(d.x+d.dx*5,d.y+d.dy*5,5,'#fe6e8973');continue}
     const x=xx(d),y=yy(d);
     line(x-d.dx*3,y-d.dy*3,x,y,'#ff406988',7);

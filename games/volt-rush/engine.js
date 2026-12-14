@@ -1,7 +1,7 @@
 // One deterministic simulation shared by the browser and the score verifier.
 // Fixed time steps. Input is one of 64 directions or idle, plus menu choices.
 import {createWorld,W,H,MAP_COUNT} from './world.js';
-import {baseline,stats,botStats,botTier} from './training.js?v=11';
+import {baseline,stats,botStats,botTier} from './training.js?v=12';
 export {W,H};
 export const FPS=30,WAVE_TICKS=60*FPS,TOTAL_TICKS=10*WAVE_TICKS,
   KITS=[0,1,2,5], PAIRS=[9,10,16,17,8,14,11,12],
@@ -19,9 +19,19 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=10, SIEGE_TICKS=15*FPS;
-export const BOX_RESPAWN=45*FPS, BOX_CHANCE=[35,25,15];
-const BOX_CELL=480;
+export const REVISION=11, SIEGE_TICKS=15*FPS;
+export const BOX_RESPAWN=45*FPS, STOP_TICKS=2*FPS;
+export const BOX_CHANCE=[10,7,4], BOX_MAGNET=12, BOX_WATCH=8;
+const LEGACY_KITS=[35,25,15];
+// One roll per crate. Zero is an empty crate, not an energy crystal.
+function crateDrop(roll,d,revision){
+  if(revision<11)return roll<LEGACY_KITS[d]?1:0;
+  const heal=BOX_CHANCE[d];
+  if(roll<heal)return 1;
+  if(roll<heal+BOX_MAGNET)return 2;
+  if(roll<heal+BOX_MAGNET+BOX_WATCH)return 9;
+  return 0
+}
 export const MAGNET_STEP=80, VACUUM_TICKS=3*FPS;
 const SIEGE_START=WAVE_TICKS-SIEGE_TICKS, GATE_TICKS=20, RING_INTERVAL=75;
 const CAPTAINS=[2,4,7,9];
@@ -62,10 +72,11 @@ export class Run {
     // 'elites' in old saves and achievements counts bosses only.
     this.eliteKills=0;this.crystalXP=0;this.coins=lootCoins(revision);
     this.siegeLevels=0;this.siegeKills=0;this.siegeElites=0;
-    this.elites=0;this.found=0;this.pickups=Array(9).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
+    this.elites=0;this.found=0;this.pickups=Array(revision>=11?10:9).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
     this.gear=Array(LIMITS.length).fill(0);this.gear[KITS[this.kit]]=1;
     this.hp=this.maxHP;this.hand=[];this.uid=0;
     this.boxes=[];this.boxesBroken=0;this.kitsDropped=0;this.boxHealing=0;
+    this.magnetsDropped=0;this.watchesDropped=0;this.stopTime=0;
     if(revision>=7){
       // Position and loot streams never advance the combat RNG.
       this.boxRoll=random(seed^0x72bb6e91);
@@ -414,7 +425,7 @@ export class Run {
   }
   collect(q){
     const g=this.gear,v=q.value;this.found|=1<<q.kind;this.pickups[q.kind]++;
-    if(q.boxExpiry){
+    if(q.boxExpiry&&q.kind===1){
       const hp=this.hp;this.heal(14);this.boxHealing+=this.hp-hp;
       this.fx('kit');return
     }
@@ -434,6 +445,7 @@ export class Run {
     if(q.kind===3)this.treasure();
     if(q.kind===4)this.shield=1;
     if(q.kind===5)this.frost=105;
+    if(q.kind===9){this.stopTime=STOP_TICKS;this.fx('stopwatch')}
     if(q.kind===6)this.sprint=210;
     if(q.kind===7)this.money+=this.coins.coin;
     if(!this.boost&&(this.charge+=v)>=this.capacity)this.rush();
@@ -449,7 +461,8 @@ export class Run {
   // on the endless conveyor. Only visited cells need state for respawns.
   updateBoxes(){
     const p=this.p,m=this.world,now=this.ticks;
-    const a=Math.round((p.x-W/2)/BOX_CELL),b=Math.round((p.y-H/2)/BOX_CELL);
+    const cell=this.revision>=11?840:480,offset=this.revision>=11?300:178;
+    const a=Math.round((p.x-W/2)/cell),b=Math.round((p.y-H/2)/cell);
     if(this.boxX!==a||this.boxY!==b){
       this.boxX=a;this.boxY=b;this.boxes.length=0;
       for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
@@ -459,8 +472,8 @@ export class Run {
           let box=null;
           for(let k=0;k<16;k++){
             const start=!i&&!j,angle=Math.floor(rng()*256);
-            const x=W/2+i*BOX_CELL+Math.round(start?cos(angle)*178:rng()*320-160);
-            const y=H/2+j*BOX_CELL+Math.round(start?sin(angle)*178:rng()*320-160);
+            const x=W/2+i*cell+Math.round(start?cos(angle)*offset:rng()*320-160);
+            const y=H/2+j*cell+Math.round(start?sin(angle)*offset:rng()*320-160);
             if(m.inside(x,y,45)||sq(x-m.bot.x,y-m.bot.y)<100**2)continue;
             box={x,y,hp:2,next:0,ready:0};break
           }
@@ -485,12 +498,13 @@ export class Run {
     q.next=this.ticks+6;
     if(--q.hp){this.fx('crack',q);return}
     this.boxesBroken++;q.ready=this.ticks+BOX_RESPAWN;
-    const found=this.boxRoll()*100<BOX_CHANCE[this.d];
-    this.fx('breakBox',q,found);
-    if(found){
-      this.kitsDropped++;
-      this.drops.push({x:q.x,y:q.y,kind:1,value:0,fly:false,boxExpiry:q.ready})
-    }
+    const kind=crateDrop(this.boxRoll()*100,this.d,this.revision);
+    this.fx('breakBox',q,!!kind);
+    if(!kind)return;
+    if(kind===1)this.kitsDropped++;
+    if(kind===2)this.magnetsDropped++;
+    if(kind===9)this.watchesDropped++;
+    this.drops.push({x:q.x,y:q.y,kind,value:0,fly:false,boxExpiry:q.ready})
   }
   ring(x,y,r,dmg,k,slow=0){
     this.fx('ring',{x,y,r,k});
@@ -512,7 +526,7 @@ export class Run {
     this.fx('magPulse',{x:p.x,y:p.y,fromX:this.helper.x,fromY:this.helper.y,r:b.radius});
     for(const e of targets){
       this.robotHit(e,b.pulse,'pulse');
-      if(e.hp<=0||e.type===6)continue;
+      if(this.stopTime||e.hp<=0||e.type===6)continue;
       const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
       const push=e.special===1?12:42;
       // Short steps keep even the smallest targets on their side of a wall.
@@ -627,6 +641,9 @@ export class Run {
     for(let i=this.enemies.length-1;i>=0;i--){
       const e=this.enemies[i],k=e.type;
       if(e.hp<=0){this.enemies.splice(i,1);continue}
+      // Keep the wave schedule and player attacks running. New arrivals are
+      // held too. Death cleanup and the short hit flash still run as usual.
+      if(this.stopTime){if(e.hit)e.hit--;continue}
       if(sq(p.x-e.x,p.y-e.y)>910**2){
         this.enemies.splice(i,1);
         if(k===6||(e.special===1&&(!this.siege||e.captain))){
@@ -676,6 +693,7 @@ export class Run {
       this.world.move(e,dx,dy,e.r,p);
       if(d<e.r+10&&!p.blink){this.hurt([10,8,16,9,15,13,22][k]+Math.floor(w*.78));this.world.move(e,-x*25,-y*25,e.r)}
     }
+    if(this.stopTime)return;
     if(this.legacy)restoreOldDamage(this,w,p);
     for(let i=this.hazards.length-1;i>=0;i--){
       const h=this.hazards[i];if(h.wait>0){h.wait--;continue}
@@ -701,6 +719,8 @@ export class Run {
     if(g[15]&&this.ticks%150===0)this.heal(g[15]*2);
     if(this.revision>=7)this.updateBoxes();
     this.population();this.auto();this.moveEnemies();
+    // Pickups occur below. A fresh watch protects the next 60 full ticks.
+    if(this.stopTime)this.stopTime--;
     if(this.complete)return;
     const pickup=this.pickupRadius;
     for(let i=this.drops.length-1;i>=0;i--){
@@ -709,7 +729,7 @@ export class Run {
         if(this.ticks>=o.boxExpiry){this.drops.splice(i,1);continue}
         // Leave a kit at its drop site while HP is full. Show the drop
         // briefly even if the pilot is already within pickup range.
-        if(this.hp>=this.maxHP||this.ticks<o.boxExpiry-BOX_RESPAWN+10){o.fly=false;o.pull=0;continue}
+        if((o.kind===1&&this.hp>=this.maxHP)||this.ticks<o.boxExpiry-BOX_RESPAWN+10){o.fly=false;o.pull=0;continue}
       }
       if(z<21*21){this.drops.splice(i,1);this.collect(o)}
       else if(o.fly||this.magnetTime||z<pickup*pickup){

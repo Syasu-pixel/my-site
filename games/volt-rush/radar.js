@@ -1,4 +1,4 @@
-import {PART_POWER,clamp,cos,sin} from './engine.js?v=11';
+import {PART_POWER,clamp,cos,sin} from './engine.js?v=12';
 import {ORIGIN} from './world.js';
 
 // North stays up. Long and infinite maps scroll within a local window.
@@ -30,10 +30,17 @@ export function drawRadar(canvas,s){
   rect(ox-5,oy-1,10,2,'#95b5e4');rect(ox-1,oy-5,2,10,'#95b5e4');
   for(const q of s.boxes)if(q.hp){
     const u=x(q.x),v=y(q.y);
-    rect(u-3,v-3,6,6,'#054534');rect(u-2,v-2,4,4,'#60ff9b')
+    rect(u-3,v-3,6,6,'#452714');rect(u-2,v-2,4,4,'#ff9a42')
   }
   for(const q of s.drops)if(q.boxExpiry){
     const u=x(q.x),v=y(q.y);
+    if(q.kind===2){
+      rect(u-3,v-3,3,6,'#ff5360');rect(u,v-3,3,6,'#609aff');rect(u-1,v-3,2,4,'#10243f');continue
+    }
+    if(q.kind===9){
+      dot(u,v,4,'#c28cff');dot(u,v,2.6,'#151627');
+      rect(u,v-2,1,3,'#fff');rect(u,v,2,1,'#fff');continue
+    }
     dot(u,v,4,'#11874d');rect(u-1,v-3,2,6,'#fff');rect(u-3,v-1,6,2,'#fff')
   }
   for(const d of s.drops)if(d.kind===3){

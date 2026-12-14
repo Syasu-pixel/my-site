@@ -1,19 +1,21 @@
-import {Soundtrack,LevelCue,tracks,theme} from './music.js?v=11';
-import {drawRadar} from './radar.js?v=11';
-import {gearSummary,lootSummary,gearEffect} from './inventory.js?v=11';
-import {botTier,botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble,partRound,partMask,collectPart,evolveRobot} from './training.js?v=11';
-import {gameControls} from './controllerUI.js?v=11';
-import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=11';
-import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,robotMk2Face,robotMk3Face,foeIcons,mapPreviews,supplyIcon} from './art.js?v=11';
-import {cards,kits,mods,mob,rosters,unlock,maps,training,pickups,hints,waves} from './data.js?v=11';
+import {Soundtrack,LevelCue,tracks,theme} from './music.js?v=12';
+import {drawRadar} from './radar.js?v=12';
+import {gearSummary,lootSummary,gearEffect} from './inventory.js?v=12';
+import {botTier,botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble,partRound,partMask,collectPart,evolveRobot} from './training.js?v=12';
+import {gameControls} from './controllerUI.js?v=12';
+import {REVISION,BOX_CHANCE,BOX_MAGNET,BOX_WATCH,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=12';
+import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,robotMk2Face,robotMk3Face,foeIcons,mapPreviews,supplyIcon} from './art.js?v=12';
+import {cards,kits,mods,mob,rosters,unlock,maps,training,pickups,hints,waves} from './data.js?v=12';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
 const preview=globalThis.location?.hostname?.endsWith('.pages.dev');
 // The opt-in review link runs entirely in memory on this project's preview
 // origin. It cannot load a player's profile, register scores or save over it.
 const trialName=globalThis.location?.hostname?.endsWith('.denkicontrol-preview.pages.dev')&&
   new URLSearchParams(parent.location.search).get('trial');
-const trial=['volta','mk3'].includes(trialName)?new Map():null;
-if(trial){
+// Reproducible review runs use the real crate roll and an untouched starter.
+const crateSeed=trialName==='watch'?1125752713:trialName==='magnet'?2839053287:0;
+const trial=crateSeed||['volta','mk3'].includes(trialName)?new Map():null;
+if(trial&&!crateSeed){
   const demo=newTeam();
   for(const pilot of demo.pilots){pilot.xp=threshold(LEVEL_CAP);pilot.ranks.fill(COSTS.length)}
   demo.parts=31;assemble(demo);demo.botXP=botThreshold(BOT_CAP);demo.evoParts=31;
@@ -146,13 +148,14 @@ function home(){
  btn('setup',svg('play')+(has?l('新しく始める','New run'):l('ゲームスタート','Start Game')),has?'sub':'primary')+
  '<div class="quick">'+btn('workshop',I(8)+l('キャラ強化','Training')+coin(team.coins),'sub')+btn('daily',I(30)+l('デイリー','Daily'),'sub daily')+'</div>'+
  '<div class="shortcuts">'+robotButton()+btn('rank',I(27)+l('ランキング','Ranking'))+btn('book',I(28)+l('図鑑','Collection'))+btn('help',I(29)+l('遊び方','How to Play'))+'</div></div>'+
- (trial?'<div class="best">'+l('Lv.20 試遊版 · 再読み込みでリセット','Lv.20 trial · Reload to reset')+'</div>':best?'<div class="best">BEST <b>'+num(best)+'</b></div>':'')+'</div>'
+ (trial?'<div class="best">'+(crateSeed?l('試遊版 · 中央工場で右の資材箱へ · 保存なし','Trial · Move right in Central Factory · No save'):l('Lv.20 試遊版 · 再読み込みでリセット','Lv.20 trial · Reload to reset'))+'</div>':best?'<div class="best">BEST <b>'+num(best)+'</b></div>':'')+'</div>'
 }
 function info(){
  const guides=[
  [pic(faces[0]),l('動いてかわす','Keep moving'),l('左スティック、矢印キー・WASD、または画面をドラッグ。攻撃は自動です。赤い弾と突進の予告線を避けよう。','Use a controller, WASD, arrows or drag anywhere. Attacks are automatic. Dodge red orbs and dash lines.')],
- [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、緑は補給箱、水色はロボ部品。最初から方向と距離を表示します。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests, green marks supply crates and cyan marks robot parts from the start.')],
- [pic(supplyIcon),l('緑の補給箱','Green supply crates'),l('近づくと自動で放電。箱を壊すと、やさしい35％・標準25％・過酷15％でHP14回復の救急キットが出ます。箱は同じ場所に45秒後（2倍速は22.5秒後）に復活。HP満タンならキットは復活まで残ります。','Move close to break a crate. A kit restores 14 HP and drops on Easy (35%), Normal (25%) or Extreme (15%). Crates return after 45 seconds (22.5 at 2×). If HP is full, the kit stays until then.')],
+ [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、オレンジは資材箱、水色はロボ部品。最初から方向と距離を表示します。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests, orange marks cargo crates and cyan marks robot parts from the start.')],
+ [pic(supplyIcon),l('オレンジの資材箱','Orange cargo crates'),l('近づくと自動で破壊。ほとんどは空です。救急キット（HP＋14）の出現率は、やさしい'+BOX_CHANCE[0]+'％・標準'+BOX_CHANCE[1]+'％・過酷'+BOX_CHANCE[2]+'％。全回収マグネットは'+BOX_MAGNET+'％、時計は'+BOX_WATCH+'％。箱は45秒後（2倍速は22.5秒後）に復活。','Move close to break a crate. Most are empty. First aid (+14 HP) drops on Easy ('+BOX_CHANCE[0]+'%), Normal ('+BOX_CHANCE[1]+'%) or Extreme ('+BOX_CHANCE[2]+'%). A magnet has a '+BOX_MAGNET+'% chance and a stopwatch '+BOX_WATCH+'%. Crates return after 45 seconds (22.5 at 2×).')],
+ [pic(pickup[9]),l('ストップウォッチ','Stopwatch'),l('拾うとボスを含む敵と敵弾が2秒間（2倍速は1秒間）停止。移動と攻撃は続けられます。頭上の時計が消える前に逃げ道を確保しよう。','Stop enemies, bosses and their shots for 2 seconds (1 at 2×). Keep attacking or slip through a gap before the clock above you disappears.')],
  [pic(pickup[0]),l('結晶でレベルアップ','Collect crystals'),l('青い結晶に近づいて回収し、3枚のカードから1枚を選択。電力が満タンになると5秒間（2倍速は2.5秒間）、攻撃力と攻撃速度が上昇！','Collect blue crystals and pick one of three upgrades. A full charge boosts damage and attack speed for 5 seconds (2.5 seconds at 2×).')],
  [I(0),l('組み合わせて進化','Evolve your gear'),l('攻撃装備は4枠。Lv.4と対応する補助カードで自動進化します。王冠付きの精鋭が落とす宝箱でも装備を強化できます。','Take up to 4 attack modules. Pair a Lv.4 module with its matching support to evolve it. Crowned elites drop chests that upgrade equipped gear.')],
  [pic(enemies[6]),l('10ウェーブを生き残る','Survive 10 waves'),l('出撃前に通常（10分）か2倍速（5分）を選択。2倍速は1ウェーブ30秒。マップごとに第5波の中ボス、第10波のラスボスが変わります。カード選択中は時間が止まります。','Choose 1× (10 min) or 2× (5 min) before starting. At 2×, each wave lasts 30 seconds. Each map has its own wave 5 miniboss and wave 10 final boss. Card choices pause the clock.')],
@@ -379,7 +382,8 @@ function report(s){
  l('電力','Energy')+' '+num(s.bolts)+'　'+l('ラッシュ','Rush')+' ×'+s.overloads+'　'+l('進化','Evolved')+' '+s.evos+
  (s.revision>=5?'<br>'+l('精鋭撃破 ','Elites ')+num(s.eliteKills)+'　'+l('精鋭結晶 ','Elite crystals ')+num(s.pickups[8])+'　+'+num(Math.floor(s.crystalXP/100))+' XP':'')+
  (s.siege&&s.revision>=6?'<br>'+l('最終包囲　撃破 ','Final siege　KOs ')+num(s.siegeKills)+l('体（うち精鋭 ',' (elites ')+num(s.siegeElites)+l('体）',')'):'')+
- (s.revision>=7?'<br>'+l('補給箱 ','Crates ')+s.boxesBroken+'　'+l('キット出現 ','Kits dropped ')+s.kitsDropped+'　HP +'+s.boxHealing:'')+
+ (s.revision>=7?'<br>'+l('資材箱 ','Crates ')+s.boxesBroken+'　'+l('キット出現 ','Kits dropped ')+s.kitsDropped+'　HP +'+s.boxHealing:'')+
+ (s.revision>=11?'<br>'+l('箱から出たマグネット ','Crate magnets ')+s.magnetsDropped+'　'+l('時計 ','Watches ')+s.watchesDropped:'')+
  (s.siegeLevels?'<br>'+l('包囲戦中のレベルアップ ','Siege levels ')+s.siegeLevels:'')+
  (view==='pause'&&s.bonus?'<br>'+l('金色の敵 ','Golden foes ')+s.gold:'')+
  rows.map(([d,i])=>'<div class="dmg">'+(i===9?pic(botIcon(s.base)):I(i===8?gearIcon(26):gearIcon(i,s.evolved(i))))+'<span>'+(i===9?robotName(botTier(s.base)):i===8?l('追加放電','Extra pulses'):T(cards[i],s.evolved(i)?4:0))+'</span><b>'+num(d)+'</b><i style="width:'+Math.round(100*d/rows[0][0])+'%;background:'+colors[i]+'"></i></div>').join('')+'</div></details>'
@@ -453,7 +457,7 @@ function paintHUD(){
  text('wave',s.survival?(s.bossRush?'BOSS ':'∞ ')+'W'+s.wave+(speed===2?' ×2':''):s.siege?l('最終包囲','SURVIVE'):s.bonus?'W'+s.wave+' BONUS '+secondsLeft(WAVE_TICKS-s.clock)+'s':speed===2?'W'+s.wave+' / 10 ×2':'WAVE '+s.wave+' / 10');
  $('#wave').classList.toggle('bonus',s.bonus||s.siege);
  $('#progress').style.width=100*s.clock/WAVE_TICKS+'%';
- text('buffs',[s.magnetTime?l('吸引 ','PULL ')+secondsLeft(s.magnetTime)+'s':'',s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+secondsLeft(s.frost):'',s.sprint?l('加速 ','SPD ')+secondsLeft(s.sprint):''].filter(Boolean).join('  '));
+ text('buffs',[s.stopTime?l('時止め ','STOP ')+secondsLeft(s.stopTime)+'s':'',s.magnetTime?l('吸引 ','PULL ')+secondsLeft(s.magnetTime)+'s':'',s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+secondsLeft(s.frost):'',s.sprint?l('加速 ','SPD ')+secondsLeft(s.sprint):''].filter(Boolean).join('  '));
  text('score',s.survival?l('ボス ','BOSS ')+s.elites:num(s.points));text('kills',l('撃破 ','KOs ')+num(s.kills));
  const chain=s.ticks-s.lastKill<24&&s.combo>=5?s.combo:0;
  text('combo',chain?chain+' COMBO':'');
@@ -505,6 +509,7 @@ function result(){
  '<div class="actions">'+btn('workshop',l('キャラ強化','Train'))+btn('rank',I(27)+l('ランキング','Ranking'))+btn('home',l('タイトルへ','Title screen'))+'</div>','narrow result','home',modes()[mode]+(speed===2?' · ×2':''))
 }
 async function api(body,suffix=''){
+ if(crateSeed&&body?.action==='start'&&body.mode!==3)return {seed:crateSeed,day:dayJST()};
  if(preview)throw Error('offline');
  let r=await fetch('https://denki-volt-rush.hushed-ridge-8788.chatgpt.site/api/board'+suffix,{credentials:'omit',referrerPolicy:'no-referrer',method:body?'POST':'GET',headers:{'X-Volt-Player':sid,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(body?.action==='post'?12000:4500)});
  const a=await r.json();if(!r.ok)throw Error(a.error||'offline');return a
@@ -568,6 +573,7 @@ function fx(ev,a,b,c,d){
  if(!game)return;
  const s=game,notify=(v,time=40)=>{note=v;noticeUntil=s.ticks+time};
  switch(ev){
+ case 'stopwatch':tone(1568,.09,'sine',.055);tone(1175,.10,'sine',.05,.09);tone(784,.24,'triangle',.04,.18);break;
  case 'crack':tone(265,.08,'triangle',.055,0,95);break;
  case 'breakBox':tone(185,.13,'triangle',.073,0,58);if(b)tone(698,.15,'sine',.046,.06,987);break;
  case 'kit':tone(659,.14,'sine',.045);tone(988,.19,'sine',.043,.07);break;

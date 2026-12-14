@@ -89,7 +89,8 @@ export const pickups=[
  ['冷却ガス','Cryo cell','ボス以外の敵を3.5秒間凍結。','Freeze non-boss foes for 3.5 seconds.'],
  ['加速セル','Sprint cell','7秒間、移動速度が25%上昇。','Run 25% faster for 7 seconds.'],
  ['金貨','Coin','待機画面の強化に使える1コイン。','Earn 1 coin for permanent training.'],
- ['精鋭結晶','Elite crystal','精鋭が落とす紫の結晶。波が進むと獲得経験値が28から76まで増える。電力は2。','Dropped by elites. Grants 28 to 76 combat XP depending on the wave, plus 2 energy.']
+ ['精鋭結晶','Elite crystal','精鋭が落とす紫の結晶。波が進むと獲得経験値が28から76まで増える。電力は2。','Dropped by elites. Grants 28 to 76 combat XP depending on the wave, plus 2 energy.'],
+ ['ストップウォッチ','Stopwatch','2秒間、ボスを含む敵と敵弾を停止。自分とロボは移動・攻撃できる。','Stop all enemies, bosses and enemy shots for 2 seconds. You and your robot can still move and attack.']
 ];
 export const hints=[
  ['1回の出撃で金色の敵を8体撃破','Catch 8 golden foes in one run'],

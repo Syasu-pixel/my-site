@@ -17,10 +17,12 @@ async function scoreApi(path,input){
   cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000),
   headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:input?JSON.stringify(input):undefined});
  if(!res.ok||current!==epoch)throw Error('refresh');
- return res.json();
+ const result=await res.json();
+ if(current!==epoch||user!==initial)throw Error('session');
+ return result;
 }
 `;
- const out=js.replace('function clear(){','function clear(){reviewSeq++;runs.replaceChildren();$("scores").hidden=true;')
+ const out=js.replace('12世代','13世代').replace('function clear(){','function clear(){reviewSeq++;runs.replaceChildren();$("scores").hidden=true;')
   .replace('data=body;render();','data=body;render();$("scores").hidden=!data.scoreDesk;')
   .replace(" ・ 保存 '+Number(p.slots)+'枠","")
   .replace("+title+'しますか？'", "+'「'+title+'」で確定しますか？'")

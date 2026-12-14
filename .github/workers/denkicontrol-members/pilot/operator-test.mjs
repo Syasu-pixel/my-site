@@ -133,3 +133,32 @@ test('admin build reuses operator review with existing login, no pilot cookie',a
  assert.equal(db.db.prepare('SELECT actor FROM dc_audit').get().actor,id);
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
 });
+
+test('assembled management screen clears pending results on signout and never requests pilot storage',async()=>{
+ const out=managementAssets(...dashboard);
+ assert.match(out['members.mjs'],/13世代/);
+ assert.doesNotMatch(out['members.mjs']+out['members.html'],/storage-check|id="drill"|12世代/);
+ const nodes={},requests=[],redirects=[];
+ const node=()=>({children:[],value:'',style:{},close(){},append(n){this.children.push(n)},replaceChildren(){this.children=[]},querySelectorAll(){return []}});
+ const get=id=>nodes[id]??=node();
+ let authChange,finish,ctx;
+ const auth={getSession:async()=>({data:{session:{user:{id:'fixture'},access_token:'fixture'}}}),
+  onAuthStateChange(cb){authChange=cb}};
+ ctx={document:{getElementById:get,createElement:node},AbortSignal,
+  window:{supabase:{createClient:()=>({auth})},addEventListener(){}},
+  location:{origin:'https://denkicontrol.com',hostname:'denkicontrol.com',replace:url=>redirects.push(url)},
+  fetch:async(url,opt)=>{
+   requests.push([new URL(url).pathname,opt.credentials,opt.redirect,opt.headers.Authorization]);
+   return {ok:true,json:()=>url.endsWith('/scores')?new Promise(resolve=>finish=resolve):{...ctx.fixture,scoreDesk:true}};
+  }
+ };
+ await new Script(out['members.mjs'].trim().replace(/refresh\(\);$/,'this.fixture=sample;refresh();')).runInNewContext(ctx);
+ assert.equal(get('scores').hidden,false,get('notice').textContent);
+ const pending=get('queue').onclick();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(requests,['/admin/members','/admin/members/scores'].map(url=>[url,'omit','error','Bearer fixture']));
+ authChange('SIGNED_OUT',null);
+ finish({items:[{code:'fixture',score:500}]});await pending;
+ assert.equal(get('scores').hidden,true);assert.equal(get('runs').children.length,0);
+ assert.deepEqual(redirects,['./login.html']);
+});

@@ -16,12 +16,13 @@
 <meta property="og:image:alt" content="先輩と後輩の前を、丸・三角・四角の荷物が流れる出荷ライン。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/art/shiwake-ogp.jpg">
-<link rel="stylesheet" href="style.css?v=side-notices">
+<link rel="stylesheet" href="style.css?v=score-music">
 <script src="../stage.js"></script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M8 17V6l13-3v13M8 10l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.6" fill="currentColor"/><ellipse cx="18" cy="16" rx="3" ry="2.6" fill="currentColor"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
   <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v4q0 8-6 8T6 8zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v4m-5 1h10"/></symbol>
   <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
@@ -45,11 +46,15 @@
       <div id="stars" aria-hidden="true"></div>
     </div>
     <div class="best"><svg><use href="#trophy"/></svg><div><span data-t="best">自己ベスト</span><b id="record">0</b><small data-t="points">点</small></div></div>
-    <button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button>
+    <div class="tools">
+      <button id="listen" aria-pressed="false" data-aria-label="listen"><span class="playIcon"></span><span>BGM</span></button>
+      <button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button>
+    </div>
     <div class="menu">
       <button class="primary" id="challenge"><svg><use href="#timer"/></svg><span data-t="challenge">60秒チャレンジ</span></button>
       <div class="subrow">
         <button id="training" class="lite"><svg><use href="#practice"/></svg><span data-t="practice">練習</span></button>
+        <button id="ranking" class="lite"><svg><use href="#trophy"/></svg><span data-t="ranking">ランキング</span></button>
         <button id="instructions" class="lite"><svg><use href="#book"/></svg><span data-t="how">遊び方</span></button>
       </div>
     </div>
@@ -94,7 +99,8 @@
       <p data-html="guide2">1個につき<strong>100点</strong>。10個連続で正解すると、<strong>5秒間は得点が2倍！</strong> ミスするとコンボとフィーバーが終わるよ。</p>
       <p class="foot" data-html="guide3">パソコンでは A・S・D または 1・2・3 で仕分け。スペースキーで一時停止。</p>
     </div>
-    <div id="pauseInfo" hidden><p id="soFar"></p><button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button></div>
+    <div id="pauseInfo" hidden><p id="soFar"></p>
+      <label id="musicControl"><svg><use href="#music"/></svg><span data-t="musicLevel">BGM音量</span><input type="range" id="musicLevel" min="0" max="100" step="5"><output id="volumeLabel" for="musicLevel"></output></label><button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button></div>
     <div id="report" hidden>
       <div id="honor"></div>
       <div class="points"><b id="total"></b> <span data-t="points">点</span></div>
@@ -105,6 +111,14 @@
         <div><dt data-t="streak">最大コンボ</dt><dd id="streak"></dd></div>
       </dl>
       <p id="feedback"></p>
+      <div id="contest" hidden>
+        <form id="enroll" autocomplete="off">
+          <label for="nickname" data-t="nickname">ニックネーム（本名は使わないでね）</label>
+          <div class="signup"><input id="nickname" name="nickname" autocapitalize="off" spellcheck="false" maxlength="10" required><button class="lite" type="submit" id="sendScore" data-t="sendScore">登録する</button></div>
+        </form>
+        <p id="entryStatus" role="status"></p>
+        <button id="toBoard"><svg><use href="#trophy"/></svg><span data-t="openBoard">ランキングを見る</span></button>
+      </div>
     </div>
     <div class="actions">
       <button id="mainAction" class="primary"></button>
@@ -113,5 +127,28 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="game.js?v=side-notices"></script>
+<dialog id="rankingView" aria-labelledby="rankHeading">
+  <div class="panel">
+    <div class="ribbon"><h2 id="rankHeading"><svg><use href="#trophy"/></svg><span data-t="ranking">ランキング</span></h2></div>
+    <button id="closeBoard" class="knob" data-aria-label="close"><svg><use href="#x"/></svg></button>
+    <div class="boardBody">
+      <div class="tabs" role="group" data-aria-label="scope">
+        <button data-mode="today" data-t="today"></button>
+        <button data-mode="all" data-t="overall"></button>
+        <button data-mode="local" data-t="local"></button>
+      </div>
+      <p id="boardNote"></p>
+      <div id="recordsScroll" tabindex="0">
+        <table id="records">
+          <thead><tr><th data-t="place"></th><th id="who"></th><th data-t="score"></th><th data-t="combo"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="boardMessage" role="status"></div>
+      </div>
+      <div id="personalPlace" hidden></div>
+      <div class="rankActions"><button id="fromBoard" class="primary"></button></div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="game.js?v=score-music"></script>
 </body></html>

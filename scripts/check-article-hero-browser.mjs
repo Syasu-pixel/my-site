@@ -19,6 +19,37 @@ const browser=await chromium.launch({headless:true,args:['--disable-skia-runtime
 const hash=b=>createHash('sha256').update(b).digest('hex');
 function compare(a,b){const x=PNG.sync.read(a),y=PNG.sync.read(b);if(x.width!==y.width||x.height!==y.height)throw Error('Image dimensions differ');let rawPixels=0,maxChannelDelta=0;for(let i=0;i<x.data.length;i+=4){const delta=Math.max(...[0,1,2,3].map(c=>Math.abs(x.data[i+c]-y.data[i+c])));if(delta)rawPixels++;maxChannelDelta=Math.max(maxChannelDelta,delta);}return {pixels:rawPixels,rawPixels,maxChannelDelta};}
 async function stableScreenshot(target){let previous;for(let n=0;n<6;n++){const shot=await target.screenshot({animations:'disabled',timeout:15000});if(previous&&compare(previous,shot).pixels===0)return shot;previous=shot;}throw Error('Screenshot did not stabilize');}
+// Repaint the visible sticky rail symmetrically. A fractional edge can be
+// rasterized two ways even on the same HTML. Never compare the warm-up frame.
+async function settleStickyRail(page){
+ const snapshot=()=>page.evaluate(()=>{
+  const rails=[...document.querySelectorAll('.side-rail')];
+  const state=rails.map(el=>{
+   const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+   return {visible:rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight,
+    position:style.position,top:style.top,rect:rect.toJSON(),html:el.outerHTML,
+    paint:[el,...el.querySelectorAll('.side-card')].map(node=>{
+     const s=getComputedStyle(node);
+     return [node.getBoundingClientRect().toJSON(),s.position,s.boxShadow,s.border,s.borderRadius,s.transform];
+    })};
+  });
+  return {state,viewport:[innerWidth,innerHeight,scrollX,scrollY],styles:document.styleSheets.length};
+ });
+ const prior=await snapshot();
+ if(!prior.state.some(r=>r.visible&&r.position==='sticky'))return;
+ const started=Date.now();
+ const temporary=await page.addStyleTag({content:'.side-rail{position:static!important}'});
+ try{
+  await page.evaluate(()=>document.body.offsetHeight);
+  await page.screenshot({animations:'disabled',timeout:15000});
+ }finally{
+  await temporary.evaluate(el=>el.remove());
+  await temporary.dispose();
+ }
+ const current=await snapshot();
+ if(JSON.stringify(prior)!==JSON.stringify(current))throw Error('Sticky rail failed to restore before capture');
+ console.log('STICKY_RASTER_RESTORED',JSON.stringify({page:page.url(),viewport:current.viewport,ms:Date.now()-started}));
+}
 async function ready(page){
  await page.mouse.move(0,0);
  await page.evaluate(()=>scrollTo(0,0));
@@ -45,8 +76,9 @@ async function ready(page){
   }))),'Hero background');
  });
  await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important}'});
+ await settleStickyRail(page);
 }
-async function measure(page){return page.evaluate(()=>{const normalize=s=>s.replaceAll(location.origin+'/before/',location.origin+'/').replaceAll(location.origin+'/after/',location.origin+'/');const h=document.querySelector('.article-hero'),metric=(e,pseudo)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e,pseudo);return {tag:e.tagName,cls:e.className,rect:[r.x,r.y,r.width,r.height],css:Object.fromEntries([...s].map(k=>[k,normalize(s.getPropertyValue(k))]))}};return {hero:h.outerHTML,headerBottom:document.querySelector('header').getBoundingClientRect().bottom,elements:[h,...h.querySelectorAll('*')].map(e=>metric(e)),pseudo:['::before','::after'].map(p=>metric(h,p)),documentWidth:document.documentElement.scrollWidth,links:[...h.querySelectorAll('.hero-actions a')].map(a=>({href:a.getAttribute('href'),destination:normalize(a.href).slice(location.origin.length),text:a.textContent,idExists:a.hash?!!document.getElementById(decodeURIComponent(a.hash.slice(1))):null}))};});}
+async function measure(page){return page.evaluate(()=>{const normalize=s=>s.replaceAll(location.origin+'/before/',location.origin+'/').replaceAll(location.origin+'/after/',location.origin+'/');const h=document.querySelector('.article-hero'),metric=(e,pseudo)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e,pseudo);return {tag:e.tagName,cls:e.className,rect:[r.x,r.y,r.width,r.height],css:Object.fromEntries([...s].map(k=>[k,normalize(s.getPropertyValue(k))]))}};const rails=[...document.querySelectorAll('.side-rail')].map(el=>{const s=getComputedStyle(el);return [s.position,s.top,s.bottom]});return {rails,hero:h.outerHTML,headerBottom:document.querySelector('header').getBoundingClientRect().bottom,elements:[h,...h.querySelectorAll('*')].map(e=>metric(e)),pseudo:['::before','::after'].map(p=>metric(h,p)),documentWidth:document.documentElement.scrollWidth,links:[...h.querySelectorAll('.hero-actions a')].map(a=>({href:a.getAttribute('href'),destination:normalize(a.href).slice(location.origin.length),text:a.textContent,idExists:a.hash?!!document.getElementById(decodeURIComponent(a.hash.slice(1))):null}))};});}
 try{for(const width of [320,390,768,1440]){
  const context=await browser.newContext({viewport:{width,height:1000},locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion:'reduce',serviceWorkers:'block'});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());

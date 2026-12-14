@@ -1,5 +1,5 @@
-import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=4';
-import {cards,pickups} from './data.js';
+import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=5';
+import {cards,pickups} from './data.js?v=5';
 
 // Item durations are specified in simulation seconds.
 export function timedEffect(text,speed){
@@ -62,6 +62,12 @@ export function lootSummary(s,i,l,T,speed=1){
     value=timer?l('効果中　残り ','Active for ')+seconds(timer):l('効果終了','Expired')
   }
   if(i===0)value=l('累計電力 ','Total energy ')+s.bolts;
-  if(i===7)value='+'+5*s.pickups[i]+l(' コイン',' coins');
-  return {name:T(pickups[i]),effect:timedEffect(T(pickups[i],2),speed),value,rank:'× '+s.pickups[i]}
+  if(i===7)value='+'+s.coins.coin*s.pickups[i]+l(' コイン',' coins');
+  if(i===8)value=l('獲得経験値 ','XP gained ')+'+'+Math.floor(s.crystalXP/100);
+  let effect=timedEffect(T(pickups[i],2),speed);
+  if(s.revision<5){
+    if(i===3)effect=l('装備を自動強化し、20コインとHP12を獲得。全回収も発動。','Upgrade gear if possible, gain 20 coins, heal 12 HP and vacuum all drops.');
+    if(i===7)effect=l('待機画面の強化に使える5コイン。','Earn 5 coins for permanent training.')
+  }
+  return {name:T(pickups[i]),effect,value,rank:'× '+s.pickups[i]}
 }

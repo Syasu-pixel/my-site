@@ -1,4 +1,4 @@
-import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=4';
+import {W,H,clamp,cos,sin,PART_POWER} from './engine.js?v=5';
 export const colors=['#53e6ff','#ffde42','#b88dff','#40ffbc','#ffae66','#90faff','#ff7441','#fffbbd','#ffe280','#40ffbc'];
 const pal={K:'#0b0b25',d:'#242144',p:'#502762',l:'#8960c0',w:'#fffde5',r:'#ff3956',R:'#a51f52',a:'#fe8d33',y:'#ffca26',Y:'#fff37b',s:'#ffe0ac',b:'#893e2a',h:'#57212a',x:'#43203b',o:'#d16a2c',g:'#7595b7',v:'#a7dbfc',t:'#17ceef',c:'#547bff',n:'#2345b6',m:'#fc64bd',u:'#64fff4',f:'#16bc83',e:'#a0ff58'};
 const hero=[
@@ -72,6 +72,11 @@ gems.push(...[
  ['   KaaK','  KyyK ',' KYYK  ','KwwyyK ',' KKyyK ','  KyK  ','  KK   '],
  ['  KKK  ',' KyYyK ','KywYyaK','KyaaYaK','KyYYyaK',' KyaaK ','  KKK  ']
 ].map(v=>sprite(v)));
+gems.push(sprite([
+ '    K    ','   KwK   ','  KwvVK  ',' KwvvVPK ','KwvVVMMPK',
+ ' KvVVMlK ','  KVMlK  ','   KPK   ','    K    '
+],{V:'#c280ff',M:'#9741e4',P:'#6124ae'}));
+const crown=sprite(['K   K   K','Ky KyK yK','KYyYYYyYK',' KaaYaaK ',' KYYYYYK ','  KKKKK  ']);
 export function logo(){
  const glyph={
  V:['1100011','1100011','1100011','1100011','1100011','0110110','0011100'],
@@ -379,8 +384,8 @@ export class Painter{
   }
   paintTrail(c,s.trails,t,reduce,s.evolved(6));
   for(const q of s.gates){
-    const radius=q.type===6?36:13,edge=radius+(reduce?0:q.ttl*.25);
-    const tint=q.special===2?'#ffd75c':'#ee88e8aa';
+    const radius=q.type===6?36:q.special===1?23:13,edge=radius+(reduce?0:q.ttl*.25);
+    const tint=q.special===2?'#ffd75c':q.special===1?'#dbafff':'#ee88e8aa';
     for(const sign of [-1,1]){
       const x=q.x+sign*edge;
       line(x-sign*6,q.y-6,x,q.y,tint,2.5);line(x,q.y,x-sign*6,q.y+6,tint,2.5)
@@ -391,6 +396,9 @@ export class Painter{
     const x=xx(q),y=yy(q)+sin(t*5+q.x)*2;
     if(Math.abs(x-cx)>vw/2+25||Math.abs(y-cy)>vh/2+25)continue;
     if(q.fly)line(x,y,q.x+(q.oldX-q.x||0)*1.6,q.y+(q.oldY-q.y||0)*1.6,'#4affeb88',3);
+    if(q.kind===8){
+      circle(x,y,16,'#ac55ff55');image(gems[8],x,y,3.15);continue
+    }
     if(q.kind||s.drops.length<120)circle(x,y,q.kind?15:9,q.kind?'#ffc64e44':'#44eeee20');
     image(gems[q.kind],x,y,q.kind?3.7:q.value>=5?4:2.65);
   }
@@ -402,8 +410,9 @@ export class Painter{
     if(e.delay<=19&&(e.type===4||e.type===6))line(e.x,e.y,e.x+e.dx*202,e.y+e.dy*202,'#ff425b9c',7);
     if(e.type===3&&e.delay<20)circle(e.x,e.y,18,'#f775ac',2);
     const boss=e.type===6;
-    if(e.special)circle(ex,ey,e.r+8,e.special===1?'#d28dff':'#ffe539',3);
-    if(e.slow||s.frost&&!boss)circle(e.x,e.y,e.r+5,'#7cecff99',3);
+    const crowd=s.siege&&e.special===1;
+    if(e.special&&!crowd)circle(ex,ey,e.r+8,e.special===1?'#d28dff':'#ffe539',3);
+    if(!crowd&&(e.slow||s.frost&&!boss))circle(e.x,e.y,e.r+5,'#7cecff99',3);
     const bob=sin(t*6+e.phase)*3;
     shadow(ex,ey+e.r,e.r);
     if(boss){circle(ex,ey,50+sin(t*4)*5,'#ff446d52',3);circle(ex,ey,44,'#d7145544')}
@@ -411,7 +420,8 @@ export class Painter{
     image(boss&&s.wave===10?finalBoss:monsters[e.special?6+e.special:e.type],ex,ey+bob-3,e.special===1?4.1:[2.55,2.15,3.15,2.7,2.8,2.35,4.5][e.type]*(e.hit>1?1.13:1),e.x>p.x);
     c.globalAlpha=1;
     if(e.hit>1)box(e.x-4,e.y-5,9,9,'#fff4bf');
-    if(!boss&&e.hp<e.max&&e.max>=36){box(e.x-13,e.y-e.r-10,26,4,'#140e30');box(e.x-12,e.y-e.r-9,24*e.hp/e.max,2,'#ff6b91')}
+    if(e.captain)image(crown,ex,ey-e.r-16,2.8);
+    if(!boss&&!crowd&&e.hp<e.max&&e.max>=36){box(e.x-13,e.y-e.r-10,26,4,'#140e30');box(e.x-12,e.y-e.r-9,24*e.hp/e.max,2,'#ff6b91')}
   }
   for(const a of this.fx){
     if(a.type==='pop'&&a.t>2){

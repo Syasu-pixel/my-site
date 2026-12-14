@@ -16,9 +16,15 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
+export const REVISION=5, SIEGE_TICKS=15*FPS;
+const SIEGE_START=WAVE_TICKS-SIEGE_TICKS, GATE_TICKS=20, RING_INTERVAL=75;
+const CAPTAINS=[2,4,7,9];
+// These amounts are also used by the item details and the pickup toast.
+export const lootCoins=revision=>revision>=5?{coin:1,chest:8,gold:2,part:10,clear:40}:{coin:5,chest:20,gold:3,part:25,clear:100};
+export const eliteXP=wave=>16+wave*6;
 const START_POWER=[16,19,14,34,19,18,10,36], ORIGINAL=[19,19,16,34,19,20,10,36];
 const GROWTH=[6,5,5,12,6,8,4,14];
-export function weaponPower(i,n,revision=4,secondary=0){
+export function weaponPower(i,n,revision=REVISION,secondary=0){
   // Keep the original damage curves for replays and unfinished older runs.
   if(i===0&&revision>=4){
     const power=14+(n-1)*3;
@@ -28,7 +34,7 @@ export function weaponPower(i,n,revision=4,secondary=0){
   return ORIGINAL[i]+GROWTH[i]*(n-1)-reduction
 }
 export class Run {
-  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=4){
+  constructor(seed,mode=1,kit=0,unlocks=0,fx=noop,map=0,base=baseline(),revision=REVISION){
     this.seed=seed;this.mode=mode;this.fx=fx;this.daily=mode===3;
     this.d=this.daily?1:mode;this.kit=this.daily?loadDay(seed).kit:kit;this.mod=this.daily?loadDay(seed).mod:-1;
     this.unlocks=this.daily?255:unlocks;
@@ -38,7 +44,9 @@ export class Run {
     this.count=[.81,1.08,1.25][this.d]*(this.mod===2?1.16:1);
     this.p={x:W/2,y:H/2,face:1,blink:0};this.wave=0;this.ticks=0;
     this.combo=0;this.maxCombo=0;this.lastKill=-100;this.level=1;this.xp=0;this.kills=0;this.score=0;this.money=0;this.bolts=0;
-    this.elites=0;this.found=0;this.pickups=Array(8).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
+    // 'elites' in old saves and achievements counts bosses only.
+    this.eliteKills=0;this.crystalXP=0;this.siegeLevels=0;this.coins=lootCoins(revision);
+    this.elites=0;this.found=0;this.pickups=Array(9).fill(0);this.overloads=0;this.boost=0;this.charge=0;this.rerolls=3;this.evos=0;this.used=false;this.damage=Array(10).fill(0);
     this.gear=Array(LIMITS.length).fill(0);this.gear[KITS[this.kit]]=1;
     this.hp=this.maxHP;this.hand=[];this.uid=0;
     this.part=false;this.secrets=0;this.gold=0;this.crates=0;this.shield=0;this.frost=0;
@@ -47,6 +55,7 @@ export class Run {
     this.cd=Array(8).fill(0);this.left=TOTAL_TICKS;this.p.blink=24;
     this.helper={x:this.p.x-45,y:this.p.y+36};this.draw=0;this.phase='run';this.next();
   }
+  get siege(){return this.revision>=5&&this.wave===10&&this.clock>=SIEGE_START}
   get maxHP(){return [130,100,85][this.d]+[0,30,-10,5][this.kit]+25*this.gear[12]+this.perks.hp}
   get need(){const n=this.level-1;if(!n&&this.revision>=3)return [5,4,3][this.d];return 5+n*4+Math.floor(n*n*.38)}
   get capacity(){return 25-3*this.gear[17]-(this.mod===0?6:0)}
@@ -97,6 +106,15 @@ export class Run {
     if(this.evos>prev)this.fx('evolve',PAIRS.findIndex((p,n)=>this.evolved(n)&&(i===p||i===n)));
   }
   levelUp(){this.xp-=this.need;this.level++;this.phase='level';this.options();this.fx('level')}
+  siegeLevel(){
+    // Keep the countdown continuous. Reuse collected gear only, never fill
+    // a free slot or change the player's build with an unchosen item.
+    this.xp-=this.need;this.level++;this.siegeLevels++;
+    const up=this.active.filter(i=>this.gear[i]<LIMITS[i]);
+    if(up.length)this.add(up[((this.seed+this.level)>>>0)%up.length]);
+    else this.heal(5);
+    this.fx('siegeLevel')
+  }
   choose(c){
     if(this.phase!=='level')return false;
     if(c===3){
@@ -120,7 +138,7 @@ export class Run {
     if(!this.hp){if(g[19]&&!this.used){this.used=true;this.heal(Math.ceil(this.maxHP*.55));p.blink=90;this.fx('revive')}
       else this.phase='lost'}
   }
-  create(type,x,y,special=0){
+  create(type,x,y,special=0,captain=false){
     const w=this.wave,r=this.rng,boss=type===6;
     const hp=boss?(w===5?3550:10500):[10,6,32,16,19,9][type]*(1+.23*(w-1)+(.085+Math.max(0,w-4)*.007*this.d)*(w-1)**2);
     // Higher enemy floors keep early card choices relevant. Blend back into
@@ -141,25 +159,66 @@ export class Run {
       }
       if(this.world.inside(e.x,e.y,e.r))return;
     }
+    if(special===1&&this.revision>=5){
+      e.captain=captain;
+      // More durable than the same wave's Guard. Pressure comes from
+      // closing the ring, not from multiplying contact damage.
+      e.speed*=this.siege?[1.58,1.86,2.06][this.d]:1.28;
+    }
     e.max=e.hp;this.seen=(this.seen||0)|(1<<type);this.enemies.push(e);if(special)this.seen|=1<<(6+special);
     if(boss)this.fx('boss')
   }
-  gate(type,a,range=380,special=0){
+  gate(type,a,range=380,special=0,captain=false){
     const p=this.p,m=this.world;
     for(let i=0;i<16;i++,a+=41){
       const x=clamp(p.x+range*cos(a),m.left+42,m.right-42),y=clamp(p.y+range*sin(a),m.top+42,m.bottom-42);
       if(sq(x-p.x,y-p.y)<185**2||m.inside(x,y,40))continue;
-      this.gates.push({x,y,type,special,ttl:type===6?45:20});return
+      this.gates.push({x,y,type,special,captain,ttl:type===6?45:GATE_TICKS});return
+    }
+  }
+  patrols(w,t){
+    if(w<2)return;
+    const a=(this.seed+this.wave*73+this.ticks*7)&255;
+    if(t===15*FPS){
+      this.gate(2,a,335,1,CAPTAINS.includes(w));
+      if(w>=7)this.gate(2,a+128,350,1)
+    }
+    if(t===36*FPS||(w>=6&&w<10&&t===52*FPS))this.gate(2,a,315,1)
+  }
+  surround(round){
+    // A rotating break gives moving pilots a way out. Reserve the live
+    // enemy budget before placing gates, including those still opening.
+    const p=this.p,m=this.world,d=this.d;
+    const size=[19,27,35][d]+round*3;
+    const budget=[104,148,174][d]-this.enemies.length-this.gates.length;
+    // The first ring takes priority even when many ordinary foes survived.
+    const n=round?Math.min(size,budget):size;
+    const arc=[214,226,234][d],start=(this.seed+round*93)&255;
+    for(let i=0;i<n;i++){
+      const a=start+Math.round(i*arc/Math.max(1,n-1));
+      for(let j=0;j<7;j++){
+        const angle=a+[0,0,4,-4,8,-8,0][j],range=258+(i%2)*56+[0,86,32,32,105,105,174][j];
+        const x=p.x+cos(angle)*range,y=p.y+sin(angle)*range;
+        if(m.inside(x,y,26)||this.gates.some(q=>q.special===1&&sq(x-q.x,y-q.y)<40*40))continue;
+        this.gates.push({x,y,type:2,special:1,ttl:GATE_TICKS,ring:true});break
+      }
     }
   }
   population(){
     const w=this.wave,r=this.rng,t=this.clock;
     if(this.legacy)restoreOldEvents(this,w,r,t);
     if(t===30&&this.boss)this.gate(6,192,290);
-    if(t===450&&[2,4,7,9].includes(w))this.gate(2,0,345,1);
+    const finale=this.revision>=5&&w===10;
+    // Telegraphed gates mature on the first tick of the last 15 seconds.
+    const lead=t-SIEGE_START+GATE_TICKS-1;
+    if(this.revision>=5){
+      if(finale&&t===SIEGE_START)this.fx('siege');
+      this.patrols(w,t);
+      if(finale&&lead>=0&&lead%RING_INTERVAL===0&&lead<SIEGE_TICKS)this.surround(lead/RING_INTERVAL)
+    }else if(t===450&&CAPTAINS.includes(w))this.gate(2,0,345,1);
     if((w===3||w===8)&&t===GOLD_START){this.bonus=true;this.fx('bonus')}
     if(this.bonus&&t<WAVE_TICKS-18&&t%15===0)this.gate(1,Math.floor(r()*256),272,2);
-    if(t>=this.spawn&&this.enemies.length<150){
+    if(t>=this.spawn&&this.enemies.length<150&&(!finale||lead < -2*FPS)){
       const ramp=this.revision===2||!this.d?1:w===1?(this.d===1?.54:.39)+.40*t/WAVE_TICKS:w===2?1-(this.d===1?.06:.21)*(1-t/WAVE_TICKS):1;
       const count=Math.min(12,Math.floor((2.7+w*.46+1.4*t/WAVE_TICKS)*this.count*ramp+r()));
       this.spawn=t+Math.max(14,33-w*2-Math.floor(4*t/WAVE_TICKS));
@@ -173,7 +232,7 @@ export class Run {
         this.gate(k,front?this.heading+Math.floor(r()*42)-21:group?side+i*6:Math.floor(r()*256),front?465:335+r()*152)
       }
     }
-    if(w>=6&&t%320===150){
+    if(w>=6&&t%320===150&&!this.siege){
       // A slow crossfire from the perimeter. The orange gates telegraph each lane.
       const a=(this.heading??0)+64;
       for(let j=-2;j<=2;j++){
@@ -181,14 +240,19 @@ export class Run {
         if(!this.world.inside(x,y,10))this.hazards.push({x,y,dx:-cos(a)*4.2,dy:-sin(a)*4.2,ttl:156,wait:28,r:10})
       }
     }
-    if(t===850||(w>=6&&t===1510)){
+    if(t===850||(w>=6&&t===1510&&!finale)){
       this.fx('rush');const n=8+w;
       for(let i=0;i<n;i++){
         const a=w%3===1?Math.floor(256*i/n):w%3===2?(i%2)*128+6*i:64+(i%2)*128+5*i;
         this.gate(w>=4&&i%4===0?4:1,a,415)
       }
     }
-    for(let i=this.gates.length-1;i>=0;i--){let q=this.gates[i];if(--q.ttl<=0){this.create(q.type,q.x,q.y,q.special);this.gates.splice(i,1)}}
+    for(let i=this.gates.length-1;i>=0;i--){
+      const q=this.gates[i];if(--q.ttl>0)continue;
+      // Reaching a marked gate before it opens breaks that part of the ring.
+      if(!q.ring||sq(q.x-this.p.x,q.y-this.p.y)>=66*66)this.create(q.type,q.x,q.y,q.special,q.captain);
+      this.gates.splice(i,1)
+    }
   }
   hit(e,n,color,slow=0){
     if(e.hp<=0)return;
@@ -197,19 +261,25 @@ export class Run {
       (g[31]&&this.hp<=this.maxHP*.35?.55:0))*(crit?2+g[27]*.4:1)*((e.type===6||e.special===1)?1+.34*g[30]:1));
     this.damage[color]+=Math.min(dmg,e.hp);e.hp-=dmg;e.hit=3;e.slow=Math.max(e.slow,slow);this.fx('hit',e,dmg,color,crit);
     if(e.hp>0)return;
-    const k=e.type,elite=k===6;this.kills++;this.waveKills++;
-    if(elite)this.elites++;
-    if(e.special===2){this.gold++;this.money+=3;if(this.gold===8)this.discover(0)}
+    const k=e.type,boss=k===6;this.kills++;this.waveKills++;
+    if(boss)this.elites++;
+    if(e.special===2){this.gold++;this.money+=this.coins.gold;if(this.gold===8)this.discover(0)}
     if(g[26]&&this.kills%30===0)this.discharge=true;
-    this.score+=elite?2000:[10,12,20,22,24,15][k];
+    this.score+=boss?2000:[10,12,20,22,24,15][k];
     this.combo=this.ticks-this.lastKill<24?this.combo+1:1;this.lastKill=this.ticks;
     this.maxCombo=Math.max(this.maxCombo,this.combo);
     if(this.combo%10===0)this.score+=Math.min(120,this.combo);
     this.fx('kill',e);
     const rng=this.chance();
-    const chest=elite||e.special===1;
+    if(this.revision>=5&&e.special===1){
+      this.eliteKills++;
+      // Separate combat XP from charge, robot-part progress and permanent XP.
+      this.drops.push({x:e.x,y:e.y,value:2,xp:eliteXP(this.wave),kind:8,fly:false});
+      if(!e.captain)return
+    }
+    const chest=boss||e.special===1;
     const kind=chest?3:e.special===2?7:rng<.0025?1:rng<.004?2:rng<.005?4:rng<.007?5:rng<.01?6:rng<.016?7:0;
-    this.drops.push({x:e.x,y:e.y,value:elite?36:chest?14:k===2?2:1,kind,fly:false});
+    this.drops.push({x:e.x,y:e.y,value:boss?36:chest?14:k===2?2:1,kind,fly:false});
     if(k===5&&this.enemies.length<150)for(let i=-1;i<=1;i+=2)this.create(1,e.x+12*i,e.y)
   }
   discover(bit){
@@ -217,7 +287,7 @@ export class Run {
   }
   treasure(){
     this.crates++;if(this.crates===3)this.discover(1);
-    this.money+=20;this.heal(12);
+    this.money+=this.coins.chest;this.heal(12);
     const up=this.active.filter(i=>this.gear[i]<LIMITS[i]);
     if(up.length){
       const i=up[Math.floor(this.chance()*up.length)];
@@ -230,7 +300,9 @@ export class Run {
   }
   collect(q){
     const g=this.gear,v=q.value;this.found|=1<<q.kind;this.pickups[q.kind]++;
-    this.xpRemainder+=v*(100+15*g[25]);
+    const gained=(q.xp??v)*(100+15*g[25]);
+    if(q.kind===8)this.crystalXP+=gained;
+    this.xpRemainder+=gained;
     this.xp+=Math.floor(this.xpRemainder/100);this.xpRemainder%=100;this.bolts+=v;this.score+=v*3;
     if(q.kind===1)this.heal(14);
     if(q.kind===2||q.kind===3)for(const o of this.drops)o.fly=true;
@@ -238,7 +310,7 @@ export class Run {
     if(q.kind===4)this.shield=1;
     if(q.kind===5)this.frost=105;
     if(q.kind===6)this.sprint=210;
-    if(q.kind===7)this.money+=5;
+    if(q.kind===7)this.money+=this.coins.coin;
     if(!this.boost&&(this.charge+=v)>=this.capacity)this.rush();
     this.fx('pickup',q)
   }
@@ -325,7 +397,7 @@ export class Run {
       if(e.hp<=0){this.enemies.splice(i,1);continue}
       if(sq(p.x-e.x,p.y-e.y)>910**2){
         this.enemies.splice(i,1);
-        if(k===6||e.special===1){
+        if(k===6||(e.special===1&&(!this.siege||e.captain))){
           const n=this.gates.length;this.gate(k,this.heading??0,405,e.special);
           const q=this.gates[n];if(q){e.x=q.x;e.y=q.y;e.oldX=e.x;e.oldY=e.y;this.gates.pop();this.enemies.push(e)}
           else this.enemies.push(e)
@@ -406,7 +478,7 @@ export class Run {
     }
     const b=this.world.bot;
     if(!this.part&&this.bolts>=PART_POWER&&sq(b.x-p.x,b.y-p.y)<=74**2){
-      this.part=true;this.money+=25;this.fx('part',this.map)
+      this.part=true;this.money+=this.coins.part;this.fx('part',this.map)
     }
     // Consolidate unclaimed crystals instead of discarding XP on long routes.
     if(this.drops.length>300&&this.ticks%30===0){
@@ -421,13 +493,16 @@ export class Run {
     if(this.clock===WAVE_TICKS){
       if(this.bonus)this.enemies=this.enemies.filter(e=>e.special!==2);
       this.score+=this.wave*95+this.hp*2;
-      this.money+=Math.floor((12+Math.min(26,this.waveKills*.06))*(g[20]?1.5:1));
+      const pay=this.revision>=5?6+2*Math.min(4,Math.floor(this.waveKills/100)):12+Math.min(26,this.waveKills*.06);
+      this.money+=Math.floor(pay*(g[20]?1.5:1));
       this.bonus=false;
-      if(!this.left){this.score+=3000;this.money+=100;this.phase='won';return}
+      if(!this.left){this.score+=3000;this.money+=this.coins.clear;this.phase='won';return}
       this.heal([12,3,0][this.d]+(g[23]?20:0));
       this.next()
     }
-    if(this.xp>=this.need)this.levelUp()
+    if(this.siege){
+      while(this.xp>=this.need)this.siegeLevel()
+    }else if(this.xp>=this.need)this.levelUp()
   }
 }
 // Reconstruct only the already-played prefix of a v2 save. These events
@@ -453,7 +528,7 @@ function restoreOldDamage(s,w,p){
       }
     }
 }
-export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=4,legacyEnd=log.length){
+export function replay(seed,mode,kit,mask,log,map=0,base=baseline(),partial=false,revision=REVISION,legacyEnd=log.length){
   const r=new Run(seed,mode,kit,mask,noop,map,base,revision);
   if(revision===2){
     if(!Number.isInteger(legacyEnd)||legacyEnd<0||legacyEnd>log.length)return null;

@@ -21,6 +21,7 @@
 | 文書 | 適用条件・扱い |
 |---|---|
 | [.github/article-components/end/INTEGRATION.md](../../.github/article-components/end/INTEGRATION.md) — 関連記事カード・コンパクト版の採用記録 | 採用済み記事部品の編集・統合・検査・公開経路を扱う。初版採用記録と現在の移行状態を区別する。 |
+| [.github/workers/denkicontrol-members/README.md](../../.github/workers/denkicontrol-members/README.md) — マイアカウント｜運営者2枠の本人確認と保存 | 会員専用のD1、運営者の番号予約・メール認証・プロフィール・ゲーム保存を扱う場合。公開状況は別途確認する。 |
 | [.github/article-components/sidebar/INTEGRATION.md](../../.github/article-components/sidebar/INTEGRATION.md) — sidebar-toc-v2 — 採用済み部品の統合手順 | 採用済み記事部品の編集・統合・検査・公開経路を扱う。初版採用記録と現在の移行状態を区別する。 |
 | [docs/additional-page-shells.md](../additional-page-shells.md) — トップ・相談・キャリア入口の共通枠 | トップ・相談・キャリア入口の共通枠、生成・比較・公開・採用基準を扱う。 |
 | [docs/adopted-image-github-placement-rule.md](../adopted-image-github-placement-rule.md) — 採用済み画像のGitHub配置ルール | 画像の制作・採用・配置・品質審査・キャラクター利用を扱う。 |

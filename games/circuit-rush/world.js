@@ -247,8 +247,8 @@ function addOrder(){
  const life=Math.round((cf.life+buffer+5*(r.length-2))*(urgent?(players===1?.8:.68):1));
  g.queue.push({id:i+1,r,bench,urgent,life,max:life});
 }
-function say(ja,en,bad=false,life=1.7){game.msg={text:t(ja,en),bad,life};if(bad)sfx('fail')}
-function puff(s,col,n=8){for(let j=0;j<n;j++)game.particles.push({x:s.x,y:s.y,z:20,dx:(Math.random()-.5)*170,dy:(Math.random()-.5)*76,dz:60+Math.random()*115,col,life:.38+Math.random()*.37,size:2+Math.random()*4})}
+function say(ja,en,bad=false,life=1.7){game.msg={ja,en,text:t(ja,en),bad,life};if(bad)sfx('fail')}
+function puff(s,col,n=8){if(typeof serverSpark==="function")return serverSpark(s,col,n);for(let j=0;j<n;j++)game.particles.push({x:s.x,y:s.y,z:20,dx:(Math.random()-.5)*170,dy:(Math.random()-.5)*76,dz:60+Math.random()*115,col,life:.38+Math.random()*.37,size:2+Math.random()*4})}
 function take(p,item){p.item=typeof item==='string'?{kind:item,who:mask(p)}:item;p.item.who|=mask(p);p.hop=.23;sfx('take')}
 function job(p,s,duration){
  p.job={s,left:duration,duration};s.busy=p;sfx('press');
@@ -511,7 +511,7 @@ function tick(dt){
   if(g.time<10&&Math.floor(old)!==Math.floor(g.time))sfx('clock');
   for(const o of g.queue)o.life-=dt;
   for(const o of g.queue.filter(o=>o.life<=0)){
-   g.queue.splice(g.queue.indexOf(o),1);g.combo=0;g.miss++;say('時間切れ　'+product(o.r),'Expired  '+product(o.r),true);addOrder()
+   g.queue.splice(g.queue.indexOf(o),1);g.combo=0;g.miss++;say('時間切れ　'+product(o.r),'Expired  '+products[o.r][1],true);addOrder()
   }
  }
  if(g.queue.length<g.cfg.max&&(g.next-=dt)<=0){addOrder();g.next=players===2?9:15;sfx('order')}

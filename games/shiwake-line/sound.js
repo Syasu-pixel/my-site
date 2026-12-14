@@ -24,3 +24,35 @@ export function sfx(name,lane=0,combo=0){
     melody.forEach((f,i)=>bell(f,i*(name==='end'?.106:.063),i===melody.length-1?.42:.18,.058,'triangle'));
   }
 }
+
+// One transport for the jukebox and the line, on the same unlocked clock as SFX.
+let track,source,bus,request=0;
+export function stopSong(){
+  request++;
+  if(!source)return;
+  source.onended=null;
+  source.stop();
+  source.disconnect();
+  source=null;
+}
+export function songVolume(percent){
+  if(bus)bus.gain.setTargetAtTime(percent*.005,ctx.currentTime,.012);
+}
+export async function playSong(offset,percent,onEnd){
+  stopSong();unlock();
+  if(!ctx){onEnd?.();return}
+  const id=request,started=performance.now();
+  try{
+    if(!bus){bus=ctx.createGain();bus.connect(ctx.destination)}
+    songVolume(percent);
+    track??=fetch('./express.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(a=>ctx.decodeAudioData(a));
+    const buffer=await track;
+    if(request!==id)return;
+    source=ctx.createBufferSource();
+    source.buffer=buffer;
+    source.loop=!onEnd;
+    source.connect(bus);
+    source.onended=()=>{if(request===id){source=null;onEnd?.()}};
+    source.start(0,onEnd?0:((offset+performance.now()-started)/1000)%buffer.duration);
+  }catch{track=null;if(request===id)onEnd?.()}
+}

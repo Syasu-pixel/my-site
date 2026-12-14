@@ -1,7 +1,8 @@
 import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE} from './shift.js';
-import {copy} from './locales.js?v=side-notices';
+import {copy} from './locales.js?v=score-music';
 import {Line} from './line.js';
-import {unlock,sfx} from './sound.js';
+import {unlock,sfx,stopSong,playSong,songVolume} from './sound.js?v=score-music';
+import {rankingUI} from './ranking.js';
 
 const $=id=>document.getElementById(id);
 const docks=[...document.querySelectorAll('.dock')];
@@ -15,6 +16,32 @@ const storage={
  set(key,value){try{localStorage.setItem('denki.line.v1.'+key,value)}catch{}}
 };
 let best=Number(storage.get('best','0'))||0,soundOn=storage.get('sound','on')!=='off';
+const scores=rankingUI(storage,()=>text);
+let volume=Math.min(100,Math.max(0,Number(storage.get('volume','45'))));
+let audition=false,waiting=false;
+function musicLabels(){
+  $('listen').setAttribute('aria-pressed',String(audition));
+  $('listen').setAttribute('aria-label',audition?text.stop:text.listen);
+  $('listen').title=(audition?text.stop:text.listen)+' · Parcel Express';
+  $('musicLevel').value=String(volume);
+  $('volumeLabel').textContent=volume+'%';
+}
+function silence(){
+  stopSong();audition=false;musicLabels();
+}
+function playLine(){
+  if(state==='active'&&soundOn&&volume)playSong(shift.elapsed,volume);
+}
+$('listen').onclick=()=>{
+  if(audition){silence();return}
+  audition=true;musicLabels();
+  playSong(0,volume||45,()=>{audition=false;musicLabels()});
+};
+$('musicLevel').oninput=()=>{
+  volume=Number($('musicLevel').value);storage.set('volume',String(volume));
+  musicLabels();songVolume(volume);
+};
+$('ranking').onclick=()=>{silence();scores.open(false)};
 let state='title',shift,origin=0,frame=0,first=true,previousSecond,noticeUntil=0;
 const gauge=Array.from({length:CHARGE},()=>$('gauge').appendChild(document.createElement('i')));
 const ring=$('timeBubble').querySelector('circle');
@@ -27,7 +54,7 @@ function audioButton(){
   $('sound').setAttribute('title',soundOn?text.mute:text.unmute);
 }
 $('sound').onclick=()=>{
-  soundOn=!soundOn;storage.set('sound',soundOn?'on':'off');activate();beep('tap');audioButton();$('sound').blur();
+  silence();soundOn=!soundOn;playLine();storage.set('sound',soundOn?'on':'off');activate();beep('tap');audioButton();$('sound').blur();
 };
 audioButton();
 for(const [x,y,s] of [[31,23,3.5],[77,24,2.3],[61,8,4],[41,48,3],[74,55,3],[20,80,2],[82,76,2],[9,12,2.6],[28,65,3],[57,54,2]]){
@@ -36,6 +63,7 @@ for(const [x,y,s] of [[31,23,3.5],[77,24,2.3],[61,8,4],[41,48,3],[74,55,3],[20,8
   $('stars').append(star);
 }
 function changeScreen(name){
+  if(name!=='active')silence();
   state=name;$('game').dataset.screen=name;
   const title=name==='title';
   $('home').hidden=!title;$('floor').hidden=title;
@@ -56,7 +84,7 @@ function modal(name,title){
   $('overlay').scrollTop=0;
 }
 function home(){
-  cancelAnimationFrame(frame);close();changeScreen('title');shift=null;first=true;
+  cancelAnimationFrame(frame);close();changeScreen('title');shift=null;scores.reset();first=true;
   $('floor').classList.remove('hot');
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
 }
@@ -69,9 +97,19 @@ function guideActions(){
   $('mainAction').innerHTML=icon('practice')+text.tryPractice;
   $('secondAction').innerHTML=icon('timer')+text.challenge;
 }
-function start(practice){
-  activate();beep('start');close();cancelAnimationFrame(frame);
-  shift=createShift(practice);first=true;noticeUntil=0;previousSecond=60;
+async function start(practice){
+  if(waiting)return;
+  silence();activate();close();cancelAnimationFrame(frame);
+  scores.reset();
+  if(practice)shift=createShift(true);
+  else{
+    waiting=true;shift=null;state='loading';$('game').dataset.screen=state;
+    $('floor').hidden=true;$('home').hidden=false;
+    $('home').inert=true;write($('challenge').querySelector('span'),text.wait);
+    shift=await scores.start();
+    waiting=false;$('home').inert=false;write($('challenge').querySelector('span'),text.challenge);
+  }
+  beep('start');first=true;noticeUntil=0;previousSecond=60;
   changeScreen('ready');
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   board.reset();board.resize();
@@ -126,11 +164,12 @@ function tap(lane){
   if(state!=='active'&&state!=='ready')return;
   const now=performance.now();activate();
   if(first){
-    origin=now;changeScreen('active');first=false;
+    origin=now;changeScreen('active');first=false;playLine();
     frame=requestAnimationFrame(update);
   }
   const res=sort(shift,lane,now-origin);
   if(!res){if(shift.done)end();return}
+  if(!shift.practice)scores.record(lane,shift.elapsed);
   const key=docks[lane];key.classList.add('pressed');
   clearTimeout(key.release);key.release=setTimeout(()=>key.classList.remove('pressed'),95);
   board.dispatch(res,shift.elapsed);
@@ -150,6 +189,7 @@ function end(){
   const old=best,fresh=!s.practice&&s.score>best;
   if(fresh){best=s.score;storage.set('best',String(best))}
   lastResult={fresh,old};
+  if(!s.practice)scores.finish(s);
   showResults();
   modal('report',s.practice?text.practiceResult:text.report);
   beep('end');
@@ -157,6 +197,7 @@ function end(){
 // Redrawing a translated result must not recalculate the saved score.
 function showResults(){
   const s=shift,{fresh,old}=lastResult;
+  scores.showEntry(s.practice);
   const rank=ranks.findLastIndex(v=>s.score>=v);
   const next=ranks[rank+1];
   write($('dialogTitle'),s.practice?text.practiceResult:text.report);
@@ -192,7 +233,7 @@ function resume(){
   activate();beep('tap');close();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   origin=performance.now()-shift.elapsed;
-  changeScreen(first?'ready':'active');board.resize();render();
+  changeScreen(first?'ready':'active');board.resize();render();playLine();
   if(!first)frame=requestAnimationFrame(update);
 }
 $('mainAction').onclick=()=>state==='pauseInfo'?resume():start(state==='guide');
@@ -242,8 +283,9 @@ window.addEventListener('keydown',ev=>{
     ev.preventDefault();pause();
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='active')pause()});
-window.addEventListener('blur',()=>{if(state==='active')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='active')pause();if(audition)silence()}});
+window.addEventListener('blur',()=>{if(state==='active')pause();if(audition)silence()});
+window.addEventListener('pagehide',silence);
 const resize=new ResizeObserver(()=>{if(shift){board.resize();render()}});
 resize.observe($('game'));resize.observe($('docks'));resize.observe($('hud'));
 window.addEventListener('storage',ev=>{if(ev.key==='denki.line.v1.best'){best=Math.max(best,Number(ev.newValue)||0);write($('record'),format(best))}});
@@ -263,7 +305,8 @@ function localize(){
     }
   }
   for(const btn of document.querySelectorAll('[data-switch]'))btn.lang=text.other;
-  audioButton();
+  audioButton();musicLabels();
+  if(waiting)write($('challenge').querySelector('span'),text.wait);
   write($('record'),format(best));
   if(shift){board.resize();render()}
   if(state==='pauseInfo')pauseActions();

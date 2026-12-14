@@ -89,6 +89,7 @@ for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without 
  const code=sent[0].text.match(/\b\d{8}\b/)[0];
  assert.ok(!accepted.root.innerHTML.includes(code));
  const next=await screen(link.pathname+link.hash);
+ assert.ok(next.root.innerHTML.includes(lang==='en'?'>Sign in<':'>ログイン<'));
  assert.equal(next.pin.value,code);assert.equal(next.location.hash,'#login');
  assert.equal(db.db.prepare('SELECT count(*) n FROM dc_identity').get().n,0);
  await next.verify(code);assert.match(next.root.innerHTML,/join-form/);

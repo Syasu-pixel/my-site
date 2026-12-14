@@ -179,11 +179,9 @@ function profile(name,icon){
 function showSteps(){
  const step=verifiedDemo?2:(waiting||fromMail)?1:0;
  const labels=[t('メール','Email'),t('本人確認','Verify'),t('プロフィール','Profile'),t('ホーム','Home')];
- if(previewMode==='login')labels.splice(2,1);
  return '<ol class="dc-flow">'+labels.map((label,i)=>'<li '+(i===step?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+label+'</li>').join('')+'</ol>';
 }
 function signPanel(){
- const login=previewMode==='login';
  let html=showSteps()+(trial?hint(t('隔離テスト用です。実際のメールは送信しません。','Local rehearsal only. No email is sent.')):hint(t('現在は確認用に登録された方のみご利用いただけます。','Access is currently limited to approved testers.')));
  if(verifiedDemo)return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile('','helmet')+
  hint(t('進行状況はこのブラウザに残ります。','Game progress stays in this browser.'))+
@@ -191,7 +189,7 @@ function signPanel(){
  if(waiting||fromMail){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2>'+(fromMail?'':trial?trial.inbox():hint(t('登録対象のアドレスに確認コードを送ります。メールのリンクをこのブラウザで開くか、10分以内に8桁を入力してください。','Eligible addresses receive a code. Open the email link in this browser or enter the eight digits within 10 minutes.')))+'<form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required><p role="status" class="help" id="pinNote">'+t('8桁のコードを確認し、下のボタンで進んでください。','Check the eight digits and use the button below to continue.')+'</p>'+
  '<label for="deviceKind">'+t('利用する端末','Device')+'</label><select id="deviceKind" style="width:100%;padding:10px;border-radius:10px;font:inherit;color:inherit;background:inherit"><option value="personal">'+t('個人用・最終利用から90日間','Personal · 90 days from last use')+'</option><option value="shared">'+t('共有端末・最長12時間','Shared · up to 12 hours')+'</option></select>'+
- '<p class="help">'+t('個人用では利用のたびに期限が延びます。共有端末では使い終わったらログアウトしてください。','Each use renews your personal session. Sign out after using a shared device.')+'</p><button class="primary wide">'+(login?t('ログイン','Sign in'):t('確認して次へ','Verify and continue'))+ic('next')+'</button></form>'+(fromMail?'':btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide'))+btn('backDemo',t('戻る','Back'),'secondary wide');
+ '<p class="help">'+t('個人用では利用のたびに期限が延びます。共有端末では使い終わったらログアウトしてください。','Each use renews your personal session. Sign out after using a shared device.')+'</p><button class="primary wide">'+t('ログイン','Sign in')+ic('next')+'</button></form>'+(fromMail?'':btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide'))+btn('backDemo',t('戻る','Back'),'secondary wide');
  }
  return html+'<h2>'+t('登録・ログイン','Register or sign in')+'</h2><form id="request"><label for="mail">'+t('メールアドレス','Email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" type="email" autocomplete="email" value="'+esc(address)+'" required></div>'+
  (trial?hint(t('末尾が .invalid の架空のアドレスを使用してください。','Use a fictional address ending in .invalid.')):'<p><a target="_blank" rel="noopener noreferrer" href="'+policyBase+(en?'en/':'')+'privacy-policy/#member-terms">'+t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy')+'</a></p>')+
@@ -316,7 +314,7 @@ function reviewProfile(form){
 }
 
 let waiting=false,fromMail=false,resendAfter=0,lastAddress='';
-let a=null,page='join',previewMode='join',previewCode='',verifiedDemo=false,address=trial?.address||'';
+let a=null,page='join',previewCode='',verifiedDemo=false,address=trial?.address||'';
 let timer,editId='',favoriteTab='articles',query='',limit=12,busy=false,checked='',pending=0,debounce;
 const pages={
  home:['home',t('ホーム','Home')], software:['soft',t('ソフト管理','Software')],

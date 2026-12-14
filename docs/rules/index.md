@@ -575,6 +575,8 @@
 | [.github/workflows/search-privacy.yml](../../.github/workflows/search-privacy.yml) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/check-search-privacy.py](../../scripts/check-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [scripts/test-search-privacy.py](../../scripts/test-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
+| [.github/workers/denkicontrol-members/check-reservations.sql](../../.github/workers/denkicontrol-members/check-reservations.sql) | 会員用D1の初期予約直後。 運営者の2番号と予約状態、保護トリガー数を読み取り専用で照合する。 |
+| [.github/workers/denkicontrol-members/check-access.sql](../../.github/workers/denkicontrol-members/check-access.sql) | 運営者のメール本人確認の前後。 個人用・公式用の確認状態とプロフィールの更新番号を照合する。 |
 
 ## 省略表記の参照先
 

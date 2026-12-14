@@ -62,6 +62,7 @@ async function api(c,route,data) {
     if(route==='/report'){
       shape(data,['scope','number','reason']);
       check(typeof data.number==='string'&&/^[0-9A-F]{10}$/.test(data.number)&&typeof data.reason==='string'&&data.reason.trim()&&data.reason.length<=120);
+      await c.throttle(row.subject,'report',3600,10);
       await stmt(`INSERT OR IGNORE INTO dc_review(subject,kind,note,opened,reporter)
         SELECT n.subject,'通報',?,?,? FROM dc_number n JOIN dc_account a USING(subject) WHERE code=? AND n.subject<>? AND a.closed_at IS NULL AND
         (SELECT count(*) FROM dc_review WHERE reporter=?)<5`,data.reason.trim(),now,row.subject,data.number,row.subject,row.subject).run();
@@ -71,7 +72,10 @@ async function api(c,route,data) {
   }
   return storage(c,row,route,data);
 }
-export default {
+// The default export never accepts non-invited addresses. Only local tests
+// inject an in-memory mailbox, with a fixed .invalid origin and fake credentials.
+export function createWorker(rehearsal=null){
+return {
   async scheduled(event,env) { if(env.MEMBERS)await expire(env.MEMBERS);
     if(env.MODE==='invitation'){
       const now=Math.floor(Date.now()/1000);
@@ -120,7 +124,7 @@ export default {
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
       const data=await readBody(request,['/save','/profile'].includes(route)?150000:1024);
-      const c=await context(request,env,ctx,headers);
+      const c=await context(request,env,ctx,headers,rehearsal);
       const result=await api(c,route,data);
       if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export'].includes(route)){
         await c.renew(c.authenticated);
@@ -128,9 +132,11 @@ export default {
       return Response.json(result,{headers});
     } catch(error) {
       const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
-        'closed','code','address','stale','cooldown','duplicate'].includes(error.message);
+        'closed','limited','code','address','stale','cooldown','duplicate'].includes(error.message);
       headers.delete('Set-Cookie');
       return Response.json({error:safe?error.message:'unavailable'},{status:safe?error.status:503,headers});
     }
   }
 };
+}
+export default createWorker();

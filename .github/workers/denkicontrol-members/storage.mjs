@@ -57,6 +57,7 @@ export async function storage(c,row,route,data) {
   if(route==='/name-check'){
     shape(data,['scope','name']);
     check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(data.name.normalize('NFC')));
+    if(c.pilot)await c.throttle(subject,'name',60,30);
     return {available:!await busy(data.name)};
   }
   if(route==='/me' || route==='/profile') {
@@ -87,6 +88,11 @@ export async function storage(c,row,route,data) {
       renamedAt=details.name?now:null;
     }
     if(c.pilot){
+      await c.throttle(subject,'profile',60,15);
+      if(fresh.photo&&fresh.photo!==details.photo){
+        await c.throttle(subject,'picture',3600,5);
+        await c.throttle(subject,'picture',86400,20);
+      }
       const norm=canonicalName(fresh.name);
       check(!!norm);
       let changed;try{changed=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)

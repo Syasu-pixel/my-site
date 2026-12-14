@@ -44,7 +44,7 @@ export function ready(env,url) {
     env.MEMBER_ORIGIN===url.origin && /^[0-9a-f]{64}$/.test(env.MEMBER_KEY||'') &&
     email(env.OWNER_EMAIL) && email(env.MAIL_FROM) && env.RESEND_API_KEY;
 }
-async function deliver(env,to,code,language,ticket) {
+async function deliver(env,to,code,language,ticket,transport=fetch) {
   const en=language==='en', t=(ja,eng)=>en?eng:ja;
   const brand=t('電気コントロール サポート','Denki Control Support');
   const url=env.MEMBER_ORIGIN+(en?'/en':'')+'/account-check/#fill='+ticket;
@@ -64,7 +64,7 @@ async function deliver(env,to,code,language,ticket) {
 <p>${lead}</p><a href="${url}" style="display:block;text-align:center;background:#006e66;color:white;padding:14px 8px;border-radius:8px;font-weight:bold;text-decoration:none">${label}</a>
 <p>${finish}</p><p style="font-size:14px">${manual}</p><div style="border-top:1px solid #dae4ea;padding-top:16px;color:#496278;font-size:13px">${warning}<br>${brand} · denkicontrol.com</div>
 </td></tr></table></td></tr></table></body></html>`;
-  const response=await fetch('https://api.resend.com/emails',{
+  const response=await transport('https://api.resend.com/emails',{
     method:'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
     body:JSON.stringify({from:brand+' <'+email(env.MAIL_FROM)+'>',to:[to],
@@ -73,9 +73,11 @@ async function deliver(env,to,code,language,ticket) {
   });
   if (!response.ok) throw new Error('delivery');
 }
-export async function context(request,env,ctx,headers) {
-  const pilot=env.MODE==='invitation';const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
+export async function context(request,env,ctx,headers,rehearsal=null) {
+  const pilot=env.MODE==='invitation';
+  const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
   const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
+  if(rehearsal)check(pilot&&env.MEMBER_ORIGIN==='https://member.example.invalid'&&env.RESEND_API_KEY==='fake-only'&&typeof rehearsal.mail==='function',503,'closed');
   const key=await crypto.subtle.importKey('raw',bytes.encode(env.MEMBER_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const digest=async (...values)=>asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(values))));
   const owner=email(env.OWNER_EMAIL);
@@ -86,6 +88,10 @@ export async function context(request,env,ctx,headers) {
       ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END,
       expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
       WHERE expires<=? OR hits<? RETURNING hits`,bucket,now+seconds,now,now,now,max);
+  }
+  async function throttle(subject,action,seconds,max){
+    const bucket=await digest('member-limit',subject,action,seconds);
+    check(await limit('member:'+bucket,seconds,max).first(),429,'limited');
   }
   // A link alone cannot recover a PIN. Each challenge has its own key.
   async function linkKey(id) {
@@ -113,26 +119,31 @@ export async function context(request,env,ctx,headers) {
     const to=email(data.email);
     check(to,400,'address');
     check(['ja','en'].includes(data.lang));
+    const prior=readCookie(request,challengeName);
+    const priorKey=prior?await digest('request',prior):null;
     const nonce=random(), requestKey=await digest('request',nonce);
     const network=await digest('ip',request.headers.get('CF-Connecting-IP')||'unknown');
     headers.append('Set-Cookie',cookie(challengeName,nonce,600));
-    // Respond identically before any mailbox-specific work. Never send to an unlisted address.
+    // Keep mailbox eligibility and quota outcomes out of the response.
     ctx.waitUntil((async()=>{
-      const [ip,all]=await db.batch([limit('ip:'+network,900,12),limit('total',3600,120)]);
-      if (!ip.results.length || !all.results.length || (!pilot&&to!==owner)) return;
+      if(!await limit('ip:'+network,900,12).first() || (!pilot&&to!==owner))return;
       const mail=pilot?await digest('mail',to):ownerKey;
+      let existing=null;
       if(pilot) {
-        const existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
-        if(!existing&&(!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to)||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
+        if(rehearsal&&!to.endsWith('.invalid'))return;
+        existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
+        if(!existing&&((!rehearsal&&!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
         if(to===owner)return;
       }
       const [cooldown]=await db.batch([limit('cool:'+mail,60,1)]);
       if (!cooldown.results.length) return;
       const [hour,day]=await db.batch([limit('hour:'+mail,3600,6),limit('day:'+mail,86400,20)]);
       if (!hour.results.length || !day.results.length) return;
+      if(pilot&&!existing&&!await limit('signup:'+network,900,4).first())return;
+      if(!await limit('total',3600,120).first())return;
       const date=new Date(now*1000).toISOString().slice(0,10);
       if(pilot){
-        const known=await stmt('SELECT 1 FROM dc_identity WHERE mail_key=?',mail).first();
+        const known=!!existing;
         const allowed=await stmt(`INSERT INTO dc_meter(day,attempts) SELECT ?,1 WHERE
           (SELECT COALESCE(sum(attempts),0) FROM dc_meter WHERE day>=?)<?
           ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`,date,date.slice(0,8)+'01',known?3000:2400,known?100:80).first();
@@ -140,11 +151,12 @@ export async function context(request,env,ctx,headers) {
       }
       const code=pin(), proof=await digest('pin',requestKey,code);
       await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
-      try { await deliver(env,to,code,data.lang,await seal(requestKey,code)); }
+      try { await deliver(env,to,code,data.lang,await seal(requestKey,code),rehearsal?.mail); }
       catch {
         await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
         console.error('member_delivery_failed');return;
       }
+      if(pilot&&priorKey)await stmt('DELETE FROM dc_challenge WHERE request_key=? AND mail_key=?',priorKey,mail).run();
       if(pilot)await stmt('UPDATE dc_meter SET sent=sent+1 WHERE day=?',date).run();
     })().catch(()=>console.error('member_request_failed')));
     return {accepted:true};
@@ -166,7 +178,7 @@ export async function context(request,env,ctx,headers) {
       const subject=random();
       const challenge=await stmt('SELECT mail_key FROM dc_challenge WHERE request_key=?',requestKey).first();
       const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
-      const mayJoin=listed.includes(challenge?.mail_key)?1:0;
+      const mayJoin=(rehearsal||listed.includes(challenge?.mail_key))?1:0;
       const rows=await db.batch([
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
@@ -256,7 +268,7 @@ export async function context(request,env,ctx,headers) {
     headers.append('Set-Cookie',cookie(challengeName,'',0));
     return {signedOut:true};
   }
-  return {pilot,db,stmt,now,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
+  return {pilot,db,stmt,now,throttle,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
 }
 export async function expire(db) {
   const now=Math.floor(Date.now()/1000);

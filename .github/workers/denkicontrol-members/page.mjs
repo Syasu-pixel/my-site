@@ -125,6 +125,7 @@ function client({pilot,titles,games,products,badges}) {
         login:t('メールで本人確認してください。','Verify your email to sign in.'),
         stale:t('別の画面で更新されました。入力を控えてから再読み込みしてください。','Another page saved changes. Copy your edits and reload.'),
         changed:t('アカウントが変わりました。再読み込みしてください。','Account changed in another tab. Reload this page.'),
+        limited:t('操作回数の上限に達しました。入力内容を残したまま、時間をおいてお試しください。','Too many attempts. Keep this page open and try again later.'),
         address:t('メールアドレスの形式を確認してください。@より前は半角の英数字・記号で入力してください。','Check the address. Use English letters, numbers and ASCII punctuation before @. International domain names are supported.'),
         invalid:t('名前・バージョン・バッジの数を確認してください。','Check your name, versions and badge count.'),
         duplicate:t('この名前は重複しています。別の名前を入力してください。','Display name taken. Choose another.'),

@@ -14,6 +14,7 @@ CREATE TABLE dc_challenge (
   tries INTEGER NOT NULL DEFAULT 0 CHECK(tries BETWEEN 0 AND 5),
   consumed TEXT UNIQUE
 ) STRICT;
+CREATE INDEX dc_challenge_mail ON dc_challenge(mail_key);
 CREATE INDEX dc_challenge_ttl ON dc_challenge(expires);
 CREATE TABLE dc_limit (
   bucket TEXT PRIMARY KEY NOT NULL,

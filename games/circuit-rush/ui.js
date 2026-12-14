@@ -218,6 +218,7 @@ function help(){
 }
 let oldHud={};
 function openShift(free){
+ sampleStart=samples=displayFPS=slowFrames=0;lowResolution=false;
  practice=free;beat=0;newShift();state='play';showSection('play');localizedHud();
  resize();painter();sfx('start');lastFrame=performance.now();
 }
@@ -267,12 +268,12 @@ function update(q,v){if(oldHud[q]!==v){oldHud[q]=v;$(q).textContent=v}}
 function buildButtons(benches){
  for(const s of benches){
   const n=s.items.length,match=n&&ticket(s.items,s);
-  const mode=s.run?'run':s.item?held(s)==='Z'?'bad':'finished':match?'ready':n?'loaded':'empty';
+  const mode=s.run?.pending?'pending':s.run?'run':s.item?held(s)==='Z'?'bad':'finished':match?'ready':n?'loaded':'empty';
   const key='build'+s.k;
   if(oldHud[key]===mode+n)continue;
   oldHud[key]=mode+n;
   const b=$('#'+key);
-  const sub=s.run?t('組立中','Busy'):s.item?held(s)==='Z'?word('Z'):t('完了','Done'):n?(match?'✓ ':'')+n+t('個',n===1?' part':' parts'):t('空','Empty');
+  const sub=s.run?.pending?t('開始中…','Starting…'):s.run?t('組立中','Busy'):s.item?held(s)==='Z'?word('Z'):t('完了','Done'):n?(match?'✓ ':'')+n+t('個',n===1?' part':' parts'):t('空','Empty');
   b.dataset.mode=mode;
   b.disabled=!n;
   b.innerHTML='<b>'+word(s.k)+'</b><small>'+sub+'</small>';
@@ -296,7 +297,12 @@ function hud(goal){
   }).join('');
   renderPics($('#orders'));oldHud.tracks=[...document.querySelectorAll('.track div')]
  }
- g.queue.forEach((o,i)=>{const n=o.life/o.max,bar=oldHud.tracks[i];bar.style.transform='scaleX('+n.toFixed(3)+')';bar.style.background=n>.5?'#18bc76':n>.23?'#ffad18':'#f34d34'});
+ g.queue.forEach((o,i)=>{
+  const n=o.life/o.max,bar=oldHud.tracks[i],width=n.toFixed(3);
+  if(bar.dataset.fill===width)return;
+  bar.dataset.fill=width;bar.style.transform='scaleX('+width+')';
+  bar.style.background=n>.5?'#18bc76':n>.23?'#ffad18':'#f34d34'
+ });
  const sec=Math.ceil(g.time);update('#stats b',g.score);const medal=rank(g.sent,level);
  const aim=ordered?(practice?t('納品 ','Sent ')+g.sent:medal===3?'★★★ '+g.sent:'★ '+g.sent+'/'+target(level,medal)):practice?(g.trained?t('練習クリア','Trained'):'✓ '+g.sent+'/3'):g.combo?g.combo+t(' 連続',' COMBO'):'★ '+target(level,0);
  update('#combo',(g.boost>0?'×2 ':'')+aim);

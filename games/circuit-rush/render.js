@@ -1,28 +1,61 @@
 "use strict";
 const red='#ed4130',orange='#ff9726',blue='#217aee',ice='#9bfaff';
 const ground=$('#ground'),models=$('#models'),sprites={};
-let liveRenderer=null,useLive=false;
+let liveRenderer=null,useLive=false,loadingModels=false;
+let sampleStart=0,samples=0,displayFPS=0,slowFrames=0,lowResolution=false;
+let nextBackdrop=0,nextLandmark=0;
+const lightRoom=()=>net.active()&&!prefs.onlineLive;
+function sampleRoom(now,ms){
+ if(!net.active()||document.hidden||ms<=0)return;
+ if(!sampleStart||ms>2500&&!useLive){sampleStart=now;samples=0;return}
+ samples++;
+ if(now-sampleStart>=1000){
+  displayFPS=Math.round(1000*samples/(now-sampleStart));sampleStart=now;samples=0
+ }
+ // Do not let a costly 3D frame block a second connection check.
+ slowFrames=ms>58?slowFrames+1:Math.max(0,slowFrames-1);
+ if(useLive&&(slowFrames>=5||ms>550)){
+  prefs.onlineLive=false;save();slowFrames=0;resize();
+  net.notice(t('動きを優先して軽量表示に切替','Switched to Eco for smoother play'),2300)
+ }else if(lightRoom()&&!lowResolution&&slowFrames>=6){
+  lowResolution=true;resize()
+ }
+}
 for(const name of ['machines','crew','deck','tall']){
  const a=new Image();a.src=name+'.webp';a.onload=()=>{sprites[name]=a;base=null}
 }
 async function init3d(){
+ if(loadingModels||liveRenderer)return;
+ loadingModels=true;
  try{
   const gl=models.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-  if(!gl)return;
+  if(!gl)throw Error('WebGL unavailable');
   const [lib,data]=await Promise.all([import('./live.js'),fetch('./workshop.json').then(r=>r.json())]);
   liveRenderer=await lib.start(models,gl,data);
-  models.addEventListener('webglcontextlost',()=>{liveRenderer=null;models.hidden=true})
- }catch{liveRenderer=null}
+  models.addEventListener('webglcontextlost',()=>{liveRenderer=null;models.hidden=true;fallbackRoom()},{once:true})
+ }catch{liveRenderer=null;fallbackRoom()}finally{loadingModels=false}
 }
-init3d();
+function fallbackRoom(){
+ if(!net.active()||!prefs.onlineLive)return;
+ prefs.onlineLive=false;save();resize();
+ net.notice(t('軽量表示で続けます','Continuing in Eco mode'),2000)
+}
 function resize(){
  if(!game||state!=='play')return;
  const w=sky.clientWidth,h=sky.clientHeight;if(!w||!h)return;
+ if(!lightRoom())init3d();
  portrait=w/h<.98;
  const cols=portrait?7:11,rows=portrait?11:7,dy=76.5;
- const width=portrait?870:1270,height=portrait?1050:740,z=Math.min(w/width,h/height)*(w>940&&h>460&&district()?.91:1),d=Math.min(2,devicePixelRatio||1);
+ const width=portrait?870:1270,height=portrait?1050:740,z=Math.min(w/width,h/height)*(w>940&&h>460&&district()?.91:1),d=Math.min(lightRoom()?(lowResolution?1:1.4):2,devicePixelRatio||1);
+ $('#play').dataset.eco=lightRoom()?'yes':'no';
+ nextBackdrop=nextLandmark=0;
  view={w:w/z,h:h/z,ox:(w/z-(cols-1)*100)/2,oy:(h/z-(rows-1)*dy)/2,dy,cols,rows,d,z,width,height};
- for(const canvas of [field,ground]){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ for(const canvas of [field,ground]){
+  const density=canvas===ground&&lightRoom()?Math.min(d,1.05):d;
+  const width=Math.round(w*density),height=Math.round(h*density);
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height
+ }
  base=null;hover=null
 }
 function sprite(i,x,y,sc=1){
@@ -265,20 +298,27 @@ function painter(){
   const diff=rot-(p.yaw||0);
   p.yaw=(p.yaw||0)+Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-20*frameTime))
  }
- if(!base){base=document.createElement('canvas');base.width=field.width;base.height=field.height;setupCtx(base);deckBase()}
+ if(!base){nextBackdrop=0;base=document.createElement('canvas');base.width=ground.width;base.height=ground.height;setupCtx(base);deckBase()}
  const [dx,dy]=xy(all('D')[0]),f=g.flights.at(-1),k=f?Math.min(1,f.age/2.2):0;
  const botPos=[dx+(portrait?21:65)+k*k*(view.w-dx+100),dy-62+Math.sin(tm*4)*3-32*Math.sin(Math.PI*k)];
- setupCtx(ground);c.clearRect(0,0,view.w,view.h);skyline();c.drawImage(base,0,0,view.w,view.h);if(sprites[portrait?"tall":"deck"])turbines();
+ const eco=lightRoom();
+ // Keep the decorative layer independent of worker and input animation.
+ if(!eco||tm>=nextBackdrop){
+  setupCtx(ground);c.clearRect(0,0,view.w,view.h);skyline();c.drawImage(base,0,0,view.w,view.h);
+  if(sprites[portrait?'tall':'deck'])turbines();
+  nextBackdrop=tm+(lowResolution?.20:.10)
+ }
+ if(eco){setupCtx(field);c.clearRect(0,0,view.w,view.h)}
  for(const p of g.crew){
   const b=crewPosition(p);
   if(p.tasks.length&&p.route.length)local(0,0,1,()=>{c.setLineDash([5,11]);line(colors[p.id],5,...xy(p),...p.route.flatMap(q=>xy(q)))});
   softShadow(b.x+5,b.y-2,48,26,.58);
   oval(b.x,b.y,30,13,null,'#fff',7);oval(b.x,b.y,30,13,null,colors[p.id],4);
  }
- useLive=!!liveRenderer&&!prefs.low;
- if(useLive)try{liveRenderer(g,view,xy,crewPosition,botPos,tm)}catch{useLive=false;liveRenderer=null}
- models.hidden=!useLive;
- setupCtx(field);c.clearRect(0,0,view.w,view.h);
+ useLive=!!liveRenderer&&(net.active()?!!prefs.onlineLive:!prefs.low);
+ if(useLive)try{liveRenderer(g,view,xy,crewPosition,botPos,tm)}catch{useLive=false;liveRenderer=null;fallbackRoom()}
+ if(models.hidden===useLive)models.hidden=!useLive;
+ if(!eco){setupCtx(field);c.clearRect(0,0,view.w,view.h)}
  if(!useLive){
   const objects=[...g.stations,...g.crew].sort((a,b)=>xy(a)[1]-xy(b)[1]);
   for(const s of objects){
@@ -324,7 +364,8 @@ function painter(){
  for(const e of g.particles){const [x,y]=xy(e);c.globalAlpha=Math.min(1,e.life*4);sparkle(x+e.dx*(.6-e.life),y-e.z+e.dy*(.6-e.life),e.size*1.7,e.col);c.globalAlpha=1}
  if(f&&k<.76){c.globalAlpha=Math.min(1,(.76-k)*4);txt('+'+f.points,dx-44,dy-37-53*k,29,'#ffef44',deep,6);c.globalAlpha=1}
  if(canClickBuild(active,hover))benchTip(hover);
- hud(goal);landmark()
+ hud(goal);
+ if(!eco||tm>=nextLandmark){landmark();nextLandmark=tm+.12}
 }
 function hit(e){
  const b=field.getBoundingClientRect(),u=(e.clientX-b.left)*view.w/b.width,v=(e.clientY-b.top)*view.h/b.height;

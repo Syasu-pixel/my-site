@@ -41,6 +41,8 @@ class WorkshopLink{
    const r=await this.post(lines,false,stop.signal);
    if(!r.ok)throw Error('offline');
    const out=await r.json();
+   const elapsedMs=performance.now()-sent;
+   if(this.phase==='play')this.roundTrip=this.roundTrip?this.roundTrip*.75+elapsedMs*.25:elapsedMs;
    if(out.retry){this.box.unshift(...lines);return}
    this.slot=out.slot;
    if(this.readyState!==1){
@@ -80,7 +82,18 @@ const net=(()=>{
  function send(data){
   if(ws?.readyState===1){try{ws.send(JSON.stringify(data))}catch{}}
  }
- function cmd(op,data={}){if(active()&&state==='play')send({op,...data})}
+ function cmd(op,data={}){
+  if(!active()||state!=='play')return;
+  dispatch(op,data)
+ }
+ function dispatch(op,data){
+  if(game.afterPress){
+   if(game.afterPress.length<8)game.afterPress.push({op,...data});
+   return
+  }
+  if(op==='build'&&ws?.pendingInputs)return requestPress(data.bench);
+  send({op,...data})
+ }
  function drop(){
   const socket=ws;ws=null;
   if(socket){try{if(socket.readyState===1)socket.send('{"op":"leave"}');socket.close()}catch{}}
@@ -125,6 +138,7 @@ const net=(()=>{
  function interrupted(){
   const old=ws;ws=null;try{old?.close()}catch{}
   if(!token||!['play','hold','retry'].includes(mode))return finish(mode==='connect'?'unavailable':'lost');
+  clearLocal();
   if(mode!=='retry'){retryBy=Date.now()+14700;mode='retry';until=retryBy;show()}
   if(Date.now()>=retryBy)return finish('expired');
   clearTimeout(retryTimer);retryTimer=setTimeout(()=>connect(true),650)
@@ -140,6 +154,7 @@ const net=(()=>{
   if(active()&&!ws?.pendingInputs&&state==='play'&&input.size&&now-lastMove>900)motion(true)
  }
  function accept(m){
+  if(m.phase!=='play')clearLocal();
   const old=mode,changed=m.bot!=null&&room?.bot!==m.bot;room=m;token=m.token;mode=m.phase;until=Date.now()+m.left;
   if(mode==='play'){
    if(round!==m.round||!game||old==='count'||old==='ready'){
@@ -189,7 +204,7 @@ const net=(()=>{
     '<label class="pickStage">'+t('希望ステージ','Preferred stage')+'<select id="netStage">'+options+'</select></label>'+
     '<p class="netFine">'+t('先に待っていた人のステージで遊びます。','The first player in the room chooses the stage.')+'</p>'+
     '<div class="netActions">'+btn('netJoin',t('自動マッチング','Find a teammate'),'pair','warm')+
-    btn('netLocal',t('同じ端末で遊ぶ','Share one device'),'play','subtle')+'</div>'
+    graphicsButton()+btn('netLocal',t('同じ端末で遊ぶ','Share one device'),'play','subtle')+'</div>'
   }else if(paired||waiting){
    body='<div class="netLine"><b>ROOM '+room.room+'</b><span>'+(paired?'2 / 2':'1 / 2')+'</span></div>'+
     '<div class="netSeats">'+cards+'</div><div class="netStage">'+stageName(s)+' <small>· '+missions[s].time+t('秒','s')+'</small></div>'+
@@ -219,13 +234,21 @@ const net=(()=>{
   stopKeys();state='radio';
   dialog('<h1>'+(room?.bot!=null?t('Botに合図','Signal the bot'):t('相棒に合図','Team signals'))+'</h1><div class="stack">'+names.map((pair,i)=>btn('netMsg'+i,t(...pair),'bolt')).join('')+btn('resume',t('戻る','Back'),'back','primary')+'</div>',true)
  }
+ function graphicsButton(){
+  return btn('netGraphics',prefs.onlineLive?t('表示　高画質 3D','Graphics · Live 3D'):t('表示　軽量 3D','Graphics · Eco 3D'),'bolt')
+ }
+ function performanceLine(){
+  const lag=ws?.roundTrip;
+  return '<div class="roomPerf"><span>'+t('通信往復 ','Round trip ')+(lag?Math.round(lag)+' ms':'—')+
+   '</span><span>'+t('描画 ','Display ')+(displayFPS?displayFPS+' fps':'—')+'</span></div>'
+ }
  function options(){
   stopKeys();state='pause';
   dialog('<div class="pauseTitle"><h1>'+t('オンライン協力','Online co-op')+'</h1>'+languageButton()+'</div>'+
-    '<p>'+t('メニュー中もゲームは進みます。','The clock keeps running.')+'</p><div class="stack">'+
+    '<p>'+t('メニュー中もゲームは進みます。','The clock keeps running.')+'</p>'+performanceLine()+'<div class="stack">'+
     btn('resume',t('作業に戻る','Resume'),'play','primary')+btn('netRadio',(room?.bot!=null?t('Botに合図','Signal the bot'):t('相棒に合図','Team signals')),'pair','warm')+
     btn('audio',prefs.mute?t('音なし','Muted'):t('音あり','Audio'),prefs.mute?'mute':'sound')+
-    btn('guide',guide?t('ガイド ON','Guide ON'):t('ガイド OFF','Guide OFF'),'guide')+
+    graphicsButton()+btn('guide',guide?t('ガイド ON','Guide ON'):t('ガイド OFF','Guide OFF'),'guide')+
     btn('help',t('遊び方','Help'),'book')+btn('netLeave',t('退出する','Leave room'),'back')+'</div>',true)
  }
  function resultActions(){
@@ -259,6 +282,11 @@ const net=(()=>{
   if(go==='netMenu'){menu();return true}
   if(!online())return false;
   if(go==='netLeave'){leave();return true}
+  if(go==='netGraphics'&&(mode==='select'||state==='pause')){
+   prefs.onlineLive=!prefs.onlineLive;save();slowFrames=0;sampleStart=0;
+   if(mode==='select')show();else options();
+   return true
+  }
   if(go==='netJoin'){
    const sel=$('#netStage');if(sel){stage=Number(sel.value);record('onlineStage',stage)}
    start();return true
@@ -287,7 +315,12 @@ const net=(()=>{
  }
  // Paths are visual only. The server owns inventory, collisions, orders and score.
  function animateOrder(p,s){
-  if(!s.k){p.tasks=[];p.route=[]}
+  if(!s.k){p.tasks=[];p.route=[];p.transfers=[]}
+  // Match the simulation's automatic wait for the board if Test is tapped early.
+  if(s.k==='T'&&!s.item&&!p.tasks.length&&!p.item&&!p.job){
+   const batch=game.stations.find(b=>b.run?.operator===p&&dist(p,b)<=1.48);
+   if(batch)p.tasks.push(batch)
+  }
   if(p.tasks.length<8)p.tasks.push(s);
   p.pointer=true;p.acted=true;
   if(!p.route.length&&p.tasks.length)p.route=routeFor(p,p.tasks[0])
@@ -300,14 +333,106 @@ const net=(()=>{
  function walk(s){
   if(!active()||state!=='play')return;
   const p=game.crew[me()];
+  if(game.afterPress?.length>=8)return;
   animateOrder(p,s);s.pulse=.18;
   cmd('walk',{x:s.x,y:s.y})
+ }
+ // Local display of routine transfers. A fresh server snapshot always replaces
+ // this layer. Never simulate scores, shipments, fault recovery or order IDs.
+ function previewTransfer(p,s){
+  if(!s?.k||p.job||s.busy||s.run||p===bottleOwner()||blocked(s))return false;
+  const h=held(p),atBench=isBench(s);
+  if(s.item){
+   // Only collect a finished item already present in a server snapshot.
+   if(h||!(atBench||('FT'.includes(s.k)&&s.progress>=1)))return false;
+   const kind=atBench?s.item.kind:s.k==='T'?'V':'i';
+   p.item={...s.item,kind,who:s.item.who|mask(p)};s.item=null;s.progress=0
+  }else if((s.k==='T'&&h==='U')||(s.k==='F'&&h==='I')){
+   s.item=p.item;p.item=null;s.progress=0
+  }else if(parts.includes(s.k)&&(!h||h===s.k)){
+   p.item=h?null:{kind:s.k,who:mask(p)}
+  }else if(atBench&&h&&'LRMSci'.includes(h)&&valid(s.items+h.toUpperCase(),s)){
+   s.items+=h.toUpperCase();p.item=null
+  }else if(!h&&atBench&&s.items){
+   const k=s.items.at(-1);
+   s.items=s.items.slice(0,-1);
+   p.item={kind:'CI'.includes(k)?k.toLowerCase():k,who:mask(p)}
+  }else return false;
+  p.tasks.shift();p.route=[];return true
+ }
+ function projectAtTarget(p){
+  if(!p.tasks.length||p.id!==me()||!p.visual||p.visual.path.length)return;
+  const s=p.tasks[0];
+  if(!s.k||dist(p,s)>1.48||p.visual.x!==s.x||p.visual.y!==s.y)return;
+  const record={s,items:s.items,key:transferKey(p,s),at:performance.now()};
+  if(!previewTransfer(p,s))return;
+  (p.transfers??=[]).push(record);p.visual=null;p.hop=.19;s.pulse=.16;
+  if(p.tasks.length)p.route=routeFor(p,p.tasks[0])
+ }
+ function transferKey(p,s){
+  return [held(p),p.item?.order,s.items,s.item?.kind,s.item?.order,s.item?.r].join('/')
+ }
+ function reconcileTransfers(p,now){
+  const records=p.transfers||[];p.transfers=[];
+  // Drop acknowledged actions and replay only an exact matching queue prefix.
+  const start=records.findIndex(q=>q.s===p.tasks[0]&&q.key===transferKey(p,q.s));
+  if(start<0)return;
+  for(const q of records.slice(start)){
+   if(now-q.at>3200||q.s!==p.tasks[0]||q.key!==transferKey(p,q.s)||!previewTransfer(p,q.s))break;
+   if(q.s.item&&'FT'.includes(q.s.k))q.s.progress=Math.min(.98,(now-q.at)/(q.s.k==='T'?2400:2800));
+   p.transfers.push(q)
+  }
+ }
+ function showPress(s,intent){
+  const duration=1.1+.2*intent.parts.length;
+  const elapsed=Math.min(duration*.85,(performance.now()-intent.at)/1000);
+  s.run={pending:true,left:duration-elapsed,duration,output:{r:intent.parts},operator:game.crew[me()]};
+  s.items='';s.pulse=.22
+ }
+ function requestPress(k){
+  const s=all(k)[0],p=game.crew[me()];
+  if(!s||s.run||s.item||!s.items||s.intent)return;
+  // A click on a freshly delivered part is accepted immediately, but do not
+  // ask the server to commit the previous batch while the last walk is in flight.
+  const last=p.transfers?.filter(q=>q.s===s).at(-1),wait=!!last;
+  const intent=s.intent={parts:s.items,at:performance.now(),wait,fast:game.guardedBuild};
+  if(wait)game.afterPress=[];
+  if(intent.fast)send({op:'commit',bench:k,parts:s.items,after:wait,before:last?.items});
+  else if(!wait)send({op:'build',bench:k});
+  showPress(s,intent)
+ }
+ function confirmPress(s,p,now){
+  const intent=s.intent;if(!intent)return;
+  const building=s.run||s.item;
+  const waiting=p.transfers?.some(q=>q.s===s);
+  const changed=intent.parts!==s.items;
+  if(!building&&!changed&&now-intent.at<3500){
+   if(intent.fast||!intent.wait||waiting){showPress(s,intent);return}
+   send({op:'build',bench:s.k});intent.wait=false;showPress(s,intent)
+  }else{
+   s.intent=null;
+   if(s.run&&s.run.operator===p&&s.run.output.r===intent.parts){
+    s.run.left=Math.min(s.run.left,Math.max(.15*s.run.duration,s.run.duration-(now-intent.at)/1000))
+   }
+   if(!building)announce(t('台の部品をもう一度確認しよう','Recheck the parts on the bench'),1700)
+  }
+  if(game.afterPress){
+   const queue=game.afterPress;game.afterPress=null;
+   // These inputs were accepted in play, even if the menu is now open.
+   for(const m of queue)dispatch(m.op,m)
+  }
+ }
+ function clearLocal(){
+  if(!game)return;
+  for(const p of game.crew){p.transfers=[];p.visual=null}
+  for(const s of game.stations)s.intent=null;
+  game.afterPress=null
  }
  function routeView(p){
   // Continue from a parts bin toward a queued destination without waiting
   // for another network round trip. Only the authoritative frame gives items.
   const old=p.visual,first=p.tasks[0];
-  const advance=first&&parts.includes(first.k)&&p.tasks.length>1&&!p.item&&
+  const advance=p.id!==me()&&first&&parts.includes(first.k)&&p.tasks.length>1&&!p.item&&
     ((old&&old.via===first)||(old&&old.x===first.x&&old.y===first.y&&!old.path.length));
   const aim=advance?p.tasks[1]:first;
   if(!aim||p.job){p.visual=null;return}
@@ -357,8 +482,8 @@ const net=(()=>{
      face(p,to);p.x+=p.dx*step;p.y+=p.dy*step;left-=step;
      if(d<=step+.0001)path.shift()
     }
-    if(!path.length&&p.tasks[0].k)face(p,p.visual)
-   }else if(!local||!ws?.movePending){
+    if(!path.length&&p.tasks[0].k){face(p,p.visual);projectAtTarget(p)}
+   }else if(!local||(!ws?.movePending&&!p.transfers?.length)){
     // Stop, remote key input, or a changed route: bound each displayed step.
     const d=dist(p,r);
     if(d>.002){
@@ -375,10 +500,17 @@ const net=(()=>{
   const g=game,d=m.data,crew=g.crew,st=g.stations;
   if(previous&&d.stats.elapsed<g.elapsed&&!m.done)return;
   if(m.bot!=null)g.botSeat=m.bot;
-  Object.assign(g,d.stats,{active:me(),started:true,queue:d.queue,flights:d.flights,repairs:d.repairs});
+  Object.assign(g,d.stats,{guardedBuild:!!d.guardedBuild,active:me(),started:true,queue:d.queue,flights:d.flights,repairs:d.repairs});
+  const priorRuns=st.map(s=>s.run);
   for(const s of st)Object.assign(s,{items:'',item:null,pulse:0,progress:0,busy:null,run:null});
   for(const [i,items,item,pulse,progress,busy,b] of d.station)
    Object.assign(st[i],{items,item,pulse,progress,busy:crew[busy]||null,run:b&&{left:b[0],duration:b[1],operator:crew[b[2]],output:b[3]}});
+  // A late acknowledgement must not rewind an in-progress gauge.
+  for(const [i,old] of priorRuns.entries()){
+   const run=st[i].run;
+   if(old&&!old.pending&&run&&old.operator===run.operator&&old.output.r===run.output.r&&old.output.order===run.output.order)
+    run.left=Math.min(run.left,Math.max(run.duration*.15,old.left))
+  }
   const a=d.alert,r=d.recovery;
   g.alert=a&&{kind:a[0],at:st[a[1]],age:a[2],phase:a[3],carrier:crew[a[4]],worker:crew[a[5]]};
   g.recovery=r&&{s:st[r[0]],left:r[1],kind:r[2]};
@@ -390,9 +522,15 @@ const net=(()=>{
    Object.assign(p,{dx:v[2],dy:v[3],moving:!!v[5],item:v[6],hop:v[7],acted:!!v[8],pointer:!!v[9],
     tasks:v[10].map(k=>Array.isArray(k)?{x:k[0],y:k[1]}:st[k]),route:v[11].map(([x,y])=>({x,y})),
     job:j&&{s:st[j[0]],left:j[1],duration:j[2],rescue:j[3]?g.alert:null},dash:v[13],cool:v[14]});
-   if(i===me()&&!m.done)for(const line of ws?.pendingInputs||[])pending(p,line);
+   if(i===me()&&!m.done){
+    for(const line of ws?.pendingInputs||[])pending(p,line);
+    reconcileTransfers(p,now);
+    for(const action of g.afterPress||[])pending(p,JSON.stringify(action))
+   }
    routeView(p)
   }
+  if(m.done)clearLocal();
+  else for(const s of st)if(s.intent)confirmPress(s,crew[me()],now);
   previous=now;
   g.msg=d.note?{text:t(d.note[0],d.note[1]),bad:d.note[2]}:null;
   if(!document.hidden&&state==='play'){
@@ -448,5 +586,5 @@ const net=(()=>{
   clearInterval(clock);clock=setInterval(check,300);connect(true)
  });
  document.addEventListener('change',e=>{if(e.target.id==='netStage')stage=Number(e.target.value)});
- return {online,active,act,me,walkPending:()=>!!ws?.walkPending,leave,locale,options,resultActions,stopKeys,key,motion,walk,cmd,render}
+ return {online,active,act,me,notice:announce,walkPending:()=>!!ws?.walkPending,leave,locale,options,resultActions,stopKeys,key,motion,walk,cmd,render}
 })();

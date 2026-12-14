@@ -211,6 +211,18 @@ if(addingB11){
   assert.equal(Object.keys(b11.assetHashes).length,18,'B11 requires exact 15 files of art and three scoped CSS/JS files');
   assert.equal(createHash('sha256').update(JSON.stringify(b11)).digest('hex'),'b79e21ca2acee8a0e9bbfacd8bf41b2747d42036f88b2e0169d443539681c10d','B11 adopted preview fingerprint differs');
 }
+// Candidate-only exception: exact owner-adopted B12, after separate B11.
+const b12Paths=["columns/how-e-bikes-know-when-to-assist.html","columns/how-touchless-faucets-sense-hands.html","columns/why-gps-drifts-between-buildings.html","columns/why-led-bulbs-may-not-dim-smoothly.html","columns/why-paper-bag-vacuums-lose-suction.html"];
+const b12=headManifest.b12ColumnAdoptedPreview;
+const addingB12=b12Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
+if(addingB12){
+  assert.ok(b11Paths.every(p=>basePaths.includes(p)),'B11 must be present before B12');
+  assert.equal(b12?.reviewSource,'3a783feeb7035bf0bc84f99044f5197ff65b6ecf','Wrong adopted B12 preview source');
+  assert.equal(b12?.reviewManifest,'355b3473b562eadec98e57a8b37c21b3f41544df57aa30888ac8c4f4b3aa35e2','Wrong adopted B12 asset index');
+  assert.deepEqual(Object.keys(b12.pageHashes),b12Paths,'B12 page scope differs from adopted preview');
+  assert.equal(Object.keys(b12.assetHashes).length,19,'B12 requires exact 15 files of art and four scoped CSS/JS files');
+  assert.equal(createHash('sha256').update(JSON.stringify(b12)).digest('hex'),'4aed3e0909ff024e3f113bfb6da14893ff0b58ed28e10d138d63ad7e6eeb4180','B12 adopted preview fingerprint differs');
+}
 const b03Paths=Object.keys(b03Pages);
 const addingB03=b03Paths.some(p=>!basePaths.includes(p)&&headPaths.includes(p));
 
@@ -243,6 +255,9 @@ if(addingApprovedEnglishService){
   assert.ok(!reviewingEnglishCategories,'Japanese columns must be separate from English category refresh');
   assert.deepEqual(headPaths.filter(p=>!columnPaths.includes(p)),basePaths,'Existing page inventory changed');
   assert.equal(headPaths.length,basePaths.length+columnPaths.length,'Only the seven column pages may be added');
+}else if(addingB12){
+  assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03&&!addingB04&&!addingB05&&!addingB06&&!addingB07&&!addingB08&&!addingB09&&!addingB10&&!addingB11,'B12 must remain a separate candidate');
+  assert.deepEqual(headPaths,[...basePaths,...b12Paths],'B12 may add only the five adopted routes');
 }else if(addingB11){
   assert.ok(!reviewingEnglishCategories&&!addingB02&&!addingB03&&!addingB04&&!addingB05&&!addingB06&&!addingB07&&!addingB08&&!addingB09&&!addingB10,'B11 must remain a separate candidate');
   assert.deepEqual(headPaths,[...basePaths,...b11Paths],'B11 may add only the five adopted routes');
@@ -304,6 +319,15 @@ const navigation=JSON.parse(await file(headRoot,'.github/site-shells/additional/
 assert.equal(navigation.version,1);
 let homes=0,categories=0,other=0,updatedServiceLinks=0,navigationChanges=0;
 for(const path of headPaths){
+  if(addingB12&&b12Paths.includes(path)){
+    const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
+    assert.deepEqual([sha256(source),sha256(rendered)],b12.pageHashes[path],'Wrong B12 authored/generated proof: '+path);
+    assert.equal(rendered.split('<link rel="canonical" href="https://denkicontrol.com/'+path+'">').length,2,'Wrong B12 canonical');
+    assert.equal((rendered.match(/<header\b[^>]*class="[^"]*\bdc-shell\b/g)||[]).length,1,'B12 shell count');
+    assert.equal((rendered.match(/class="dc-footer-instagram"/g)||[]).length,1,'B12 footer count');
+    assert.doesNotMatch(rendered,/id="articleFeedbackCard"|data-article-comments-slot|noindex|chatgpt\.site/,'No inline test or duplicate controls');
+    continue;
+  }
   if(addingB11&&b11Paths.includes(path)){
     const source=await file(headRoot,path),rendered=await file(resolve(headOut,'candidate'),path);
     assert.deepEqual([sha256(source),sha256(rendered)],b11.pageHashes[path],'Wrong B11 authored/generated proof: '+path);
@@ -462,6 +486,20 @@ for(const path of headPaths){
     assert.equal(proposed.replace(nextRail,()=>prevRail),prior,'Unrelated home modification: '+path);
     proposed=proposed.replace(nextRail,()=>prevRail);
   }
+  // Only this exact B11 -> B12 pair: five new columns; the rest of each home stays byte-identical.
+  if(addingB12 && (path==='index.html'||path==='en/index.html')){
+    await verifyColumnAssets(headRoot);
+    const [oldRail,newRail]={"index.html":["45eecee592fda6303877204288b522588bf0d0a744c649311849a877bca6146c","e0f325342ef2141dda47432304368375915316751f075ba4add83b9751221d39"],"en/index.html":["ed3109b1d9cda2a830087ff886bd23e77569dc3a1cf5969a91158f3f2bf07869","53bb1c6c3535ba3801b75fe69d996f0aefa7149f7249c7d74c2a1c6417f1de4f"]}[path];
+    const exactRail=(doc,expected)=>{
+      const rails=doc.match(/<section class="info-box dc-column-rail"[\s\S]*?<\/section>/g)||[];
+      assert.equal(rails.length,1,'Unexpected rail count: '+path);
+      assert.equal(sha256(rails[0]),expected,'Column order, presentation or text mismatch: '+path);
+      return rails[0];
+    };
+    const prevRail=exactRail(prior,oldRail),nextRail=exactRail(proposed,newRail);
+    assert.equal(proposed.replace(nextRail,()=>prevRail),prior,'Unrelated home modification: '+path);
+    proposed=proposed.replace(nextRail,()=>prevRail);
+  }
   // Only the first transition from the Instagram-only shell needs inversion.
   // Later comparisons retain the account markup on both sides.
   if (prior.includes('class="dc-footer-instagram-mark"') && proposed.includes('id="footer-accounts-')) {
@@ -529,6 +567,21 @@ for(const path of headPaths){
     }
     assert.equal((after.match(/class="electric-card" href="\/columns\//g)||[]).length,3,'Home must feature exactly three columns');
     assert.match(after,/class="electric-all" href="\/columns\/"/,'Missing all-columns route');
+    navigationChanges++;
+  }else if(addingB12&&path===b03Index){
+    assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b12.indexTransition,'Exact B12 index transition differs');
+    for(const [asset,digest] of Object.entries(b12.assetHashes)){
+      await assert.rejects(readFile(resolve(baseRoot,asset)),{code:'ENOENT'},'Unexpected preexisting B12 asset: '+asset);
+      assert.equal(createHash('sha256').update(await readFile(resolve(headRoot,asset))).digest('hex'),digest,'B12 asset differs: '+asset);
+    }
+    const cardBlock=/<ul class="electric-grid">((?:<li><a class="electric-card" href="\/columns\/[a-z0-9-]+\.html">[\s\S]*?<\/a><\/li>){5})/;
+    for(const [newHtml,oldHtml] of [[afterSource,beforeSource],[after,before]]){
+      const section=newHtml.match(cardBlock);
+      assert.ok(section,'First five cards must be one anchor per LI');
+      assert.equal(newHtml.split('<span>全62本</span>').length,2,'B12 count marker must be unique');
+      assert.equal(newHtml.replace(section[1],'').replace('<span>全62本</span>','<span>全57本</span>'),oldHtml,'Unrelated column list bytes changed');
+      for(const p of b12Paths)assert.equal(section[1].split('href="/'+p+'"').length,2,'B12 card must occur once: '+p);
+    }
     navigationChanges++;
   }else if(addingB11&&path===b03Index){
     assert.deepEqual([beforeSource,before,afterSource,after].map(sha256),b11.indexTransition,'Exact B11 index transition differs');

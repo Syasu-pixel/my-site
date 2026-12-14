@@ -17,6 +17,7 @@ async function readBody(request,max) {
 }
 async function api(c,route,data) {
   if(route==='/request') return c.begin(data);
+  if(route==='/prefill') return c.prefill(data);
   if(route==='/verify') return c.verify(data);
   const row=await c.current();
   if(route!=='/me') check(data?.scope===row.scope,409,'changed');
@@ -39,6 +40,10 @@ export default {
     });
     try {
       check(ready(env,url),503,'closed');
+      if(request.method==='GET' && url.pathname==='/') {
+        headers.set('Location','/account-check/#code');
+        return new Response(null,{status:302,headers});
+      }
       if(request.method==='GET' && ['/account-check/','/en/account-check/'].includes(url.pathname)) {
         const nonce=crypto.randomUUID().replaceAll('-','');
         headers.set('Content-Type','text/html; charset=UTF-8');

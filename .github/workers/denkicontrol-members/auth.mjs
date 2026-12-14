@@ -31,15 +31,32 @@ export function ready(env,url) {
     env.MEMBER_ORIGIN===url.origin && /^[0-9a-f]{64}$/.test(env.MEMBER_KEY||'') &&
     email(env.OWNER_EMAIL) && email(env.MAIL_FROM) && env.RESEND_API_KEY;
 }
-async function deliver(env,to,code,language) {
-  const en=language==='en';
+async function deliver(env,to,code,language,ticket) {
+  const en=language==='en', t=(ja,eng)=>en?eng:ja;
+  const brand=t('電気コントロール サポート','Denki Control Support');
+  const url=env.MEMBER_ORIGIN+(en?'/en':'')+'/account-check/#fill='+ticket;
+  const title=t('ログイン確認コード','Your sign-in code');
+  const lead=t('確認コードをリクエストしたブラウザで、下のボタンを開いてください。','Open the button below in the browser you requested the code from.');
+  const label=t('コードを入力した状態で開く','Open with code filled in');
+  const finish=t('8桁が入力されたら「ログイン」を押してください。','Once the eight digits appear, select Sign in.');
+  const manual=t('別の端末でメールを開いた場合は、元の画面の「8桁のコード」欄に上の数字を入力してください。','Reading this on another device? Enter the digits above in the original 8-digit code field.');
+  const expiry=t('有効期限は発行から10分です。','Valid for 10 minutes from issue.');
+  const warning=t('コードとリンクは誰にも共有しないでください。心当たりがない場合は、このメールを破棄してください。','Never share this code or link. If you did not request it, ignore this message.');
+  const html=`<!doctype html><html lang="${language}"><body style="margin:0;background:#edf3f7;color:#142c43;font:16px/1.7 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background:#fff;border-radius:14px">
+<tr><td style="background:#112e48;color:white;border-top:5px solid #19b6a4;padding:18px 24px;border-radius:14px 14px 0 0;font-weight:bold">${brand}</td></tr>
+<tr><td style="padding:24px"><h1 style="font-size:22px;margin:0 0 14px">${title}</h1>
+<div style="background:#edf7f6;text-align:center;padding:16px 0;border-radius:10px"><strong style="font:700 30px/1.5 monospace;letter-spacing:3px;color:#103950;white-space:nowrap;user-select:all">${code}</strong><br><span style="font-size:14px;color:#285766">${expiry}</span></div>
+<p>${lead}</p><a href="${url}" style="display:block;text-align:center;background:#006e66;color:white;padding:14px 8px;border-radius:8px;font-weight:bold;text-decoration:none">${label}</a>
+<p>${finish}</p><p style="font-size:14px">${manual}</p><div style="border-top:1px solid #dae4ea;padding-top:16px;color:#496278;font-size:13px">${warning}<br>${brand} · denkicontrol.com</div>
+</td></tr></table></td></tr></table></body></html>`;
   const response=await fetch('https://api.resend.com/emails',{
     method:'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({from:email(env.MAIL_FROM),to:[to],
-      subject:en?'Denki Control | Sign-in code':'電気コントロール｜ログイン確認コード',
-      text:en?'Your one-time code is '+code+'. It expires in 10 minutes. Enter it only on '+env.MEMBER_ORIGIN+'. Never share it. If you did not request this, ignore the message.'
-        :'確認コードは '+code+' です。10分間有効です。'+env.MEMBER_ORIGIN+' のログイン画面でのみ入力してください。第三者には教えず、心当たりがなければ破棄してください。'})
+    body:JSON.stringify({from:brand+' <'+email(env.MAIL_FROM)+'>',to:[to],
+      subject:brand+'｜'+title,html,
+      text:[brand,title,code,expiry,lead,url,finish,manual,warning].join('\n\n')})
   });
   if (!response.ok) throw new Error('delivery');
 }
@@ -56,6 +73,27 @@ export async function context(request,env,ctx,headers) {
       ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END,
       expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
       WHERE expires<=? OR hits<? RETURNING hits`,bucket,now+seconds,now,now,now,max);
+  }
+  // A link alone cannot recover a PIN. Each challenge has its own key.
+  async function linkKey(id) {
+    const raw=await crypto.subtle.sign('HMAC',key,bytes.encode('prefill:'+id));
+    return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  }
+  async function seal(id,code) {
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},await linkKey(id),bytes.encode(code));
+    return asHex(iv)+asHex(ciphertext);
+  }
+  async function prefill(data) {
+    shape(data,['ticket']);
+    const nonce=readCookie(request,challengeName);
+    check(nonce && typeof data.ticket==='string' && /^[a-f0-9]{72}$/.test(data.ticket),401,'code');
+    const id=await digest('request',nonce);
+    const packed=Uint8Array.from(data.ticket.match(/../g),s=>parseInt(s,16));
+    const params={name:'AES-GCM',iv:packed.slice(0,12)};
+    const raw=await crypto.subtle.decrypt(params,await linkKey(id),packed.slice(12)).catch(()=>null);
+    check(raw && await stmt('SELECT 1 FROM dc_challenge WHERE request_key=? AND expires>? AND tries<5 AND consumed IS NULL',id,now).first(),401,'code');
+    return {code:new TextDecoder().decode(raw)};
   }
   async function begin(data) {
     shape(data,['email','lang']);
@@ -75,7 +113,7 @@ export async function context(request,env,ctx,headers) {
       if (!hour.results.length || !day.results.length) return;
       const code=pin(), proof=await digest('pin',requestKey,code);
       await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
-      try { await deliver(env,to,code,data.lang); }
+      try { await deliver(env,to,code,data.lang,await seal(requestKey,code)); }
       catch {
         await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
         console.error('member_delivery_failed');
@@ -143,7 +181,7 @@ export async function context(request,env,ctx,headers) {
     headers.append('Set-Cookie',cookie(challengeName,'',0));
     return {signedOut:true};
   }
-  return {db,stmt,now,begin,verify,current,switchOwner,logout,sessionKey};
+  return {db,stmt,now,begin,prefill,verify,current,switchOwner,logout,sessionKey};
 }
 export async function expire(db) {
   const now=Math.floor(Date.now()/1000);

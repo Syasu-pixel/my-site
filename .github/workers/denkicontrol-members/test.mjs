@@ -8,7 +8,7 @@ import {database,fixture} from './sqlite-test.mjs';
 import {articles} from './catalog.mjs';
 const folder=mkdtempSync(join(tmpdir(),'dc-member-')),dbFile=join(folder,'db.sqlite');
 const env=fixture(database(dbFile)), origin=env.MEMBER_ORIGIN;
-const messages=[], originalFetch=globalThis.fetch, realNow=Date.now;
+const tickets=[],messages=[], originalFetch=globalThis.fetch, realNow=Date.now;
 let now=realNow(),providerFailure=false;
 Date.now=()=>now;
 const advance=seconds=>{now+=seconds*1000;};
@@ -17,6 +17,10 @@ globalThis.fetch=async(url,init)=>{
   const data=JSON.parse(init.body);
   assert.deepEqual(data.to,[env.OWNER_EMAIL]);
   if(providerFailure) return new Response('',{status:503});
+  assert.match(data.from,/Support|サポート/);
+  const ticket=data.html.match(/account-check\/#fill=([0-9a-f]{72})"/)[1];
+  assert.ok(data.text.includes('#fill='+ticket));
+  tickets.push(ticket);
   messages.push(data.text.match(/[0-9]{8}/)[0]);
   return new Response('{}',{status:200});
 };
@@ -81,11 +85,17 @@ test('rate limit, code expiry, browser binding, attempt cap',async()=>{
   const code=await send(a);
   await b.call('request',{email:env.OWNER_EMAIL,lang:'en'});
   assert.equal(messages.length,1);
+  const ticket=tickets.at(-1);
+  assert.deepEqual(await a.call('prefill',{ticket}),{code});
+  await b.call('prefill',{ticket},401);
+  await a.call('prefill',{ticket:'0'.repeat(72)},401);
+  await a.call('me',{},401);
   await b.call('verify',{code},401);
   for(let i=0;i<5;i++) await a.call('verify',{code:code==='00000000'?'11111111':'00000000'},401);
   await a.call('verify',{code},401);
   const expired=await send(a);
   advance(601);
+  await a.call('prefill',{ticket:tickets.at(-1)},401);
   await a.call('verify',{code:expired},401);
   assert.equal(db().prepare('SELECT COUNT(*) n FROM dc_identity').get().n,0);
 });
@@ -167,4 +177,10 @@ test('a different configured address cannot take over a verified account',async(
   const c=client();
   await c.call('verify',{code:await send(c)},401);
   await c.call('me',{},401);
+});
+
+test('legacy login URL takes readers to code entry',async()=>{
+  const res=await worker.fetch(new Request(origin+'/'),env,{});
+  assert.equal(res.status,302);
+  assert.equal(res.headers.get('Location'),'/account-check/#code');
 });

@@ -20,6 +20,7 @@ small,#status{display:block;font-size:.9rem;color:#496278}#status{font-weight:65
 #status:empty{display:none}#status.error{background:#ffebe8;color:#922d15}
 code{font-size:1rem;letter-spacing:.06em}.row>*{flex:1 1 auto}
 @media(prefers-color-scheme:dark){body{color:#eef5fc;background:#101c28}section,option{background:#192e40}small,a{color:#9bdeda}}
+.pin{display:block;width:100%;text-align:center;font:700 clamp(21px,6vw,32px)/1.5 monospace;letter-spacing:.14em;border:2px solid #09877e;background:#f1fffc;color:#133b4c}.pin:focus{outline:3px solid #60c9bc;outline-offset:2px}.pin::placeholder{color:#859b9f}form .primary{width:100%;margin:14px 0;min-height:48px}
 </style><header><span>${t('電気コントロール','Denki Control')}</span><a href="${en?'/account-check/':'/en/account-check/'}">${t('English','日本語')}</a></header>
 <main><h1>${t('マイアカウント','My account')}</h1><p>${t('運営者の確認用です。一般登録はまだ受け付けていません。','Owner access only. Public registration is closed.')}</p>
 <div id="app"></div><p id="status" role="status"></p></main>
@@ -76,14 +77,23 @@ function client({titles,games,products,badges}) {
     return json;
   };
   const field=(where,text,props)=>element(element(where,'label',text),'input',null,props);
-  function signIn(verify=false) {
+  function signIn(verify=false,filled='') {
     dirty=false; app.replaceChildren();message('');
     const section=block(verify?t('確認コードの入力','Enter your code'):t('メールでログイン','Sign in by email'));
-    if(verify) element(section,'p',t('登録済みの宛先にのみ送信します。10分以内にこの画面で入力してください。メールが届かない場合は、迷惑メールと宛先を確認し、1分後に再度お試しください。','Only registered addresses receive mail. Enter the code here within 10 minutes. If missing, check spam and the address, then retry after a minute.'));
+    if(verify) element(section,'p',filled?t('コードを自動入力しました。「ログイン」を押してください。','Code filled in. Select Sign in to continue.'):t('メールに届いた8桁を下の枠に貼り付けて「ログイン」を押してください。発行から10分間有効です。','Paste the eight digits from your email below and select Sign in within 10 minutes.'));
+    else element(section,'p',t('登録済みのメールアドレスに、10分間有効な確認コードを送ります。','We’ll send a code to your registered email. It expires in 10 minutes.'));
     const form=element(section,'form',null);
     const input=verify?field(form,t('8桁のコード','8-digit code'),{required:true,inputMode:'numeric',pattern:'[0-9]{8}',maxLength:8})
       :field(form,t('メールアドレス','Email'),{type:'email',required:true,autocomplete:'email',maxLength:254});
     input.autocomplete=verify?'one-time-code':'email';
+    if(verify) {
+      input.className='pin';input.value=filled;input.placeholder='00000000';
+      input.addEventListener('paste',event=>{
+        const digits=event.clipboardData.getData('text').normalize('NFKC').replace(/[\s-]/g,'');
+        if(/^[0-9]{8}$/.test(digits)){event.preventDefault();input.value=digits;}
+      });
+      if(!filled)setTimeout(()=>input.focus(),0);
+    }
     element(form,'button',verify?t('ログイン','Sign in'):t('確認コードを送る','Send code'),{className:'primary',type:'submit'});
     form.onsubmit=event=>{
       event.preventDefault();
@@ -92,7 +102,8 @@ function client({titles,games,products,badges}) {
         else { await call('request',{email:input.value,lang});signIn(true); }
       });
     };
-    if(verify) button(section,t('宛先を入力し直す','Re-enter email'),()=>signIn());
+    if(verify) button(section,t('新しいコードをリクエスト','Request a new code'),()=>signIn());
+    else button(section,t('コードをお持ちの方はこちら','I already have a code'),()=>signIn(true));
   }
   function multi(where,label,catalog,initial) {
     const select=element(element(where,'label',label),'select',null);
@@ -181,5 +192,17 @@ function client({titles,games,products,badges}) {
   }
   app.addEventListener('input',()=>{if(!app.querySelector('form'))dirty=true;});
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-  action(home);
+  const fragment=location.hash;
+  if(fragment) history.replaceState(null,'',location.pathname);
+  if(fragment.startsWith('#fill=')) action(async()=>{
+    try {
+      const {code}=await call('prefill',{ticket:fragment.slice(6)});
+      signIn(true,code);
+    } catch {
+      signIn(true);
+      message(t('自動入力できませんでした。送信を依頼したブラウザで最新のメールを開いてください。10分を過ぎた場合は新しいコードを取得してください。','Open the latest email in the browser that requested it. After 10 minutes, request a new code.'),true);
+    }
+  });
+  else if(fragment==='#code') signIn(true);
+  else action(home);
 }

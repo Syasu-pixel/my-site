@@ -1,5 +1,6 @@
 import {context,check,shape,ready,expire} from './auth.mjs';
 import {storage} from './storage.mjs';
+import {adminMembers} from './admin-members.mjs';
 import {render} from './page.mjs';
 
 async function readBody(request,max) {
@@ -40,6 +41,7 @@ export default {
     });
     try {
       check(ready(env,url),503,'closed');
+      if(url.pathname==='/admin/members'&&!url.search)return await adminMembers(request,env,headers);
       if(request.method==='GET' && url.pathname==='/') {
         headers.set('Location','/account-check/#code');
         return new Response(null,{status:302,headers});

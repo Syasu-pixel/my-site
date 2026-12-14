@@ -69,12 +69,14 @@ const net=(()=>{
   if(active()&&state==='play'&&input.size&&now-lastMove>900)motion(true)
  }
  function accept(m){
-  const old=mode;room=m;token=m.token;mode=m.phase;until=Date.now()+m.left;
+  const old=mode,changed=m.bot!=null&&room?.bot!==m.bot;room=m;token=m.token;mode=m.phase;until=Date.now()+m.left;
   if(mode==='play'){
    if(round!==m.round||!game||old==='count'||old==='ready'){
     previous=0;players=2;level=m.stage;round=m.round;openShift(false);game.active=m.seat;
     $('#play').dataset.online='yes';localizedHud();painter()
    }else if(old==='hold'||old==='retry')resume();
+   game.botSeat=m.bot;
+   if(changed)announce((m.bot+1)+'P · '+t('Botが引き継ぎました','Bot took over'),3400);
    input.clear();lastMotion='';motion(true);return
   }
   if(mode==='result'){
@@ -131,22 +133,26 @@ const net=(()=>{
    const reasons={left:['相棒が退出しました。','Your teammate left.'],expired:['再接続の時間が切れました。','Reconnect time expired.'],timeout:['待機時間が終わりました。','Room timed out.'],busy:['ただいま満室です。','All rooms are full.'],limit:['しばらく待ってからお試しください。','Please wait a moment before trying again.'],lost:['サーバーとの接続が切れました。','Connection lost.']};
    body='<p>'+t(...(reasons[failure]||['サーバーに接続できませんでした。通信環境を確認して再試行してください。','Could not connect. Check your network and try again.']))+'</p><div class="netActions">'+btn('netJoin',t('もう一度探す','Find another match'),'ring','warm')+btn('netLeave',t('タイトルへ','Title screen'),'back')+'</div>'
   }else{
-   body='<div class="netSpinner"></div><p>'+(lost?t('作業と時計を一時停止しています。','The shift and timer are on hold.')+' <span id="roomTime"></span>':t('公開ルームを確認しています。','Checking public rooms…'))+'</p>'+quit
+   body='<div class="netSpinner"></div><p>'+(lost?(mode==='hold'?t('作業と時計を停止中。相棒が戻らない場合はBotが引き継ぎます。','Shift paused. A bot takes over if your teammate doesn’t return.'):t('作業への復帰を試みています。','Trying to rejoin your shift.'))+' <b id="roomTime">'+Math.max(0,Math.ceil((until-Date.now())/1000))+t('秒','s')+'</b>':t('公開ルームを確認しています。','Checking public rooms…'))+'</p>'+quit
   }
   dialog('<div class="network"><div class="netTop">'+orb('netLeave',t('閉じる','Close'),'close')+'<h1>'+heading+'</h1>'+languageButton()+'</div>'+body+'</div>',true)
  }
+ function announce(text,ms){
+  const el=$('#signal');el.textContent=text;el.hidden=false;signalUntil=Date.now()+ms;sfx('ready')
+ }
  function notify(m){
-  const el=$('#signal');el.textContent=(m.seat+1)+'P　'+t(...names[m.code]);el.hidden=false;signalUntil=Date.now()+2400;sfx('ready')
+  const bot=room?.bot!=null&&m.code!==3;
+  announce(bot?'Bot · '+t(...[['Aを担当します','Taking A'],['Bを担当します','Taking B'],['検査を優先します','Prioritizing tests']][m.code]):(m.seat+1)+'P　'+t(...names[m.code]),2400)
  }
  function radio(){
   stopKeys();state='radio';
-  dialog('<h1>'+t('相棒に合図','Team signals')+'</h1><div class="stack">'+names.map((pair,i)=>btn('netMsg'+i,t(...pair),'bolt')).join('')+btn('resume',t('戻る','Back'),'back','primary')+'</div>',true)
+  dialog('<h1>'+(room?.bot!=null?t('Botに合図','Signal the bot'):t('相棒に合図','Team signals'))+'</h1><div class="stack">'+names.map((pair,i)=>btn('netMsg'+i,t(...pair),'bolt')).join('')+btn('resume',t('戻る','Back'),'back','primary')+'</div>',true)
  }
  function options(){
   stopKeys();state='pause';
   dialog('<div class="pauseTitle"><h1>'+t('オンライン協力','Online co-op')+'</h1>'+languageButton()+'</div>'+
     '<p>'+t('メニュー中もゲームは進みます。','The clock keeps running.')+'</p><div class="stack">'+
-    btn('resume',t('作業に戻る','Resume'),'play','primary')+btn('netRadio',t('相棒に合図','Team signals'),'pair','warm')+
+    btn('resume',t('作業に戻る','Resume'),'play','primary')+btn('netRadio',(room?.bot!=null?t('Botに合図','Signal the bot'):t('相棒に合図','Team signals')),'pair','warm')+
     btn('audio',prefs.mute?t('音なし','Muted'):t('音あり','Audio'),prefs.mute?'mute':'sound')+
     btn('guide',guide?t('ガイド ON','Guide ON'):t('ガイド OFF','Guide OFF'),'guide')+
     btn('help',t('遊び方','Help'),'book')+btn('netLeave',t('退出する','Leave room'),'back')+'</div>',true)
@@ -154,7 +160,7 @@ const net=(()=>{
  function resultActions(){
   const el=$('#pop .stack');if(!el)return;
   const again=room?.ready[me()];
-  el.innerHTML=room?(again?'<p>'+t('相棒の返事を待っています…','Waiting for your teammate…')+'</p>':btn('netAgain',t('一緒に次のステージへ','Next stage together'),'play','warm')):'<p>'+t('ルームは終了しました。','Room closed.')+'</p>';
+  el.innerHTML=game?.botSeat!=null?'<p>'+t('Botと協力して終了。次は新しい相棒を探そう！','Finished with a bot. Find a new teammate for your next shift.')+'</p>':room?(again?'<p>'+t('相棒の返事を待っています…','Waiting for your teammate…')+'</p>':btn('netAgain',t('一緒に次のステージへ','Next stage together'),'play','warm')):'<p>'+t('ルームは終了しました。','Room closed.')+'</p>';
   el.innerHTML+=btn('netMenu',t('相棒を探す','New teammate'),'pair','primary')+btn('netLeave',t('タイトルへ','Title screen'),'back')
  }
  function stopKeys(){input.clear();pointers.clear();if(active()){send({op:'move',keys:0});lastMotion=0}}
@@ -207,6 +213,7 @@ const net=(()=>{
  function walk(s){cmd('walk',{x:s.x,y:s.y})}
  function sync(m){
   const g=game,d=m.data,crew=g.crew,st=g.stations;
+  if(m.bot!=null)g.botSeat=m.bot;
   Object.assign(g,d.stats,{active:me(),started:true,queue:d.queue,flights:d.flights,repairs:d.repairs});
   for(const s of st)Object.assign(s,{items:'',item:null,pulse:0,progress:0,busy:null,run:null});
   for(const [i,items,item,pulse,progress,busy,b] of d.station)
@@ -246,7 +253,24 @@ const net=(()=>{
   if(state==='radio'){localizedHud();radio();return true}
   return false
  }
- window.addEventListener('pagehide',()=>{if(online())leave()});
+ // A dropped tab is a lost connection. Only the menu explicitly ends a room.
+ // Save a single-use ticket in this tab for a quick reload, never an account.
+ const rejoinKey='workshop.reload.v1';
+ window.addEventListener('pagehide',()=>{
+  if(!token||!['play','hold','retry'].includes(mode)){if(online())leave();return}
+  const expires=mode==='retry'?retryBy:Date.now()+15000;
+  try{sessionStorage.setItem(rejoinKey,JSON.stringify({token,expires}))}catch{}
+  send({op:'away'});
+  const old=ws;ws=null;try{old?.close()}catch{}
+  clearInterval(clock);clearTimeout(retryTimer)
+ });
+ window.addEventListener('pageshow',()=>{
+  let ticket;
+  try{ticket=JSON.parse(sessionStorage.getItem(rejoinKey));sessionStorage.removeItem(rejoinKey)}catch{}
+  if(!ticket||ticket.expires<=Date.now()){if(online()&&!ws)finish('expired');return}
+  token=ticket.token;mode='retry';retryBy=until=ticket.expires;show();
+  clearInterval(clock);clock=setInterval(check,300);connect(true)
+ });
  document.addEventListener('change',e=>{if(e.target.id==='netStage')stage=Number(e.target.value)});
  return {online,active,act,me,leave,locale,options,resultActions,stopKeys,key,motion,walk,cmd,render}
 })();

@@ -20,7 +20,7 @@ function connect(stage,token){
   const m=JSON.parse(raw);
   if(m.type==='room')peer.room=m;
   if(m.type==='end')peer.why=m.why;
-  if(m.type==='frame')peer.data=m.data;
+  if(m.type==='frame'){peer.data=m.data;peer.bot=m.bot;peer.done=m.done}
   if(m.type==='signal')peer.signal=m;
  });
  ws.on('open',()=>peer.send(token?'resume':'join',token?{token}:{stage}));
@@ -60,12 +60,47 @@ try{
  assert.equal(a.data.stats.score,e.data.stats.score);assert.equal(e.data.stats.team,1);
  console.log('Input ownership, simultaneous build, paused reconnect, team delivery:',e.data.stats.score);
  const rogue=connect(0,ticket);await until(()=>rogue.why==='expired');
+ // Run a second room in parallel. The missing first player has a resistor,
+ // while 2P remains connected. Use the actual server clock and close event.
+ const missing=connect(6);await until(()=>missing.room.phase==='wait');
+ const human=connect(6);await until(()=>human.room.phase==='ready');
+ for(const u of [missing,human])u.send('ready',{yes:true});
+ await until(()=>human.data&&missing.data);
+ walk(missing,'R');await until(()=>human.data.crew[0][6]?.kind==='R');
+ const oldToken=missing.room.token;
+ missing.ws.terminate();await until(()=>human.room.phase==='hold');
+ const started=Date.now(),paused=human.data;
+ assert.equal(human.room.left,15000);
+ await delay(14000);
+ assert.equal(human.room.phase,'hold');assert.deepEqual(human.data,paused);
+ await until(()=>human.room.phase==='play'&&human.bot===0);
+ assert(Date.now()-started>=14900);
+ assert.equal(human.room.seat,1);assert.equal(human.room.bot,0);
+ assert.equal(human.data.crew[0][6]?.kind,'R');
+ assert(Math.abs(paused.stats.time-human.data.stats.time)<.5);
+ const late=connect(6,oldToken);await until(()=>late.why==='expired');
+ human.send('signal',{code:1});await until(()=>human.signal?.code===1);
+ await until(()=>human.data.stats.sent>=1,16000);
+ assert.equal(human.data.stats.defects,0);
+ console.log('15s grace, 1P bot, carried part, late resume denied, independent shipment',human.data.stats.score);
+ const keep=human.room.token;
+ human.ws.terminate();await until(()=>human.ws.readyState===3);await delay(350);
+ const back=connect(6,keep);await until(()=>back.data);
+ assert.equal(back.room.seat,1);assert.equal(back.bot,0);assert(back.data.stats.sent>=1);
  if(process.argv.includes('--full')){
   await until(()=>a.room.phase==='result'&&e.room.phase==='result',98000);
   assert.equal(e.data.stats.time,0);assert.deepEqual(a.data.stats,e.data.stats);
   a.send('again');await until(()=>e.room.ready[0]);e.send('again');await until(()=>a.room.phase==='ready'&&a.room.stage===7);
   console.log('Real-time finish and two-party next stage OK')
  }
+ if(process.argv.includes('--full')){
+  await until(()=>back.done&&back.room.phase==='result',32000);
+  assert.equal(back.bot,0);assert.equal(back.room.bot,0);
+  back.send('again');await delay(250);assert.equal(back.room.phase,'result');
+  assert.equal(back.data.stats.defects,0);
+  console.log('Bot flag retained at results, no automatic bot rematch',back.data.stats.sent)
+ }
+ back.send('leave');
  e.send('leave');await until(()=>a.why==='left'||a.room.phase==='wait');
  console.log('Departure OK')
  if(a.room.phase==='wait')a.send('leave');

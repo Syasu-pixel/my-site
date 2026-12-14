@@ -459,7 +459,9 @@ function walkPath(p,dt,speed){
      const a=game.alert;
      if(!blocked(dest)||a.kind!=='S'||a.carrier!==p||a.worker||a.phase==='warn')return;
     }if(dest.busy||dest.run&&!p.item)return}
-   p.tasks.shift();if(dest.k)interact(p,dest)
+   p.tasks.shift();
+   // Recheck a bot's reservation after the other player moves on this tick.
+   if(dest.k&&(game.bot?.seat!==p.id||botMayUse(p,dest)))interact(p,dest)
   }
  }else {p.x+=dt*speed*p.dx;p.y+=dt*speed*p.dy}
 }

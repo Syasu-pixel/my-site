@@ -7,6 +7,7 @@ function makeShift(stage) {
  function endShift(){ state='result' }
  function serverSpark(p,col,n){ if(sparks.length<12)sparks.push([p.x,p.y,col,n]) }
  /* SHARED RULES */
+ /* TEAMMATE */
  level=stage; players=2; practice=false; state='play'; newShift(); game.started=true;
  const keys=[['KeyA','KeyD','KeyW','KeyS'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']];
  function move(i,mask){
@@ -56,10 +57,12 @@ function makeShift(stage) {
  function step(ms){
   // A scheduler delay cannot skip an interaction or run a runaway catch-up loop.
   for(let left=Math.min(ms,300);left>0&&state==='play';){
-   const seconds=Math.min(1/90,left/1000);tick(seconds);left-=seconds*1000;
+   const seconds=Math.min(1/90,left/1000);
+   if(game.bot)runTeammate();
+   tick(seconds);left-=seconds*1000;
    if(left<1e-6)break
   }
   return state==='result'
  }
- return {command,move,snapshot,step}
+ return {command,move,snapshot,step,takeover,request}
 }

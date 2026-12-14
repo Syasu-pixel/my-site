@@ -1,6 +1,6 @@
 // Both languages use the same queue. No credentials in the URL, no chat,
 // no client scores, no persistent player IDs or database of matches.
-const PATH='/v1/workshop', MAX_SOCKETS=48, FRAME=65;
+const PATH='/v1/workshop', MAX_SOCKETS=48, FRAME=65, GRACE=15000;
 const validStage=n=>Number.isInteger(n)&&n>=0&&n<24;
 const deny=(status=403)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 export default {
@@ -71,6 +71,7 @@ export class WorkshopHub {
   c.seen=now;
   const r=p.room;
   if(m.op==='leave'){this.lost(c,true);close(c.ws);return}
+  if(m.op==='away'){this.lost(c);close(c.ws);return}
   if(m.op==='ping'){send(p,{type:'pong'});return}
   if(r.phase==='ready'&&m.op==='ready'&&typeof m.yes==='boolean'){
    p.ready=m.yes;
@@ -79,7 +80,7 @@ export class WorkshopHub {
    }
    return this.status(r,now)
   }
-  if(r.phase==='result'&&m.op==='again'){
+  if(r.phase==='result'&&m.op==='again'&&r.bot==null){
    p.ready=true;
    if(r.people.every(q=>q.ready)){
     r.phase='ready';r.deadline=now+45000;r.round++;r.stage=(r.stage+1)%24;
@@ -91,6 +92,7 @@ export class WorkshopHub {
   if(r.phase!=='play')return;
   if(m.op==='signal'&&Number.isInteger(m.code)&&m.code>=0&&m.code<4&&now-(p.lastSignal||0)>1600){
    p.lastSignal=now;
+   if(r.bot!=null)r.sim.request(m.code);
    return this.broadcast(r,{type:'signal',code:m.code,seat:p.seat})
   }
   r.sim.command(p.seat,m)
@@ -105,7 +107,7 @@ export class WorkshopHub {
  status(r,now){
   const ready=r.people.map(p=>p.ready);
   for(const p of r.people)send(p,{type:'room',phase:r.phase,room:r.key,stage:r.stage,round:r.round,
-   seat:p.seat,ready,token:p.token,left:Math.max(0,r.deadline-now)})
+   seat:p.seat,ready,token:p.token,bot:r.bot??null,left:Math.max(0,r.deadline-now)})
  }
  broadcast(r,m){
   const line=JSON.stringify(m);
@@ -119,7 +121,8 @@ export class WorkshopHub {
   if(!this.rooms.has(r))return;
   if(!explicit&&(r.phase==='play'||r.phase==='hold')){
    p.offline=now;r.sim.move(0,0);r.sim.move(1,0);
-   if(r.phase==='play'){r.phase='hold';r.deadline=now+15000}
+   r.phase='hold';
+   r.deadline=Math.min(...r.people.filter(q=>q.offline).map(q=>q.offline+GRACE));
    this.status(r,now);return
   }
   this.rooms.delete(r);
@@ -129,18 +132,41 @@ export class WorkshopHub {
   }
  }
  resume(c,token,now){
+  if(typeof token!=='string'||!token)return this.reject(c,'expired');
   for(const r of this.rooms)if(['play','hold'].includes(r.phase)){
-   const p=r.people.find(p=>p.token===token);
-   if(!p||r.phase==='hold'&&now>=r.deadline)continue;
+   const p=r.people.find(p=>!p.bot&&p.token===token);
+   if(!p||p.offline&&now>=p.offline+GRACE)continue;
    if(p.socket)close(p.socket);
    c.peer=p;p.socket=c.ws;p.offline=0;p.token=crypto.randomUUID();
    r.sim.move(p.seat,0);
-   if(r.people.every(q=>q.socket)){r.phase='play';r.tick=now}
+   const waiting=r.people.find(q=>q.offline);
+   if(!waiting){r.phase='play';r.tick=now}
+   else{
+    r.deadline=waiting.offline+GRACE;
+    if(now>=r.deadline)return this.recover(r,now)
+   }
    this.status(r,now);
    if(r.phase==='play')this.publish(r);
    return
   }
   this.reject(c,'expired')
+ }
+ recover(r,now){
+  // Each disconnected human has their own grace period. Never run a
+  // simulation without a human, even when both sockets drop in one tick.
+  if(!r.people.some(p=>p.socket)){
+   r.deadline=Math.max(...r.people.filter(p=>p.offline).map(p=>p.offline+GRACE));
+   if(now>=r.deadline)this.end(r,'expired');
+   return
+  }
+  const absent=r.people.find(p=>p.offline&&now>=p.offline+GRACE);
+  if(!absent)return;
+  const seat=absent.seat;
+  r.sim.takeover(seat);
+  // Retire the old seat token. A delayed resume must not reclaim the bot.
+  r.people[seat]={seat,bot:true,ready:false};
+  r.bot=seat;r.phase='play';r.tick=now;
+  this.status(r,now);this.publish(r)
  }
  finishPeer(p,why){
   send(p,{type:'end',why});
@@ -151,7 +177,7 @@ export class WorkshopHub {
   for(const p of r.people)this.finishPeer(p,why)
  }
  publish(r,done=false){
-  this.broadcast(r,{type:'frame',round:r.round,stage:r.stage,done,data:r.sim.snapshot()})
+  this.broadcast(r,{type:'frame',round:r.round,stage:r.stage,done,bot:r.bot??null,data:r.sim.snapshot()})
  }
  update(r,now){
   if(r.phase==='play'){
@@ -174,12 +200,13 @@ export class WorkshopHub {
    this.status(r,now);this.publish(r);return
   }
   if(now<r.deadline)return;
+  if(r.phase==='hold')return this.recover(r,now);
   if(r.phase==='ready'&&r.people.some(p=>p.ready)){
    this.rooms.delete(r);
    for(const p of r.people)if(p.ready)this.match(p,now);else this.finishPeer(p,'timeout');
    return
   }
-  this.end(r,r.phase==='hold'?'expired':'timeout')
+  this.end(r,'timeout')
  }
  loop(){
   const now=Date.now();

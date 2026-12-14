@@ -1,5 +1,5 @@
-import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE} from './shift.js';
-import {copy} from './locales.js?v=score-music';
+import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE,COMBO_STEP,comboMultiplier,shipmentPoints} from './shift.js?v=combo-1';
+import {copy} from './locales.js?v=combo-1';
 import {Line} from './line.js';
 import {unlock,sfx,stopSong,playSong,songVolume} from './sound.js?v=score-music';
 import {rankingUI} from './ranking.js';
@@ -42,7 +42,7 @@ $('musicLevel').oninput=()=>{
   musicLabels();songVolume(volume);
 };
 $('ranking').onclick=()=>{silence();scores.open(false)};
-let state='title',shift,origin=0,frame=0,first=true,previousSecond,noticeUntil=0;
+let state='title',shift,origin=0,frame=0,first=true,previousSecond;
 const gauge=Array.from({length:CHARGE},()=>$('gauge').appendChild(document.createElement('i')));
 const ring=$('timeBubble').querySelector('circle');
 const write=(e,str)=>{if(e.textContent!==String(str))e.textContent=str};
@@ -109,7 +109,7 @@ async function start(practice){
     shift=await scores.start();
     waiting=false;$('home').inert=false;write($('challenge').querySelector('span'),text.challenge);
   }
-  beep('start');first=true;noticeUntil=0;previousSecond=60;
+  beep('start');first=true;previousSecond=60;
   changeScreen('ready');
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   board.reset();board.resize();
@@ -123,9 +123,10 @@ function render(){
   const tr=s.practice?(PRACTICE_GOAL-s.hits)/PRACTICE_GOAL:(DURATION-t)/DURATION;
   const time=s.practice?PRACTICE_GOAL-s.hits:remain;
   write($('score'),format(s.score));write($('combo'),s.combo);
+  $('score').classList.toggle('longScore',s.score>=100000);
+  $('score').classList.toggle('million',s.score>=1000000);
   write($('time'),time);
   write($('timerLabel'),s.practice?text.practiceClock:text.clock);
-  write($('chainLabel'),hot?text.double:text.combo);
   $('timeBubble').classList.toggle('urgent',!s.practice&&remain<=10);
   ring.style.strokeDashoffset=100*(1-tr);
   $('floor').classList.toggle('hot',hot);
@@ -142,16 +143,18 @@ function render(){
   }else if(first){
     write(note,s.practice?text.training(PRACTICE_GOAL):text.ready);note.className='';
   }else write(note,'');
-  // Both notices can be visible on the tenth shipment. Keep the belt clear.
-  const showCombo=t<noticeUntil;
-  if(showCombo)write($('comboValue'),s.combo);
+  // Keep the earned multiplier visible beside the belt, even after Fever expires.
+  const showCombo=s.combo>=COMBO_STEP;
+  const toNext=COMBO_STEP-s.combo%COMBO_STEP;
+  write($('comboValue'),'×'+comboMultiplier(s.combo));
   if(hot)write($('feverTime'),text.feverTime((Math.ceil((s.feverUntil-t)/100)/10).toFixed(1)));
   $('comboNotice').toggleAttribute('hidden',!showCombo);
   $('feverNotice').toggleAttribute('hidden',!hot);
   for(let n=0;n<3;n++)docks[n].classList.toggle('hint',n===next&&(wrong||first||(s.practice&&s.hits<4)));
   write(tip,first?text.tip:
+    hot?text.bonus(format(shipmentPoints(s.combo+1,hot))):
     s.practice?text.left(PRACTICE_GOAL-s.hits):
-    hot?text.bonus:text.shipped(s.hits,CHARGE-s.charge));
+    text.shipped(s.hits,toNext,comboMultiplier(s.combo+toNext)));
   board.paint(s,t,first,text.next);
 }
 function update(now){
@@ -173,10 +176,12 @@ function tap(lane){
   const key=docks[lane];key.classList.add('pressed');
   clearTimeout(key.release);key.release=setTimeout(()=>key.classList.remove('pressed'),95);
   board.dispatch(res,shift.elapsed);
-  if(res.wrong){beep('miss');noticeUntil=0}
+  if(res.wrong)beep('miss');
   else{
     beep(res.triggered?'bonus':'ship',lane,shift.combo);
-    if(shift.combo%5===0)noticeUntil=shift.elapsed+480;
+    if(shift.combo%COMBO_STEP===0&&!board.reduced){
+      $('comboValue').animate([{transform:'scale(1)'},{transform:'scale(1.16)',color:'#fff'}, {transform:'scale(1)'}],{duration:260,easing:'ease-out'});
+    }
   }
   if(shift.done){end();return}
   render();
@@ -209,6 +214,7 @@ function showResults(){
   const accuracy=s.hits/(s.hits+s.misses||1);
   write($('accuracy'),(accuracy===1?100:Math.floor(accuracy*1000)/10)+'%');
   write($('streak'),s.top);
+  write($('peakBoost'),'×'+comboMultiplier(s.top));
   write($('feedback'),s.practice?text.nextGame:
     next?text.nextRank(format(next-s.score),text.ranks[rank+1]):text.topRank);
   $('mainAction').innerHTML=s.practice?icon('timer')+text.challenge:icon('again')+text.playAgain;

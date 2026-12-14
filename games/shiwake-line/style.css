@@ -103,7 +103,16 @@ kbd{font:bold 1em/1 Arial,sans-serif;color:white}
 }
 .sideNotice b{font-size:1.65em;line-height:1.05;font-variant-numeric:tabular-nums}
 #comboNotice{right:calc(50% + var(--gap));background:linear-gradient(#075bb6,#05266b);color:white}
-#comboValue{color:#fff184}
+#comboValue{color:#ffef63;font:bold 1.85em/1.05 Arial,sans-serif;letter-spacing:-.025em}
+#peakBoost{display:inline-block;color:#08336d;background:#ffe477;border-radius:.45em;padding:.15em .35em;font-size:.72em;vertical-align:.1em}
+#report dd:has(#peakBoost){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.12em}
+#score.longScore{font-size:min(1.65em,4cqh,4.35vw);letter-spacing:0}
+#score.million{font-size:min(1.38em,3.6cqh,3.6vw)}
+@container (max-width:420px){
+  #comboValue{font-size:min(1.65em,5.6cqw)}
+  #report dd:has(#peakBoost){font-size:1.1em}
+  #records td:nth-child(3){font-size:1em;letter-spacing:-.03em}
+}
 #feverNotice{left:calc(50% + var(--gap));background:linear-gradient(#ffef89,#ffae0a);color:#412000}
 @container (max-height:500px){
   .sideNotice{padding:.2em 0;font-size:clamp(10px,3.6cqw,12px);gap:0}
@@ -136,6 +145,16 @@ dialog[open]{animation:pop .22s cubic-bezier(.17,.88,.45,1.25)}
 #closeGuide{right:10px;top:9px;--knob:34px;--rim:2px}
 #guide,#report,#pauseInfo{padding:1em 1.25em 0}
 #guide p{font-weight:700;text-align:left;line-height:1.6;font-size:1em;margin:.62em 0 0}
+@media (max-height:700px) and (orientation:portrait){
+  #guide{padding:.65em .85em 0}
+  #guide p{margin-top:.38em;line-height:1.4}
+  #guide .marks{gap:.5em}
+  #guide:not([hidden])~.actions{gap:.75em;padding:.9em 8% 1em}
+}
+@media (max-height:600px) and (orientation:portrait){
+  #guide .foot{display:none}
+  #guide:not([hidden])~.actions .primary{min-height:2.45em}
+}
 #guide strong,#feedback{color:#ca3404}
 #guide .foot{font-size:.88em;border-top:2px dashed #b6ccde;padding-top:.5em}
 .marks{display:flex;justify-content:center;gap:1.1em}

@@ -13,10 +13,23 @@ export function shape(data, keys) {
   check(data && typeof data==='object' && !Array.isArray(data) &&
     Object.keys(data).length===keys.length && keys.every(k=>Object.hasOwn(data,k)));
 }
-function email(value) {
-  if (typeof value!=='string' || value.length>254) return '';
-  const normalized=value.trim().toLowerCase();
-  return /^[a-z0-9_+.-]{1,64}@[a-z0-9.-]+[.][a-z]{2,63}$/.test(normalized) ? normalized : '';
+export function email(value) {
+  if(typeof value!=='string'||value.length>512||/[\u0000-\u001f\u007f]/.test(value))return '';
+  const parts=value.trim().split('@');
+  if(parts.length!==2)return '';
+  const [local,domain]=parts;
+  // Unquoted ASCII local parts. Do not fold dots or strip +aliases.
+  if(!local||local.length>64||!/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)||
+     local.startsWith('.')||local.endsWith('.')||local.includes('..'))return '';
+  // Convert international domain labels only, never the mailbox itself.
+  if(!domain||/[^\p{L}\p{N}\p{M}.\-\u3002\uff0e\uff61]/u.test(domain))return '';
+  let host;
+  try{host=new URL('https://'+domain+'/').hostname}catch{return ''}
+  const labels=host.split('.');
+  if(labels.length<2||host.length>253||!labels.every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x))||
+    !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels.at(-1)))return '';
+  const result=local.toLowerCase()+'@'+host;
+  return result.length<=254?result:'';
 }
 const cookieName='__Host-dcMember', challengeName='__Host-dcChallenge';
 const lifetime=12*60*60;
@@ -36,11 +49,11 @@ async function deliver(env,to,code,language,ticket) {
   const brand=t('電気コントロール サポート','Denki Control Support');
   const url=env.MEMBER_ORIGIN+(en?'/en':'')+'/account-check/#fill='+ticket;
   const title=t('ログイン確認コード','Your sign-in code');
-  const lead=t('確認コードをリクエストしたブラウザで、下のボタンを開いてください。','Open the button below in the browser you requested the code from.');
-  const label=t('コードを入力した状態で開く','Open with code filled in');
+  const lead=t('確認コードをリクエストしたブラウザで、下のボタンを開いてください。','Use the button below in the same browser where you requested this code.');
+  const label=t('コードを入力した状態で開く','Open the code entry page');
   const finish=t('8桁が入力されたら「ログイン」を押してください。','Once the eight digits appear, select Sign in.');
   const manual=t('別の端末でメールを開いた場合は、元の画面の「8桁のコード」欄に上の数字を入力してください。','Reading this on another device? Enter the digits above in the original 8-digit code field.');
-  const expiry=t('有効期限は発行から10分です。','Valid for 10 minutes from issue.');
+  const expiry=t('有効期限は発行から10分です。','This code expires in 10 minutes.');
   const warning=t('コードとリンクは誰にも共有しないでください。心当たりがない場合は、このメールを破棄してください。','Never share this code or link. If you did not request it, ignore this message.');
   const html=`<!doctype html><html lang="${language}"><body style="margin:0;background:#edf3f7;color:#142c43;font:16px/1.7 Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 10px">
@@ -98,7 +111,8 @@ export async function context(request,env,ctx,headers) {
   async function begin(data) {
     shape(data,pilot?['email','lang','consent']:['email','lang']);if(pilot)check(data.consent===true);
     const to=email(data.email);
-    check(to && ['ja','en'].includes(data.lang));
+    check(to,400,'address');
+    check(['ja','en'].includes(data.lang));
     const nonce=random(), requestKey=await digest('request',nonce);
     const network=await digest('ip',request.headers.get('CF-Connecting-IP')||'unknown');
     headers.append('Set-Cookie',cookie(challengeName,nonce,600));

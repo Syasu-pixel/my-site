@@ -109,6 +109,7 @@ function client({pilot,titles,games,products,badges}) {
         login:t('メールで本人確認してください。','Verify your email to sign in.'),
         stale:t('別の画面で更新されました。入力を控えてから再読み込みしてください。','Another page saved changes. Copy your edits and reload.'),
         changed:t('アカウントが変わりました。再読み込みしてください。','Account changed in another tab. Reload this page.'),
+        address:t('メールアドレスの形式を確認してください。@より前は半角の英数字・記号で入力してください。','Check the address. Use English letters, numbers and ASCII punctuation before @. International domain names are supported.'),
         invalid:t('名前・バージョン・バッジの数を確認してください。','Check your name, versions and badge count.'),
         duplicate:t('この名前は重複しています。別の名前を入力してください。','Display name taken. Choose another.'),
         cooldown:t('表示名は前回の変更から72時間後に変更できます。','You can change your name after 72 hours.')
@@ -131,6 +132,7 @@ function client({pilot,titles,games,products,badges}) {
   const field=(where,text,props)=>element(element(where,'label',text),'input',null,props);
   let panel=0;
   const main=app.parentElement;
+  let requestedEmail='',retryAt=0;
   function signIn(verify=false,filled='') {
     panel=0;main.className='login';main.append(status);
     dirty=false; app.replaceChildren();message('');
@@ -141,8 +143,19 @@ function client({pilot,titles,games,products,badges}) {
     if(!verify&&!pilot)element(section,'small',t('運営者専用です。一般登録は準備中です。','Owner access only. Public registration is closed.'));
     const form=element(section,'form',null);
     const input=verify?field(form,t('8桁のコード','8-digit code'),{required:true,inputMode:'numeric',pattern:'[0-9]{8}',maxLength:8})
-      :field(form,t('メールアドレス','Email'),{type:'email',required:true,autocomplete:'email',maxLength:254});
+      :field(form,t('メールアドレス','Email'),{type:'text',inputMode:'email',autocapitalize:'none',dir:'ltr',spellcheck:false,required:true,autocomplete:'email',maxLength:512});
     input.autocomplete=verify?'one-time-code':'email';
+    const langLink=document.querySelector('header a');
+    if(langLink)langLink.href=(en?'/account-check/':'/en/account-check/')+(verify?'#code':'');
+    if(!verify)input.value=requestedEmail;
+    if(verify){
+      const info=element(section,'details',null);
+      element(info,'summary',t('メールが届かない・別の端末で開いた場合','Didn’t get the email or opened it on another device?'));
+      element(info,'p',t('迷惑メールやプロモーション、会社の隔離フォルダーで denkicontrol.com を検索してください。受信制限がある場合は、登録したアドレスと受信設定を確認してください。','Search for denkicontrol.com in spam, promotions and work quarantine folders. Check the spelling of your address and any mail filters.'));
+      element(info,'p',t('メールを別の端末で開いた場合は、送信を依頼したブラウザーに戻って8桁を貼り付けてください。再送したら最新のコードを使います。','If you opened the email elsewhere, paste the eight digits into the browser you started in. Use the latest code after requesting a new one.'));
+      element(info,'p',t('サポートにはコードもリンクも送らないでください。','Do not share the code or link, even with support.'));
+      element(info,'a','support@denkicontrol.com',{href:'mailto:support@denkicontrol.com'});
+    }
     if(verify) {
       input.className='pin';input.value=filled;input.placeholder='00000000';
       input.addEventListener('paste',event=>{
@@ -155,12 +168,25 @@ function client({pilot,titles,games,products,badges}) {
       const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://4f9706e7.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
       field(form,t('先行確認の内容に同意します','I agree to these pilot terms'),{type:'checkbox',required:true});
     }
-    element(form,'button',verify?t('ログイン','Sign in'):t('確認コードを送る','Send code'),{className:'primary',type:'submit'});
+    const submitCode=element(form,'button',verify?t('ログイン','Sign in'):t('確認コードを送る','Send code'),{className:'primary',type:'submit'});
+    if(!verify&&retryAt>Date.now()){
+      const update=()=>{
+        if(!form.isConnected)return;
+        const seconds=Math.ceil((retryAt-Date.now())/1000);
+        submitCode.disabled=seconds>0;
+        submitCode.textContent=seconds>0?t('再送まであと'+seconds+'秒','Try again in '+seconds+'s'):t('確認コードを送る','Send code');
+        if(seconds>0)setTimeout(update,500);
+      };
+      update();
+    }
     form.onsubmit=event=>{
       event.preventDefault();
       action(async()=>{
         if(verify) { await call('verify',{code:input.value});await home(); }
-        else { await call('request',{email:input.value,lang,...(pilot?{consent:true}:{})});signIn(true); }
+        else { if(retryAt>Date.now())return;
+          await call('request',{email:input.value,lang,...(pilot?{consent:true}:{})});
+          requestedEmail=input.value.trim();retryAt=Date.now()+60000;signIn(true);
+        }
       });
     };
     if(verify) button(section,t('新しいコードをリクエスト','Request a new code'),()=>signIn());
@@ -191,6 +217,9 @@ function client({pilot,titles,games,products,badges}) {
       button(pending,t('申請を取り消す','Cancel closure'),async()=>{await call('restore',{scope});await home()});
       button(pending,t('ログアウト','Sign out'),async()=>{await call('logout',{scope});signIn()});return;
     }
+    requestedEmail='';retryAt=0;
+    const langLink=document.querySelector('header a');
+    if(langLink)langLink.href=en?'/account-check/':'/en/account-check/';
     const personal=kind==='personal';
     main.className='';
     const identity=element(app,'section',null,{className:'hero'});

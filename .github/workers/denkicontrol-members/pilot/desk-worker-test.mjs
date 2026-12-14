@@ -63,14 +63,14 @@ for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without 
  assert.doesNotMatch(source,/localCode|localLink|fake-only/);
  async function screen(path){
   const [pathname,fragment]=path.split('#'),location={pathname,hash:fragment?'#'+fragment:''};
-  const pin={},button={},listeners={},root={querySelector:k=>k==='#samplePin'?pin:k.includes('sendDemo')?button:null,addEventListener(k,fn){listeners[k]=fn}};
+  const channel={},events={},pin={},button={},listeners={},root={querySelector:k=>k==='#samplePin'?pin:k.includes('sendDemo')?button:null,addEventListener(k,fn){listeners[k]=fn}};
   const ctx={memberDesk,location,fetch:request,structuredClone,console,
    history:{replaceState(a,b,v){location.hash='#'+v.split('#')[1]}},
-   setTimeout(){},clearTimeout(){},window:{addEventListener(){}},
+   setTimeout(){},clearTimeout(){},window:{BroadcastChannel:class{constructor(){return channel}},addEventListener(k,fn){(events[k]??=[]).push(fn)}},
    document:{documentElement:{lang},getElementById:()=>root,addEventListener(){},querySelector:()=>({classList:{add(){}}})}};
   runInNewContext(assets['/mypage/data.js']+'\n'+source.replace(/^import .+$/m,'').replace('perform(startAccount);','globalThis.started=perform(startAccount);')+
     '\nglobalThis.ui={sendTo:async v=>{address=v;await send()},desk,verify:async code=>{await call("verify",{code,device:"personal"});await refresh("home")}}',ctx);
-  await ctx.started;return {...ctx.ui,pin,button,listeners,root,location};
+  await ctx.started;return {...ctx.ui,signal:()=>channel.onmessage(),focus:()=>Promise.all(events.focus.map(fn=>fn())),pin,button,listeners,root,location};
  }
  const prefix=lang==='en'?'/en':'';
  const first=await screen(prefix+'/mypage/');
@@ -95,6 +95,20 @@ for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without 
  await next.desk.save({name:'DeskTester',icon:'bolt'});
  const home=await screen(prefix+'/mypage/');
  assert.match(home.root.innerHTML,/DeskTester/);
+ const other=await screen(prefix+'/mypage/');
+ const stale=await screen(prefix+'/mypage/');
+ const previous=db.db.prepare('SELECT scope FROM dc_session').get().scope;
+ db.db.exec("UPDATE dc_session SET scope='other'");
+ await stale.signal();assert.equal(stale.desk.view(),null);
+ assert.doesNotMatch(stale.root.innerHTML,/DeskTester/);
+ db.db.prepare('UPDATE dc_session SET scope=?').run(previous);
+ const before=db.db.prepare('SELECT expires FROM dc_session').get().expires;
+ await other.focus();assert.match(other.root.innerHTML,/DeskTester/);
+ assert.equal(db.db.prepare('SELECT expires FROM dc_session').get().expires,before);
  await home.desk.logout();
+ await other.focus();
+ assert.equal(other.desk.view(),null);
+ assert.doesNotMatch(other.root.innerHTML,/DeskTester/);
+ assert.match(other.root.innerHTML,/id="request"/);
  assert.match((await screen(prefix+'/mypage/')).root.innerHTML,/id="request"/);
 });

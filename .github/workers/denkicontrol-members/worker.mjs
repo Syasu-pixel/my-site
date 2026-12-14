@@ -31,6 +31,10 @@ async function api(c,route,data) {
   }
   if(c.pilot){
     const {stmt,now,sessionKey}=c;
+    if(route==='/session-check'){
+      shape(data,['scope']);
+      return {closedAt:row.closed_at??null};
+    }
     if(route==='/close'||route==='/restore'){
       shape(data,['scope']);
       check(row.signed_at<=now && now-row.signed_at<600,403,'access');

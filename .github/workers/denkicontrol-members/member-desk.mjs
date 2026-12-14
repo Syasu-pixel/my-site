@@ -58,5 +58,17 @@ export function memberDesk(call){
    check(live===before&&result.closed===close);
    live=null;++epoch;
  }
- return {closure,refresh,available,save,logout,view:project};
+ async function recheck(){
+   const before=live;
+   if(!before)return;
+   try{
+     const result=await call('session-check',{scope:before.scope});
+     if(before!==live)return;
+     check((before.closedAt??null)===result.closedAt);
+   }catch(error){
+     if(before!==live)return;
+     live=null;++epoch;throw error;
+   }
+ }
+ return {recheck,closure,refresh,available,save,logout,view:project};
 }

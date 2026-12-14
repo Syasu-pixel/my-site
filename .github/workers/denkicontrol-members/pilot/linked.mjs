@@ -348,6 +348,21 @@ function clear(){
  a=null;previewCode='';verifiedDemo=false;address=trial?.address||'';photoDraft='';editId='';query='';favoriteTab='articles';
  history.replaceState(null,'',location.pathname+'#login');draw();
 }
+const sessionSignal=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('dc-members-session'):null;
+let needsCheck=false;
+function recheck(){
+ if(!a&&!verifiedDemo&&!closingAt)return;
+ if(busy){needsCheck=true;return}
+ return perform(async()=>{
+   root.hidden=true;
+   try{await desk.recheck()}catch(e){
+     clear();
+     if(e.message!=='login')throw e;
+   }finally{root.hidden=false}
+ });
+}
+if(sessionSignal)sessionSignal.onmessage=recheck;
+window.addEventListener('focus',recheck);
 async function perform(fn){
  if(busy)return;
  busy=true;root.inert=true;
@@ -355,7 +370,7 @@ async function perform(fn){
   if(e.message==='login')clear();
   else if(!root.innerHTML){clear();flash(t('接続を確認して再読み込みしてください。','Check your connection and reload.'))}
   else flash(errors[e.message]||t('処理できませんでした。入力内容と接続を確認してください。','Check the form and connection, then try again.'));
- }finally{busy=false;root.inert=false;if(waiting||fromMail)$('#samplePin')?.focus?.()}
+ }finally{busy=false;root.inert=false;if(waiting||fromMail)$('#samplePin')?.focus?.();if(needsCheck){needsCheck=false;await recheck()}}
 }
 function canvas(){
  const c=document.createElement('canvas');c.width=c.height=128;return c;
@@ -448,7 +463,7 @@ window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:()=>pe
     throw err
    }
   }
-  clear()})};
+  sessionSignal?.postMessage('changed');clear()})};
 async function send(){
  if(trial&&!address.toLowerCase().endsWith('.invalid'))throw Error('address');
  if(Date.now()<resendAfter&&address===lastAddress)throw Error('limited');
@@ -463,6 +478,7 @@ root.addEventListener('submit',e=>{
  if(e.target.id==='request'&&$('#consent').checked){address=$('#mail').value.trim();perform(send)}
  if(e.target.id==='pin-demo')perform(async()=>{
    await call('verify',{code:$('#samplePin').value.trim(),device:$('#deviceKind').value});
+   sessionSignal?.postMessage('changed');
    await refresh('home');
  });
  if(e.target.id==='editor')perform(async()=>{
@@ -512,7 +528,7 @@ root.addEventListener('click',e=>{
    const close=op==='close';
    if(!confirm(close?t('退会を申請しますか？30日後には取り消せません。','Request closure? After 30 days you cannot undo it.'):t('退会申請を取り消して利用を再開しますか？','Cancel closure and resume using this account?')))return;
    return perform(async()=>{
-     await desk.closure(close);
+     await desk.closure(close);sessionSignal?.postMessage('changed');
      a=null;closingAt=0;root.innerHTML='';
      await refresh('home');
      if(!close)flash(t('退会申請を取り消しました。','Account closure cancelled.'));

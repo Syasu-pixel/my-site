@@ -52,7 +52,7 @@ export async function handle(req,res){
    res.setHeader('Content-Type',path.endsWith('.css')?'text/css':path.endsWith('.webp')?'image/webp':path.endsWith('/')?'text/html; charset=utf-8':'text/javascript');
    return res.end(files.get(path));
  }
- if(req.method!=='POST'||!/^\/member-api\/(request|prefill|verify|me|name-check|profile|close|restore|logout|logout-all)$/.test(path))return fail(404);
+ if(req.method!=='POST'||!/^\/member-api\/(request|prefill|verify|session-check|me|name-check|profile|close|restore|logout|logout-all)$/.test(path))return fail(404);
  if(req.headers.origin!==origin||req.headers['x-dc-account']!=='1'||req.headers['content-type']!=='application/json')return fail(403);
  let body='',size=0;req.setEncoding('utf8');
  for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>150000)return fail(413);body+=chunk}

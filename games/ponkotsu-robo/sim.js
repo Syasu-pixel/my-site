@@ -25,7 +25,7 @@ function capacity(g){return 600+g.level*200}
 function addBot(g,i,s){
  const a=s===1?bots[i]:foes[i],chief=s<0&&i>=12;
  const f=g.endless?(.85+g.wave*.18+g.wave**2*.009):(g.n===0?.75:(1+g.n*.047+Math.max(g.n-12,0)*.012))*(g.h?1.93-g.n*.015:1);
- const {hp,atk}=s===1?stats(i):{hp:Math.round(a[4]*f),atk:Math.round(a[5]*f**.83)};
+ const {hp,atk}=s===1?(g.endless?defenseStats(i):stats(i)):{hp:Math.round(a[4]*f),atk:Math.round(a[5]*f**.83)};
  const [range,speed,delay,size]=a.slice(s===1?8:6);
  const id=++g.serial,r=size*.43;
  let u={i,s,id,hp,max:hp,atk,r,range,speed,delay,sz:size*1.3,paint:a[2],skill:a[3],chief,
@@ -44,10 +44,14 @@ function addBot(g,i,s){
  emit(g,'dust',u.x,u.y);
  return u;
 }
+function deployCost(g,i){
+ const cost=bots[i][4];
+ return g.endless?Math.ceil(cost*(100-5*P.defense[4])/100):cost;
+}
 function deploy(g,k){
- const i=P.team[k],a=bots[i];
- if(g.won!==null||g.cd[k]>0||g.power<a[4]||g.units.filter(u=>u.s>0).length>=25)return false;
- g.power-=a[4];g.cd[k]=a[5];g.sent++;addBot(g,i,1);return true;
+ const i=P.team[k],a=bots[i],cost=deployCost(g,i);
+ if(g.won!==null||g.cd[k]>0||g.power<cost||g.units.filter(u=>u.s>0).length>=25)return false;
+ g.power-=cost;g.cd[k]=a[5];g.sent++;addBot(g,i,1);return true;
 }
 function boost(g){
  let c=costGen(g.level);
@@ -57,7 +61,9 @@ function boost(g){
 function pulse(g){
  if(g.pulse<100||g.won!==null)return false;
  g.uses++;g.pulse=0;
- if(g.boss&&g.boss.hp>0&&g.boss.special<=4.5){g.boss.special=15;emit(g,'cancel',g.boss.x,0)}
+ if(g.boss&&g.boss.hp>0&&g.boss.special<=4.5){g.boss.special=15;
+   if(g.endless)g.pulse=P.defense[0]*2;
+   emit(g,'cancel',g.boss.x,0,g.pulse)}
  for(const u of g.units){
    if(u.s<0){damage(g,g.friend,u,(110+g.level*40+g.n*2)*(g.h?1.4:1),true);knock(u,90,1.35)}
    else u.hp=Math.min(u.max,u.hp+Math.ceil(.18*u.max));
@@ -67,6 +73,7 @@ function pulse(g){
 function knock(u,d,t){if(u.base)return;u.x=clamp(u.x-u.s*d*(u.chief?.18:1),LBASE,RBASE);u.stun=Math.max(u.stun,t*(u.chief?.29:1))}
 function damage(g,src,t,a,special=false){
  if(t.hp<=0||t.base&&t.s<0&&g.endless)return;
+ if(g.endless&&src.chief&&t.s===1&&!t.base)a*=1-.06*P.defense[1];
  let dam=Math.round(a*(t.skill==='guard'?.7:1));
  if(t.base&&t.s<0&&g.b&&(!g.boss||g.boss.hp>0))dam=Math.min(dam,t.hp-1);
  if(dam<=0)return;
@@ -120,6 +127,12 @@ function spawnEnemies(g,dt){
  if(g.endless){
   if(g.waveLeft===0&&!g.units.some(u=>u.s<0&&u.hp>0)){
     if((g.break-=dt)>0)return;
+    // Only once, when the next wave actually starts. Reviving dead robots is excluded.
+    const repair=P.defense[2];
+    if(g.wave>0&&repair){
+      g.friend.hp=Math.min(g.friend.max,g.friend.hp+Math.ceil(g.friend.max*repair/100));
+      for(const u of g.units)if(u.s===1&&u.hp>0)u.hp=Math.min(u.max,u.hp+Math.ceil(u.max*repair*4/100));
+    }
     g.wave++;g.waveLeft=Math.min(19,4+g.wave);g.spawn=.1;g.break=2;
     emit(g,'wave',0,0,g.wave);
   }

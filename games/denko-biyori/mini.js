@@ -42,7 +42,7 @@ function startMini(practice=null){
  if(type===3)meter();
 }
 function showMini(note,content){
- show('mini',tests[mini.type],`<div class="spread">${label('難度 '+(mini.d+1)+' / 4')}${label('実技 最大35点','tip')}</div><p>${note}</p>${content}<div class="line">${mini.practice!==null?btn('練習をやめる','stopPractice','plain'):btn('先輩に任せる（'+helpScore()+'点）','skip','plain')}</div>`,1,false)
+ show('mini',tests[mini.type],`<div class="spread">${label('難度 '+(mini.d+1)+' / 4')}${label('実技 最大35点','tip')}</div><p>${note}</p>${content}<div class="line">${g.phase==='cup'?btn(bilingual('操作を本人に任せる','Let your rookie finish'),'cupSkip','plain'):mini.practice!==null?btn('練習をやめる','stopPractice','plain'):btn('先輩に任せる（'+helpScore()+'点）','skip','plain')}</div>`,1,false)
 }
 function renderRoute(){
  const {board,n,pts}=mini,set=powered(board,n);
@@ -70,6 +70,7 @@ function meter(){
 function completeMini(pts){
  const m=mini;cancelAnimationFrame(m.animation);
  mini=null;
+ if(m.cup){submitCup(pts,!!m.handoff);if(pts>=30)fanfare();showPhase();return}
  if(m.practice!==null){
    const idx=m.d*4+m.type;
    if(!g.practice)g.practice={};
@@ -100,6 +101,7 @@ async function listen(m){
 }
 function miniClick(fn,i){
  const m=mini;if(!m)return;
+ if(fn==='cupSkip'&&m.cup&&!m.finished){m.stop=true;m.handoff=true;return completeMini(cupAuto())}
  if(fn==='stopPractice'){m.stop=true;cancelAnimationFrame(m.animation);mini=null;practiceMenu();return}
  if(fn==='skip'){
   if(m.finished)return;

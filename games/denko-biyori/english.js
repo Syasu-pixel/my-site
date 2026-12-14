@@ -97,10 +97,10 @@ Dynamic Duo|Your mentor now earns 25 mini-game points.
 `);
 words(toolsForSale.flat(),'Precision driver|Tool belt|Pro toolbox|Drawing scale|Drafting kit|Design tablet|Pocket light|Magnifier|Log camera|Card case|Contact book|Headset');
 linesOf(endings,[0,1,2],`
-Master of the Craft|The click of your toolbox starts the working day. When the factory needs an expert, yours is the first name they call.|Craft is your strongest stat.
-Drawing the Future|The oldest building in town and the newest have one thing in common. Both carry lines you drew.|Theory is your strongest stat.
-An Eye for Change|You spotted the tiny change that morning because you never missed a day in your log. Today you open your notebook and head out again.|Focus is your strongest stat.
-The Crew Leader|The first job is to listen. You pass that advice on to a new apprentice, just as your mentor did last spring.|Teamwork is your strongest stat.
+Master of the Craft|The click of your toolbox starts the working day. When the factory needs an expert, yours is the first name they call.|Craft is your strongest stat or at least 140, with six monthly grades of B or higher.
+Drawing the Future|The oldest building in town and the newest have one thing in common. Both carry lines you drew.|Theory is your strongest stat or at least 140, with six monthly grades of B or higher.
+An Eye for Change|You spotted the tiny change that morning because you never missed a day in your log. Today you open your notebook and head out again.|Focus is your strongest stat or at least 140, with six monthly grades of B or higher.
+The Crew Leader|The first job is to listen. You pass that advice on to a new apprentice, just as your mentor did last spring.|Teamwork is your strongest stat or at least 140, with six monthly grades of B or higher.
 Master Electrician|On the day your own shop opens, flowers arrive from all over town. The baker designed the sign above your door.|Reach 140 in every stat, earn 8 monthly S grades and finish 18 town jobs.
 One Step at a Time|You list the things you’d like to try again in a new notebook. This spring, you’ll walk the same road with your mentor once more.|Earn B or better on fewer than 6 monthly jobs.
 `);
@@ -232,7 +232,7 @@ const direct=`
 4月・7月・10月・1月の出来事で写真が増えます。|Collect photos during the April, July, October and January stories.
 各50|50 each
 最初の行動を選ぶと、ここに日誌が残ります。|Choose your first action to start your log.
-月末B以上が6回以上なら得意分野に応じた結末になります。全能力・S評価・町の依頼の条件を満たすと特別な結末が優先されます。同点なら技術、知識、観察力、対話力の順です。|Earn B or better on six monthly jobs to unlock an ending based on your top stat. The Master Electrician ending takes priority. Ties favor Craft, then Theory, Focus and Teamwork.
+月末の仕事でB以上が6回あれば、最高の能力と140以上の能力に応じた進路を選べます。特別な条件を満たすと、自分の工事店を目指す道も開きます。進路を選ぶ前にセーブしておこう。|Earn B or better on six monthly jobs to choose your strongest stat or any stat of 140 or more. Meet the master requirements to pursue your own shop. Save before choosing a path.
 成長手帳|My Journal
 年間記録|Year
 思い出|Memories
@@ -256,7 +256,7 @@ const direct=`
 自分だけの得意分野|Find your specialty
 経験値をためてレベルアップし、SPでスキルを習得。コインを使って売店で装備をそろえよう。レベル8と18で新しい仕事着が届きます。設定で着替えられます。|Gain XP to level up, spend SP on skills and buy gear with coins. Levels 8 and 18 unlock new outfits. Change them in Settings.
 記録を残す|Save your progress
-進行はこのブラウザに自動保存されます。別の育て方も試したいときは設定から3つの保存枠も使えます。ブラウザのデータを削除すると記録は消えます。|This browser saves your progress automatically. Use the three save slots in Settings to try different paths. Clearing site data erases your records.
+進行はこのブラウザに自動保存されます。別の育て方も試したいときは設定から10個の保存枠も使えます。ブラウザのデータを削除すると記録は消えます。|This browser saves your progress automatically. Use the ten save slots in Settings to try different paths. Clearing site data erases your records.
 電気コントロールの創作ゲームです。実技は架空のパズルで、現実の工事手順や資格試験とは異なります。|An original game by Denki Control Lab. The puzzles are fictional and do not represent real electrical work or licensing exams.
 工房へ|Workshop
 保存領域にアクセスできません。開いている間だけ遊べます。|Storage is unavailable. Progress will be lost when you leave.
@@ -271,7 +271,7 @@ BGM ON|Music on
 BGM OFF|Music off
 BGMは音がONのときに流れます。|Music plays when sound is on.
 最初から始める|Start over
-自動保存とは別に、好きな時点の記録を3つ残せます。|Keep up to three snapshots in addition to your autosave.
+自動保存とは別に、好きな時点の記録を10個残せます。|Keep up to ten snapshots in addition to your autosave.
 空き|Empty
 上書き|Overwrite
 セーブ|Save

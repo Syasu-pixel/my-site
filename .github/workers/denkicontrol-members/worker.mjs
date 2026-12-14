@@ -1,3 +1,4 @@
+import {gameAction} from './pilot/game.mjs';
 import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
 import {context,check,shape,ready,expire} from './auth.mjs';
@@ -18,7 +19,7 @@ async function readBody(request,max) {
   }
   try {return JSON.parse(text+decoder.decode());} catch {check(false);}
 }
-async function api(c,route,data) {
+async function api(c,route,data,env) {
   if(route==='/request') return c.begin(data);
   if(route==='/prefill') return c.prefill(data);
   if(route==='/verify') return c.verify(data);
@@ -49,6 +50,10 @@ async function api(c,route,data) {
     if(row.closed_at){
       check(route==='/me',403,'access');
       return {scope:row.scope,closedAt:row.closed_at};
+    }
+    if(route.startsWith('/game/')){
+      check(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1',404,'missing');
+      return gameAction(c,row,route,data);
     }
     if(route==='/export'){
       shape(data,['scope']);
@@ -106,7 +111,7 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
-      if((url.pathname==='/admin/members'&&!url.search)||url.pathname==='/admin/members/evidence'){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||url.pathname==='/admin/members/evidence'){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
@@ -131,10 +136,10 @@ return {
         request.headers.get('X-DC-Account')==='1' &&
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
-      const data=await readBody(request,['/save','/profile'].includes(route)?150000:1024);
+      const data=await readBody(request,route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
       const c=await context(request,env,ctx,headers,rehearsal);
-      const result=await api(c,route,data);
-      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export'].includes(route)){
+      const result=await api(c,route,data,env);
+      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish'].includes(route)){
         await c.renew(c.authenticated);
       }
       return Response.json(result,{headers});

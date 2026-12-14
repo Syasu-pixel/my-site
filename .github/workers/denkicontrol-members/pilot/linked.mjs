@@ -276,6 +276,7 @@ function home(){
 }
 function browserSaves(){
  return '<section class="card">'+wrap('games',t('ゲームの保存先','Where your games are saved'),tag(t('このブラウザのみ','This browser only')))+
+ (root.dataset?.game==='1'?'<p><a class="primary" href="/trial/shiwake/play.html'+(en?'?en':'')+'">'+t('仕分け名人を遊ぶ','Play the sorting game')+'</a></p>'+hint(t('試験ランキングには表示名と自己ベストが載ります。更新時は判定用に操作時刻とレーンを送ります。','Your name and personal best appear on the trial leaderboard. New bests include input times and lanes for review.')):'')+
  hint(t('続きから遊ぶには、同じ端末の同じブラウザとプロフィールを使ってください。アカウントにログインしても別の端末には記録が移りません。','To continue, use the same browser and browser profile on this device. Signing in on another device won’t transfer your progress.'))+
  hint(t('サイトデータの削除やシークレットモードの終了で記録が消えることがあります。','Clearing site data or closing a private browsing session can erase your progress.'))+'</section>';
 }
@@ -553,6 +554,7 @@ root.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  const u=new URL(link.href);
+ if(!trial&&root.dataset?.game==='1'&&u.origin===location.origin&&u.pathname==='/trial/shiwake/play.html')return;
  if(!trial&&u.href===policyBase+(en?'en/':'')+'privacy-policy/#member-terms')return;
  if(u.origin!==location.origin||!['/mypage/','/en/mypage/','/account-check/','/en/account-check/'].includes(u.pathname)){
    e.preventDefault();flash(t('外部ページは接続試験の対象外です。','External navigation is disabled during this test.'));

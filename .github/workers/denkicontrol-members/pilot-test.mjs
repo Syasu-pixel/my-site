@@ -284,3 +284,40 @@ test('manual sign-out ends just this device and requires a fresh code',async()=>
  assert.equal(next.number,number);
  assert.notEqual(next.scope,scope);
 });
+
+import {challenge as gameStart,sort as gameSort} from './pilot/shift-v2.mjs';
+import {inspect as replayRun} from './evidence.mjs';
+test('signed in game, leaderboard ties, one use, score review and logout',async()=>{
+ const sql=env.MEMBERS.db;
+ for(const name of ['leaderboard','evidence','game'])sql.exec(readFileSync(new URL('./pilot/'+name+'.sql',import.meta.url),'utf8'));
+ const x=client(),y=client();
+ const x1=await login(x,mail),y1=await login(y,other);
+ const scope=x1.scope;
+ await x.call('game/start',{scope},404);
+ Object.assign(env,{PILOT_GAME_ENABLED:'1',PILOT_EVIDENCE_ENABLED:'1'});
+ const prepare=async(cli,scope,count=5,delay=125)=>{
+  const {token,seed}=await cli.call('game/start',{scope});
+  const run=gameStart(seed),events=[];
+  for(let i=0;i<count;i++){const lane=run.queue[0];events.push([delay*i,lane]);gameSort(run,lane,delay*i)}
+  return {scope,token,events,score:run.score};
+ };
+ const a=await prepare(x,scope);assert.equal(a.score,550);
+ await x.call('game/finish',a,409);advance(61);
+ await y.call('game/finish',{...a,scope:y1.scope},409);
+ const ok=await x.call('game/finish',a);assert.equal(ok.status,'best');
+ assert.equal(ok.results[0].place,1);
+ await x.call('game/finish',a,409);
+ const b=await prepare(y,y1.scope);advance(61);
+ const tie=await y.call('game/finish',b);
+ assert.deepEqual(tie.results.map(r=>[r.place,r.mine]),[[1,0],[1,1]]);
+ const forged=await prepare(x,scope);advance(61);
+ await x.call('game/finish',{...forged,score:999999},400);
+ const held=await prepare(x,scope,10,60);advance(61);
+ assert.equal((await x.call('game/finish',held)).status,'pending');
+ const proof=await replayRun(env.MEMBERS,held.token,now);
+ assert.equal(proof.consistent,true);assert.equal(proof.timeline.at(-1).total,held.score);
+ assert.equal((await x.call('game/top',{scope})).results[0].score,550);
+ const last=await prepare(x,scope);await x.call('logout',{scope});advance(61);
+ await x.call('game/finish',last,401);
+ assert.equal(sql.prepare('SELECT count(*) n FROM dc_line_run').get().n,0);
+});

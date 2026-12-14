@@ -97,3 +97,35 @@ test('inconsistent result cannot publish or suspend a player, rejection leaves a
  assert.equal(db.db.prepare('SELECT until_at FROM dc_account').get().until_at,0);
  assert.equal(db.db.prepare('SELECT action FROM dc_audit').get().action,'記録却下');
 });
+
+import {managementAssets} from './management-assets.mjs';
+import worker from '../worker.mjs';
+import {fixture} from '../sqlite-test.mjs';
+test('admin build reuses operator review with existing login, no pilot cookie',async t=>{
+ const assets=managementAssets(...dashboard);
+ assert.match(assets['members.html'],/id="scores"/);
+ assert.doesNotMatch(assets['members.mjs'],/\/ops\/|dc_pilot_operator/);
+ new Script(assets['members.mjs']);
+ const {db,input}=await held(t);
+ const env={...fixture(db),MODE:'invitation',PILOT_ORIGIN:fixture(db).MEMBER_ORIGIN,
+  ADMIN_USER_ID:'11111111-1111-1111-1111-111111111111',ADMIN_READ_ENABLED:'1',ADMIN_PUBLISHABLE_KEY:'sb_publishable_trial',
+  PILOT_EVIDENCE_ENABLED:'1',ADMIN_SCORE_ENABLED:'1'};
+ let id='another';
+ t.mock.method(globalThis,'fetch',async url=>{
+  assert.equal(new URL(url).pathname,'/auth/v1/user');
+  return Response.json({id,role:'authenticated',is_anonymous:false});
+ });
+ const call=(body,origin='https://denkicontrol.com')=>worker.fetch(new Request(env.MEMBER_ORIGIN+'/admin/members/scores',{
+  method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer simulated-test-token'},
+  body:body?JSON.stringify(body):undefined}),env,{});
+ assert.equal((await call()).status,403);
+ id=env.ADMIN_USER_ID;
+ assert.equal((await call(null,host)).status,403);
+ assert.equal((await call(input)).status,405);
+ env.ADMIN_WRITE_ENABLED='1';
+ assert.equal((await (await call()).json()).items[0].id,input.id);
+ assert.equal((await call(input)).status,200);
+ assert.equal((await call(input)).status,409);
+ assert.equal(db.db.prepare('SELECT actor FROM dc_audit').get().actor,id);
+ assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
+});

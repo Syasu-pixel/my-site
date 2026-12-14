@@ -1,3 +1,4 @@
+import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
@@ -27,6 +28,11 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(new URL(request.url).pathname==='/admin/members/scores'){
+    check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',503,'closed');
+    if(request.method==='POST')check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');
+    return scoreReview(request,db,headers,u.id);
+  }
   if(new URL(request.url).pathname==='/admin/members/evidence'){
     check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1',503,'closed');
     if(request.method==='POST'){
@@ -94,7 +100,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours') ts FROM dc_backup ORDER BY stamp DESC LIMIT 1")
     ]);
     const {opened,version,pending}=gate.results[0];
-    ops={write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
+    ops={scoreDesk:write&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
   }
   return Response.json({...counts.results[0],owners:owners.results[0].amount,people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,

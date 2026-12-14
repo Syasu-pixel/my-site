@@ -1,3 +1,4 @@
+import {gameAssets} from './build-game.mjs';
 // Node only. Build a separate pilot entry, never the public or owner Worker.
 import {buildAssets} from './build-desk.mjs';
 import {operatorUI} from './operator-ui.mjs';
@@ -13,7 +14,7 @@ export function integratedEntry(){
  return `import {withDesk} from './desk-worker.mjs';
 import {operatorRequest} from './operator.mjs';
 import {ready} from '../auth.mjs';
-const site=withDesk(${JSON.stringify(buildAssets())});
+const site=withDesk(${JSON.stringify({...buildAssets(),...gameAssets()})});
 const ops=${JSON.stringify(operatorUI(...dashboard))};
 export default {
  scheduled:site.scheduled,
@@ -22,7 +23,7 @@ export default {
   if(!url.pathname.startsWith('/ops/'))return site.fetch(request,env,ctx);
   if(env.MODE!=='invitation'||env.PILOT_DESK_ENABLED!=='1'||env.PILOT_OPERATOR_ENABLED!=='1'||!ready(env,url))
     return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
-  return operatorRequest(request,env.MEMBERS,ops);
+  return operatorRequest(request,env.MEMBERS,ops,env.PRIVATE_PILOT_BACKUPS);
  }
 };`;
 }

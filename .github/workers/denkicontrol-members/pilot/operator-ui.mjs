@@ -6,7 +6,7 @@ export function operatorUI(html,js,shell,style){
    '<nav class="$1"><a class="active" href="./members.html">試験会員管理</a><a href="/mypage/">マイアカウント</a></nav>')
   .replace('href="./"','href="./members.html"').replaceAll('denkicontrol.com','確認環境 ・ 本番とは別です')
   .replace('<h2>会員管理</h2>','<h2>'+title+'</h2>')
-  .replace('<div id="board"','<section id="scores" hidden><button type="button" id="queue">ランキング審査</button><div id="runs" aria-live="polite"></div></section><section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
+  .replace('<div id="board"','<section id="scores" hidden><button type="button" id="drill">合成データでR2を確認</button><p role="status" id="drillState"></p><button type="button" id="queue">ランキング審査</button><div id="runs" aria-live="polite"></div></section><section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
   .replace('</body>','<script type="module" src="./members.mjs"></script></body>');
  const client=js.slice(0,js.indexOf('const sandbox='))+'const sandbox=false;\n'+js.slice(js.indexOf('const esc='),js.indexOf('const sample='))+
  js.slice(js.indexOf("$('theme').onclick"),js.indexOf('async function submitDecision')).replace(/\+\(writable\(\)\?button\(data.open[^\n]*?:''\)/,'')
@@ -33,7 +33,7 @@ async function scoreView(row){
    for(const r of res.items)line('button',r.code+' ・ '+r.score+'点 ・ '+(r.reason==='report'?'通報':'要確認')).onclick=()=>scoreView(r);
    return;
   }
-  line('h3','仕分け名人 ・ '+res.code+' ・ '+res.score+'点');
+  line('h3','仕分け名人 ・ '+(res.board.endsWith('/v2')?'コンボ倍率あり':'旧配点')+' ・ '+res.code+' ・ '+res.score+'点');
   line('p',new Date(res.received_ms).toLocaleString('ja')+' 受信 ・ '+(res.consistent?'再計算一致 ・ 最大コンボ '+res.result.combo:'再計算不一致 ・ 承認不可'));
   const details=line('details','');line('summary','操作履歴（'+res.timeline.length+'件）',details);
   const list=line('ol','',details);list.style.cssText='max-height:16rem;overflow:auto';
@@ -72,7 +72,7 @@ async function api(path,input){
  return res.json();
 }
 function lock(){
- reviewSeq++;runs.replaceChildren();$('scores').hidden=true;clearTimeout(timer);clear();$('proof').textContent='';$('approval').hidden=true;$('logout').hidden=true;
+ reviewSeq++;$('drillState').textContent='';runs.replaceChildren();$('scores').hidden=true;clearTimeout(timer);clear();$('proof').textContent='';$('approval').hidden=true;$('logout').hidden=true;
 }
 async function refresh(){
  lock();const seq=epoch;
@@ -96,6 +96,14 @@ async function submitDecision(input){
  try{await api('members',input);if(seq===epoch)await refresh()}
  catch{if(seq===epoch)$('notice').textContent='反映を確認できません。更新して対応履歴を確認してください。'}
 }
+$('drill').onclick=async()=>{
+ const seq=epoch;$('drill').disabled=true;$('drillState').textContent='試験用データを暗号化して照合中…';
+ try{
+  const r=await api('storage-check',{});
+  if(seq===epoch&&r.synthetic&&r.verified===1)$('drillState').textContent='試験用R2で合成データ1件を保存・復元しました（'+r.bytes+'バイト）。週次処理は別途確認が必要です。';
+ }catch{if(seq===epoch)$('drillState').textContent='R2の保存・復元は未確認です。'}
+ finally{$('drill').disabled=false}
+};
 $('refresh').onclick=refresh;
 $('logout').onclick=async()=>{lock();try{await api('logout',{});$('notice').textContent='ログアウトしました。'}catch{$('notice').textContent='ログアウトを確認できません。再確認してください。'}};
 window.addEventListener('pagehide',lock);

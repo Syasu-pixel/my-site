@@ -1,0 +1,62 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {integratedEntry} from './build-integrated.mjs';
+import {verifyStorage} from './storage-preview.mjs';
+import {database,fixture} from '../sqlite-test.mjs';
+import {drill} from './recovery-drill.mjs';
+import {challenge,sort} from './shift-v2.mjs';
+import {gameAssets} from './build-game.mjs';
+const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
+function bucket(){
+ const map=new Map();
+ return {map,put:(k,v)=>map.set(k,v),get:k=>({size:map.get(k).length,arrayBuffer:()=>map.get(k).buffer}),delete:k=>map.delete(k)};
+}
+test('synthetic R2 preview cannot touch a real account or overwrite an archive',async()=>{
+ const b=bucket();
+ for(let i=0;i<2;i++)assert.equal((await verifyStorage(b)).verified,1);
+ assert.equal(b.map.size,2);
+ for(const key of b.map.keys())assert.ok(key.startsWith('synthetic-check/'));
+});
+test('frozen v2 matches the playable game through fever and 200 combo',async()=>{
+ const src=gameAssets(),shift=uri(src['/trial/shiwake/shift.js']);
+ const game=await import(shift),contest=await import(uri(src['/trial/shiwake/contest.js'].replace('./shift.js',shift)));
+ const live=contest.challenge(42),server=challenge(42),events=[];
+ for(let i=0;i<210;i++){
+  const lane=live.queue[0];events.push([i*220,lane]);
+  assert.deepEqual(game.sort(live,lane,i*220),sort(server,lane,i*220));
+  assert.equal(live.score,server.score);
+ }
+ assert.equal(contest.verify(42,events).score,server.score);
+});
+test('native assembled Worker serves isolated JA/EN pilot game and rotates 13 weeks',async t=>{
+ const code=integratedEntry().replace(/^import (.*?) from '(.+?)';/gm,(_,imports,path)=>"import "+imports+" from '"+new URL(path,import.meta.url).href+"';");
+ const site=(await import(uri(code))).default;
+ const db=database(':memory:',false),host='https://denkicontrol-members-pilot.syasuta0819.workers.dev';
+ t.after(()=>db.db.close());
+ for(const n of ['schema','operator','leaderboard','evidence','game'])db.db.exec(readFileSync(new URL(n+'.sql',import.meta.url),'utf8'));
+ const b=bucket(),env={...fixture(db),MODE:'invitation',MEMBER_ORIGIN:host,PILOT_ORIGIN:host,PILOT_DESK_ENABLED:'1',PILOT_OPERATOR_ENABLED:'1',
+ PRIVATE_PILOT_BACKUPS:b,PILOT_BACKUP_KEY:'d'.repeat(64),PILOT_BACKUP_ENABLED:'1'};
+ const get=path=>site.fetch(new Request(host+path,{headers:{'Sec-Fetch-Site':'same-origin','X-Pilot-Desk':'1'}}),env);
+ assert.equal((await get('/trial/shiwake/play.html')).status,404);
+ env.PILOT_GAME_ENABLED=env.PILOT_EVIDENCE_ENABLED='1';
+ for(const path of ['/mypage/','/en/mypage/','/account-check/','/en/account-check/'])assert.match(await (await get(path)).text(),/data-game="1"/);
+ for(const path of ['/ops/scores','/ops/members'])assert.equal((await get(path)).status,401);
+ const html=await (await get('/trial/shiwake/play.html?en')).text();
+ assert.match(html,/trial.js/);assert.doesNotMatch(html,/data-mode="today"/);
+ for(const [,src] of html.matchAll(/(?:href|src)="([^"#]+)"/g))if(!src.startsWith('http'))assert.equal((await get('/trial/shiwake/'+src)).status,200);
+ assert.doesNotMatch(await (await get('/trial/shiwake/ranking.js')).text(),/https:|X-Line-Player/);
+ db.db.exec(`INSERT INTO dc_number VALUES(16,'0000000010','regular','trial','key','test');
+ INSERT INTO dc_identity VALUES('trial','key',1);
+ INSERT INTO dc_profile(subject,details) VALUES('trial','{}')`);
+ const start=1800000000;
+ t.mock.timers.enable({apis:['Date'],now:start*1000});
+ for(let i=0;i<13;i++){
+  const stamp=start+i*604800;t.mock.timers.setTime((stamp+3)*1000);
+  db.db.prepare('UPDATE dc_profile SET details=?').run(JSON.stringify({name:'mock'+i,photo:'',normalized:'mock'}));
+  await site.scheduled({scheduledTime:stamp*1000},env);
+  assert.equal(b.map.size,Math.min(i+1,12));
+  assert.deepEqual(await drill(env,stamp+1),{verified:1,stamp});
+ }
+ assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
+});

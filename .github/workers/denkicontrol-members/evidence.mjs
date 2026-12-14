@@ -1,11 +1,16 @@
-import {challenge,sort,verify} from './pilot/shift-v1.mjs';
+import * as legacy from './pilot/shift-v1.mjs';
+import * as current from './pilot/shift-v2.mjs';
+export const comboBoard='shiwake-line/60s/v2';
 const board='shiwake-line/60s/v1',day=86400000;
 const validKey=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
 const eligible=`a.state='active' AND a.closed_at IS NULL AND a.until_at<=unixepoch()
   AND json_extract(p.details,'$.name')<>''`;
 // Internal only. The authenticated game server must bind run ID, seed, subject,
 // start/finish and risk to a completed, single-use competitive run. Never spread client fields here.
-export async function capture(db,{subject,id,seed,startedMs,receivedMs,risk},entry){
+export async function capture(db,{subject,id,seed,startedMs,receivedMs,risk},entry,version=1){
+ if(version!==1&&version!==2)return 'invalid';
+ const board=version===2?comboBoard:'shiwake-line/60s/v1';
+ const {verify}=version===2?current:legacy;
  if(typeof subject!=='string'||!subject||!validKey(id)||!Number.isInteger(seed)||seed<0||seed>4294967295||
     !Number.isSafeInteger(startedMs)||!Number.isSafeInteger(receivedMs)||startedMs<=0||
     receivedMs-startedMs<60000||!['clear','review'].includes(risk)||
@@ -35,6 +40,8 @@ export async function inspect(db,id,now=Date.now()){
  const item=await db.prepare(`SELECT id,board,score,received_ms,seed,events,state,reason,expires_ms,decided_ms,n.code
   FROM dc_proof JOIN dc_number n USING(subject) WHERE id=? AND expires_ms>?`).bind(id,now).first();
  if(!item)return null;
+ if(item.board!==board&&item.board!==comboBoard)return null;
+ const {challenge,sort,verify}=item.board===comboBoard?current:legacy;
  const {events,seed,...summary}=item,inputs=JSON.parse(events),result=verify(seed,inputs);
  const run=challenge(seed),timeline=[];
  if(result)for(const [ms,lane] of inputs){

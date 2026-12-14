@@ -1,4 +1,5 @@
-import {inspect} from '../evidence.mjs';
+import {verifyStorage} from './storage-preview.mjs';
+import {scoreReview} from '../score-review.mjs';
 import {memberOperations} from '../admin-members.mjs';
 const pilotHost='https://denkicontrol-members-pilot.syasuta0819.workers.dev';
 const cookieName='__Host-dc-pilot-operator';
@@ -6,7 +7,7 @@ async function digestOf(token){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function operatorRequest(req,db,assets){
+export async function operatorRequest(req,db,assets,bucket){
  const url=new URL(req.url),path=url.pathname;
  const headers=new Headers({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer',
  'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin',
@@ -18,7 +19,7 @@ export async function operatorRequest(req,db,assets){
     headers.set('Content-Type',path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.mjs')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');
     return new Response(assets[path],{headers});
    }
-   if(!['/ops/session','/ops/members','/ops/logout','/ops/scores'].includes(path))return fail(404);
+   if(!['/ops/session','/ops/members','/ops/logout','/ops/scores','/ops/storage-check'].includes(path))return fail(404);
    if(req.headers.get('X-Pilot-Desk')!=='1'||req.headers.get('Sec-Fetch-Site')!=='same-origin')return fail(403);
    if(req.method==='POST'&&req.headers.get('Origin')!==pilotHost)return fail(403);
    const now=Math.floor(Date.now()/1000);
@@ -37,42 +38,11 @@ export async function operatorRequest(req,db,assets){
     cookie('',0);return Response.json({ok:true},{headers});
    }
    if(!proof)return fail(401);
-   if(path==='/ops/scores'){
-    const time=Date.now();
-    const ok=data=>Response.json(data,{headers});
-    if(req.method==='GET'){
-     const rows=await db.prepare(`SELECT id,score,received_ms,reason,n.code,count(*) OVER() AS total
-      FROM dc_proof r JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
-      WHERE r.state='pending' AND r.board='shiwake-line/60s/v1' AND expires_ms>? AND a.closed_at IS NULL
-      ORDER BY received_ms,id LIMIT 20`).bind(time).all();
-     return ok({items:rows.results});
-    }
-    if(req.method!=='POST')return fail(405);
-    if(!req.body||Number(req.headers.get('Content-Length'))>2048)return fail(400);
-    const raw=await req.text();if(raw.length>2048)return fail(400);
-    let input;try{input=JSON.parse(raw)}catch{return fail(400)}
-    if(!input||typeof input.id!=='string')return fail(400);
-    const item=await inspect(db,input.id,time);
-    if(!item||item.state!=='pending'||item.board!=='shiwake-line/60s/v1')return fail(409);
-    if(input.action==='inspect')return ok(item);
-    const approve=input.action==='approve',reason=input.reason?.trim?.();
-    if((!approve&&input.action!=='reject')||!reason||reason.length>140)return fail(400);
-    if((approve&&!item.consistent)||input.score!==item.score||input.code!==item.code||input.received!==item.received_ms)return fail(409);
-    const nonce=crypto.randomUUID();
-    const [,updated]=await db.batch([
-     db.prepare(`INSERT INTO dc_audit(stamp,actor,number,action,reason,nonce)
-       SELECT unixepoch(),?,n.code,?,?,? FROM dc_proof r JOIN dc_number n USING(subject)
-       JOIN dc_account a USING(subject) JOIN dc_profile p USING(subject)
-       WHERE r.id=? AND r.state='pending' AND r.expires_ms>? AND r.score=? AND n.code=? AND r.received_ms=?
-       AND a.closed_at IS NULL AND a.state='active' AND a.until_at<=unixepoch() AND json_extract(p.details,'$.name')<>''
-       AND EXISTS(SELECT 1 FROM dc_pilot_operator WHERE digest=? AND expires>unixepoch())`)
-      .bind('pilot-'+digest.slice(0,12),approve?'記録承認':'記録却下','仕分け名人 '+item.score+'点 '+item.id+' '+reason,nonce,item.id,time,item.score,item.code,item.received_ms,digest),
-     db.prepare(`UPDATE dc_proof SET state=?,decided_ms=?,expires_ms=? WHERE id=? AND state='pending'
-       AND EXISTS(SELECT 1 FROM dc_audit WHERE nonce=?) RETURNING id`)
-       .bind(approve?'approved':'rejected',time,time+180*86400000,item.id,nonce)
-    ]);
-    return updated.results.length?ok({ok:true}):fail(409);
+   if(path==='/ops/storage-check'){
+    if(req.method!=='POST'||!bucket)return fail(404);
+    return Response.json(await verifyStorage(bucket),{headers});
    }
+   if(path==='/ops/scores')return await scoreReview(req,db,headers,'pilot-'+digest.slice(0,12),digest);
    if(path!=='/ops/members'||!['GET','POST'].includes(req.method))return fail(405);
    const read=async(request,max)=>{
     if(!request.body||Number(request.headers.get('Content-Length'))>max)throw Error('size');

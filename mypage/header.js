@@ -1,17 +1,15 @@
-// Owner review only. No authentication state or guest data crosses origins.
+// Keep preview navigation on the same origin. No account cookies or server data are copied.
 (()=>{
- const root='https://denkicontrol-members.syasuta0819.workers.dev';
  function wire(){
-   for(const link of document.querySelectorAll('.dc-shell a.dc-member,.dc-shell a.dc-account-menu')){
-     const en=link.getAttribute('href').includes('/en/');
-     const label=en?'My Account':'マイアカウント';
-     link.href=root+(en?'/en':'')+'/account-check/';
-     link.referrerPolicy='no-referrer';
-     link.setAttribute('aria-label',label);
-     link.querySelector('strong').textContent=label;
-     const note=link.querySelector('small');
-     if(note)note.textContent=en?'Owner sign-in · Preview':'運営者ログイン・先行確認版';
-   }
+  for(const a of document.querySelectorAll('.dc-shell a.dc-member,.dc-shell a.dc-account-menu')){
+   const en=new URL(a.href,location.href).pathname.startsWith('/en/');
+   const title=en?'My Account':'マイアカウント';
+   a.href=(en?'/en':'')+'/mypage/?demo=1#home';
+   a.setAttribute('aria-label',title);
+   a.querySelector('strong').textContent=title;
+   const small=a.querySelector('small');
+   if(small)small.textContent=en?'Dashboard · Preview':'ホーム・先行確認版';
+  }
  }
  wire();window.addEventListener('pageshow',wire);
 })();

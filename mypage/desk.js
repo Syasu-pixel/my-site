@@ -227,7 +227,7 @@ function flash(text){
   clearTimeout(timer);toast.textContent=text;toast.classList.add('shown');
   timer=setTimeout(()=>toast.classList.remove('shown'),2800);
 }
-const title = t('マイページ','My Page');
+const title = t('マイアカウント','My Account');
 const pages = {
  home:['home',t('ホーム','Home')], software:['soft',t('ソフト管理','Software')],
  favorites:['star',t('お気に入り','Favorites')],comments:['note',t('自分のコメント','My comments')],
@@ -242,7 +242,7 @@ const tag = (v,kind='')=>'<span class="tag '+kind+'">'+v+'</span>';
 const wrap = (icon,heading,extra='') => '<div class="line heading"><h2>'+ic(icon,22)+heading+'</h2>'+extra+'</div>';
 const hint = text=>'<p class="muted">'+text+'</p>';
 const empty = text=>'<div class="empty">'+text+'</div>';
-const tries = t('体験版','Preview');
+const tries = t('見本データ','Sample data');
 const waitPeriod=72*60*60*1000;
 function nextChange(){
  return a?.nameChangedAt ? a.nameChangedAt+waitPeriod : 0;
@@ -577,8 +577,8 @@ function draw(){
  const bells=active?'<a class="alarm" href="#alerts" aria-label="'+t('お知らせ 未読','Unread notifications ')+n+'">'+ic('bell',23)+(n?'<b>'+n+'</b>':'')+'</a>':'';
  const nav=active?'<aside class="card side"><a class="who" href="#settings">'+userAvatar()+'<span><b>'+name+'</b>'+insignia(wearing(),21)+'<small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>['home','software','favorites','comments','games','settings'].includes(id)).map(([id,[icon,label]])=>'<a href="#'+id+'" '+((page===id||id==='settings'&&['profile','privacy','preferences','access','numbers','badges'].includes(page))?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
  const content={home,software,favorites,comments,games:play,settings,numbers,badges:badgeEditor,alerts:notifications,profile:changeProfile,access,preferences,privacy};
- root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span></div></div>'+
- (active?page==='catalog'?badgeCatalog():'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY PAGE</div><h1>'+caption+(page==='home'?'<a class="hero-pins" href="#badges" aria-label="'+t('バッジを飾る','Showcase badges')+'">'+(insignia(wearing(),34)||ic('trophy'))+'</a>':'')+'</h1></div>'+bells+'</div>'+content[page]()+
+ root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span><a class="real-account" referrerpolicy="no-referrer" href="https://denkicontrol-members.syasuta0819.workers.dev'+(en?'/en':'')+'/account-check/">'+t('運営者ログイン','Owner sign-in')+' ↗</a></div></div>'+
+ (active?page==='catalog'?badgeCatalog():'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY ACCOUNT</div><h1>'+caption+(page==='home'?'<a class="hero-pins" href="#badges" aria-label="'+t('バッジを飾る','Showcase badges')+'">'+(insignia(wearing(),34)||ic('trophy'))+'</a>':'')+'</h1></div>'+bells+'</div>'+content[page]()+
  '<p class="demo">'+t('体験版です。記録・投稿・通知は見本で、実際のアカウントには紐づきません。','Example records, posts and alerts. No live account is connected.')+'</p></div></div>':signup());
  if(page==='profile'||page==='join')refreshPhoto();
  const other=new URLSearchParams(location.search);

@@ -38,6 +38,14 @@ html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{backgro
  #games .genre-label{font-size:clamp(18px,1.33vw,22px)}
  .bank{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+/* Six games fit in two rows of three, or one row on a wide display. */
+@media(min-width:1360px) and (max-width:1749px){
+ .bank:has(.strategy){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1750px){
+ #games:not(.player):has(.strategy){max-width:1880px}
+ .bank:has(.strategy){grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 @media(min-width:1360px) and (max-width:1530px){
  #games .game-actions{gap:6px}
  #games .game-actions a{padding-inline:5px;gap:4px}
@@ -56,6 +64,7 @@ html[data-dc-theme=dark] #games .shelf-filters button[aria-pressed=true]{backgro
 .escape{--tone:#94e3ff;--sink:#377cb2}
 .sort{--tone:#79f2cf;--sink:#228c71}
 .rpg{--tone:#ffd289;--sink:#a1532b}
+.strategy{--tone:#ffb58c;--sink:#bd5d38}
 .management{--tone:#cbb9ff;--sink:#7651bf}
 .marq{margin:0 3px 12px;gap:9px;color:var(--tone);font-size:15px;line-height:1.35}
 .marq small{margin-left:auto;color:#e0edff;font-size:13px;letter-spacing:0;font-weight:600;white-space:nowrap}

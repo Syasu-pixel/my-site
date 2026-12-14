@@ -35,6 +35,8 @@ test('isolated dashboard requires D1 approval, not the displayed digest or a mem
  const {db,call,approve}=setup(t);
  assert.equal((await call()).status,401);
  assert.equal((await call('members.html')).status,200);
+ assert.ok(!assets['/ops/members.mjs'].includes('Number(p.slots)'));
+ assert.ok(assets['/ops/members.mjs'].includes('で確定しますか？'));
  new Script(await (await call('members.mjs')).text());
  const digest=await approve();
  assert.equal((await call('members',null,{Cookie:'__Host-dc-pilot-operator='+digest})).status,401);

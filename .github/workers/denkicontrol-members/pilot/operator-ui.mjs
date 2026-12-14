@@ -12,7 +12,8 @@ export function operatorUI(html,js,shell,style){
  js.slice(js.indexOf("$('theme').onclick"),js.indexOf('async function submitDecision')).replace(/\+\(writable\(\)\?button\(data.open[^\n]*?:''\)/,'')
  .replace('認証失敗／日','メール送信失敗／日').replace('招待制環境に反映し','試験会員だけに反映し')
  .replace('ゲーム別のクラウド保存','ブラウザ内のゲーム記録').replace('一般会員の保存記録はありません。','進行状況は各ブラウザに保存されます。ここには送信されません。')
- .replace("+' ・ 保存 '+Number(p.slots)+'枠'","")+
+ .replace(" ・ 保存 '+Number(p.slots)+'枠","")
+ .replace("+title+'しますか？'", "+'「'+title+'」で確定しますか？'")+
  `
 let timer;
 async function api(path,input){

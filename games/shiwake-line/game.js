@@ -1,5 +1,5 @@
 import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE} from './shift.js';
-import {copy} from './locales.js';
+import {copy} from './locales.js?v=side-notices';
 import {Line} from './line.js';
 import {unlock,sfx} from './sound.js';
 
@@ -103,11 +103,13 @@ function render(){
     write(note,text.wrong(text.shapes[next]));note.className='warn';
   }else if(first){
     write(note,s.practice?text.training(PRACTICE_GOAL):text.ready);note.className='';
-  }else if(hot){
-    write(note,text.fever((Math.ceil(countdown*FEVER/100)/10).toFixed(1)));note.className='bonus';
-  }else if(t<noticeUntil){
-    write(note,text.comboNote(s.combo));note.className='bonus';
   }else write(note,'');
+  // Both notices can be visible on the tenth shipment. Keep the belt clear.
+  const showCombo=t<noticeUntil;
+  if(showCombo)write($('comboValue'),s.combo);
+  if(hot)write($('feverTime'),text.feverTime((Math.ceil((s.feverUntil-t)/100)/10).toFixed(1)));
+  $('comboNotice').toggleAttribute('hidden',!showCombo);
+  $('feverNotice').toggleAttribute('hidden',!hot);
   for(let n=0;n<3;n++)docks[n].classList.toggle('hint',n===next&&(wrong||first||(s.practice&&s.hits<4)));
   write(tip,first?text.tip:
     s.practice?text.left(PRACTICE_GOAL-s.hits):

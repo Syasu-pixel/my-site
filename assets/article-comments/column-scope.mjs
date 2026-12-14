@@ -37,6 +37,8 @@ export const B09_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/how-a-record-need
 export const B09_COLUMN_COMMENT_RELEASE="602dc4681fdb7852ccd4bddafc6ee8e2cfe46048bafa28225186aca9480a3e06";
 export const B10_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/how-a-piezo-printer-makes-a-droplet.html","/columns/where-a-braking-trains-electricity-goes.html","/columns/why-automatic-doors-stay-open.html","/columns/why-electronic-paper-keeps-an-image.html","/columns/why-image-stabilization-cannot-freeze-a-tram.html"]);
 export const B10_COLUMN_COMMENT_RELEASE="b715299d855a6a5e856257fcead2e9bace295ba19058964038ac7d30b6ea5745";
+export const B11_COLUMN_COMMENT_PATHS=Object.freeze(["/columns/does-a-barcode-contain-the-price.html","/columns/how-an-electric-guitar-hears-a-string.html","/columns/how-parking-sonar-measures-distance.html","/columns/how-wipers-notice-rain-on-glass.html","/columns/why-photocopied-paper-feels-warm.html"]);
+export const B11_COLUMN_COMMENT_RELEASE="12aff818562a4dbfc35ca59fb07650b6caf38d1bceb2b1716c3f718eaf992be6";
 export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:COLUMN_COMMENT_PATHS,release:COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B02_COLUMN_COMMENT_PATHS,release:B02_COLUMN_COMMENT_RELEASE}),
@@ -48,7 +50,8 @@ export const columnCommentReleaseGroups=Object.freeze([
  Object.freeze({paths:B08_COLUMN_COMMENT_PATHS,release:B08_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B09_COLUMN_COMMENT_PATHS,release:B09_COLUMN_COMMENT_RELEASE}),
  Object.freeze({paths:B10_COLUMN_COMMENT_PATHS,release:B10_COLUMN_COMMENT_RELEASE}),
+ Object.freeze({paths:B11_COLUMN_COMMENT_PATHS,release:B11_COLUMN_COMMENT_RELEASE}),
 ]);
-export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS,...B07_COLUMN_COMMENT_PATHS,...B08_COLUMN_COMMENT_PATHS,...B09_COLUMN_COMMENT_PATHS,...B10_COLUMN_COMMENT_PATHS]);
+export const ALL_COLUMN_COMMENT_PATHS=Object.freeze([...COLUMN_COMMENT_PATHS,...B02_COLUMN_COMMENT_PATHS,...B03_COLUMN_COMMENT_PATHS,...B04_COLUMN_COMMENT_PATHS,...B05_COLUMN_COMMENT_PATHS,...B06_COLUMN_COMMENT_PATHS,...B07_COLUMN_COMMENT_PATHS,...B08_COLUMN_COMMENT_PATHS,...B09_COLUMN_COMMENT_PATHS,...B10_COLUMN_COMMENT_PATHS,...B11_COLUMN_COMMENT_PATHS]);
 export const isColumnCommentPath=path=>ALL_COLUMN_COMMENT_PATHS.includes(path);
 export const isColumnCommentRelease=(path,release)=>columnCommentReleaseGroups.some(group=>group.release===release&&group.paths.includes(path));

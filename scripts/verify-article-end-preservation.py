@@ -134,6 +134,9 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   b20_layout_routes=set(["en/articles/gxw3-comparison-instruction-basic.html", "en/articles/gxw3-counter-up-down-reset.html", "en/articles/gxw3-mov-instruction-basic.html", "en/articles/gxw3-one-shot-rise-fall-detection.html", "en/articles/gxw3-out-set-rst-coil-usage.html"])
   check(b20_layout_routes<=previous and len(b20_layout_routes)==5,target,"b20-layout-routes")
   previous-=b20_layout_routes
+  b21_layout_routes=set(["en/articles/emergency-stop-switch-basic.html", "en/articles/light-curtain-basic.html", "en/articles/safety-door-switch-interlock-basic.html", "en/articles/safety-relay-control-basic.html", "en/articles/sto-basic.html"])
+  check(b21_layout_routes<=previous and len(b21_layout_routes)==5,target,"b21-layout-routes")
+  previous-=b21_layout_routes
   added=sorted(english_feedback-previous)
   old_tail="    '/en/articles/proximity-sensor-basic.html'"
   new_tail=old_tail+',\n'+',\n'.join("    '/"+p+"'" for p in added)

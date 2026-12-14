@@ -350,11 +350,69 @@ async function cropPhoto(file){
  paint();modal.showModal();
 }
 
+// This preview checks the sample roster only. Never query a live member list here.
+const normalizeDisplay=value=>value.trim().normalize('NFKC').toLowerCase();
+const sampleNames=new Set(['制御のタケ','Taka','電気コントロール','DenkiControl','公式','support','admin'].map(normalizeDisplay));
+function checkDisplay(){
+ const input=$('#nickname');if(!input)return false;
+ const name=input.value.trim(),edit=page==='profile',same=edit&&name===a?.name;
+ const busy=!same&&name&&(sampleNames.has(normalizeDisplay(name))||(!edit&&a&&normalizeDisplay(a.name)===normalizeDisplay(name)));
+ const valid=validName(name)&&!busy;
+ const result=$('#name-result'),mark=$('#name-mark');
+ input.setAttribute('aria-invalid',String(!!name&&!valid));
+ input.parentElement.dataset.check=!name?'':valid?'ok':'bad';
+ mark.textContent=!name?'':valid?'✓':'×';
+ result.dataset.check=input.parentElement.dataset.check;
+ result.textContent=!name?'':busy?t('この名前は重複しています。別の名前を入力してください。','This display name is taken. Try another name.'):
+  !valid?t('空白を含めず、文字・数字・「_」「-」「・」で入力してください。','Use letters, numbers, underscores, hyphens or middle dots without spaces.'):
+  same?t('現在の表示名です。','Your current display name.'):t('この名前は使用できます。','This name is available.');
+ const submit=input.form.querySelector('[data-review]');
+ if(submit)submit.disabled=!valid;
+ return valid;
+}
+function reviewProfile(form){
+ if(!checkDisplay())return;
+ const create=form.id==='join-form',input=$('#nickname'),name=input.value.trim();
+ const icon=$('input[name="icon"]:checked').value,photo=photoDraft;
+ const rename=!create&&name!==a.name;
+ if(create?!verifiedDemo:!a?.active)return;
+ if(rename&&lockedName()){flash(nameHelp());return}
+ if($('#review-dialog'))return;
+ const d=document.createElement('dialog');d.id='review-dialog';d.setAttribute('aria-labelledby','review-title');
+ const picture=photo?'<span class="avatar portrait"><img width="72" height="72" alt="" src="'+esc(photo)+'"></span>':avatar(icon);
+ const title=create?t('この内容で進めていいですか？','Is everything correct?'):rename?t('表示名を変更しますか？','Change your display name?'):t('プロフィールを保存しますか？','Save your profile?');
+ const note=create?t('表示名とプロフィール画像はあとから変更できます。初回の名前変更はすぐにできます。','You can edit your name and picture later. Your first name change is available immediately.'):
+ rename?t('変更した時点から3日間（72時間）は、表示名を変更できません。プロフィール画像はいつでも変更できます。','After this change, you’ll need to wait 72 hours (3 days) to rename again. You can change your picture anytime.'):
+ t('画像の変更は、表示名の変更期限に影響しません。','Changing your picture won’t affect the name change timer.');
+ d.innerHTML='<h2 id="review-title">'+title+'</h2><div class="review-id">'+picture+'<div><small>'+t('みんなに見える名前','Public display name')+'</small><strong>'+esc(name)+'</strong></div></div><p>'+note+'</p>'+
+ (create&&a?'<p>'+t('このタブの以前の見本を置き換えます。','This will replace the previous sample in this tab.')+'</p>':'')+
+ '<div class="review-actions"><button type="button" class="secondary" autofocus>'+t('修正する','Edit')+'</button><button type="button" class="primary">'+(create?t('この内容で進む','Continue'):rename?t('変更する','Confirm change'):t('保存する','Save'))+'</button></div>';
+ root.append(d);
+ d.addEventListener('close',()=>d.remove(),{once:true});
+ d.querySelector('.secondary').onclick=()=>d.close();
+ d.querySelector('.primary').onclick=()=>{
+   if(!form.isConnected||input.value.trim()!==name||!checkDisplay()||photoDraft!==photo||$('input[name="icon"]:checked').value!==icon){d.close();return}
+   if(rename&&lockedName()){d.close();flash(nameHelp());return}
+   d.close();d.remove();
+   if(create){
+     a=newSample(name,icon);a.nameChangedAt=0;a.photo=photo;verifiedDemo=false;
+     try{sessionStorage.removeItem(seenKey)}catch{}
+     complete();return;
+   }
+   if(rename)a.nameChangedAt=Date.now();
+   a.name=name;a.icon=icon;a.photo=photo;persist();draw();flash(blocked?t('このタブに保存できませんでした。','Could not save in this tab.'):t('プロフィールを保存しました','Profile saved'));
+ };
+ d.showModal();
+}
+root.addEventListener('keydown',e=>{
+ if(e.target.id==='nickname'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();checkDisplay()}
+});
+root.addEventListener('compositionend',e=>{if(e.target.id==='nickname')checkDisplay()});
 function profile(name,icon){
  return '<label for="nickname">'+t('みんなに見える名前','Public display name')+'</label><div class="field">'+ic('user')+
- '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="12" placeholder="'+t('例　制御のタケ','e.g. Taka')+'" value="'+esc(name)+'" aria-describedby="rule cooldown" '+(page==='profile'&&lockedName()?'readonly':'')+'></div>'+
+ '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="12" placeholder="'+t('例　電工ひろ','e.g. DenkiFan')+'" value="'+esc(name)+'" aria-describedby="name-result rule cooldown" enterkeyhint="done" '+(page==='profile'&&lockedName()?'readonly':'')+'><span id="name-mark" aria-hidden="true"></span></div><div id="name-result" role="status" aria-live="polite"></div>'+
  '<p id="rule" class="help">'+t('1〜12文字。本名は避けてください。コメントには表示名と会員番号、ランキングには表示名が表示されます。','1–12 characters. Use an alias. Comments show your display name and member ID. Rankings show your display name.')+'</p>'+
- '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録後、表示名を変更すると、次に変更できるのは72時間後です。','After a name change, you can change it again in 72 hours.'))+'</p>'+
+ '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録直後も名前を変更できます。変更後は3日間（72時間）、次の変更ができません。','You can rename immediately after signup. Then wait 72 hours (3 days) between changes.'))+'</p>'+
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
 let previewCode='', previewMode='join', verifiedDemo=false, sentAt=0, tourEnd=null;
@@ -370,7 +428,7 @@ function signPanel(){
  let html=showSteps()+'<p class="quiet">'+t('操作体験用です。実際のメール送信や会員登録は行いません。','Interactive preview. No email is sent or account created.')+'</p>';
  if(verifiedDemo){
   return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile(draft?.name||'',draft?.icon||'helmet')+
-   '<p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+   '<p class="help">'+t('登録後、この端末のゲーム記録を確認します。体験版では見本の記録だけを使います。','After registration we’ll check this device for saves. This preview uses sample saves only.')+'</p><button type="button" data-review class="primary wide">'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
  }
  if(previewCode){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong>'+
@@ -598,7 +656,7 @@ function play(){
 function changeProfile(){
  return '<form class="card" id="settings-form">'+wrap('user',t('プロフィール','Profile'))+
  '<div class="id-card">'+signature()+hint(t('表示名を変更しても番号は同じです。会員番号はログインには使えません。','Your ID stays the same after a name change and cannot be used to sign in.'))+'<div class="line">'+link('comments',t('コメントの表示を確認','Preview comment appearance'))+link('badges',t('バッジを飾る','Showcase badges'))+'</div>'+'</div>'+profile(a.name,a.icon)+
- '<button class="primary">'+t('変更を保存','Save changes')+'</button></form>'+backSettings();
+ '<button type="button" data-review class="primary">'+t('変更を保存','Save changes')+'</button></form>'+backSettings();
 }
 let changingEmail=false;
 const email=()=>a?.secondEmail?'member@example.invalid':'demo@example.invalid';
@@ -657,7 +715,7 @@ function draw(){
  root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span><a class="real-account" referrerpolicy="no-referrer" href="https://denkicontrol-members.syasuta0819.workers.dev'+(en?'/en':'')+'/account-check/">'+t('運営者ログイン','Owner sign-in')+' ↗</a></div></div>'+
  (active?page==='catalog'?badgeCatalog():'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY ACCOUNT</div><h1>'+caption+(page==='home'?'<a class="hero-pins" href="#badges" aria-label="'+t('バッジを飾る','Showcase badges')+'">'+(insignia(wearing(),34)||ic('trophy'))+'</a>':'')+'</h1></div>'+bells+'</div>'+content[page]()+
  '<p class="demo">'+t('体験版です。記録・投稿・通知は見本で、実際のアカウントには紐づきません。','Example records, posts and alerts. No live account is connected.')+'</p></div></div>':signup());
- if(page==='profile'||page==='join')refreshPhoto();
+ if(page==='profile'||page==='join'){refreshPhoto();checkDisplay()}
  if(active){
    const row=$('.topline .row');row.insertAdjacentHTML('afterbegin',btn('tour',t('使い方','Guide'),'secondary guide-trigger'));
    let seen=false;try{seen=sessionStorage.getItem(seenKey)==='yes'}catch{}
@@ -714,25 +772,12 @@ root.addEventListener('submit',event=>{
    const awards=learn(a);
    editId='';persist();draw();flash(awards.length?t('バッジ獲得！ ','Badge earned! ')+awards.map(k=>medalCatalog[k][3]).join(' · '):products[id][0]+t(' の使用版を保存しました',' version saved'));return;
  }
- const input=$('#nickname'), name=input.value.trim(), icon=$('input[name="icon"]:checked').value;
- if(!validName(name)){input.setCustomValidity(t('空白を入れず、文字・数字・「_」「-」「・」で入力してください。','Use letters, numbers, underscores or hyphens without spaces.'));input.reportValidity();return}
- if(form.id==='join-form'){
-   if(!verifiedDemo)return;
-   if(a&&!confirm(t('以前の体験用プロフィールを置き換えますか？','Replace the previous demo profile?')))return;
-   a=newSample(name,icon);a.photo=photoDraft;verifiedDemo=false;
-   try{sessionStorage.removeItem(seenKey)}catch{}
-   complete();return
- }
- if(form.id!=='settings-form'||!a?.active)return;
- if(name!==a.name){
-   if(lockedName()){flash(nameHelp());return}
-   if(!confirm(t('表示名を「'+name+'」に変更しますか？ 次の変更は72時間後です。','Change your display name to “'+name+'”? You will need to wait 72 hours to rename it again.')))return;
-   a.nameChangedAt=Date.now();
- }
- a.name=name;a.icon=icon;a.photo=photoDraft;persist();draw();flash(blocked?t('このタブに保存できませんでした。','Could not save in this tab.'):t('プロフィールを保存しました','Profile saved'));
+ // Only an explicit button press can open the review dialog.
+ if(form.id==='join-form'||form.id==='settings-form')checkDisplay();
 });
 root.addEventListener('input',e=>{
  e.target.setCustomValidity?.('');
+ if(e.target.id==='nickname'&&!e.isComposing)checkDisplay();
  if(e.target.id==='filter'){query=e.target.value;limit=12;$('#list').innerHTML=favoriteList()}
 });
 root.addEventListener('change',e=>{
@@ -747,6 +792,8 @@ root.addEventListener('change',e=>{
 });
 root.addEventListener('error',e=>{if(e.target.matches('img')&&e.target.closest('.thumb'))e.target.remove()},true);
 root.addEventListener('click',e=>{
+ const review=e.target.closest('[data-review]');
+ if(review){reviewProfile(review.form);return}
  if(e.target.name==='icon'){photoDraft='';refreshPhoto();return}
  const button=e.target.closest('[data-act]');if(!button)return;
  const [action,id]=button.dataset.act.split(':');

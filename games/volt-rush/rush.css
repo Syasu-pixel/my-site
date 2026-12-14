@@ -240,7 +240,6 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .tools .tool{width:36px;min-width:36px;height:36px}
  #game .clock strong,#game .life b{font-size:12px}
  #game #clock{font-size:17px}
- #game #message{top:33%}
 }
 @container game (max-width:390px){
  #game .tabs>.btn,#game .kits>.btn{font-size:12px}
@@ -359,7 +358,7 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game #buffs{position:absolute;color:#abfff5;text-shadow:0 2px 1px #060820;font-size:14px;left:16px;top:76px}
 #game .storageWarning{position:absolute;bottom:0;left:0;background:#81122a;color:#fff;padding:5px 14px}
 @container game (max-width:760px){
- #game .loadout{grid-template-columns:1fr}
+ #game .loadout{grid-template-columns:minmax(0,1fr)}
  #game .loadPilot,#game .mapList{gap:8px}
  #game .loadPilot .btn,#game .workshop .actions .btn{font-size:14px}
  #game .mapList .btn>.icon:first-child{width:65px}
@@ -429,7 +428,13 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game #partTracker .icon{width:17px;height:17px}
 }
 @container game (max-width:400px){
- #game .loadPilot .actions .btn{font-size:12px}
+ #game .loadPanel{padding-inline:10px}
+ #game .loadPilot .kits .btn{padding-inline:1px;font-size:12px}
+ #game .loadPilot .kits .icon{width:36px;height:38px}
+ #game .loadPilot .actions .btn{font-size:12px;padding-inline:2px;white-space:normal}
+ #game .mapList .btn>span{min-width:0}
+ #game .mapList .btn>.icon:last-child{width:18px}
+ #game .startBar .primary{font-size:15px;gap:3px}
  #game .quick .btn>.icon{width:18px}
  #game .mapList .btn{font-size:14px}
  #game .loadPanel .btn.botBtn>.icon{display:none}
@@ -500,4 +505,17 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .song strong{font-size:15px}
  #game .song em{display:none}
  #game .jukebox .actions>.btn{font-size:13px}
+}
+
+/* On short and narrow screens, reuse the parts indicator slot for notices. */
+@container game (max-width:960px) or (max-height:560px){
+ #game #message{top:auto;left:10px;bottom:54px;transform:none;max-width:calc(100% - 84px);font-size:13px;line-height:1.3;white-space:normal;text-align:left}
+ #game #message.show{padding:5px 8px;box-shadow:none;background:#08132ae0}
+ #game .hud:has(#message.show) #partTracker{display:none}
+}
+@container game (max-height:400px){
+ #game #radarPanel:not([hidden])~#message{max-width:calc(100% - 206px)}
+}
+@container game (min-width:721px) and (min-height:561px) and (max-width:960px){
+ #game #message{bottom:68px;left:16px;max-width:calc(100% - 106px)}
 }

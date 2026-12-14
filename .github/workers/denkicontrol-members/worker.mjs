@@ -90,7 +90,10 @@ return {
       ]);
       if(env.PILOT_EVIDENCE_ENABLED==='1')await expireEvidence(env.MEMBERS);
       if(env.PILOT_RETIRE_ENABLED==='1')await retireDue(env,now);
-      await weekly(env,now);
+      // Use the scheduled tick for cadence. Startup jitter must not skip a week.
+      // Keep retirement, session expiry and other housekeeping on wall time.
+      const tick=Math.floor(event?.scheduledTime/1000);
+      await weekly(env,Number.isSafeInteger(tick)&&tick<=now&&tick>=now-3600?tick:now);
     } },
   async fetch(request,env,ctx) {
     const url=new URL(request.url);

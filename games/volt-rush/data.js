@@ -13,7 +13,7 @@ export const cards=[
  ['軽量シューズ','Light Boots','移動速度が毎秒16.5ずつ上昇。','Move 16.5 units faster per second per level.'],
  ['増設バッテリー','Extra Battery','最大HPが25増え、その分を回復。','Gain 25 max HP and heal the increase.'],
  ['絶縁ジャケット','Insulated Vest','受けるダメージが14%ずつ減少。','Reduces incoming damage by 14% per level.'],
- ['強力マグネット','Magnet','結晶を吸い寄せる距離が48ずつ拡大。','Pull in crystals from 48 units farther per level.'],
+ ['強力マグネット','Magnet','吸引距離が80ずつ拡大。アイテムが加速して手元に集まる。','Draw drops in faster from 80 units farther per level.'],
  ['自動メンテ','Auto Repair','5秒ごとにHPを2ずつ回復。','Heal 2 HP every 5 seconds per level.'],
  ['精密テスター','Precision Meter','会心率が11.5ポイント上昇。会心で威力2倍。','Add 11.5% critical chance. Critical hits do double damage.'],
  ['急速充電器','Quick Charger','ラッシュに必要な電力が3ずつ減少。','Charge VOLT RUSH with 3 fewer units per level.'],
@@ -83,7 +83,7 @@ export const training=[
 export const pickups=[
  ['電力結晶','Crystal','経験値と電力を獲得。大きな結晶は複数個分。','Gain XP and charge. Large crystals hold multiple drops.'],
  ['救急キット','First aid','HPを14回復。','Restore 14 HP.'],
- ['全回収マグネット','Vacuum','マップ中のアイテムを回収。','Pull in all drops across the map.'],
+ ['全回収マグネット','Vacuum','3秒間、マップ全体から新たに落ちたアイテムも吸引。','Pull in drops from the whole map for 3 seconds, including new drops.'],
  ['整備宝箱','Supply chest','装備を自動強化し、8コインとHP12を獲得。全回収も発動。','Auto-upgrade gear if possible, gain 8 coins, heal 12 HP and vacuum all drops.'],
  ['バリア','Barrier','次のダメージを1回無効化。','Block the next hit.'],
  ['冷却ガス','Cryo cell','ボス以外の敵を3.5秒間凍結。','Freeze non-boss foes for 3.5 seconds.'],

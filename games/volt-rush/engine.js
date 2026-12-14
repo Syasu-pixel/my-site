@@ -16,9 +16,10 @@ export const dayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 export const daySeed=day=>Math.imul(+day.replaceAll('-',''),2654435761)>>>0;
 export function loadDay(seed){return {kit:seed%4,mod:(seed>>>10)%4,map:(seed>>>15)%MAP_COUNT}}
 const noop=()=>{};
-export const REVISION=7, SIEGE_TICKS=15*FPS;
+export const REVISION=8, SIEGE_TICKS=15*FPS;
 export const BOX_RESPAWN=45*FPS, BOX_CHANCE=[35,25,15];
 const BOX_CELL=480;
+export const MAGNET_STEP=80, VACUUM_TICKS=3*FPS;
 const SIEGE_START=WAVE_TICKS-SIEGE_TICKS, GATE_TICKS=20, RING_INTERVAL=75;
 const CAPTAINS=[2,4,7,9];
 const SWARM_CAP=[170,218,248], PACK_INTERVAL=9;
@@ -59,12 +60,15 @@ export class Run {
       this.boxRoll=random(seed^0x72bb6e91);
       this.boxCells=new Map();this.updateBoxes()
     }
-    this.part=false;this.secrets=0;this.gold=0;this.crates=0;this.shield=0;this.frost=0;
+    this.vacuumUntil=0;this.part=false;this.secrets=0;this.gold=0;this.crates=0;this.shield=0;this.frost=0;
     this.bonus=false;this.sprint=0;this.xpRemainder=0;this.boostMax=150;this.barrierCD=0;
     this.enemies=[];this.drops=[];this.hazards=[];this.trails=[];this.orbs=[];this.gates=[];
     this.cd=Array(8).fill(0);this.left=TOTAL_TICKS;this.p.blink=24;
     this.helper={x:this.p.x-45,y:this.p.y+36};this.draw=0;this.phase='run';this.next();
   }
+  get partDistance(){return Math.round(Math.hypot(this.world.bot.x-this.p.x,this.world.bot.y-this.p.y)/40)}
+  get pickupRadius(){return 116+this.perks.range+(this.revision>=8?MAGNET_STEP:48)*this.gear[14]+(this.kit===3?50:0)}
+  get magnetTime(){return Math.max(0,this.vacuumUntil-this.ticks)}
   get siege(){return this.revision>=5&&this.wave===10&&this.clock>=SIEGE_START}
   get maxHP(){return [130,100,85][this.d]+[0,30,-10,5][this.kit]+25*this.gear[12]+this.perks.hp}
   get need(){const n=this.level-1;if(!n&&this.revision>=3)return [5,4,3][this.d];return 5+n*4+Math.floor(n*n*.38)}
@@ -353,7 +357,14 @@ export class Run {
     this.xpRemainder+=gained;
     this.xp+=Math.floor(this.xpRemainder/100);this.xpRemainder%=100;this.bolts+=v;this.score+=v*3;
     if(q.kind===1)this.heal(14);
-    if(q.kind===2||q.kind===3)for(const o of this.drops)o.fly=true;
+    if(q.kind===2||q.kind===3){
+      // Treasure sweeps once. A vacuum also catches newly dropped loot.
+      if(this.revision>=8){
+        if(q.kind===2)this.vacuumUntil=this.ticks+VACUUM_TICKS;
+        this.fx('magnet',q.kind===2)
+      }
+      for(const o of this.drops){o.fly=true;if(this.revision>=8)o.sweep=true}
+    }
     if(q.kind===3)this.treasure();
     if(q.kind===4)this.shield=1;
     if(q.kind===5)this.frost=105;
@@ -565,18 +576,26 @@ export class Run {
     if(this.revision>=7)this.updateBoxes();
     this.population();this.auto();this.moveEnemies();
     if(this.complete)return;
-    const pickup=116+this.perks.range+48*g[14]+(this.kit===3?50:0);
+    const pickup=this.pickupRadius;
     for(let i=this.drops.length-1;i>=0;i--){
       let o=this.drops[i],z=sq(p.x-o.x,p.y-o.y);
       if(o.boxExpiry){
         if(this.ticks>=o.boxExpiry){this.drops.splice(i,1);continue}
         // Leave a kit at its drop site while HP is full. Show the drop
         // briefly even if the pilot is already within pickup range.
-        if(this.hp>=this.maxHP||this.ticks<o.boxExpiry-BOX_RESPAWN+10){o.fly=false;continue}
+        if(this.hp>=this.maxHP||this.ticks<o.boxExpiry-BOX_RESPAWN+10){o.fly=false;o.pull=0;continue}
       }
       if(z<21*21){this.drops.splice(i,1);this.collect(o)}
-      else if(o.fly||z<pickup*pickup){
-        o.fly=true;let h=Math.max(16/Math.sqrt(z),.09);o.x+=(p.x-o.x)*h;o.y+=(p.y-o.y)*h
+      else if(o.fly||this.magnetTime||z<pickup*pickup){
+        // Use the same pull on every screen. A moving pilot cannot outrun it.
+        const magnetic=this.revision>=8&&(o.pull||this.magnetTime||g[14]||o.sweep);
+        let h;
+        if(magnetic){
+          o.pull=(o.pull||0)+1;
+          const speed=14+3*o.pull;
+          h=Math.min(1,Math.max(speed/Math.sqrt(z),.09+.009*o.pull,1/Math.max(1,20-o.pull)))
+        }else h=Math.max(16/Math.sqrt(z),.09);
+        o.fly=true;o.x+=(p.x-o.x)*h;o.y+=(p.y-o.y)*h
       }
     }
     const b=this.world.bot;

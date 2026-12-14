@@ -1,4 +1,4 @@
-import {PART_POWER,clamp,cos,sin} from './engine.js?v=8';
+import {PART_POWER,clamp,cos,sin} from './engine.js?v=9';
 import {ORIGIN} from './world.js';
 
 // North stays up. Long and infinite maps scroll within a local window.
@@ -43,10 +43,13 @@ export function drawRadar(canvas,s){
     const boss=e.type===6;
     dot(x(e.x),y(e.y),boss?5:e.special?3.5:1.7,boss?(e.finalBoss?'#ffae31':'#c686ff'):e.special===2?'#ffe554':e.special?'#e693ff':'#fc737e')
   }
-  if(!s.part&&s.bolts>=PART_POWER){
+  if(!s.part){
     const tx=x(m.bot.x),ty=y(m.bot.y),dx=tx-px,dy=ty-py;
     const k=Math.min(1,dx?(dx>0?width-9-px:px-9)/Math.abs(dx):1,dy?(dy>0?height-9-py:py-9)/Math.abs(dy):1);
     const a=clamp(px+k*dx,9,width-9),b=clamp(py+k*dy,9,height-9);
+    const len=Math.hypot(a-px,b-py);
+    for(let i=12;i<len-10;i+=8)dot(px+(a-px)*i/len,py+(b-py)*i/len,1.35,'#70fffb');
+    dot(a,b,9,'#041527');dot(a,b,8,s.bolts>=PART_POWER?'#ffdc60':'#41ffff');dot(a,b,6.8,'#062744');
     c.save();c.translate(a,b);c.fillStyle='#55fff1';c.strokeStyle='#031926';c.lineWidth=2;
     if(k<1){
       c.rotate(Math.atan2(dy,dx));c.beginPath();c.moveTo(8,0);c.lineTo(-6,-6);c.lineTo(-3,0);c.lineTo(-6,6);c.closePath();c.stroke();c.fill()

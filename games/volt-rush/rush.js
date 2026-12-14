@@ -1,11 +1,11 @@
 import {Soundtrack,LevelCue,tracks,theme} from './music.js?v=7';
-import {drawRadar} from './radar.js?v=8';
-import {gearSummary,lootSummary,timedEffect} from './inventory.js?v=8';
+import {drawRadar} from './radar.js?v=9';
+import {gearSummary,lootSummary,gearEffect} from './inventory.js?v=9';
 import {botStats,botLevel,botThreshold,BOT_CAP,newTeam,loadout,stats,pilotLevel,threshold,LEVEL_CAP,COSTS,invest,refund,reward,assemble} from './training.js';
 import {gameControls} from './controllerUI.js';
-import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=8';
-import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews,supplyIcon} from './art.js?v=8';
-import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=8';
+import {REVISION,weaponPower,Run,replay,FPS,LIMITS,WAVE_TICKS,PART_POWER,LOCKS,KITS,PAIRS,dayJST,daySeed,loadDay,achievements} from './engine.js?v=9';
+import {Painter,logo,icons,faces,colors,pickup,enemies,gearIcon,robotFace,mapPreviews,supplyIcon} from './art.js?v=9';
+import {cards,kits,mods,mob,unlock,maps,training,pickups,hints,waves} from './data.js?v=9';
 const $=q=>document.querySelector(q),root=$('#game'),ui=$('#ui'),arena=$('#arena'),art=new Painter(arena),brand=logo();
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr1.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('vr1.'+k,JSON.stringify(v));return true}catch{return false}};
@@ -133,7 +133,7 @@ function home(){
 function info(){
  const guides=[
  [pic(faces[0]),l('動いてかわす','Keep moving'),l('左スティック、矢印キー・WASD、または画面をドラッグ。攻撃は自動です。赤い弾と突進の予告線を避けよう。','Use a controller, WASD, arrows or drag anywhere. Attacks are automatic. Dodge red orbs and dash lines.')],
- [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、緑は補給箱、水色は部品です。電力50から部品の方向を表示。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests, green marks supply crates and cyan marks parts after 50 energy.')],
+ [I(42),l('ミニマップ','Minimap'),l('Mキー・画面右下のM・パッドのYで開閉。白は自分、赤は敵、黄は宝箱、緑は補給箱、水色はロボ部品。最初から方向と距離を表示します。','Press M, tap the M button or use Y. White marks you, red marks enemies, gold marks chests, green marks supply crates and cyan marks robot parts from the start.')],
  [pic(supplyIcon),l('緑の補給箱','Green supply crates'),l('近づくと自動で放電。箱を壊すと、やさしい35％・標準25％・過酷15％でHP14回復の救急キットが出ます。箱は同じ場所に45秒後（2倍速は22.5秒後）に復活。HP満タンならキットは復活まで残ります。','Move close to break a crate. A kit restores 14 HP and drops on Easy (35%), Normal (25%) or Extreme (15%). Crates return after 45 seconds (22.5 at 2×). If HP is full, the kit stays until then.')],
  [pic(pickup[0]),l('結晶でレベルアップ','Collect crystals'),l('青い結晶に近づいて回収し、3枚のカードから1枚を選択。電力が満タンになると5秒間（2倍速は2.5秒間）、攻撃力と攻撃速度が上昇！','Collect blue crystals and pick one of three upgrades. A full charge boosts damage and attack speed for 5 seconds (2.5 seconds at 2×).')],
  [I(0),l('組み合わせて進化','Evolve your gear'),l('攻撃装備は4枠。Lv.4と対応する補助カードで自動進化します。王冠付きの精鋭が落とす宝箱でも装備を強化できます。','Take up to 4 attack modules. Pair a Lv.4 module with its matching support to evolve it. Crowned elites drop chests that upgrade equipped gear.')],
@@ -141,7 +141,8 @@ function info(){
  [pic(pickup[8]),l('紫の精鋭を狙う','Hunt the purple guards'),l('第2波から現れる精鋭は、通常ガードの約8倍のHP。倒して紫の結晶を拾うと、戦闘経験値を28〜76獲得。','Elite guards appear from wave 2 with about 8× normal Guard HP. Their violet crystals give 28–76 combat XP.')],
  [pic(enemies[7]),l('最後の15秒を耐える','Survive the final 15 seconds'),l('精鋭の間から押し寄せるノイズを倒し、道を開こう。ボスが残っても残り0秒でクリア。包囲中（2倍速は7.5秒）はレベルが上がると手持ち装備を自動強化。全て上限ならHPを5回復。','Cut through the Noise streaming between elites. Survive until zero, even if the boss is alive. During the siege (7.5 seconds at 2×), each level automatically upgrades one equipped item or restores 5 HP if all are maxed.')],
  [pic(enemies[8]),l('ボーナスタイム','Bonus time'),l('第3・8波の最後の20秒（2倍速は10秒）は金色の敵が登場。倒してコインを集めよう。','Chase golden foes for coins in the last 20 seconds of waves 3 and 8 (10 seconds at 2×).')],
- [pic(robotFace),l('ロボを仲間にする','Build your companion'),l('電力50で部品の方向を表示。各マップの部品を1つずつ集めて組み立てよう。図鑑の「秘密」にもヒントがあります。','At 50 energy, follow the cyan marker. Find one part per map. See Secrets in the Collection for hints.')],
+ [I(14),l('マグネットで回収','Magnetic pickups'),l('装備の「強力マグネット」は吸引距離を伸ばします。赤と青の「全回収マグネット」を拾うと3秒間（2倍速は1.5秒間）、マップ全域のアイテムを吸引。ロボ部品は直接取りに行こう。','Magnet gear extends your reach. Pick up a red and blue vacuum to collect drops everywhere for 3 seconds (1.5s at 2×). Robot parts require direct contact.')],
+ [pic(robotFace),l('ロボを仲間にする','Build your companion'),l('水色の矢印が部品の方向です。結晶で電力を50集めたら、部品に近づいて回収。5マップ分をそろえて組み立てよう。','Follow the cyan arrow. Gather 50 energy from crystals, then approach the part to collect it. Assemble all five.')],
  [I(27),l('次の挑戦へ','Progression'),l('戦闘レベルと装備は出撃ごとにリセット。敗北してもキャラ経験値とコインを獲得し、端末に保存。待機画面で基礎能力を上げよう。','Run levels and gear reset. Even in defeat, pilot XP and coins stay on this device. Spend coins in Training.')]
  ];
  return frame(l('遊び方','How to Play'),'<div class="guide">'+guides.map(([i,h,b])=>'<div>'+i+'<div><b>'+h+'</b><p>'+b+'</p></div></div>').join('')+'</div>'+btn('setup',l('出撃準備','Prepare to play'),'primary wide'),'help')
@@ -228,7 +229,7 @@ function garage(){
    '<div class="blueprint '+(on?'online':'')+'">'+pic(robotFace)+'<div><strong>'+l('整備ロボ','Repair bot')+' · '+robotName()+'</strong><p>'+
    (on?l('後ろをついてきて自動で援護放電。攻撃装備の枠は使いません。','Follows you and shocks nearby foes without using a gear slot.'):
    ready?l('全部そろった！ 組み立てて一緒に出撃しよう。','All parts collected! Assemble your new companion.'):
-   l('各マップで電力50を集め、Mで地図を開こう。水色の目印が部品です。倒れても部品は残ります。','Collect 50 energy per map. Press M and follow the cyan marker. Parts survive defeat.'))+
+   l('出撃直後から水色の矢印とMの地図で部品を探せます。電力50で回収可能。倒れても部品は残ります。','Track parts from the start with the cyan arrow or M. Collect at 50 energy. Parts survive defeat.'))+
    '</p></div></div>'+(on?robotPanel():'<div class="partList">'+parts+'</div>')+
    (on?btn('escort',l('通常出撃に同行','Join non-daily runs')+'　'+(team.escort?'ON':'OFF'),'line '+(team.escort?'on':'')):
     btn('assemble',l('組み立てる','Assemble')+'　'+partCount()+'/5','primary wide',!ready))+
@@ -277,7 +278,7 @@ function collection(){
  }else if(book===2)arr=mob.map((m,i)=>entry(pic(enemies[i]),T(m),T(m,2),'',profile.mobs.includes(i)));
  else if(book===3)arr=pickups.map((m,i)=>entry(pic(pickup[i]),T(m),T(m,2),'',!!(profile.found&(1<<i))));
  else {
-   arr=maps.map((m,i)=>entry(I(42+i),T(m,6),T(m)+' · '+T(m,8),l('電力50で位置を表示','Collect 50 energy to locate'),team.parts&(1<<i)));
+   arr=maps.map((m,i)=>entry(I(42+i),T(m,6),T(m)+' · '+T(m,8),l('電力50で回収可能','Collect at 50 energy'),team.parts&(1<<i)));
    arr.push(entry(pic(robotFace),robotName(),l('各地の部品を集めて組み立てると同行可能。','Assemble all five parts to recruit this bot.'),partCount()+'/5',team.bot));
    for(let i=0;i<2;i++){const seen=team.secret&(1<<i);arr.push(entry(I(seen?gearIcon(32+i):31),seen?T(cards[32+i]):'???',T(hints[i]),l('隠し装備','Secret gear'),seen))}
  }
@@ -302,7 +303,7 @@ function upgrade(){
    const type=i>=LIMITS.length?l('特典','BONUS'):evo?l('進化','EVOLVE'):(i>=18&&i<24||i>=31)?l('レア','RARE'):at?l('攻撃','ATTACK'):l('補助','SUPPORT');
    const rel=at?i:PAIRS.indexOf(i);
    const synergy=detail(i,g);
-   let effect=timedEffect(T(item,2),speed);
+   let effect=gearEffect(i,s.revision,l,T,speed);
    if(at&&i!==1&&i!==6){
     const dmg=weaponPower(i,n,s.revision);
     effect+=l(' 威力 ',' Power ')+dmg;
@@ -353,12 +354,17 @@ function inventory(){
  return frame(l('取得アイテム','Run inventory'),body+btn('pauseMenu',l('一時停止に戻る','Back to pause'),'wide sub'),'inventory','pauseMenu',l('一時停止中','PAUSED')+'　·　WAVE '+s.wave)
 }
 
+function partBearing(s){
+ const dx=s.world.bot.x-s.p.x,dy=s.world.bot.y-s.p.y;
+ const dir='→↘↓↙←↖↑↗'[(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8];
+ return dir+' '+s.partDistance+'m'
+}
 function pause(){
  return frame(l('一時停止','Paused'),statsLine(game)+'<div class="pauseGear">'+
   btn('equipped',l('取得アイテム詳細','Run inventory')+'　'+game.active.length,'inventoryLink')+
   '<div class="slots">'+game.active.map(i=>itemTile(i)).join('')+'</div></div>'+report(game)+
  '<p class="desc">'+T(maps[game.map])+'　·　'+time(secondsLeft(game.left))+l(' 残り',' left')+'<br>'+
- (game.part?T(maps[game.map],6)+l(' 回収済み',' recovered'):l('電力 ','Energy ')+Math.min(PART_POWER,game.bolts)+'/'+PART_POWER+' · '+T(maps[game.map],8))+'</p>'+
+ (game.part?T(maps[game.map],6)+l(' 回収済み',' recovered'):T(maps[game.map],6)+' '+partBearing(game)+' · '+T(maps[game.map],8)+'<br>'+(game.bolts>=PART_POWER?l('回収可能','Ready to collect'):l('回収に必要な電力 ','Energy to collect ')+game.bolts+'/'+PART_POWER))+'</p>'+
  btn('resume',svg('play')+l('再開する','Resume'),'primary wide')+
  '<div class="actions">'+btn('book',l('図鑑','Collection'))+btn('settings',l('設定','Settings'))+btn('full',l('全画面切替','Full screen'))+'</div>'+
  btn('leave',l('中断してタイトルへ','Save & return to title'),'wide')+btn('retire',l('報酬を受け取って終了','End run and collect rewards'),'wide minor'),'narrow','resume','WAVE '+game.wave+' / 10'+(speed===2?' · ×2':''))
@@ -385,12 +391,13 @@ function paintHUD(){
  if(miniOpen)drawRadar($('#radar'),s);
  const text=(id,t)=>{let e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
  text('hp','HP '+s.hp+'/'+s.maxHP);text('lvl','Lv.'+s.level);text('clock',time(secondsLeft(s.left)));
- text('partStatus',s.part?l('回収済み','Found'):s.bolts>=PART_POWER?l('探索可能','Ready'):l('電力 ','Power ')+s.bolts+'/'+PART_POWER);
+ text('partStatus',s.part?l('回収済み','Found'):l('部品 ','Part ')+partBearing(s)+'\n'+(s.bolts>=PART_POWER?l('回収可能！','Ready!'):l('回収条件　電力 ','Collect at ')+s.bolts+'/'+PART_POWER));
+ $('#partTracker').classList.toggle('ready',!s.part&&s.bolts>=PART_POWER);
  // Keep timed events in the existing clock and power slots, clear of the arena.
  text('wave',s.siege?l('最終包囲','SURVIVE'):s.bonus?'W'+s.wave+' BONUS '+secondsLeft(WAVE_TICKS-s.clock)+'s':speed===2?'W'+s.wave+' / 10 ×2':'WAVE '+s.wave+' / 10');
  $('#wave').classList.toggle('bonus',s.bonus||s.siege);
  $('#progress').style.width=100*s.clock/WAVE_TICKS+'%';
- text('buffs',[s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+secondsLeft(s.frost):'',s.sprint?l('加速 ','SPD ')+secondsLeft(s.sprint):''].filter(Boolean).join('  '));
+ text('buffs',[s.magnetTime?l('吸引 ','PULL ')+secondsLeft(s.magnetTime)+'s':'',s.shield?l('バリア','SHIELD'):'',s.frost?l('凍結 ','ICE ')+secondsLeft(s.frost):'',s.sprint?l('加速 ','SPD ')+secondsLeft(s.sprint):''].filter(Boolean).join('  '));
  text('score',num(s.points));text('kills',l('撃破 ','KOs ')+num(s.kills));
  const chain=s.ticks-s.lastKill<24&&s.combo>=5?s.combo:0;
  text('combo',chain?chain+' COMBO':'');
@@ -518,9 +525,12 @@ function fx(ev,a,b,c,d){
    if(s.combo%10===0){const z=Math.min(6,s.combo/10);tone(375+z*50,.12,'square',.027);tone(580+z*65,.18,'triangle',.075,.067)}
    if(a.type===6){notify(bossTitle(a)+l(' 撃破！',' down!'),70);jingle()}break;
  case 'hurt':tone(142,.24,'sawtooth',.033,0,48);break;
+ case 'magnet':
+   if(a){tone(255,.36,'triangle',.08,0,1350);tone(540,.26,'sine',.04,.11,1620)}
+   break;
  case 'pickup':
    if(a.kind===8&&!s.siege)tone(1175,.21,'sine',.06);
-   if(!s.part&&s.bolts>=PART_POWER&&s.bolts-a.value<PART_POWER)notify(l('電力50！ 水色の目印を探そう','50 energy! Follow the cyan beacon'),72);
+   if(!s.part&&s.bolts>=PART_POWER&&s.bolts-a.value<PART_POWER){notify(l('電力50！ ロボ部品を回収可能','50 energy! Robot part ready'),72);tone(880,.15,'sine',.048);tone(1320,.19,'sine',.044,.12)}
    if(s.ticks%3===1&&fast!==s.ticks){fast=s.ticks;tone(740+s.bolts%6*60,.08,'sine',.032)}break;
  case 'boss':notify(bossTitle(a)+l(' 出現！',' incoming!'),60);tone(140,.4,'sawtooth');break;
  case 'rush':notify(l('大群接近！','Swarm incoming!'));tone(220,.26);break;

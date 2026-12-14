@@ -1,5 +1,5 @@
-import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=8';
-import {cards,pickups} from './data.js?v=8';
+import {FPS,LIMITS,PAIRS,weaponPower} from './engine.js?v=9';
+import {cards,pickups} from './data.js?v=9';
 
 // Item durations are specified in simulation seconds.
 export function timedEffect(text,speed){
@@ -7,10 +7,14 @@ export function timedEffect(text,speed){
   return text.replace(/(\d+(?:\.\d+)?)(秒|s\b| seconds?\b)/g,
     (_,n,unit)=>(Number(n)/2)+(unit.startsWith(' ')?' seconds':unit))
 }
+export function gearEffect(i,revision,l,T,speed){
+  if(i===14&&revision<8)return l('結晶を吸い寄せる距離が48ずつ拡大。','Pull in crystals from 48 units farther per level.');
+  return timedEffect(T(cards[i],2),speed)
+}
 export function gearSummary(s,i,l,T,speed=1){
   const seconds=t=>Math.max(0,t/FPS/speed).toFixed(1)+'s';
   const n=s.gear[i],evo=s.evolved(i),g=s.gear;
-  const name=T(cards[i],evo?4:0),effect=timedEffect(T(cards[i],2),speed);
+  const name=T(cards[i],evo?4:0),effect=gearEffect(i,s.revision,l,T,speed);
   let value='',pair='',bonus='';
   if(i<8){
     const count=[evo?3:n>=3?2:1,n+1+(evo?2:0),n+2+(evo?5:0),0,evo?4:1+Math.floor(n/2)][i];
@@ -31,7 +35,7 @@ export function gearSummary(s,i,l,T,speed=1){
       case 11:value=l('移動速度 ','Move speed ')+'+'+16.5*n+'/s';break;
       case 12:value=l('最大HP ','Max HP ')+'+'+25*n;break;
       case 13:value=l('被ダメージ ','Damage taken ')+'−'+14*n+'%';break;
-      case 14:value=l('吸引距離 ','Pickup radius ')+'+'+48*n;break;
+      case 14:value=l('吸引距離 ','Pickup radius ')+s.pickupRadius;break;
       case 15:value='HP +'+2*n+' / '+5/speed+'s';break;
       case 16:value=l('会心率 ','Critical chance ')+'+'+11.5*n+'%';break;
       case 17:value=l('必要電力 ','Charge needed ')+s.capacity;break;
@@ -56,6 +60,7 @@ export function gearSummary(s,i,l,T,speed=1){
 export function lootSummary(s,i,l,T,speed=1){
   const seconds=t=>Math.max(0,t/FPS/speed).toFixed(1)+'s';
   let value=l('取得済み','Collected');
+  if(i===2&&s.revision>=8)value=s.magnetTime?l('全回収中　残り ','Pulling · ')+seconds(s.magnetTime):l('効果終了','Expired');
   if(i===4)value=s.shield?l('バリア展開中','Shield ready'):l('使用済み','Spent');
   if(i===5||i===6){
     const timer=i===5?s.frost:s.sprint;
@@ -65,6 +70,7 @@ export function lootSummary(s,i,l,T,speed=1){
   if(i===7)value='+'+s.coins.coin*s.pickups[i]+l(' コイン',' coins');
   if(i===8)value=l('獲得経験値 ','XP gained ')+'+'+Math.floor(s.crystalXP/100);
   let effect=timedEffect(T(pickups[i],2),speed);
+  if(i===2&&s.revision<8)effect=l('マップ中のアイテムを回収。','Pull in all drops across the map.');
   if(s.revision<5){
     if(i===3)effect=l('装備を自動強化し、20コインとHP12を獲得。全回収も発動。','Upgrade gear if possible, gain 20 coins, heal 12 HP and vacuum all drops.');
     if(i===7)effect=l('待機画面の強化に使える5コイン。','Earn 5 coins for permanent training.')

@@ -1,16 +1,17 @@
-// This label is cosmetic. Account state is local to this preview tab.
-(() => {
- function updateMemberLabel(){
-   const item=document.querySelector('.dc-shell .dc-account-menu');
-   if(!item)return;
-   const en=document.documentElement.lang==='en';
-   let active=false;
-   try{active=JSON.parse(sessionStorage.getItem('dc.member.preview.1'))?.active===true}catch{}
-   item.href=(en?'/en':'')+'/mypage/'+(active?'#settings':'');
-   item.querySelector('small').textContent=active?(en?'Account settings':'アカウント管理'):(en?'Register or sign in':'新規登録・ログイン');
+// Owner review only. No authentication state or guest data crosses origins.
+(()=>{
+ const root='https://denkicontrol-members.syasuta0819.workers.dev';
+ function wire(){
+   for(const link of document.querySelectorAll('.dc-shell a.dc-member,.dc-shell a.dc-account-menu')){
+     const en=link.getAttribute('href').includes('/en/');
+     const label=en?'My Account':'マイアカウント';
+     link.href=root+(en?'/en':'')+'/account-check/';
+     link.referrerPolicy='no-referrer';
+     link.setAttribute('aria-label',label);
+     link.querySelector('strong').textContent=label;
+     const note=link.querySelector('small');
+     if(note)note.textContent=en?'Owner sign-in · Preview':'運営者ログイン・先行確認版';
+   }
  }
- window.addEventListener('pageshow',updateMemberLabel);
- window.addEventListener('hashchange',updateMemberLabel);
- document.addEventListener('dc-preview-profile',updateMemberLabel);
- updateMemberLabel();
+ wire();window.addEventListener('pageshow',wire);
 })();

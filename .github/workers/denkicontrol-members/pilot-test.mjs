@@ -17,6 +17,7 @@ let now=realNow(),providerFailure=false;
 Date.now=()=>now;
 const advance=seconds=>{now+=seconds*1000;};
 globalThis.fetch=async(url,init)=>{
+  if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(true);
   if(url.endsWith('/auth/v1/user'))return Response.json({id:env.ADMIN_USER_ID,role:'authenticated',is_anonymous:false});
   assert.equal(url,'https://api.resend.com/emails');
   const data=JSON.parse(init.body);

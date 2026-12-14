@@ -8,7 +8,8 @@ const call=(method='GET',from=origin,token='Bearer fake-fake-fake-fake')=>worker
 const saved=globalThis.fetch;
 after(()=>{globalThis.fetch=saved;env.MEMBERS.db.close()});
 let user={id,role:'authenticated',is_anonymous:false};
-globalThis.fetch=async url=>{assert.equal(url,'https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user');return Response.json(user)};
+globalThis.fetch=async url=>{if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(true);
+  assert.equal(url,'https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user');return Response.json(user)};
 test('closed by default, no cross-origin preview access, no writes',async()=>{
  assert.equal((await call()).status,503);
  assert.equal((await call('GET','https://test.denkicontrol-preview.pages.dev')).status,403);
@@ -28,4 +29,21 @@ test('two owner reservations never count as customers',async()=>{
  const body=await response.json();
  assert.equal(body.total,0);assert.equal(body.owners,2);assert.deepEqual(body.people,[]);
  assert.equal(body.queue,null);assert.equal(body.daily,null);
+});
+
+test('role removal, unavailable role service and non-boolean verdicts fail closed',async t=>{
+ const agent=globalThis.fetch;
+ let verdict=false;
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  if(url.endsWith('/auth/v1/user'))return agent(url);
+  assert.equal(url,'https://pavitnsnmoaiospswiys.supabase.co/rest/v1/rpc/dc_comment_d1_operator_self');
+  assert.equal(init.method,'POST');assert.equal(init.body,'{}');assert.equal(init.redirect,'error');
+  assert.equal(init.headers.Authorization,'Bearer fake-fake-fake-fake');
+  if(verdict===null)throw Error('offline');
+  return Response.json(verdict);
+ });
+ for(const v of [false,'true',[true],null,true,false]){
+  verdict=v;
+  assert.equal((await call()).status,v===null?503:v===true?200:403);
+ }
 });

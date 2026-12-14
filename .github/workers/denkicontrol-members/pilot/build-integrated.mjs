@@ -1,3 +1,4 @@
+import {voltAssets,verifierSource} from './build-volt.mjs';
 import {gameAssets} from './build-game.mjs';
 // Node only. Build a separate pilot entry, never the public or owner Worker.
 import {buildAssets} from './build-desk.mjs';
@@ -15,7 +16,8 @@ export function integratedEntry(){
 import {operatorRequest} from './operator.mjs';
 import {weeklyRehearsal,rehearsalCron} from './storage-preview.mjs';
 import {ready} from '../auth.mjs';
-const site=withDesk(${JSON.stringify({...buildAssets(),...gameAssets()})});
+${verifierSource()}
+const site=withDesk(${JSON.stringify({...buildAssets(),...gameAssets(),...voltAssets()})});
 const ops=${JSON.stringify(operatorUI(...dashboard))};
 export default {
  async scheduled(event,env,ctx){
@@ -27,7 +29,7 @@ export default {
  },
  async fetch(request,env,ctx){
   const url=new URL(request.url);
-  if(!url.pathname.startsWith('/ops/'))return site.fetch(request,env,ctx);
+  if(!url.pathname.startsWith('/ops/'))return site.fetch(request,{...env,VOLT_ENGINE:voltEngine},ctx);
   if(env.MODE!=='invitation'||env.PILOT_DESK_ENABLED!=='1'||env.PILOT_OPERATOR_ENABLED!=='1'||!ready(env,url))
     return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
   return operatorRequest(request,env.MEMBERS,ops,env.PRIVATE_PILOT_BACKUPS);

@@ -42,6 +42,11 @@ test('native assembled Worker serves isolated JA/EN pilot game and rotates 13 we
  env.PILOT_GAME_ENABLED=env.PILOT_EVIDENCE_ENABLED='1';
  for(const path of ['/mypage/','/en/mypage/','/account-check/','/en/account-check/'])assert.match(await (await get(path)).text(),/data-game="1"/);
  for(const path of ['/ops/scores','/ops/members'])assert.equal((await get(path)).status,401);
+ assert.equal((await get('/trial/volt/play.html')).status,404);
+ env.PILOT_VOLT_ENABLED='1';
+ for(const path of ['/mypage/','/en/mypage/'])assert.match(await (await get(path)).text(),/data-volt="1"/);
+ for(const path of ['play.html','rush.js','engine.js','client.js'])assert.equal((await get('/trial/volt/'+path)).status,200);
+ assert.match(await (await get('/trial/volt/rush.js')).text(),/Trial · Base stats/);
  const html=await (await get('/trial/shiwake/play.html?en')).text();
  assert.match(html,/trial.js/);assert.doesNotMatch(html,/data-mode="today"/);
  for(const [,src] of html.matchAll(/(?:href|src)="([^"#]+)"/g))if(!src.startsWith('http'))assert.equal((await get('/trial/shiwake/'+src)).status,200);

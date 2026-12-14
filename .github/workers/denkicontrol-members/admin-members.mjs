@@ -21,6 +21,13 @@ export async function adminMembers(request,env,headers,readBody){
   check(response.ok,403,'access');
   const u=await response.json();
   check(u.id===env.ADMIN_USER_ID&&u.is_anonymous===false&&u.role==='authenticated',403,'access');
+  // Confirm the current dashboard role for each request, including reads.
+  // This existing RPC checks auth.uid() against ai_editorial_admins and rejects anonymous sessions.
+  const role=await fetch(new URL('/rest/v1/rpc/dc_comment_d1_operator_self',identity).href,{
+    method:'POST',headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth,'Content-Type':'application/json'},
+    body:'{}',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)
+  });
+  check(role.ok&&(await role.json())===true,403,'access');
   return memberOperations(request,env,headers,readBody,u,pilot,write);
 }
 // Only called after the caller has checked its own operator session.

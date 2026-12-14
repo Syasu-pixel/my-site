@@ -24,6 +24,7 @@ test('dashboard decisions reach isolated worker, update queue, revoke sessions a
  UPDATE dc_account SET closed_at=1 WHERE subject='closed';
  INSERT INTO dc_review(subject,kind,note,opened) VALUES('closed','通報','hidden',1);`);
  globalThis.fetch=async url=>{
+  if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(true);
   assert.equal(new URL(url).pathname,'/auth/v1/user');
   return Response.json({id,role:'authenticated',is_anonymous:false});
  };

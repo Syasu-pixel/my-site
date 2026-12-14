@@ -1,3 +1,4 @@
+import {volt} from './pilot/volt.mjs';
 import {gameAction} from './pilot/game.mjs';
 import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
@@ -53,6 +54,10 @@ async function api(c,route,data,env) {
     }
     if(route.startsWith('/game/')){
       check(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1',404,'missing');
+      if(route.startsWith('/game/volt/')){
+        check(env.PILOT_VOLT_ENABLED==='1',404,'missing');
+        return volt(c,row,route,data,env.VOLT_ENGINE);
+      }
       return gameAction(c,row,route,data);
     }
     if(route==='/export'){
@@ -136,10 +141,10 @@ return {
         request.headers.get('X-DC-Account')==='1' &&
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
-      const data=await readBody(request,route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
+      const data=await readBody(request,route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
       const c=await context(request,env,ctx,headers,rehearsal);
       const result=await api(c,route,data,env);
-      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish'].includes(route)){
+      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish','/game/volt/start','/game/volt/finish'].includes(route)){
         await c.renew(c.authenticated);
       }
       return Response.json(result,{headers});

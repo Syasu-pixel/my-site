@@ -112,6 +112,7 @@ test('admin build reuses operator review with existing login, no pilot cookie',a
   PILOT_EVIDENCE_ENABLED:'1',ADMIN_SCORE_ENABLED:'1'};
  let id='another';
  t.mock.method(globalThis,'fetch',async url=>{
+  if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(true);
   assert.equal(new URL(url).pathname,'/auth/v1/user');
   return Response.json({id,role:'authenticated',is_anonymous:false});
  });

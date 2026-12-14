@@ -65,7 +65,7 @@ test('operator access requires feature flag and existing staff identity',async()
  const env=fixture(db),uid='00000000-1111-2222-3333-444444444444';
  Object.assign(env,{MODE:'invitation',PILOT_ORIGIN:env.MEMBER_ORIGIN,PILOT_INVITES:'a@example.invalid',ADMIN_READ_ENABLED:'1',ADMIN_USER_ID:uid,ADMIN_PUBLISHABLE_KEY:'sb_publishable_fake'});
  const fetch0=globalThis.fetch;let who='other';
- globalThis.fetch=async()=>Response.json({id:who,role:'authenticated',is_anonymous:false});
+ globalThis.fetch=async url=>url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self')?Response.json(true):Response.json({id:who,role:'authenticated',is_anonymous:false});
  try{
  const get=(query='',body)=>worker.fetch(new Request(env.MEMBER_ORIGIN+'/admin/members/evidence'+query,{headers:{Origin:'https://denkicontrol.com',Authorization:'Bearer fake-fake-fake-fake','Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)}),env,{});
  assert.equal((await get()).status,403);who=uid;assert.equal((await get()).status,503);

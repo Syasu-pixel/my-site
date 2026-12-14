@@ -12,7 +12,7 @@ const articles = new Map(deskData.articles.map(([id,j,e,img,translated]) =>
   [id,{id,title:t(j,e),img,url:(en && translated ? '/en' : '')+'/articles/'+id+'.html'}]));
 const games = new Map([["circuit-rush",["電工ラッシュ！","Circuit Rush!"]],["shiwake-line",["仕分け名人！出荷ライン","Sort Master! Shipping Line"]],["volt-rush",["電工サバイバー","Volt Rush"]],["midnight-factory",["深夜の工場からの脱出","Midnight Factory Escape"]],["denko-biyori",["電工びより","Spark Days"]],["factory-tycoon",["工場王","Factory Tycoon"]],["ponkotsu-robo",["ポンコツロボ大戦争","Ponkotsu Robo Wars"]]].map(([id,[j,e]])=>{
  const trialGame=root.dataset?.game==='1'&&id==='shiwake-line';
- const url=trialGame?'/trial/shiwake/play.html'+(en?'?en':''):'https://denkicontrol.com/games/'+id+'/?lang='+t('ja','en');
+ const url=root.dataset?.volt==='1'&&id==='volt-rush'?'/trial/volt/play.html'+(en?'?en':''):trialGame?'/trial/shiwake/play.html'+(en?'?en':''):'https://denkicontrol.com/games/'+id+'/?lang='+t('ja','en');
  return [id,{id,title:t(j,e),url}];
 }));
 const products = {
@@ -281,7 +281,7 @@ function home(){
 }
 function browserSaves(){
  return '<section class="card">'+wrap('games',t('ゲームの保存先','Where your games are saved'),tag(t('このブラウザのみ','This browser only')))+
- (root.dataset?.game==='1'?hint(t('仕分け名人は会員試験版です。自己ベスト更新時に得点、操作時刻とレーンを送信し、表示名と得点が試験ランキングに載ります。ほかのゲームは公開版を開きます。','Sort Master uses the trial leaderboard. New bests send the score, input times and lanes for review. Your name and score appear on the trial board. Other games open their public versions.')):'')+
+ (root.dataset?.game==='1'?hint(t('仕分け名人は会員試験版です。自己ベスト更新時に得点、操作時刻とレーンを送信し、表示名と得点が試験ランキングに載ります。'+(root.dataset?.volt==='1'?'電工サバイバーは初期能力で競い、自己ベスト更新時のみ操作を送信して照合します。得点または生存時間と表示名が掲載されます。':'')+'ほかのゲームは公開版を開きます。','Sort Master uses the trial leaderboard. New bests send the score, input times and lanes for review. Your name and score appear on the trial board.'+(root.dataset?.volt==='1'?' Volt Rush uses base stats and verifies inputs only for new bests. Your name and score or survival time appear on the trial board.':'')+' Other games open their public versions.')):'')+
  hint(t('星印はアカウントに保存されます。セーブデータは移動しません。','Stars are saved to your account. Game saves stay on this device.'))+
  '<div class="list">'+[...games.values()].map(item).join('')+'</div>'+
  hint(t('続きから遊ぶには、同じ端末の同じブラウザとプロフィールを使ってください。アカウントにログインしても別の端末には記録が移りません。','To continue, use the same browser and browser profile on this device. Signing in on another device won’t transfer your progress.'))+
@@ -562,6 +562,7 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  const u=new URL(link.href);
  if(u.origin==='https://denkicontrol.com'&&[...games.values()].some(g=>g.url===u.href))return;
+ if(!trial&&root.dataset?.volt==='1'&&u.origin===location.origin&&u.pathname==='/trial/volt/play.html')return;
  if(!trial&&root.dataset?.game==='1'&&u.origin===location.origin&&u.pathname==='/trial/shiwake/play.html')return;
  if(!trial&&u.href===policyBase+(en?'en/':'')+'privacy-policy/#member-terms')return;
  if(u.origin!==location.origin||!['/mypage/','/en/mypage/','/account-check/','/en/account-check/'].includes(u.pathname)){

@@ -57,7 +57,7 @@ function newSample(name,icon){
   return {name,icon,active:true,stars:[ids[0],ids[4],ids[1],'factory-tycoon'],rank:false,
     software:{gx3:{ver:products.gx3[4],notify:true,read:false},gt2:{ver:products.gt2[4],notify:true,read:true}}};
 }
-let blocked = false;
+let blocked = false, limit = 12;
 function load(){
   try {
     const a=JSON.parse(sessionStorage.getItem(key));
@@ -110,7 +110,7 @@ function signup(){
   ['note',t('自分のコメントを振り返る','Review your comments'),t('投稿した記事と、コメントの公開状況を一覧で確認。','See each comment, article and publication status.')]
  ];
  return '<div class="signup card"><section class="intro"><div class="lead"><img src="/mypage/engineers.webp" alt="" width="1024" height="683" fetchpriority="high"><div><span>DENKI CONTROL &nbsp; / &nbsp; MY PAGE</span><h1>'+t('現場で使う情報を、ひとつに。','Your work, in one place.')+'</h1></div></div><div class="perks">'+guide.map(([i,b,d])=>'<div class="row"><span class="square '+i+'">'+ic(i,23)+'</span><div><b>'+b+'</b><p>'+d+'</p></div></div>').join('')+'</div></section>'+
- '<section class="formbox"><h2>'+message+'</h2><p class="quiet">'+info+'</p>'+
+ '<section class="formbox"><h2>'+message+'</h2><p class="purpose">'+t('ソフトの更新情報、星を付けた記事、コメントをまとめて確認。','Track software, starred articles and comments.')+'</p><p class="quiet">'+info+'</p>'+
  (requested?'<p class="banner">'+ic('star')+esc((games.get(requested)||articles.get(requested)).title)+t(' を登録後に保存します。',' will be added after sign-in.')+'</p>':'')+
  (confirm?'<div class="inbox">'+ic('mail',36)+'<b>demo@example.invalid</b>'+hint(t('確認メールの見本です。下のリンクを開くと登録が完了します。','This is a sample message. Open the link below to finish registration.'))+btn('finish',t('メールを確認して登録を完了','Confirm and continue')+ic('next'),'primary wide')+'</div>'+link('join',t('入力内容を修正','Back to details')):
  login?'<div class="inbox">'+avatar(sample?a.icon:'helmet')+'<b>'+esc(sample?a.name:t('制御のタケ','Taka'))+'</b><span>demo@example.invalid</span>'+hint(t('このタブの体験用プロフィールでログインします。','Use the preview profile in this tab.'))+btn('login',t('体験用アカウントでログイン','Sign in to the demo')+ic('next'),'primary wide')+'</div>'+link('join',t('新規登録へ','Create an account')):
@@ -168,7 +168,8 @@ function favoriteList(){
  const group=favoriteTab==='games'?games:articles;
  const pool=favoriteTab==='search'?[...articles.values()]:saved(group);
  const list=pool.filter(obj=>obj.title.toLowerCase().includes(query.toLowerCase().trim()));
- return list.length?list.map(item).join(''):empty(query?t('見つかりません。別の言葉でお試しください。','No matches. Try a different search.'):t('星を押して追加できます。','Tap a star to add a favorite.'));
+ const more=list.length>limit?btn('more',t('さらに表示','Show more')+' ('+limit+' / '+list.length+')','secondary wide'):'';
+ return list.length?list.slice(0,limit).map(item).join('')+more:empty(query?t('見つかりません。別の言葉でお試しください。','No matches. Try a different search.'):t('星を押して追加できます。','Tap a star to add a favorite.'));
 }
 function favorites(){
  return '<section class="card">'+wrap('star',t('星を付けた記事とゲーム','Starred articles and games'))+
@@ -229,12 +230,14 @@ function draw(){
  root.innerHTML='<div class="topline"><div class="crumbs"><a href="'+t('/','/en/')+'">'+t('トップ','Home')+'</a>'+ic('go',14)+(active?'<a href="#home">'+title+'</a>':title)+'</div><div class="row">'+tag(tries,'preview')+'<span class="small">'+(blocked?t('一時保存できません','Storage unavailable'):t('このタブ内のみ','This tab only'))+'</span></div></div>'+
  (active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><div><div class="eyebrow">MY PAGE</div><h1>'+caption+'</h1></div>'+bells+'</div>'+content[page]()+
  '<p class="demo">'+t('体験版です。記録・投稿・通知は見本で、実際のアカウントには紐づきません。','Example records, posts and alerts. No live account is connected.')+'</p></div></div>':signup());
- document.querySelector('.dc-alternative').href='?lang='+t('en','ja')+'#'+page;
+ const other=new URLSearchParams(location.search);
+ other.set('lang',t('en','ja'));other.delete('demo');
+ document.querySelector('.dc-alternative').href='?'+other+'#'+page;
 }
 function sync(){
  const id=location.hash.slice(1);
  page=a?.active?(has(pages,id)?id:'home'):id==='login'?'login':id==='confirm'&&draft?'confirm':'join';
- editId='';query='';
+ editId='';query='';limit=12;
  if(page!=='favorites')favoriteTab='articles';
  if(page!=='comments')commentTab='all';
  if(id!==page)history.replaceState(null,'','#'+page);
@@ -270,7 +273,7 @@ root.addEventListener('submit',event=>{
 });
 root.addEventListener('input',e=>{
  e.target.setCustomValidity?.('');
- if(e.target.id==='filter'){query=e.target.value;$('#list').innerHTML=favoriteList()}
+ if(e.target.id==='filter'){query=e.target.value;limit=12;$('#list').innerHTML=favoriteList()}
 });
 root.addEventListener('change',e=>{
  if(e.target.id==='product'){
@@ -282,11 +285,15 @@ root.addEventListener('error',e=>{if(e.target.matches('img')&&e.target.closest('
 root.addEventListener('click',e=>{
  const button=e.target.closest('[data-act]');if(!button)return;
  const [action,id]=button.dataset.act.split(':');
- if(action==='finish'&&draft){a=newSample(draft.name,draft.icon);complete();return}
+ if(action==='finish'&&draft){
+   if(a&&!confirm(t('以前の体験用プロフィールを新しい見本で置き換えますか？','Replace the current sample profile?')))return;
+   a=newSample(draft.name,draft.icon);complete();return}
  if(action==='login'||action==='sample'){
    a=a||newSample(t('制御のタケ','Taka'),'helmet');complete();return
  }
  if(!a?.active)return;
+ // Toggling an alert must not clear another product's unsaved version.
+ const pendingEdit=action==='notify'&&editId?[$('#product').value,$('#version').value]:null;
  let msg='';
  switch(action){
   case 'find':favoriteTab='search';go('favorites');return;
@@ -295,7 +302,12 @@ root.addEventListener('click',e=>{
     a.stars=on?a.stars.filter(s=>s!==id):[id,...a.stars];
     msg=on?t('お気に入りから外しました','Favorite removed'):t('お気に入りに追加しました','Favorite saved');break;
   }
-  case 'favs':favoriteTab=id;query='';break;
+  case 'more':{
+    const next=limit;
+    limit+=12;$('#list').innerHTML=favoriteList();
+    $('#list').children[next]?.querySelector('a')?.focus({preventScroll:true});return;
+  }
+  case 'favs':favoriteTab=id;query='';limit=12;break;
   case 'comments':commentTab=id;break;
   case 'edit':case 'add':editId=id||'new';break;
   case 'cancel':editId='';break;
@@ -311,7 +323,11 @@ root.addEventListener('click',e=>{
   default:return;
  }
  persist();draw();
- if(editId){$('#version').focus({preventScroll:true});$('#editor').scrollIntoView({block:'nearest'})}
+ if(pendingEdit){
+   $('#product').value=pendingEdit[0];
+   $('#suggest button').textContent=t('公開版の例を入力 ','Use example ')+products[pendingEdit[0]][1];
+   $('#version').value=pendingEdit[1];root.querySelector('[data-act="'+button.dataset.act+'"]')?.focus({preventScroll:true});
+ }else if(editId){$('#version').focus({preventScroll:true});$('#editor').scrollIntoView({block:'nearest'})}
  else root.querySelector('[data-act="'+button.dataset.act+'"]')?.focus({preventScroll:true});
  if(msg)flash(msg);
 });

@@ -423,6 +423,7 @@ function profile(name,icon){
  '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録直後も名前を変更できます。変更後は3日間（72時間）、次の変更ができません。','You can rename immediately after signup. Then wait 72 hours (3 days) between changes.'))+'</p>'+
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
+let demoShared=false;
 let previewCode='', previewMode='join', verifiedDemo=false, sentAt=0, tourEnd=null;
 const seenKey=key+'.guide.v1';
 function showSteps(){
@@ -440,7 +441,9 @@ function signPanel(){
  }
  if(previewCode){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2><div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
-    btn('fillDemo',t('コードを自動入力','Fill in code'),'secondary wide')+'</div><form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" maxlength="8" autocomplete="off" required><p role="status" class="help" id="pinNote">'+t('上の見本を押すか、数字を貼り付けてください。10分間有効です。','Use the button above or paste the digits. Valid for 10 minutes.')+'</p><button class="primary wide">'+(login?t('ログイン','Sign in'):t('確認して次へ','Verify and continue'))+ic('next')+'</button></form>'+btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide')+btn('backDemo',t('戻る','Back'),'secondary wide');
+    btn('fillDemo',t('コードを自動入力','Fill in code'),'secondary wide')+'</div><form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" maxlength="8" autocomplete="off" required><p role="status" class="help" id="pinNote">'+t('上の見本を押すか、数字を貼り付けてください。10分間有効です。','Use the button above or paste the digits. Valid for 10 minutes.')+'</p>'+
+ '<label for="deviceKind">'+t('利用する端末','Device')+'</label><select id="deviceKind" style="width:100%;padding:10px;border-radius:10px;font:inherit;color:inherit;background:inherit"><option value="personal">'+t('個人用・最終利用から90日間','Personal · 90 days from last use')+'</option><option value="shared">'+t('共有端末・最長12時間','Shared · up to 12 hours')+'</option></select>'+
+ '<p class="help">'+t('個人用では利用のたびに期限が延びます。共有端末では使い終わったらログアウトしてください。体験版はこのタブ内だけで動きます。','Each use renews your personal session. Sign out after using a shared device. This demo runs only in this tab.')+'</p><button class="primary wide">'+(login?t('ログイン','Sign in'):t('確認して次へ','Verify and continue'))+ic('next')+'</button></form>'+btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide')+btn('backDemo',t('戻る','Back'),'secondary wide');
  }
  return html+(login?helpEmail():'')+'<h2>'+(login?t('ログイン','Sign in'):t('アカウントを作成','Create an account'))+'</h2><label for="mail">'+t('体験用メールアドレス','Sample email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" value="demo@example.invalid" readonly></div><p class="help">'+t('次の画面に確認メールの見本が届きます。','A sample email will appear on the next screen.')+'</p>'+
  btn('sendDemo',t('確認コードを送る','Send code')+ic('next'),'primary wide')+
@@ -703,6 +706,7 @@ function access(){
  hint(t('8桁の確認コードでログインします。体験版でメールは送信されません。','Sign in with an eight-digit code. No email is sent in this demo.'))+
  (changingEmail?'<div class="id-card"><b>'+t('変更先のメールアドレス','New address')+'</b><p>'+(a.secondEmail?'demo@example.invalid':'member@example.invalid')+'</p>'+hint(t('新しいアドレスに届く確認リンクを開くと、変更が完了します。','Open the sample link to finish the change.'))+'<div class="line">'+btn('applyEmail',t('確認リンクを開いて変更','Confirm new address'),'primary')+btn('changeEmail',t('キャンセル','Cancel'))+'</div></div>':'')+'</section>'+
  '<section class="card">'+wrap('user',t('ログイン中の端末','Signed-in devices'),tag(t('見本','Sample')))+
+ hint(demoShared?t('共有端末・最長12時間。使い終わったらログアウトしてください。','Shared device · up to 12 hours. Sign out when done.'):t('個人用・最後に利用してから90日間。利用するたびに延長されます。','Personal device · 90 days from last use. Each use renews the session.'))+
  '<div class="line record"><b>'+t('このブラウザー','This browser')+'</b>'+tag(t('使用中','Current'),'ok')+'</div>'+
  (a.deviceRemoved?hint(t('ほかの端末はログアウト済みです。','Other devices signed out.')):'<div class="line record"><b>'+t('別のスマートフォン（例）','Another phone (example)')+'</b>'+btn('device',t('この端末をログアウト','Sign this device out'),'secondary mini')+'</div>')+'</section>'+backSettings();
 }
@@ -787,6 +791,7 @@ root.addEventListener('submit',event=>{
    if(!previewCode||Date.now()-sentAt>600000||pin.value.trim()!==previewCode){
      $('#pinNote').textContent=t('コードが違うか、期限切れです。上の見本を確認してください。','Incorrect or expired code. Check the sample above.');pin.focus();return;
    }
+   demoShared=$('#deviceKind').value==='shared';
    if(previewMode==='login'){enterDemo();return}
    verifiedDemo=true;previewCode='';refreshPanel();return;
  }

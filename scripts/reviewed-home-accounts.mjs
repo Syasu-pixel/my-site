@@ -10,14 +10,16 @@ const approved = {
     "footer": "ae72d71089b57ee8212455f641bc4f354a8b0ae2c91536936fa9b779213381ee",
     "b09Rail": "b74211ebcef8a61faa6113c23eacc43229246e7f53145a5c8baa22c8e93af0b3",
     "b10Rail": "d908f61652b68d701c16fe88db920a56dead73bd5e5ac3288138f22ccee507d0",
-    "rail": "45eecee592fda6303877204288b522588bf0d0a744c649311849a877bca6146c",
+    "b11Rail": "45eecee592fda6303877204288b522588bf0d0a744c649311849a877bca6146c",
+    "rail": "e0f325342ef2141dda47432304368375915316751f075ba4add83b9751221d39",
     "old": "<div class=\"dc-footer-social\" aria-label=\"SNS\">\n    <a class=\"dc-footer-instagram\" href=\"https://www.instagram.com/denkicontrol/\" target=\"_blank\" rel=\"noopener noreferrer\">\n      <span class=\"dc-footer-instagram-mark\" aria-hidden=\"true\">◎</span>\n      <span>電気コントロール Instagram</span>\n    </a>\n  </div>"
   },
   "en": {
     "footer": "79248e98f0cbcea0de0bb48278333479ae8a5ed467bfef38d23461f14e4f2769",
     "b09Rail": "9db26e56e716b034c6ad6e674897ec03e10b31fbbf95fa3c2b32f3eed95d4d11",
     "b10Rail": "51fedd06fd6e7363d34dbbb8374de7a06968ba9eced6eb66d5873c7981f4b777",
-    "rail": "ed3109b1d9cda2a830087ff886bd23e77569dc3a1cf5969a91158f3f2bf07869",
+    "b11Rail": "ed3109b1d9cda2a830087ff886bd23e77569dc3a1cf5969a91158f3f2bf07869",
+    "rail": "53bb1c6c3535ba3801b75fe69d996f0aefa7149f7249c7d74c2a1c6417f1de4f",
     "old": "<div class=\"dc-footer-social\" aria-label=\"Social media\">\n    <a class=\"dc-footer-instagram\" href=\"https://www.instagram.com/denkicontrol/\" target=\"_blank\" rel=\"noopener noreferrer\">\n      <span class=\"dc-footer-instagram-mark\" aria-hidden=\"true\">◎</span>\n      <span>Denkicontrol Instagram</span>\n    </a>\n  </div>"
   }
 };

@@ -83,7 +83,7 @@ let currentTicket=0,bookSize=0;
 function switchLanguage(){
  const next=lang==='ja'?'en':'ja';
  if(window.parent.gamePref)window.parent.gamePref.select(next);
- else localize(next)
+ else {prefs.lang=next;save();localize(next)}
 }
 window.addEventListener('arcade-language',()=>localize(window.parent.gamePref.current()));
 function localize(next){
@@ -91,6 +91,7 @@ function localize(next){
  lang=next;
  document.documentElement.lang=lang;
  document.title=t('電工ラッシュ！ 空とぶ電子工房｜電気コントロール','Circuit Rush! Sky Workshop | Denki Control');
+ if(net.locale())return;
  if(game){
   game.msg=null;
   localizedHud();
@@ -113,7 +114,7 @@ function title(){
  state='title';game=null;input.clear();document.documentElement.lang=lang;
  document.title=t('電工ラッシュ！ 空とぶ電子工房｜電気コントロール','Circuit Rush! Sky Workshop | Denki Control');
  showSection('cover');
- $('#homeBtns').innerHTML=btn('solo',t('ひとりで遊ぶ','Play solo'),'play','major warm')+btn('duo',t('ふたりで協力','Local co-op'),'pair','major primary')+btn('help',t('遊び方','How to play'),'book','minor');
+ $('#homeBtns').innerHTML=btn('solo',t('ひとりで遊ぶ','Play solo'),'play','major warm')+btn('netMenu',t('オンライン協力','Online co-op'),'pair','major primary')+btn('help',t('遊び方','How to play'),'book','minor');
  $('#tools').innerHTML=languageButton()+orb('audio',t('サウンド','Sound'),prefs.mute?'mute':'sound')+(document.fullscreenEnabled?orb('full',t('全画面','Full screen'),'full'):'');
  logo()
 }
@@ -123,7 +124,7 @@ function dialog(content,slim=false){
 }
 const mapPoints=[[12,61],[27,23],[44,55],[57,82],[72,43],[87,18]];
 const highCount=i=>prefs['ship'+players+'-'+i]||0;
-const rankAt=i=>rank(missions[i].ordered?highCount(i):best(i),i);
+const rankAt=i=>Math.max(rank(missions[i].ordered?highCount(i):best(i),i),players===2?prefs['botStars'+i]||0:0);
 const amounts=n=>n+t('件',' shipped');
 function badges(cf){
  const names=incidentTypes(cf);
@@ -179,6 +180,7 @@ function catalog(size=0){
 }
 function ticketView(id){
  if(state!=='play')return;
+ if(net.active())net.stopKeys();
  const o=game.queue.find(q=>q.id===id);if(!o)return;
  currentTicket=id;input.clear();state='ticket';
  const rows=[...o.r].map((ch,i)=>{
@@ -195,6 +197,7 @@ let fromHelp='title';
 function help(){
  fromHelp=state;state='help';input.clear();
  const rows=[
+ [pic('!1'),t('オンライン協力','Online co-op'),t('自動マッチングで相棒と合流。2人が準備OKを押すと開始！ 自分のアイコンで近くの相棒に手渡し、相棒のアイコンで合図。メニュー中も時間は進むよ。通信切断から15秒で相棒が戻らなければ、そのステージはBotと続けられます。','Find a teammate and both press Ready. Tap yourself to hand off nearby or tap your partner to signal. Menus don’t pause play. If a teammate disconnects for 15 seconds, a bot finishes the stage with you.')],
  [pic('=LR'),t('注文票と同じ部品を集めよう','Read the orders'),t('練習は順不同。本編と下見は注文の番号順に同じ台へ。A・Bの指定を確認しよう。抵抗器1本だけでも組立が必要だよ。','Training allows any order. In campaign and rehearsal, follow the numbers and bench letter. Even one resistor needs assembly.')],
  [pic('A'),t('「組立 A」「組立 B」で確定','Press Build A or Build B'),t('部品1個から押せるよ。押す前なら手ぶらで台に触れて最後の部品を外せるよ。押したら追加も取り消しもできないよ。台のそばで待てば自動で受け取れるよ。','One part is enough to start. Before pressing Build, use the bench empty-handed to remove the last part. Building locks it. Wait nearby to collect automatically.')],
  [pic('Z'),t('早押し注意！ 不良品はゴミ箱へ','Too soon? Take defects to Trash'),t('押した瞬間にどの注文にも合わなければ赤い×の不良品。検査も納品もできないよ。ゴミ箱に捨てて作り直そう。','If no order matches when you press Build, the board gets a red X. It cannot be tested or shipped. Take it to Trash and start over.')],
@@ -205,6 +208,8 @@ function help(){
  ];
  dialog(`<div class="heading"><h1>${t('遊び方','How to play')}</h1>${orb('return',t('閉じる','Close'),'close')}</div>
  <div class="guideRows">${rows.map(([a,b,d])=>`<div class="guideRow">${a}<div><b>${b}</b><p>${d}</p></div></div>`).join('')}</div>
+ <p>${t('オンラインでは各端末で矢印かWASDで移動、Spaceで作業、FとGで組立、Qで手渡し。台のタップでも操作できます。','Online, both players use arrows or WASD, Space to work, F/G to build and Q to pass. You can also tap stations.')}</p>
+ <b>${t('同じ端末で遊ぶ場合','Shared device controls')}</b>
  <div class="controls"><b>1P　WASD + Space</b><b>2P　↑↓←→ + Enter</b><b>Shift　${t('ダッシュ','Dash')}</b></div>
  <p>${t('組立 A は1Pが F、2Pが「,」。組立 B は1Pが G、2Pが「.」。画面下の組立ボタンも2人で使えるよ。','Build A with F (1P) or comma (2P). Build B with G (1P) or period (2P). Both players can use the on-screen buttons.')}</p>
  <p>${t('同じキーボードで2人協力。近くで1PはQ、2Pは「/」で手渡し。同じ製品を担当すると連携＋50点！','On a shared keyboard, stand close and press Q (1P) or / (2P) to hand off. Work on the same product for a 50-point bonus!')}</p>
@@ -218,23 +223,28 @@ function openShift(free){
 }
 function localizedHud(){
  oldHud={};
- $('.pause').setAttribute('aria-label',t('一時停止','Pause'));
+ $('.pause').setAttribute('aria-label',net.active()?t('メニュー','Menu'):t('一時停止','Pause'));
  $('#how').setAttribute('aria-label',t('遊び方','Help'));
- $('.pause').innerHTML=icon('pause');$('#how').innerHTML=icon('help');
+ $('.pause').innerHTML=net.active()?icon('pair'):icon('pause');$('#how').innerHTML=icon('help');
  field.setAttribute('aria-label',t('電子工房　作業台をタップして操作','Workshop. Select a station to walk and work.'));
  $('#io').innerHTML=[['X0',t('検出','Load')],['X1',t('合格','Pass')],['Y0',t('搬送','Ship')]].map(([k,v])=>`<span><i></i>${k}<small>${v}</small></span>`).join('');
  $('#stats').innerHTML=`<small>${t(...game.cfg.name)}</small><b>0</b><em> pt</em><span id="combo"></span>`;
  $('#play').dataset.zone=district();$('#play').dataset.level=level;$('#play').style.setProperty('--accent',game.cfg.color);
 }
 function pause(){
+ if(net.active())return net.options();
  input.clear();state='pause';
  dialog(`<div class="pauseTitle"><h1>${t('ひと休み','Paused')}</h1>${languageButton()}</div><p>${t(...game.cfg.name)}　${practice?game.cfg.ordered?t('下見','Rehearsal'):t('練習','Practice'):game.score+' pt'}</p>
  <div class="settings">${btn('audio',prefs.mute?t('音なし','Muted'):t('音あり','Audio'),prefs.mute?'mute':'sound')+btn('guide',guide?t('ガイド ON','Guide ON'):t('ガイド OFF','Guide OFF'),'guide')+(document.fullscreenEnabled?orb('full',t('全画面','Full screen'),'full'):'')}</div>
  <div class="stack">${practice&&game.cfg.ordered?btn('start',t('本番開始','Start shift'),'play','warm'):''}${game.trained?btn('next',t('次のステージへ','Next stage'),'play','warm'):''}${liveRenderer?btn('render',prefs.low?t('立体表示　軽量','3D • Eco'):t('立体表示　高画質','3D • Live'),'bolt'): ''}${btn('resume',t('作業に戻る','Resume'),'play','primary')+btn('help',t('遊び方','How to play'),'book')+btn('retry',t('やり直す','Retry'),'ring')+btn('map',t('ステージ選択','Stage select'),'back')+btn('home',t('タイトルへ','Title screen'))}</div>`,true)
 }
 function endShift(){
- const g=game,s=g.score,count=g.cfg.ordered,value=count?g.sent:s,n=rank(value,level),rec=s>best(level);
- if(count&&g.sent>highCount(level))record('ship'+players+'-'+level,g.sent);input.clear();state='result';
+ const g=game,s=g.score,count=g.cfg.ordered,value=count?g.sent:s,n=rank(value,level),rec=g.botSeat==null&&s>best(level);
+ if(g.botSeat!=null){
+  // Keep local stage progress without replacing unassisted personal bests.
+  if(n>(prefs['botStars'+level]||0))record('botStars'+level,n)
+ }else if(count&&g.sent>highCount(level))record('ship'+players+'-'+level,g.sent);
+ input.clear();state='result';
  const first=n&&!powered(level);
  if(n)record('lit'+level,true);
  if(rec)record('best'+players+'-'+level,s);
@@ -246,11 +256,12 @@ function showResult({s,count,value,n,rec,first}){
  dialog(`<p>${t(...g.cfg.name)}</p><h1>${first&&count&&missions.slice(6).every((_,i)=>powered(i+6))?t('全エリア復旧！','All districts online!'):n?t('復旧成功！','Power restored!'):t('作業終了！','Shift complete!')}</h1>
  <div class="resultstars">${stars(n)}</div><div class="scorebig">${s} pt</div>
  <p>${n?t(...g.cfg.win):t('星を獲得して島を復旧しよう！','Earn a star to restore power.')}</p>
- <p>${rec?t('ベスト更新！','New best!'):t('最高 ','Best ')+best(level)+' pt'} ${n<3?'　'+t('次の星まで ','Next star in ')+(count?amounts(target(level,n)-value):(target(level,n)-s)+' pt'):''}</p>
+ <p>${g.botSeat!=null?t('Bot参加・自己ベスト対象外','Bot assisted · No personal best'):rec?t('ベスト更新！','New best!'):t('最高 ','Best ')+best(level)+' pt'} ${n<3?'　'+t('次の星まで ','Next star in ')+(count?amounts(target(level,n)-value):(target(level,n)-s)+' pt'):''}</p>
  ${g.cfg.plan?`<p class="repairLog">${t('消火','Fires out')} ${g.repairs.S}　${t('電源復旧','Resets')} ${g.repairs.K}　${t('詰まり解消','Jams cleared')} ${g.repairs.J}</p>`:''}
  ${g.defects?`<p class="repairLog">${t('不良品','Defects')} ${g.defects}　${t('廃棄済み','Discarded')} ${g.discarded}</p>`:''}
  <div class="records">${[[t('納品','Shipped'),g.sent],[t('最大連続','Streak'),g.top],[t('時間切れ','Expired'),g.miss],[t('連携','Team'),g.team]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
  <div class="stack">${level<missions.length-1?btn('next',t('次のステージへ','Next stage'),'play','primary'):''}${btn('retry',t('もう一度','Retry'),'ring','warm')+btn('map',t('ステージ選択','Stage select'),'back')+btn('home',t('タイトルへ','Title screen'))}</div>`,true)
+ if(net.online())net.resultActions()
 }
 function update(q,v){if(oldHud[q]!==v){oldHud[q]=v;$(q).textContent=v}}
 function buildButtons(benches){
@@ -295,14 +306,14 @@ function hud(goal){
   if(g.trained)$('#timer').innerHTML='<button data-go="next" class="trained">'+t('次へ','Next')+' ›</button>';
   $('#timer').classList.toggle('end',sec<=10&&!practice)
  }
- const hand=g.crew.map(p=>held(p)+':'+(p.item?.r||'')).join('/')+g.active+'-'+bottleOwner()?.id;
+ const hand=g.crew.map(p=>held(p)+':'+(p.item?.r||'')).join('/')+g.active+'-'+bottleOwner()?.id+'-'+g.botSeat;
  if(oldHud.hand!==hand){
   oldHud.hand=hand;
-  $('#carry').innerHTML=g.crew.map(p=>`<button data-go="p${p.id}" aria-label="${p.id+1}P ${p===bottleOwner()?word('E')+' ':''}${p.item?word(held(p)):t('手ぶら','Empty')}" class="hand ${held(p)==='Z'?'reject':''} ${g.active===p.id?'on':''}">${p===bottleOwner()?pic('E'):pic(p.item?(held(p)==='U'?'='+p.item.r:held(p)==='V'?'@'+p.item.r:held(p)):'!'+p.look)}<span><small>${p.id+1}P　${p.look?t('後輩','Junior'):t('先輩','Senpai')}</small>${p===bottleOwner()?t('消火器','Equipped'):p.item?word(held(p)):t('手ぶら','Empty')}</span></button>`).join('');renderPics($('#carry'))
+  $('#carry').innerHTML=g.crew.map(p=>`<button data-go="p${p.id}" aria-label="${p.id+1}P ${net.active()?(g.active===p.id?t('手渡し ','Pass '):g.botSeat===p.id?t('Botに合図 ','Signal bot '):t('合図 ','Signal ')):''}${p===bottleOwner()?word('E')+' ':''}${p.item?word(held(p)):t('手ぶら','Empty')}" class="hand ${g.botSeat===p.id?'bot':''} ${held(p)==='Z'?'reject':''} ${g.active===p.id?'on':''}">${p===bottleOwner()?pic('E'):pic(p.item?(held(p)==='U'?'='+p.item.r:held(p)==='V'?'@'+p.item.r:held(p)):'!'+p.look)}<span><small>${p.id+1}P　${net.active()?(g.active===p.id?t('自分','You'):g.botSeat===p.id?'BOT':t('相棒','Partner')):p.look?t('後輩','Junior'):t('先輩','Senpai')}</small>${p===bottleOwner()?t('消火器','Equipped'):p.item?word(held(p)):t('手ぶら','Empty')}</span></button>`).join('');renderPics($('#carry'))
  }
  const qs=all('T'),vals=[qs.some(s=>!!s.item),qs.some(s=>s.progress===1),g.motor>0],sig=vals.join('');
  if(oldHud.io!==sig){oldHud.io=sig;document.querySelectorAll('#io i').forEach((el,i)=>el.classList.toggle('on',vals[i]))}
- const p=g.crew[g.active],keys=players===2?t('組立 A / B　 1P［F］［G］　 2P［,］［.］','Build A / B　 1P F and G　 2P comma and period'):t('矢印で移動・Spaceで作業・Fで組立 A・Gで組立 B','Arrows to move • Space to work • F / G to build A / B');
+ const p=g.crew[g.active],keys=net.active()?t('自分のアイコンで手渡し・相棒のアイコンで合図','Tap yourself to pass • Tap your teammate to signal'):players===2?t('組立 A / B　 1P［F］［G］　 2P［,］［.］','Build A / B　 1P F and G　 2P comma and period'):t('矢印で移動・Spaceで作業・Fで組立 A・Gで組立 B','Arrows to move • Space to work • F / G to build A / B');
  const sub=portrait||view.z<.65?t('台をタップで作業・床で予約を取り消し','Tap stations to work. Tap the floor to cancel.'):keys;
  const rescue=emergencyButton(p),a=g.alert;
  const goalStation=goal.s,waiting=p.tasks.length>0&&!rescue;

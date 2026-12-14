@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "denko-circuit-online",
+  "main": "build/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "WorkshopHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WorkshopHub"] }],
+  "vars": { "WEB_ORIGIN": "https://denkicontrol.com" },
+  "env": {
+    "preview": {
+      "name": "denko-circuit-test",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": { "directory": "./build/client", "binding": "ASSETS", "run_worker_first": true },
+      "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "WorkshopHub" }] },
+      "vars": { "WEB_ORIGIN": "self" }
+    }
+  }
+}

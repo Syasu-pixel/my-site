@@ -1,4 +1,6 @@
-// Internal account rehearsal only. Uses the approved 854cb4d preview layout with no sample profile.
+// Shared invitation UI. Only the loopback server substitutes a synthetic inbox.
+const trial=null;
+const policyBase='https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev/';
 import {memberDesk} from '/member-desk.mjs';
 const en = document.documentElement.lang === 'en';
 const t = (ja,english) => en ? english : ja;
@@ -82,7 +84,7 @@ function photoControls(){
  '<input id="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
  btn('sampleImage',t('見本画像で試す','Try a sample image'),'more')+'</div>'+
  '<div id="photo-result" hidden><span>'+t('この画像を使用','Using this picture')+'</span>'+btn('discard',t('画像を外す','Remove photo'),'more')+'</div>'+
- '<p class="help">'+t('JPG・PNG・WebP、8 MBまで。切り抜いた画像だけを端末内の試験DBへ保存します。','JPG, PNG or WebP, up to 8 MB. Only the cropped picture is saved to the local test database.')+'</p></div>';
+ '<p class="help">'+t('JPG・PNG・WebP、8 MBまで。切り抜いた画像だけを会員プロフィールに保存します。','JPG, PNG or WebP, up to 8 MB. Only the cropped picture is saved to your member profile.')+'</p></div>';
 }
 function refreshPhoto(){
  const face=$('#local-face');if(!face)return;
@@ -175,25 +177,25 @@ function profile(name,icon){
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
 function showSteps(){
- const step=verifiedDemo?2:(previewCode||fromMail)?1:0;
+ const step=verifiedDemo?2:(waiting||fromMail)?1:0;
  const labels=[t('メール','Email'),t('本人確認','Verify'),t('プロフィール','Profile'),t('ホーム','Home')];
  if(previewMode==='login')labels.splice(2,1);
  return '<ol class="dc-flow">'+labels.map((label,i)=>'<li '+(i===step?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+label+'</li>').join('')+'</ol>';
 }
 function signPanel(){
  const login=previewMode==='login';
- let html=showSteps()+hint(t('隔離テスト用です。実際のメールは送信しません。','Local rehearsal only. No email is sent.'));
+ let html=showSteps()+(trial?hint(t('隔離テスト用です。実際のメールは送信しません。','Local rehearsal only. No email is sent.')):hint(t('現在は確認用に登録された方のみご利用いただけます。','Access is currently limited to approved testers.')));
  if(verifiedDemo)return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile('','helmet')+
  hint(t('進行状況はこのブラウザに残ります。','Game progress stays in this browser.'))+
  '<button type="button" class="primary wide" data-review disabled>'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
- if(previewCode||fromMail){
-  return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2>'+(fromMail?'':'<div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><b>'+t('電気コントロール サポート','Denki Control Support')+'</b><strong>'+previewCode+'</strong><p>'+t('有効期限は10分です。心当たりがない場合は操作せず、コードを他人に教えないでください。','Valid for 10 minutes. If you did not request this code, ignore it. Never share this code.')+'</p>'+
-    '<a class="secondary wide" href="'+esc(mailLink)+'">'+t('コードを自動入力','Fill in code')+'</a></div>')+'<form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" maxlength="8" autocomplete="off" required><p role="status" class="help" id="pinNote">'+t('8桁のコードを確認し、下のボタンで進んでください。','Check the eight digits and use the button below to continue.')+'</p>'+
+ if(waiting||fromMail){
+  return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2>'+(fromMail?'':trial?trial.inbox():hint(t('登録対象のアドレスに確認コードを送ります。メールのリンクをこのブラウザで開くか、10分以内に8桁を入力してください。','Eligible addresses receive a code. Open the email link in this browser or enter the eight digits within 10 minutes.')))+'<form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required><p role="status" class="help" id="pinNote">'+t('8桁のコードを確認し、下のボタンで進んでください。','Check the eight digits and use the button below to continue.')+'</p>'+
  '<label for="deviceKind">'+t('利用する端末','Device')+'</label><select id="deviceKind" style="width:100%;padding:10px;border-radius:10px;font:inherit;color:inherit;background:inherit"><option value="personal">'+t('個人用・最終利用から90日間','Personal · 90 days from last use')+'</option><option value="shared">'+t('共有端末・最長12時間','Shared · up to 12 hours')+'</option></select>'+
  '<p class="help">'+t('個人用では利用のたびに期限が延びます。共有端末では使い終わったらログアウトしてください。','Each use renews your personal session. Sign out after using a shared device.')+'</p><button class="primary wide">'+(login?t('ログイン','Sign in'):t('確認して次へ','Verify and continue'))+ic('next')+'</button></form>'+(fromMail?'':btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide'))+btn('backDemo',t('戻る','Back'),'secondary wide');
  }
- return html+'<h2>'+t('登録・ログイン','Register or sign in')+'</h2><form id="request"><label for="mail">'+t('試験用メールアドレス','Test email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" autocomplete="off" value="'+esc(address)+'" required></div>'+
- '<p class="help">'+t('末尾が .invalid の架空のアドレスだけを使用してください。','Only fictional addresses ending in .invalid are accepted.')+'</p><label><input type="checkbox" id="consent" style="width:auto" required> '+t('架空の情報で登録を試します','Use fictional data for this test')+'</label><button class="primary wide">'+t('確認コードを送る','Send code')+'</button></form>';
+ return html+'<h2>'+t('登録・ログイン','Register or sign in')+'</h2><form id="request"><label for="mail">'+t('メールアドレス','Email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" type="email" autocomplete="email" value="'+esc(address)+'" required></div>'+
+ (trial?hint(t('末尾が .invalid の架空のアドレスを使用してください。','Use a fictional address ending in .invalid.')):'<p><a target="_blank" rel="noopener noreferrer" href="'+policyBase+(en?'en/':'')+'privacy-policy/#member-terms">'+t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy')+'</a></p>')+
+ '<label><input type="checkbox" id="consent" style="width:auto" required> '+(trial?t('架空の情報で登録を試します','Use fictional data for this test'):t('会員規約と個人情報の取り扱いを確認し、同意します。','I have read and agree to the membership terms and privacy policy.'))+'</label><button class="primary wide">'+t('確認コードを送る','Send code')+'</button></form>';
 }
 function signup(){
   const guide=[
@@ -313,8 +315,8 @@ function reviewProfile(form){
  d.showModal();
 }
 
-let mailLink='',fromMail=false;
-let a=null,page='join',previewMode='join',previewCode='',verifiedDemo=false,address='demo@example.invalid';
+let waiting=false,fromMail=false,resendAfter=0,lastAddress='';
+let a=null,page='join',previewMode='join',previewCode='',verifiedDemo=false,address=trial?.address||'';
 let timer,editId='',favoriteTab='articles',query='',limit=12,busy=false,checked='',pending=0,debounce;
 const pages={
  home:['home',t('ホーム','Home')], software:['soft',t('ソフト管理','Software')],
@@ -336,13 +338,14 @@ const errors={
  cooldown:t('名前は変更から72時間後に再変更できます。','Wait 72 hours after renaming.'),
  stale:t('別の画面で変更されました。再読み込みしてください。','Changes were made elsewhere. Reload this page.'),
  changed:t('アカウントが変わりました。再読み込みしてください。','The account changed. Reload this page.'),
- address:t('末尾が .invalid の架空のアドレスを使ってください。','Use an address ending in .invalid.')
+ address:t('メールアドレスを確認してください。','Check your email address.')
 };
 let closingAt=0;
 function clear(){
- fromMail=false;mailLink='';
+ lastAddress='';resendAfter=0;
+ fromMail=false;waiting=false;
  closingAt=0;
- a=null;previewCode='';verifiedDemo=false;address='demo@example.invalid';photoDraft='';editId='';query='';favoriteTab='articles';
+ a=null;previewCode='';verifiedDemo=false;address=trial?.address||'';photoDraft='';editId='';query='';favoriteTab='articles';
  history.replaceState(null,'',location.pathname+'#login');draw();
 }
 async function perform(fn){
@@ -352,7 +355,7 @@ async function perform(fn){
   if(e.message==='login')clear();
   else if(!root.innerHTML){clear();flash(t('接続を確認して再読み込みしてください。','Check your connection and reload.'))}
   else flash(errors[e.message]||t('処理できませんでした。入力内容と接続を確認してください。','Check the form and connection, then try again.'));
- }finally{busy=false;root.inert=false}
+ }finally{busy=false;root.inert=false;if(waiting||fromMail)$('#samplePin')?.focus?.()}
 }
 function canvas(){
  const c=document.createElement('canvas');c.width=c.height=128;return c;
@@ -372,7 +375,7 @@ async function refresh(dest){
  const view=await desk.refresh();
  closingAt=view.screen==='closure'?view.closedAt:0;
  if(closingAt){a=null;verifiedDemo=false;previewCode='';draw();return}
- fromMail=false;mailLink='';verifiedDemo=view.screen==='setup';previewCode='';
+ fromMail=false;waiting=false;lastAddress='';address=trial?.address||'';verifiedDemo=view.screen==='setup';previewCode='';
  a=verifiedDemo?null:{...view,photo:displayPhoto(view.photoRGBA),active:true};
  if(dest)history.replaceState(null,'',location.pathname+'#'+dest);
  editId='';draw();
@@ -416,6 +419,16 @@ function pendingClosure(){
 function changeProfile(){
  return '<form class="card" id="settings-form">'+profile(a.name,a.icon)+'<button type="button" data-review class="primary">'+t('変更を保存','Save changes')+'</button></form>';
 }
+let countdown;
+function updateResend(){
+ clearTimeout(countdown);
+ const button=$('[data-act="sendDemo"]');
+ if(!button)return;
+ const seconds=Math.max(0,Math.ceil((resendAfter-Date.now())/1000));
+ button.disabled=seconds>0;
+ button.textContent=seconds?t('あと'+seconds+'秒で再送できます','Resend in '+seconds+'s'):t('新しいコードを発行','Get a new code');
+ if(seconds)countdown=setTimeout(updateResend,1000);
+}
 function draw(){
  ++pending;++cropVersion;checked='';
  const active=!!a, name=active?esc(a.name):'';
@@ -425,9 +438,9 @@ function draw(){
  photoDraft=page==='profile'?a.photo:'';
  const nav=active?'<aside class="card side"><a class="who" href="#settings">'+userAvatar()+'<span><b>'+name+'</b>'+'<small class="number"><code>'+a.number+'</code></small></span>'+ic('go',16)+'</a><nav aria-label="'+title+'">'+Object.entries(pages).filter(([id])=>['home','software','favorites','games','settings'].includes(id)).map(([id,[icon,label]])=>'<a href="#'+id+'" '+((page===id||id==='settings'&&['profile','privacy','preferences','access','numbers','badges'].includes(page))?'aria-current="page"':'')+'>'+ic(icon)+label+'</a>').join('')+'</nav></aside>':'';
 
- root.innerHTML='<div class="topline"><b>'+title+'</b><div class="row">'+tag(t('端末内の接続テスト','Local integration test'),'preview')+'<a href="'+t('/en/mypage/','/mypage/')+'#'+page+'">'+t('English','日本語')+'</a></div></div>'+
+ root.innerHTML='<div class="topline"><b>'+title+'</b><div class="row">'+tag(trial?t('端末内の接続テスト','Local integration test'):t('運営確認用','Private preview'),'preview')+'<a href="'+((waiting||fromMail)?t('/en/account-check/#code','/account-check/#code'):t('/en/mypage/','/mypage/')+'#'+page)+'">'+t('English','日本語')+'</a></div></div>'+
  (closingAt?pendingClosure():active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><h1>'+(page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):pages[page][1])+'</h1></div>'+content[page]()+'</div></div>':signup());
- window.dcUpdateAccountMenu?.();refreshPhoto();validate();
+ window.dcUpdateAccountMenu?.();refreshPhoto();validate();updateResend();
 }
 window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:()=>perform(async()=>{try{await desk.logout()}catch(err){
    if(err.message!=='login'){
@@ -437,10 +450,13 @@ window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:()=>pe
   }
   clear()})};
 async function send(){
- if(!address.toLowerCase().endsWith('.invalid'))throw Error('address');
+ if(trial&&!address.toLowerCase().endsWith('.invalid'))throw Error('address');
+ if(Date.now()<resendAfter&&address===lastAddress)throw Error('limited');
  const result=await call('request',{email:address,lang:en?'en':'ja',consent:true});
- if(!result.localCode)throw Error('limited');
- mailLink=result.localLink;previewCode=result.localCode;draw();
+ if(!result.accepted)throw Error('limited');
+ trial?.capture(result);
+ waiting=true;lastAddress=address;resendAfter=Date.now()+60000;draw();
+ 
 }
 root.addEventListener('submit',e=>{
  e.preventDefault();
@@ -457,8 +473,18 @@ root.addEventListener('submit',e=>{
 });
 root.addEventListener('keydown',e=>{if(e.target.id==='nickname'&&e.key==='Enter'&&!e.isComposing)e.preventDefault()});
 root.addEventListener('input',e=>{
+ if(e.target.id==='samplePin'&&!e.isComposing){
+   const digits=e.target.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,8);
+   if(digits!==e.target.value)e.target.value=digits;
+ }
  if(e.target.id==='nickname'&&!e.isComposing)validate();
  if(e.target.id==='filter'){query=e.target.value;limit=12;$('#list').innerHTML=favoriteList()}
+});
+root.addEventListener('paste',e=>{
+ if(e.target.id!=='samplePin')return;
+ const digits=e.clipboardData?.getData('text')?.normalize('NFKC').replace(/[\s-]/g,'');
+ if(!/^[0-9]{8}$/.test(digits||''))return;
+ e.preventDefault();e.target.value=digits;
 });
 root.addEventListener('change',e=>{
  if(e.target.id==='picture'){
@@ -478,7 +504,7 @@ root.addEventListener('click',e=>{
  const [op,id]=(button.dataset.act||'').split(':');
  
  if(op==='sendDemo')return perform(send);
- if(op==='backDemo'){clear();return}
+ if(op==='backDemo'){const saved=address;waiting=false;fromMail=false;previewCode='';draw();$('#mail').value=saved;return}
  if(op==='sampleImage')return cropPhoto();
  if(op==='discard'){++cropVersion;photoDraft='';refreshPhoto();return}
  if(op==='logout'&&(a||closingAt))return window.dcAskSignout(en,window.dcPreviewAccount.logout);
@@ -513,12 +539,13 @@ root.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  const u=new URL(link.href);
+ if(!trial&&u.href===policyBase+(en?'en/':'')+'privacy-policy/#member-terms')return;
  if(u.origin!==location.origin||!['/mypage/','/en/mypage/','/account-check/','/en/account-check/'].includes(u.pathname)){
    e.preventDefault();flash(t('外部ページは接続試験の対象外です。','External navigation is disabled during this test.'));
  }
 });
 window.addEventListener('focus',refreshName);
-window.addEventListener('hashchange',()=>{editId='';draw()});
+window.addEventListener('hashchange',()=>{editId='';if(!waiting&&!fromMail)draw()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function startAccount(){
  const manual=location.hash==='#code';

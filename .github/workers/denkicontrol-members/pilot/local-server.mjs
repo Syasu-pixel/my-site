@@ -23,7 +23,14 @@ function asset(name){
 for(const path of ['desk.css','header.css','header.js','data.js','engineers.webp'])
  files.set('/mypage/'+path,asset(path));
 for(const path of ['member-desk.mjs','catalog.mjs'])files.set('/'+path,file('../'+path));
-files.set('/mypage/linked.mjs',file('linked.mjs'));
+files.set('/mypage/linked.mjs',file('linked.mjs').toString().replace('const trial=null;',`const trial={
+ address:'demo@example.invalid',
+ capture(result){
+   if(!result.localCode)throw Error('limited');
+   this.code=result.localCode;this.link=result.localLink;
+ },
+ inbox(){return '<div class="dc-letter"><small>'+t('受信メールの見本','Sample inbox')+'</small><strong>'+esc(this.code)+'</strong><a class="secondary wide" href="'+esc(this.link)+'">'+t('コードを自動入力','Fill in code')+'</a></div>'}
+};`));
 for(const lang of ['ja','en']){
  const src=asset(lang+'.html').toString()
    .replace('<script src="/assets/js/site-search.js" defer></script>','')

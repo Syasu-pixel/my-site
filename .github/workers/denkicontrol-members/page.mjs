@@ -3,16 +3,7 @@ import {titles,games,products,badges} from './catalog.mjs';
 // Owner-only acceptance screen. Shared bilingual layout, no sample data or local tokens.
 export function render(en,nonce,pilot=false,notice,at,end) {
   const t=(ja,english)=>en?english:ja;
-  // Notices only describe a separately confirmed maintenance action. No session changes here.
-  const when=Date.parse(at),until=Date.parse(end),now=Date.now();
-  const date=Number.isFinite(when)?new Intl.DateTimeFormat(en?'en-GB':'ja-JP',{
-    timeZone:en?'UTC':'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-  }).format(when)+(en?' UTC':'（日本時間）'):'';
-  let banner='';
-  if(pilot&&date&&until>when&&now<until){
-    if(notice==='planned'&&now<when)banner=t('メンテナンスのお知らせ｜'+date+' に全員がログアウトします。終了後はメールで再ログインしてください。','Maintenance · Everyone will be signed out at '+date+'. Sign in again by email afterwards.');
-    if(notice==='completed'&&now>=when)banner=t('お知らせ｜'+date+' に全員のログインを解除しました。メールで再ログインしてください。アカウントやブラウザ内のゲーム記録は削除されていません。','Notice · Everyone was signed out at '+date+'. Sign in again by email. Your account and local game saves were not deleted.');
-  }
+  const banner=maintenanceNotice(en,pilot,notice,at,end);
   const catalog=JSON.stringify({pilot,titles,games,products,badges}).replaceAll('<','\\u003c');
   return `<!doctype html><html lang="${en?'en':'ja'}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('マイアカウント｜電気コントロール','My account | Denki Control')}</title>
@@ -437,4 +428,19 @@ function client({pilot,titles,games,products,badges}) {
   });
   else if(fragment==='#code') signIn(true);
   else action(home);
+}
+
+export function maintenanceNotice(en,pilot,notice,at,end){
+  const t=(ja,english)=>en?english:ja;
+  // Notices only describe a separately confirmed maintenance action. No session changes here.
+  const when=Date.parse(at),until=Date.parse(end),now=Date.now();
+  const date=Number.isFinite(when)?new Intl.DateTimeFormat(en?'en-GB':'ja-JP',{
+    timeZone:en?'UTC':'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).format(when)+(en?' UTC':'（日本時間）'):'';
+  let banner='';
+  if(pilot&&date&&until>when&&now<until){
+    if(notice==='planned'&&now<when)banner=t('メンテナンスのお知らせ｜'+date+' に全員がログアウトします。終了後はメールで再ログインしてください。','Maintenance · Everyone will be signed out at '+date+'. Sign in again by email afterwards.');
+    if(notice==='completed'&&now>=when)banner=t('お知らせ｜'+date+' に全員のログインを解除しました。メールで再ログインしてください。アカウントやブラウザ内のゲーム記録は削除されていません。','Notice · Everyone was signed out at '+date+'. Sign in again by email. Your account and local game saves were not deleted.');
+  }
+  return banner;
 }

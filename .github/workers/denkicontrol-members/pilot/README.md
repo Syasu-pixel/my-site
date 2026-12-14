@@ -67,3 +67,13 @@ node pilot/local-server.mjs
 - linked-test.mjs では模擬送信した本文と HTML のリンク先が一致することを確認。日英の /account-check/ に同じブラウザで戻るとコードを入力済みにし、本人が確認して送信する。別ブラウザでは元の画面に戻る案内を表示。旧 #code は手入力画面。試験用の応答に含まれる localLink と localCode は外部に配信しない。
 - 運営画面は git fetch origin refs/pull/2249/head で固定版 f4eb4bb716557507cc0d24db45a54c081dc518ed を用意し、node --test pilot/dashboard-test.mjs で試験する。DC_TRIAL_FIXTURES=1 の場合は同版の admin/members.mjs を Worker ディレクトリ直下に dashboard.mjs として置く。複製は保存しない。
 - 認証サービスと画面要素は模擬。運営者用と試験会員用のデータベースを分離し、画像承認、通報からの利用停止、セッション失効、対応履歴、退会申請中の審査除外を確認する。実際のメール配信、運営者ログイン、Cloudflare の接続設定、外部画像判定は行わない。
+
+## 専用の確認環境で使うマイページ
+
+従来の運営者画面や一般サイトには適用しない。招待対象の内部確認用で、一般受付用の設定は含まない。外部へのメール配送を伴うため、実際の配置は専用の検証ホストと試験用DBの確認後に行う。
+
+1. Node 24 で Worker ディレクトリから git fetch origin refs/pull/2231/head を実行し、固定コミット 854cb4d88fc2552751efbf31b853164c0ccaa764 を利用可能にする。
+2. DC_TRIAL_FIXTURES を解除し、node --test pilot/desk-worker-test.mjs を実行する。続けてクリーンな作業ディレクトリで node pilot/build-desk.mjs を実行する。生成物 pilot/desk-entry.generated.mjs は追跡せず、既存ファイルがある場合は上書きしない。
+3. 確認用 Worker のエントリーだけを生成物に指定する。既存の招待環境の制約を維持し、専用の HTTPS オリジンと MODE=invitation、PILOT_DESK_ENABLED=1 がそろった場合にだけ新しい画面を返す。設定解除で旧画面に戻る。受付状態や許可リストを自動変更しない。
+4. /mypage/ と /en/mypage/ から試験する。メールリンク先は同一オリジンの /account-check/ と /en/account-check/。メール画面にコードを埋め込む処理は local-server.mjs に限定し、通常の送信応答は受付結果だけを使う。端末内試験用のサーバーは配置対象外。
+5. 実際の配送とリンク、Cookie の維持、スマホでの入力、規約案のリンク、ヘッダーでのログアウト、別タブでの失効は実機で要確認。試験用の規約案と外部遷移制限を一般公開に流用しない。

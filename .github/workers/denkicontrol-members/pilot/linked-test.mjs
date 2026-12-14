@@ -32,7 +32,7 @@ async function screen(lang,link=''){
   setTimeout(){},clearTimeout(){}};
  const script=(await read('/mypage/linked.mjs')).replace(/^import .*member-desk.*$/m,'').replace('perform(startAccount);','globalThis.start=perform(startAccount);');
  runInNewContext(await read('/mypage/data.js')+'\n'+script+
-  '\nglobalThis.ui={setAddress:v=>address=v,desk,send,refresh,draw,verify:async()=>{await call("verify",{code:previewCode,device:"personal"});await refresh("home")}}',ctx);
+  '\nglobalThis.ui={setAddress:v=>address=v,desk,send,refresh,draw,verify:async()=>{await call("verify",{code:previewCode||trial.code,device:"personal"});await refresh("home")}}',ctx);
  await ctx.start;
  return {...ctx.ui,pin,notice,root,toast,listeners,location,account:ctx.window.dcPreviewAccount};
 }

@@ -1,3 +1,4 @@
+import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 const site='https://denkicontrol.com';
@@ -22,6 +23,30 @@ export async function adminMembers(request,env,headers,readBody){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(new URL(request.url).pathname==='/admin/members/evidence'){
+    check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1',503,'closed');
+    if(request.method==='POST'){
+      check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''));
+      const {id,action}=await readBody(request,512);
+      check(['approve','reject','flag'].includes(action));
+      const ok=action==='flag'?await flagProof(db,id):await decideProof(db,id,action==='approve');
+      check(ok,409,'stale');
+      return Response.json({ok},{headers});
+    }
+    const query=new URL(request.url).searchParams;
+    if(query.has('id')){
+      const proof=await inspect(db,query.get('id'));
+      check(proof,404,'missing');
+      return Response.json(proof,{headers});
+    }
+    const number=query.get('number');
+    check(!number||/^[A-F0-9]{10}$/.test(number));
+    const list=await db.prepare(`SELECT id,n.code,board,score,received_ms,state,reason,expires_ms
+     FROM dc_proof JOIN dc_number n USING(subject) WHERE expires_ms>?
+       AND (? IS NULL OR n.code=?) ORDER BY (state='pending') DESC,received_ms DESC LIMIT 100`)
+      .bind(Date.now(),number,number).all();
+    return Response.json({records:list.results},{headers});
+  }
   if(request.method==='POST'){
     check(/^application\/json$/i.test(request.headers.get('Content-Type')||''));
     const {version,number,ticket,action,reason}=await readBody(request,2048);

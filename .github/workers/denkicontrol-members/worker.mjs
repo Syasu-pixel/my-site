@@ -1,3 +1,4 @@
+import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
 import {context,check,shape,ready,expire} from './auth.mjs';
 import {storage} from './storage.mjs';
@@ -78,6 +79,7 @@ export default {
         env.MEMBERS.prepare("DELETE FROM dc_meter WHERE day<date(?,'unixepoch','-90 days')").bind(now),
         env.MEMBERS.prepare('DELETE FROM dc_audit WHERE stamp<=?').bind(now-365*86400)
       ]);
+      if(env.PILOT_EVIDENCE_ENABLED==='1')await expireEvidence(env.MEMBERS);
       await weekly(env,now);
     } },
   async fetch(request,env,ctx) {
@@ -91,7 +93,7 @@ export default {
     });
     try {
       check(ready(env,url),503,'closed');
-      if(url.pathname==='/admin/members'&&!url.search){
+      if((url.pathname==='/admin/members'&&!url.search)||url.pathname==='/admin/members/evidence'){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'

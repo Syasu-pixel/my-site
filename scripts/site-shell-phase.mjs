@@ -36,38 +36,48 @@ async function fixedOverlayContract(page) {
 }
 
 // Read-only native layout evidence for a narrow generated-arrow paint class.
+// The CDP session lives with this disposable page. Chromium can briefly
+// clear the automation target's pointer/hover state when a secondary session
+// detaches; doing so between screenshots can reselect a responsive image.
+const textPseudoSessions=new WeakMap();
+function textPseudoSession(page) {
+  let session=textPseudoSessions.get(page);
+  if(!session) {
+    session=page.context().newCDPSession(page);
+    textPseudoSessions.set(page,session);
+  }
+  return session;
+}
 async function proveTextPseudos(page, requests) {
-  const session=await page.context().newCDPSession(page);
-  try{
-    const {root}=await session.send('DOM.getDocument');
-    const {documents,strings}=await session.send('DOMSnapshot.captureSnapshot',{computedStyles:[]});
-    if(documents.length!==1)return [];
-    const d=documents[0], proved=[];
-    for(const request of requests){
-      const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:request.selector});
-      if(!nodeId)continue;
-      const {node}=await session.send('DOM.describeNode',{nodeId,depth:1});
-      const matches=(node.pseudoElements??[]).filter(x=>x.pseudoType===request.pseudo.slice(2));
-      if(matches.length!==1)continue;
-      const id=d.nodes.backendNodeId.indexOf(matches[0].backendNodeId);
-      if(id<0)continue;
-      const owner=(n)=>{while(n>=0&&n!==id)n=d.nodes.parentIndex[n];return n===id;};
-      const layout=d.layout.nodeIndex.flatMap((n,k)=>owner(n)?[k]:[]);
-      if(!layout.length)continue;
-      const text=d.textBoxes.layoutIndex.flatMap((n,k)=>layout.includes(n)?[k]:[]);
-      if(!text.length||text.some(k=>strings[d.layout.text[d.textBoxes.layoutIndex[k]]]!==request.glyph))continue;
-      const rects=[...layout.map(k=>d.layout.bounds[k]),...text.map(k=>d.textBoxes.bounds[k])];
-      if(rects.some(x=>x.length!==4||x.some(y=>!Number.isFinite(y))||x[2]<0||x[3]<0))continue;
-      // Layout bounds include the border box and native generated text runs.
-      // Surround them with a conservative four-em glyph/raster guard. Only
-      // ordinary unshadowed arrows can use this, at both measured phases.
-      const pad=4*request.font+2;
-      const bottom=Math.max(...rects.map(x=>x[1]+x[3]))+pad;
-      const clearance=request.footerTop-bottom;
-      if(clearance>0)proved.push({selector:request.selector,pseudo:request.pseudo,glyph:request.glyph,font:request.font,clearance});
-    }
-    return proved;
-  }finally{await session.detach();}
+  const session=await textPseudoSession(page);
+  const {root}=await session.send('DOM.getDocument');
+  const {documents,strings}=await session.send('DOMSnapshot.captureSnapshot',{computedStyles:[]});
+  if(documents.length!==1)return [];
+  const d=documents[0], proved=[];
+  for(const request of requests){
+    const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:request.selector});
+    if(!nodeId)continue;
+    const {node}=await session.send('DOM.describeNode',{nodeId,depth:1});
+    const matches=(node.pseudoElements??[]).filter(x=>x.pseudoType===request.pseudo.slice(2));
+    if(matches.length!==1)continue;
+    const id=d.nodes.backendNodeId.indexOf(matches[0].backendNodeId);
+    if(id<0)continue;
+    const owner=(n)=>{while(n>=0&&n!==id)n=d.nodes.parentIndex[n];return n===id;};
+    const layout=d.layout.nodeIndex.flatMap((n,k)=>owner(n)?[k]:[]);
+    if(!layout.length)continue;
+    const text=d.textBoxes.layoutIndex.flatMap((n,k)=>layout.includes(n)?[k]:[]);
+    if(!text.length||text.some(k=>strings[d.layout.text[d.textBoxes.layoutIndex[k]]]!==request.glyph))continue;
+    const rects=[...layout.map(k=>d.layout.bounds[k]),...text.map(k=>d.textBoxes.bounds[k])];
+    if(rects.some(x=>x.length!==4||x.some(y=>!Number.isFinite(y))||x[2]<0||x[3]<0))continue;
+    // Layout bounds include the border box and native generated text runs.
+    // Surround them with a conservative four-em glyph/raster guard. Only
+    // ordinary unshadowed arrows can use this, at both measured phases.
+    const pad=4*request.font+2;
+    const bottom=Math.max(...rects.map(x=>x[1]+x[3]))+pad;
+    const clearance=request.footerTop-bottom;
+    if(clearance>0)proved.push({selector:request.selector,pseudo:request.pseudo,glyph:request.glyph,font:request.font,clearance});
+  }
+  return proved;
 }
 
 // Eligibility is deliberately fail-closed. External paint must not disappear

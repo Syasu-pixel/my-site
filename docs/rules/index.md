@@ -525,6 +525,8 @@
 | [scripts/build-integrated-review.mjs](../../scripts/build-integrated-review.mjs) | 記事部品の生成・統合・公開・その検査を変更する場合。 承認済み構成・適用対象・生成/検査/配信境界の制御。本文読了の証明とはしない。 |
 | [scripts/build-site-health-snapshot.mjs](../../scripts/build-site-health-snapshot.mjs) | 運営ダッシュボードのサイト異常監視結果の集約形式・表示データを変更または検査する場合。 CI検査結果をassets/data/site-health.jsonへ集約する管理画面用生成器。 |
 | [scripts/check-donation-main-diff.mjs](../../scripts/check-donation-main-diff.mjs) | 追加ページ・寄付非表示・承認済み公開導線の生成差分を検証する場合。 寄付CSSと共通枠の継続保全。変更はピン留めした審査済み導線遷移または既存GX連絡先遷移のみ、他は拒否。目視承認を代替しない。 |
+| [scripts/ranking-policy.json](../../scripts/ranking-policy.json) | 仕分け名人のランキングに関する日英プライバシーポリシーの変更を検証する場合。 追加した節と目次の本文、変更前後の編集元のSHA-256を記録する。 |
+| [scripts/ranking-policy.mjs](../../scripts/ranking-policy.mjs) | 仕分け名人のランキングに関する日英プライバシーポリシーの変更を検証する場合。 対象の節と目次を照合し、追加ページの生成結果が従来の検査基準と一致することを確認する。 |
 | [scripts/check-additional-shell-browser.mjs](../../scripts/check-additional-shell-browser.mjs) | 追加ページの共通ヘッダー/フッターを生成・検査・公開・変更する場合。 適用範囲、採用した共通枠、生成・検査の正本。 |
 | [scripts/check-additional-shell-regeneration.mjs](../../scripts/check-additional-shell-regeneration.mjs) | 追加ページの共通ヘッダー/フッターを生成・検査・公開・変更する場合。 適用範囲、採用した共通枠、生成・検査の正本。 |
 | [scripts/check-article-dark-mode.mjs](../../scripts/check-article-dark-mode.mjs) | サイト全体のダークモード視認性監査で、記事の実表示を全件検査する場合。 全288記事をPC/スマホ相当幅で実ブラウザ表示し、白飛び・明るい面・低コントラスト文字・ダーク背景未適用を検出する制御。 |

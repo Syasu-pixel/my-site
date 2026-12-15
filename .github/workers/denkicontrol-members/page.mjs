@@ -179,7 +179,7 @@ function client({pilot,titles,games,products,badges}) {
       if(!filled)setTimeout(()=>input.focus(),0);
     }
     if(pilot&&!verify){
-      const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
+      const terms=element(form,'a',t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy'),{href:'https://9d381f81.denkicontrol-preview.pages.dev/'+(lang==='en'?'en/':'')+'privacy-policy/#member-terms',target:'_blank',rel:'noopener noreferrer'});
       field(form,t('先行確認の内容に同意します','I agree to these pilot terms'),{type:'checkbox',required:true});
     }
     let device;

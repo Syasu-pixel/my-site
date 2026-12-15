@@ -1,4 +1,6 @@
 const bytes = new TextEncoder();
+// Tie new pilot challenges to the specific bilingual notice shown at registration.
+const pilotTerms='pilot-20261215-9d381f81';
 const asHex = data => Array.from(new Uint8Array(data), n=>n.toString(16).padStart(2,'0')).join('');
 const random = () => asHex(crypto.getRandomValues(new Uint8Array(32)));
 function pin() {
@@ -149,7 +151,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
           ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`,date,date.slice(0,8)+'01',known?3000:2400,known?100:80).first();
         if(!allowed)return;
       }
-      const code=pin(), proof=await digest('pin',requestKey,code);
+      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code);
       await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
       try { await deliver(env,to,code,data.lang,await seal(requestKey,code),rehearsal?.mail); }
       catch {
@@ -169,7 +171,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     const nonce=readCookie(request,challengeName);
     check(nonce && typeof data.code==='string' && /^[0-9]{8}$/.test(data.code),401,'code');
     const requestKey=await digest('request',nonce);
-    const proof=await digest('pin',requestKey,data.code);
+    const proof=await digest(pilot?pilotTerms:'pin',requestKey,data.code);
     const claim=random(), token=random(), hash=await digest('session',token);
     const scope=random();
     // The random claim exists only in the successful transaction. Concurrent/replayed
@@ -182,9 +184,9 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       const rows=await db.batch([
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
-          SELECT next,printf('%010X',next),'regular',?,c.mail_key,'pilot-20261214'
+          SELECT next,printf('%010X',next),'regular',?,c.mail_key,?
           FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
-          WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,claim,mayJoin),
+          WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,pilotTerms,claim,mayJoin),
         stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
         stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
           SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key

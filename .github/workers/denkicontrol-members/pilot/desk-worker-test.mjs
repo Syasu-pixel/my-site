@@ -77,7 +77,7 @@ for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire
  assert.match(first.root.innerHTML,/privacy-policy\/#member-terms/);
  const terms=first.root.innerHTML.match(/href="([^"]+\/privacy-policy\/#member-terms)"/g);
  assert.equal(terms?.length,1);
- assert.equal(terms[0], 'href="https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev'+prefix+'/privacy-policy/#member-terms"');
+ assert.equal(terms[0], 'href="https://9d381f81.denkicontrol-preview.pages.dev'+prefix+'/privacy-policy/#member-terms"');
  await first.sendTo('unlisted@example.invalid');
  assert.equal(sent.length,0);assert.match(first.root.innerHTML,/one-time-code/);
  const accepted=await screen(prefix+'/mypage/');await accepted.sendTo(env.PILOT_INVITES);
@@ -96,6 +96,7 @@ for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire
  assert.equal(next.pin.value,code);assert.equal(next.location.hash,'#login');
  assert.equal(db.db.prepare('SELECT count(*) n FROM dc_identity').get().n,0);
  await next.verify(code);assert.match(next.root.innerHTML,/join-form/);
+ assert.equal(db.db.prepare("SELECT terms FROM dc_number WHERE kind='regular'").get().terms,'pilot-20261215-9d381f81');
  await next.desk.save({name:'DeskTester',icon:'bolt'});
  const home=await screen(prefix+'/mypage/');
  assert.match(home.root.innerHTML,/DeskTester/);

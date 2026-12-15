@@ -1,6 +1,6 @@
 // Shared invitation UI. Only the loopback server substitutes a synthetic inbox.
 const trial=null;
-const policyBase='https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev/';
+const policyBase='https://9d381f81.denkicontrol-preview.pages.dev/';
 import {memberDesk} from '/member-desk.mjs';
 const en = document.documentElement.lang === 'en';
 const t = (ja,english) => en ? english : ja;

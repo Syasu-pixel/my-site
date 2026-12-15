@@ -116,7 +116,9 @@ try {
             phaseStable=await capturePhaseStableFooter(page,{path:resolve(out,rel.replace('.png','--phase.png'))});
             phaseStable.method='phase-stable';
           } catch(error) {
-            if(!String(error.message).startsWith('Footer phase capture ineligible:'))throw error;
+            if(!String(error.message).startsWith('Footer phase capture ineligible:')) {
+              throw new Error(`Footer capture failed: phase=${phase}, target=${target}, device=${device}, viewport=${viewport.width}x${viewport.height}; ${error.message}`,{cause:error});
+            }
             // Ineligible pages retain the ORIGINAL strict pixel comparison. This
             // is not a tolerated difference: any raw difference still fails.
             phaseStable={bytes:rawBytes,contract:await shellContract(page,'footer.site-footer'),method:'raw-only',eligibility:{eligible:false,reason:error.message}};

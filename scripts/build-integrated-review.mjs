@@ -33,7 +33,9 @@ const approvedB19Layout=new Set(["en/articles/alternate-operation-circuit-basic.
 if(approvedB19Layout.size!==5||[...approvedB19Layout].some(p=>!historicalEnglishRefresh.has(p)))throw Error("Invalid approved B19 layout routes");
 const approvedB20Layout=new Set(["en/articles/gxw3-comparison-instruction-basic.html", "en/articles/gxw3-counter-up-down-reset.html", "en/articles/gxw3-mov-instruction-basic.html", "en/articles/gxw3-one-shot-rise-fall-detection.html", "en/articles/gxw3-out-set-rst-coil-usage.html"]);
 if(approvedB20Layout.size!==5||[...approvedB20Layout].some(p=>!historicalEnglishRefresh.has(p)))throw Error("Invalid approved B20 layout routes");
-if(historicalEnglishRefresh.size!==100||[...historicalEnglishRefresh].some(p=>!englishFeedback.has(p)))throw Error('Historical English refresh scope changed');
+const approvedB21Layout=new Set(["en/articles/emergency-stop-switch-basic.html", "en/articles/light-curtain-basic.html", "en/articles/safety-door-switch-interlock-basic.html", "en/articles/safety-relay-control-basic.html", "en/articles/sto-basic.html"]);
+if(approvedB21Layout.size!==5||[...approvedB21Layout].some(p=>!historicalEnglishRefresh.has(p)||!englishFeedback.has(p)))throw Error("Invalid approved B21 layout routes");
+if(historicalEnglishRefresh.size!==105||[...historicalEnglishRefresh].some(p=>!englishFeedback.has(p)))throw Error('Historical English refresh scope changed');
 if(new Set(targets).size!==targets.length)throw Error('Duplicate target URL');
 const run=(program,args)=>{const result=spawnSync(program,args,{cwd:root,encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});if(result.stdout)process.stdout.write(result.stdout);if(result.status!==0)throw Error(result.stderr||'Build failed');};
 await buildShells({check:true,verifyBaseline:true});

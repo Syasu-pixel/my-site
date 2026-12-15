@@ -373,10 +373,30 @@ def restore_clamp_navigation(page, source):
  if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
  return prior
 
+# #2260. Check the complete candidate first, then validate the original
+# privacy page against its independent historical inventory and comment proof.
+def before_member_terms(page, source):
+ expected={
+  'privacy-policy/index.html':('ja','5ac7fde9b0ba270eb3c0de56faa00547ba807e3e6e12c51c4b52fd8f2d0bc322'),
+  'en/privacy-policy/index.html':('en','3d231ffb68d02a51c8a51137eaeab25656b099d6bf3da76941543d50d4b6c368')
+ }
+ if page not in expected:return source
+ language,proof=expected[page]
+ if hashlib.sha256(source).hexdigest()!=proof:raise ValueError('Unexpected membership policy: '+page)
+ sections=(ROOT/'.github/workers/denkicontrol-members/release'/(language+'.html')).read_bytes()
+ headings=re.findall(rb'id="(member-[a-z]+)"><h2>([^<]+)</h2>',sections)
+ if len(headings)!=4:raise ValueError('Membership headings missing: '+page)
+ links=b''.join(b'<li><a href="#'+key+b'">'+label+b'</a></li>' for key,label in headings)
+ for part in (sections,links):
+  if source.count(part)!=1:raise ValueError('Unexpected membership fragment: '+page)
+  source=source.replace(part,b'',1)
+ return source
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,(ROOT/page).read_bytes()))
+ source_bytes=before_member_terms(page,source_bytes)
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b10(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b09(source_bytes.decode('utf-8')).encode('utf-8')

@@ -34,7 +34,7 @@ export function policy(source,lang){
  if(source.includes('id="member-terms"'))throw Error('already installed');
  const links=[...sections.matchAll(/id="(member-[a-z]+)"[^>]*><h2>([^<]+)<\/h2>/g)].map(([,id,title])=>'<li><a href="#'+id+'">'+title+'</a></li>').join('');
  if(!links)throw Error('missing links');
- return change(change(source,'<section class="policy-card" id="article-comments">',sections+'\n<section class="policy-card" id="article-comments">'),'<li><a href="#article-comments">',links+'<li><a href="#article-comments">');
+ return change(change(source,'<section class="policy-card" id="article-comments">',sections+'<section class="policy-card" id="article-comments">'),'<li><a href="#article-comments">',links+'<li><a href="#article-comments">');
 }
 export function entry(){
  if(process.env.DC_TRIAL_FIXTURES==='1')throw Error('fixture build disabled');

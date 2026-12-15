@@ -17,12 +17,27 @@ export function assets(){
  ['現在は確認用に登録された方のみご利用いただけます。','初めての方も、登録済みの方も、ご自身のメールアドレスを入力してください。'],
  ['Access is currently limited to approved testers.','Enter your email to register or sign in.'],
  ['const u=new URL(link.href);',`const u=new URL(link.href);
- if(u.origin===policyBase.slice(0,-1))return;
+ if(u.origin===policyBase.slice(0,-1)||Object.values(updatePages).includes(u.href)||
+   (link.closest('footer')&&['https://x.com','https://www.instagram.com'].includes(u.origin)))return;
  if(u.origin===location.origin&&!/^\\/(en\\/)?(mypage|account-check)\\//.test(u.pathname)&&!u.pathname.startsWith('//')){
   link.href=policyBase.slice(0,-1)+u.pathname+u.search+u.hash;return;
  }`]
  ])a[file]=change(a[file],from,to);
- for(const key of ['ja','en','/mypage/header.js'])a[key]=a[key].replaceAll('確認版','会員サービス').replaceAll('try this preview','use your account');
+ const logo=readFileSync(new URL('../../../../assets/images/common/site-logo-dcl-48.png',import.meta.url)).toString('base64');
+ const local=name=>readFileSync(new URL('./'+name,import.meta.url),'utf8');
+ a['/mypage/desk.css']+='\n'+local('account.css');
+ a['/mypage/header.js']=a['/mypage/header.js']
+  .replaceAll('マイアカウント','マイページ').replaceAll('My Account','My Page')
+  .replace('ログイン中・確認版','ログイン中').replace('Signed in · Preview','Signed in').replace('Sign-in preview','Register or sign in')
+  +'\n'+local('search.js');
+ for(const lang of ['ja','en']){
+   a[lang]=change(a[lang],'<a class="dc-brand" href="'+(lang==='ja'?'/':'/en/')+'"',
+    '<a class="dc-brand" href="https://denkicontrol.com'+(lang==='ja'?'/':'/en/')+'"')
+    .replace(/(<a class="dc-brand"[^>]*>)/,'$1<img src="data:image/png;base64,'+logo+'" alt="" width="46" height="46">')
+    .replace('体験版は JavaScript を有効にしてお試しください。','マイページを使うには JavaScript を有効にしてください。')
+    .replace('try this preview','use your account')
+    .replace(/href="(\/(?:en\/)?(?:privacy-policy|games|profile|contact)\/[^"]*)"/g,'href="https://denkicontrol.com$1"');
+ }
  return a;
 }
 export function dashboard(source){

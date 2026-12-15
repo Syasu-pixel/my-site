@@ -1,5 +1,5 @@
 // Same-origin account UI adapter. Never hydrate a server profile from a sample or guest storage.
-import {titles,games} from './catalog.mjs';
+import {titles,games,badges} from './catalog.mjs';
 export function memberDesk(call){
  let live=null,epoch=0;
  const check=ok=>{if(!ok)throw new Error('changed')};
@@ -45,6 +45,13 @@ export function memberDesk(call){
    check(live===before&&epoch===seq);
    live={...before,...result};return project();
  }
+ async function download(){
+   const before=live;
+   check(before?.profile&&!before.closedAt);
+   const result=await call('export',{scope:before.scope});
+   check(live===before&&result.number===before.number&&result.format==='dc-member-v1');
+   return result;
+ }
  async function logout(all=false){
    check(!!live);
    const scope=live.scope;
@@ -70,5 +77,5 @@ export function memberDesk(call){
      live=null;++epoch;throw error;
    }
  }
- return {recheck,closure,refresh,available,save,logout,view:project};
+ return {recheck,closure,refresh,available,save,logout,download,badges,view:project};
 }

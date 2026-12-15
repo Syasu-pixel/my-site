@@ -175,7 +175,7 @@ async function cropPhoto(file){
 function profile(name,icon){
  return '<label for="nickname">'+t('みんなに見える名前','Public display name')+'</label><div class="field">'+ic('user')+
  '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="32" placeholder="'+t('例　電工ひろ','e.g. DenkiFan')+'" value="'+esc(name)+'" aria-describedby="name-result rule cooldown" enterkeyhint="done" '+(page==='profile'&&lockedName()?'readonly':'')+'><span id="name-mark" aria-hidden="true"></span></div><div id="name-result" role="status" aria-live="polite"></div>'+
- '<p id="rule" class="help">'+t('2〜16文字。本名は避けてください。コメントには表示名と会員番号、ランキングには表示名が表示されます。','2–16 characters. Use an alias. Comments show your display name and member ID. Rankings show your display name.')+'</p>'+
+ '<p id="rule" class="help">'+t('2〜16文字。本名・連絡先・学校名は入力しないでください。登録だけでコメントや成績が公開されることはありません。','Use a nickname of 2–16 characters. Omit your real name, school and contact details. Registering does not post comments or scores.')+'</p>'+
  '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録直後も名前を変更できます。変更後は3日間（72時間）、次の変更ができません。','You can rename immediately after signup. Then wait 72 hours (3 days) between changes.'))+'</p>'+
  '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
@@ -200,9 +200,9 @@ function signPanel(){
 }
 function signup(){
   const guide=[
-  ['bell',t('ソフトの更新を見逃さない','Track software updates'),t('GX Works3など、使用中の版とメーカーの公開版を比較。','Compare your version with the manufacturer’s listing.')],
+  ['bell',t('使用ソフトを管理する','Organize your software'),t('GX Works3など、使用中の版を記録して公開例と比較。','Record installed versions and compare with sample listings.')],
   ['star',t('よく読む記事をすぐ開く','Keep articles close'),t('記事の星を押して、必要なときに読み返せます。','Star useful references and return to them anytime.')],
-  ['note',t('自分のコメントを振り返る','Review your comments'),t('投稿した記事と、コメントの公開状況を一覧で確認。','See each comment, article and publication status.')]
+  ['games',t('好きなゲームをすぐに開く','Find your games'),t('お気に入りを一覧に。進行状況は遊んだブラウザに残ります。','Keep favorite games together. Progress stays in the browser where you play.')]
  ];
  return '<div class="signup card"><section class="intro"><div class="lead"><img src="/mypage/engineers.webp" alt="" width="1024" height="683" fetchpriority="high"><div><span>DENKI CONTROL &nbsp; / &nbsp; MY PAGE</span><h1>'+t('現場で使う情報を、ひとつに。','Your work, in one place.')+'</h1></div></div><div class="perks">'+guide.map(([i,b,d])=>'<div class="row"><span class="square '+i+'">'+ic(i,23)+'</span><div><b>'+b+'</b><p>'+d+'</p></div></div>').join('')+'</div></section>'+
  '<section class="formbox">'+signPanel()+'</section></div>';
@@ -281,10 +281,10 @@ function memberNotices(){
  '</ul>'+hint(t('お問い合わせ・異議申立ては support@denkicontrol.com まで。確認コードは書かないでください。','Questions or appeals? Contact support@denkicontrol.com. Never include your sign-in code.'))+'</section>';
 }
 function home(){
- const updates=watched().filter(id=>diff(id)>0);
+ const updates=alerts();
  const focus=updates[0]||watched()[0];
  const all=t('すべて見る','View all');
- return memberNotices()+'<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
+ return memberNotices()+memberCard(false)+'<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
  (focus?softwareTile(focus,'summary'):link('software',t('使用中のソフトを追加','Add your software')))+
  (updates.length>1?hint(t('ほかに更新のあるソフト ','More updates ')+(updates.length-1)):'')+
  '</section><section class="card">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
@@ -330,13 +330,15 @@ function reviewProfile(form){
      if(photo!==(a?.photo||''))changes.photo=photo?await pixels(photo):'';
      await desk.save(changes);
      await refresh('home');
-     flash(t('保存しました','Saved'));
+     if(create)setTimeout(()=>{if(a&&page==='home'&&root.isConnected)tour()},0);
+     else flash(t('保存しました','Saved'));
    });
  };
  d.showModal();
 }
 
 let waiting=false,fromMail=false,resendAfter=0,lastAddress='';
+let tourEnd=null;
 let a=null,page='join',previewCode='',verifiedDemo=false,address=trial?.address||'';
 let timer,editId='',favoriteTab='articles',query='',limit=12,busy=false,checked='',pending=0,debounce;
 const pages={
@@ -438,9 +440,41 @@ function validate(){
   else show('bad',errors.duplicate)}catch(e){show('bad',errors[e.message]||t('再確認してください。','Please retry.'))}
  },350);
 }
+function memberCard(editing){
+ const names=desk.badges;
+ const label=id=>esc(names[id][en?1:0]);
+ const selected=a.display.filter(id=>Object.hasOwn(names,id)&&a.earned.includes(id));
+ const pins=selected.map(id=>'<span class="badge-pin">'+ic('trophy',16)+label(id)+'</span>').join('');
+ const card='<section class="member-pass card"><div class="line"><b>'+t('会員証','Member card')+'</b>'+
+   (editing?link('home',t('ホーム','Home')):link('numbers',t('バッジを飾る','Show badges')))+'</div>'+
+   '<div class="row">'+userAvatar()+'<div><strong>'+esc(a.name)+'</strong><br><code>'+esc(a.number)+'</code></div></div>'+
+   (pins?'<div class="row">'+pins+'</div>':'')+'</section>';
+ if(!editing)return card;
+ const goals={
+  shelf:t('記事を3件お気に入りに追加','Star 3 articles'),
+  archive:t('記事を5件お気に入りに追加','Star 5 articles'),
+  watcher:t('ソフトを2件登録','Add 2 products'),
+  suite:t('ソフトを3件登録','Add 3 products'),
+  master:t('記事5件とソフト3件のバッジを獲得','Earn Reference collector and Control specialist')
+ };
+ const rows=[...selected,...Object.keys(names).filter(id=>!selected.includes(id))].map(id=>{
+  const index=selected.indexOf(id),earned=a.earned.includes(id);
+  const toggle=btn('pin:'+id,index<0?t('飾る','Show'):t('外す','Hide'),'secondary mini','aria-pressed="'+(index>=0)+'"');
+  return '<div class="badge-line"><div><b>'+(index>=0?(index+1)+'. ':'')+label(id)+'</b>'+hint(goals[id])+'</div>'+
+   '<div class="row">'+(earned?toggle:tag(t('未獲得','Locked')))+(index>0?btn('move:'+id,t('前へ','Move up'),'more'):'')+'</div></div>';
+ });
+ return card+'<section class="card">'+wrap('trophy',t('バッジを選ぶ','Arrange badges'),tag(selected.length+' / 3'))+
+  hint(t('獲得したバッジを3個まで選べます。すべて外しても、獲得記録は残ります。','Choose up to three. Hiding a badge keeps it in your collection.'))+rows.join('')+'</section>';
+}
+
 function settings(){
- return '<section class="card">'+wrap('user',title)+link('profile',t('表示名・アイコンを変更','Edit name and icon'))+'</section>'+
- '<section class="card">'+wrap('logout',t('ログアウト','Sign out'))+btn('logout',t('ログアウト','Sign out'))+'</section>'+
+ return '<section class="card">'+wrap('user',title)+link('profile',t('表示名・アイコンを変更','Edit name and icon'))+
+ '<div class="line">'+link('numbers',t('会員証・バッジ','Member card & badges'))+btn('guide',t('使い方','Guide'),'more')+'</div></section>'+
+ '<section class="card">'+wrap('book',t('会員情報の控え','Your data'))+
+ hint(t('ログインから10分以内に、会員番号とプロフィール、お気に入り、設定、バッジをJSONで保存できます。認証情報とゲームの記録は含みません。','Download your ID, profile, favorites, settings and badges as JSON within 10 minutes of signing in. Login credentials and game saves are excluded.'))+
+ btn('download',t('自分のデータを保存','Download my data'))+'</section>'+
+ '<section class="card">'+wrap('logout',t('ログアウト','Sign out'))+'<div class="row">'+btn('logout',t('ログアウト','Sign out'))+
+ btn('logoutAll',t('全端末からログアウト','Sign out everywhere'))+'</div></section>'+
  '<section class="card">'+wrap('user',t('退会','Close account'))+
  hint(t('申請するとプロフィールが非表示になり、30日後に会員データの削除対象になります。ブラウザ内のゲーム記録は残ります。','Your profile will be hidden. Account data becomes eligible for deletion after 30 days. Game saves stay in this browser.'))+
  btn('close',t('退会を申請する','Request account closure'))+'</section>';
@@ -467,9 +501,10 @@ function updateResend(){
  if(seconds)countdown=setTimeout(updateResend,1000);
 }
 function draw(){
+ tourEnd?.();
  ++pending;++cropVersion;checked='';
  const active=!!a, name=active?esc(a.name):'';
- const content={home,favorites,settings,profile:changeProfile,games:browserSaves,software};
+ const content={home,favorites,settings,profile:changeProfile,games:browserSaves,software,numbers:()=>memberCard(true)};
  const hash=location.hash.slice(1);
  page=active?(has(content,hash)?hash:'home'):'join';
  photoDraft=page==='profile'?a.photo:'';
@@ -479,7 +514,7 @@ function draw(){
  (closingAt?pendingClosure():active?'<div class="layout">'+nav+'<div class="content"><div class="line pagehead"><h1>'+(page==='home'?t('こんにちは、'+name+'さん','Hello, '+name):pages[page][1])+'</h1></div>'+content[page]()+'</div></div>':signup());
  window.dcUpdateAccountMenu?.();refreshPhoto();validate();updateResend();
 }
-window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:()=>perform(async()=>{try{await desk.logout()}catch(err){
+window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:(all=false)=>perform(async()=>{try{await desk.logout(all===true)}catch(err){
    if(err.message!=='login'){
     try{await refresh()}catch(reload){if(reload.message==='login'){clear();return}location.reload()}
     throw err
@@ -557,6 +592,29 @@ root.addEventListener('click',e=>{
    });
  }
  if(!a)return;
+ if(op==='guide')return tour();
+ if(op==='logoutAll'){
+   if(confirm(t('この端末を含むすべての端末からログアウトしますか？','Sign out on all devices, including this one?')))return window.dcPreviewAccount.logout(true);
+   return;
+ }
+ if(op==='download')return perform(async()=>{
+   const result=await desk.download();
+   const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+   const anchor=document.createElement('a');anchor.download='denkicontrol-profile.json';anchor.href=url;
+   anchor.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ });
+ if(op==='pin'||op==='move')return perform(async()=>{
+   if(!a.earned.includes(id)||!Object.hasOwn(desk.badges,id))return;
+   const display=[...a.display],at=display.indexOf(id);
+   if(op==='move'){
+     if(at<1)return;
+     [display[at-1],display[at]]=[display[at],display[at-1]];
+   }else if(at>=0)display.splice(at,1);
+   else if(display.length<3)display.push(id);
+   else return flash(t('飾れるバッジは3個までです。','Choose up to three badges.'));
+   await desk.save({display});await refresh();
+   flash(t('会員証を更新しました','Member card updated'));
+ });
  if(op==='find'){favoriteTab='search';location.hash='favorites';return}
  if(op==='favs'){favoriteTab=id;query='';limit=12;draw();return}
  if(op==='more'){limit+=12;$('#list').innerHTML=favoriteList();return}
@@ -606,3 +664,62 @@ async function startAccount(){
  draw();$('#samplePin').value=previewCode;
 }
 perform(startAccount);
+
+
+// Shown only when the initially empty profile is completed. Also available in Settings.
+function tour(){
+ if(tourEnd)tourEnd();
+ const steps=[
+  ['.side nav a[href="#home"]',t('ホーム','Home'),t('会員証やお気に入りをまとめて確認できます。','See your member card and favorites here.')],
+  ['.side nav a[href="#software"]',t('ソフト管理','Software'),t('使用中のソフトとバージョンを登録できます。','Record the software versions you use.')],
+  ['.side nav a[href="#favorites"]',t('お気に入り','Favorites'),t('記事やゲームに星を付けて、あとから開けます。','Star articles and games for quick access.')],
+  ['.side nav a[href="#games"]',t('ゲーム','Games'),t('ゲームの続きは同じブラウザから遊べます。','Continue games in the browser where you played.')],
+  ['.side nav a[href="#settings"]',t('アカウント管理','Account'),t('名前の変更、バッジの並べ替え、ログアウトができます。使い方もここから見直せます。','Edit your name, arrange badges, sign out or reopen this guide.')]
+ ].filter(([q])=>$(q));
+ if(!steps.length)return;
+ let i=0,focus=null;
+ const prevFocus=document.activeElement,box=document.createElement('div');
+ box.id='dc-guide';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','guide-title');
+ box.innerHTML='<div class="guide-top"><b></b><button type="button" data-skip>'+t('スキップ','Skip')+'</button></div><div aria-live="polite"><h2 id="guide-title"></h2><p></p></div><div class="guide-controls"><button type="button" data-back>'+t('戻る','Back')+'</button><button type="button" data-next></button></div>';
+ const ring=document.createElement('div');ring.id='guide-ring';document.body.append(ring,box);
+ const next=box.querySelector('[data-next]'),back=box.querySelector('[data-back]'),skip=box.querySelector('[data-skip]');
+ const lock=[...document.body.children].filter(e=>e!==box&&!e.inert&&['MAIN','HEADER','FOOTER'].includes(e.tagName));
+ lock.forEach(e=>e.inert=true);
+ function place(){
+   if(!focus)return;
+   const r=focus.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;
+   Object.assign(ring.style,{left:(r.left-3)+'px',top:(r.top-3)+'px',width:(r.width+6)+'px',height:(r.height+6)+'px'});
+   const above=r.top>h+22&&r.bottom+h+22>innerHeight;
+   const left=Math.max(10,Math.min(innerWidth-w-14,r.left+r.width/2-w/2));
+   box.style.left=left+'px';
+   box.style.top=Math.max(8,Math.min(innerHeight-h-8,above?r.top-h-16:r.bottom+16))+'px';
+   box.style.setProperty('--arrow',Math.max(22,Math.min(w-22,r.left+r.width/2-left))+'px');
+   box.classList.toggle('above',above);
+ }
+ function show(){
+   focus?.classList.remove('dc-guide-target');
+   const [q,title,body]=steps[i];focus=$(q);
+   if(!focus)return close();
+   focus.classList.add('dc-guide-target');
+   box.querySelector('b').textContent=t('使い方','Guide')+'  '+(i+1)+' / '+steps.length;
+   box.querySelector('h2').textContent=title;box.querySelector('p').textContent=body;
+   next.textContent=i===steps.length-1?t('はじめる','Finish'):t('次へ','Next');
+   back.disabled=!i;
+   focus.scrollIntoView({block:'center',behavior:'instant'});
+   place();next.focus({preventScroll:true});
+ }
+ function close(){
+   focus?.classList.remove('dc-guide-target');box.remove();ring.remove();lock.forEach(e=>e.inert=false);
+   window.removeEventListener('resize',place);window.removeEventListener('scroll',place);
+   document.removeEventListener('keydown',keys,true);tourEnd=null;
+
+   window.scrollTo({top:0,behavior:'instant'});prevFocus?.focus({preventScroll:true});
+ }
+ function keys(e){
+   if(e.key==='Escape'){e.preventDefault();close()}
+   if(e.key==='Tab'){e.preventDefault();const nodes=[skip,back,next].filter(x=>!x.disabled);nodes[(nodes.indexOf(document.activeElement)+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus()}
+ }
+ tourEnd=close;skip.onclick=close;back.onclick=()=>{if(i>0){i--;show()}};
+ next.onclick=()=>{if(++i===steps.length)close();else show()};
+ window.addEventListener('resize',place);window.addEventListener('scroll',place);document.addEventListener('keydown',keys,true);show();
+}

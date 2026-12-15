@@ -1,3 +1,4 @@
+import {beforeRankingPolicy,rankingTransition} from './ranking-policy.mjs';
 import {beforeReviewedAccounts,verifyColumnAssets} from './reviewed-home-accounts.mjs';
 import {reviewedShell} from './arcade-entrance.mjs';
 import {createHash} from 'node:crypto';
@@ -796,6 +797,9 @@ for(const path of headPaths){
     navigationChanges++;
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
+  }else if(beforeSource!==afterSource&&rankingTransition(path,beforeSource,afterSource)){
+    assert.equal(beforeRankingPolicy(path,afterSource,true),beforeSource,'Unexpected policy source change');
+    assert.equal(beforeRankingPolicy(path,after),before,'Unexpected generated ranking policy change');
   }else if(beforeSource!==afterSource&&path===policyPath){
     assert.equal(sha256(beforeSource),policyBefore,'Policy baseline differs from reviewed source');
     assert.equal(sha256(afterSource),policyAfter,'Policy candidate differs from reviewed source');

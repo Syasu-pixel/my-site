@@ -21,3 +21,21 @@ test('synthetic weekly schedule verifies, handles retries, rotates thirteen slot
  }
  await assert.rejects(weeklyRehearsal({cron:rehearsalCron,scheduledTime:start},bucket));
 });
+test('manual check never suppresses scheduled verification or overwrites its receipt',async()=>{
+ const items=new Map(),tick={cron:rehearsalCron,scheduledTime:Date.now()};
+ const bucket={head:k=>items.get(k),get:k=>items.get(k),async put(k,v,o){
+  const obj={etag:crypto.randomUUID(),customMetadata:o.customMetadata,size:v.length,arrayBuffer:()=>v.buffer,json:()=>JSON.parse(v)};
+  items.set(k,obj);return obj;
+ }};
+ const manual={...tick,manual:true};
+ assert.equal((await weeklyRehearsal(manual,bucket)).source,'manual');
+ assert.equal(items.has('synthetic-weekly/v1/latest.json'),false);
+ const auto=await weeklyRehearsal(tick,bucket);
+ assert.equal(auto.source,'scheduled');assert.equal(auto.verified,1);assert.equal(auto.status,undefined);
+ assert.equal((await weeklyRehearsal(manual,bucket)).status,'already checked');
+ const key='synthetic-weekly/v1/latest.json';
+ assert.deepEqual(await items.get(key).json(),auto);
+ items.get(key).json=()=>({...auto,verified:0});
+ const repaired=await weeklyRehearsal(tick,bucket);
+ assert.equal(repaired.verified,1);assert.notEqual(repaired.etag,auto.etag);
+});

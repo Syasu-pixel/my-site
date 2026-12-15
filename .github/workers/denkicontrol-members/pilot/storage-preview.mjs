@@ -35,12 +35,17 @@ export async function weeklyRehearsal(event,bucket){
  if(stamp<=0||Math.abs(stamp-Date.now()/1000)>3600)throw Error('stale tick');
  // The 13 slots are exclusive to this synthetic rehearsal, separate from progress-v1/.
  const week=Math.floor((stamp+3*86400+9*3600)/604800);
- const slot='synthetic-weekly/v1/'+(week%13)+'.bin';
+ const manual=event.manual===true;
+ const prefix=manual?'synthetic-manual/v1/':'synthetic-weekly/v1/';
+ const slot=prefix+(manual?'latest':week%13)+'.bin';
+ const label=manual?'manual':'scheduled';
  const previous=await bucket.head(slot);
  if(previous&&Number(previous.customMetadata?.week)>week)throw Error('newer object');
  if(previous&&Number(previous.customMetadata?.week)===week){
-  const receipt=await bucket.get('synthetic-weekly/v1/latest.json');
-  if(receipt&&(await receipt.json()).etag===previous.etag)return {status:'already checked'};
+  const receipt=await bucket.get(prefix+'latest.json');
+  const last=receipt&&await receipt.json();
+  if(last?.source===label&&last.week===week&&last.etag===previous.etag&&last.verified===1&&last.bytes===previous.size&&
+    last.synthetic===true&&String(last.stamp)===previous.customMetadata.stamp)return {...last,status:'already checked'};
  }
  let etag;
  const target={
@@ -53,7 +58,7 @@ export async function weeklyRehearsal(event,bucket){
   get:()=>bucket.get(slot)
  };
  const check=await checkObject(target,stamp,'fixture/');
- const marker={stamp,week,bytes:check.bytes,etag,synthetic:true,verified:check.verified};
- await bucket.put('synthetic-weekly/v1/latest.json',JSON.stringify(marker),{httpMetadata:{contentType:'application/json'}});
+ const marker={source:label,stamp,week,bytes:check.bytes,etag,synthetic:true,verified:check.verified};
+ await bucket.put(prefix+'latest.json',JSON.stringify(marker),{httpMetadata:{contentType:'application/json'}});
  return marker;
 }

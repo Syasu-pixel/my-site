@@ -175,7 +175,7 @@ test('verified weekly recovery excludes closed IDs, tampered copies fail, 91-day
  const stamp=Math.floor(now/1000);
  assert.equal(await weekly(env,stamp),'off');
  Object.assign(env,{PILOT_BACKUP_ENABLED:'1',PILOT_BACKUP_KEY:'a'.repeat(64),PRIVATE_PILOT_BACKUPS:{
-  put:(k,v)=>files.set(k,v),get:k=>({arrayBuffer:()=>files.get(k).buffer}),delete:k=>files.delete(k)
+  put:(k,v)=>files.set(k,v),get:k=>({size:files.get(k).length,arrayBuffer:()=>files.get(k).buffer}),delete:k=>files.delete(k)
  }});
  assert.equal(await weekly(env,stamp),'verified');
  assert.equal(await weekly(env,stamp+60),'fresh');

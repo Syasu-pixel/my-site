@@ -32,3 +32,32 @@ test('restore from bucket to isolated SQLite keeps current edits and excludes cl
  objects.set(id,v.slice(1));await assert.rejects(drill(env,now),/length/);
  objects.clear();await assert.rejects(drill(env,now),/length/);
 });
+
+test('weekly receipt cannot mask missing, corrupted or undecryptable copies after restart',async t=>{
+ const {mkdtempSync,readFileSync,writeFileSync,rmSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os'),{join}=await import('node:path');
+ const dir=mkdtempSync(join(tmpdir(),'dc-synthetic-drill-'));
+ let db=database(join(dir,'fixture.db'),false);
+ t.after(()=>{db.db.close();rmSync(dir,{recursive:true,force:true})});
+ db.db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+ db.db.exec(`INSERT INTO dc_number VALUES(16,'0000000010','regular','mock','test','test');
+ INSERT INTO dc_identity VALUES('mock','test',1);
+ INSERT INTO dc_profile(subject,details) VALUES('mock','{"name":"Trial","photo":"excluded","icon":"bolt","stars":[],"favorites":[],"software":{},"display":[],"earned":[]}');`);
+ const when=1800000000,archive=join(dir,'mock.bin'),vault=join(dir,'test-only.key');
+ writeFileSync(vault,crypto.getRandomValues(new Uint8Array(32)),{mode:0o600});
+ const options=()=>({MEMBERS:db,MODE:'invitation',PILOT_BACKUP_ENABLED:'1',PILOT_BACKUP_KEY:readFileSync(vault).toString('hex'),
+  PRIVATE_PILOT_BACKUPS:{
+   put(k,v,opts){assert.equal(opts.onlyIf.etagDoesNotMatch,'*');writeFileSync(archive,v,{flag:'wx'})},
+   get(){const data=readFileSync(archive);return {size:data.length,arrayBuffer:()=>Uint8Array.from(data).buffer}}
+  }});
+ await assert.rejects(weekly({...options(),PRIVATE_PILOT_BACKUPS:{put:()=>null}},when),/conflict/);
+ assert.equal(await weekly(options(),when),'verified');
+ db.db.close();db=database(join(dir,'fixture.db'),false);
+ assert.equal(await weekly(options(),when+60),'fresh');
+ assert.deepEqual(await drill(options(),when+86400),{stamp:when,verified:1});
+ await assert.rejects(weekly({...options(),PILOT_BACKUP_KEY:'c'.repeat(64)},when+60));
+ const bytes=readFileSync(archive);bytes[17]^=1;writeFileSync(archive,bytes);
+ await assert.rejects(weekly(options(),when+60));
+ await assert.rejects(weekly({...options(),PRIVATE_PILOT_BACKUPS:{get:()=>null}},when+60),/length/);
+ assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
+});

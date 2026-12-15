@@ -14,6 +14,7 @@ export function buildAssets(){
  for(const name of ['desk.css','header.css','data.js','engineers.webp'])
    assets['/mypage/'+name]=asset(name).toString(name.endsWith('.webp')?'base64':'utf8');
  for(const name of ['catalog.mjs','member-desk.mjs'])assets['/'+name]=file('../'+name).toString();
+ assets['/mypage/desk.css']+='\n@media(max-width:560px) and (max-height:650px){#desk .signup .lead{aspect-ratio:auto;min-height:70px;padding:10px 16px}#desk .signup .lead img{object-position:50% 32%}#desk .signup .lead:after{background:linear-gradient(90deg,#05244fdf,#05244f88)}#desk .signup .formbox{padding:12px 16px}}';
  const client=file('linked.mjs').toString();
  if(!client.includes('const trial=null;')||/localCode|localLink|fake-only/.test(client))throw Error('local mail dependency');
  assets['/mypage/linked.mjs']=client;

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 async function api(route,data={}){
  const r=await fetch('/member-api/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-DC-Account':'1'},
  credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000),body:JSON.stringify(data)});
- if(!r.ok)throw Error('unavailable');
+ if(!r.ok)throw Error(r.status===401?'login':'unavailable');
  return r.json();
 }
 export function rankingUI(storage,getText){
@@ -56,7 +56,18 @@ export function rankingUI(storage,getText){
     for(const val of [x.place||i+1,local?new Date(x.stamp).toLocaleDateString(getText().lang):x.nickname,x.score.toLocaleString(),local?x.combo:'—'])tr.insertCell().textContent=val;
    });
    const mine=rows.find(x=>x.mine);if(mine){$('personalPlace').hidden=false;$('personalPlace').textContent=getText().myPlace(mine.place,mine.score)}
-  }catch{if(id===busy)$('boardMessage').textContent=t('ログイン状態を確認してください。','Check your sign-in status.')}
+  }catch(error){
+   if(id!==busy||!view.open)return;
+   const message=$('boardMessage');
+   if(error.message!=='login'){
+    message.textContent=t('ランキングを取得できません。時間をおいて再度お試しください。','Rankings unavailable. Please try again later.');
+    return;
+   }
+   const link=document.createElement('a');
+   link.href=t('/mypage/#login','/en/mypage/#login');
+   link.textContent=t('ログインして試験ランキングを見る','Sign in to view trial rankings');
+   message.replaceChildren(link);
+  }
  }
  function open(){view.showModal();paint()}
  $('closeBoard').onclick=$('fromBoard').onclick=()=>view.close();$('toBoard').onclick=open;

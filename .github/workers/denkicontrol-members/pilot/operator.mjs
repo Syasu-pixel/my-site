@@ -40,9 +40,8 @@ export async function operatorRequest(req,db,assets,bucket){
    if(!proof)return fail(401);
    if(path==='/ops/storage-check'){
     if(req.method!=='POST'||!bucket)return fail(404);
-    const result=await weeklyRehearsal({cron:rehearsalCron,scheduledTime:Date.now()},bucket);
-    const marker=await (await bucket.get('synthetic-weekly/v1/latest.json')).json();
-    return Response.json({synthetic:true,verified:marker.verified,bytes:marker.bytes,stamp:marker.stamp,repeat:!!result.status},{headers});
+    const marker=await weeklyRehearsal({cron:rehearsalCron,scheduledTime:Date.now(),manual:true},bucket);
+    return Response.json({synthetic:true,verified:marker.verified,bytes:marker.bytes,stamp:marker.stamp,repeat:!!marker.status},{headers});
    }
    if(path==='/ops/scores')return await scoreReview(req,db,headers,'pilot-'+digest.slice(0,12),digest);
    if(path!=='/ops/members'||!['GET','POST'].includes(req.method))return fail(405);

@@ -90,3 +90,22 @@ test('client sends only a new best and does not connect to the public board',asy
  }
  assert.equal(posts,1);
 });
+
+test('signed out ranking links to matching login page, network errors do not prompt login',async t=>{
+ const src=gameAssets(),shift=uri(src['/trial/shiwake/shift.js']);
+ const contest=uri(src['/trial/shiwake/contest.js'].replace('./shift.js',shift));
+ const {rankingUI}=await import(uri(src['/trial/shiwake/ranking.js'].replace('./shift.js',shift).replace('./contest.js',contest)));
+ const ui=new Map(),saved=globalThis.document;
+ const element=()=>({tBodies:[{replaceChildren(){}}],showModal(){this.open=true},replaceChildren(link){this.link=link}});
+ globalThis.document={getElementById(id){if(!ui.has(id))ui.set(id,element());return ui.get(id)},querySelectorAll:()=>[],createElement:element,addEventListener(){}};
+ t.after(()=>{if(saved)globalThis.document=saved;else delete globalThis.document});
+ let lang='ja',status=401;
+ t.mock.method(globalThis,'fetch',async()=>new Response(null,{status}));
+ const client=rankingUI({get:()=>null},()=>({lang}));
+ for(lang of ['ja','en']){
+  client.open();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ui.get('boardMessage').link.href,(lang==='en'?'/en':'')+'/mypage/#login');
+ }
+ status=503;client.open();await new Promise(resolve=>setImmediate(resolve));
+ assert.match(ui.get('boardMessage').textContent,/unavailable/);
+});

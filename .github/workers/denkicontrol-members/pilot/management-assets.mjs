@@ -1,5 +1,5 @@
 // Apply only to the separate dashboard build. The existing admin shell and login remain intact.
-import {operatorUI} from './operator-ui.mjs';
+import {operatorUI,clearDecisionFields} from './operator-ui.mjs';
 export function managementAssets(html,js,shell,style){
  const pilot=operatorUI(html,js,shell,style);
  const section=pilot['/ops/members.html'].match(/<section id="scores"[\s\S]*?<\/section>/)?.[0]?.replace(/<button type="button" id="drill".*?<\/p>/,'');
@@ -22,7 +22,7 @@ async function scoreApi(path,input){
  return result;
 }
 `;
- const out=js.replace('12世代','13世代').replace('function clear(){','function clear(){reviewSeq++;runs.replaceChildren();$("scores").hidden=true;')
+ const out=clearDecisionFields(js).replace('12世代','13世代').replace('function clear(){','function clear(){reviewSeq++;runs.replaceChildren();$("scores").hidden=true;')
   .replace('data=body;render();','data=body;render();$("scores").hidden=!data.scoreDesk;')
   .replace(" ・ 保存 '+Number(p.slots)+'枠","")
   .replace("+title+'しますか？'", "+'「'+title+'」で確定しますか？'")

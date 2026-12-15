@@ -39,3 +39,25 @@ test('manual check never suppresses scheduled verification or overwrites its rec
  const repaired=await weeklyRehearsal(tick,bucket);
  assert.equal(repaired.verified,1);assert.notEqual(repaired.etag,auto.etag);
 });
+
+test('a retry reads the encrypted object and detects same-size corruption without overwriting evidence',async()=>{
+ const items=new Map(),tick={cron:rehearsalCron,scheduledTime:Date.now()};
+ let writes=0;
+ const bucket={head:k=>items.get(k),get:k=>items.get(k),async put(k,v,o){
+  writes++;
+  const obj={etag:crypto.randomUUID(),customMetadata:o.customMetadata,size:v.length,arrayBuffer:()=>v.buffer.slice(0),json:()=>JSON.parse(v)};
+  items.set(k,obj);return obj;
+ }};
+ const receipt=await weeklyRehearsal(tick,bucket);
+ assert.match(receipt.sha256,/^[a-f0-9]{64}$/);
+ const key='synthetic-weekly/v1/'+receipt.week%13+'.bin';
+ const object=items.get(key),read=object.arrayBuffer;
+ object.arrayBuffer=()=>{const bytes=read();new Uint8Array(bytes)[14]^=1;return bytes};
+ await assert.rejects(weeklyRehearsal(tick,bucket),/checksum mismatch/);
+ object.arrayBuffer=()=>read().slice(1);
+ await assert.rejects(weeklyRehearsal(tick,bucket),/checksum mismatch/);
+ bucket.get=k=>k===key?null:items.get(k);
+ await assert.rejects(weeklyRehearsal(tick,bucket),/unexpected synthetic object/);
+ assert.equal(writes,2);
+ assert.deepEqual(items.get('synthetic-weekly/v1/latest.json').json(),receipt);
+});

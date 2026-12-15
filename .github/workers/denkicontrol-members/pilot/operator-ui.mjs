@@ -1,4 +1,9 @@
 // Input files are pinned to the reviewed dashboard PR. Only same-origin requests.
+export function clearDecisionFields(source){
+ const start='function clear(){';
+ if(!source.includes(start))throw Error('dashboard clear hook');
+ return source.replace(start,start+'$("reason").value="";$("question").textContent="";$("detail").textContent="";');
+}
 export function operatorUI(html,js,shell,style){
  const title='試験会員管理';
  const page=html.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'')
@@ -8,7 +13,7 @@ export function operatorUI(html,js,shell,style){
   .replace('<h2>会員管理</h2>','<h2>'+title+'</h2>')
   .replace('<div id="board"','<section id="scores" hidden><button type="button" id="drill">週次バックアップの試験</button><p role="status" id="drillState"></p><button type="button" id="queue">ランキング審査</button><div id="runs" aria-live="polite"></div></section><section id="approval" hidden><h3>管理者の確認</h3><p>試験用D1の管理者が承認したブラウザだけ、30分間利用できます。自分の画面の照合番号だけを承認してください。</p><code style="overflow-wrap:anywhere" id="proof"></code><p>承認後は「最新の状態に更新」を押してください。</p></section><div id="board"')
   .replace('</body>','<script type="module" src="./members.mjs"></script></body>');
- js=js.replace('12世代','13世代');
+ js=clearDecisionFields(js).replace('12世代','13世代');
  const client=js.slice(0,js.indexOf('const sandbox='))+'const sandbox=false;\n'+js.slice(js.indexOf('const esc='),js.indexOf('const sample='))+
  js.slice(js.indexOf("$('theme').onclick"),js.indexOf('async function submitDecision')).replace(/\+\(writable\(\)\?button\(data.open[^\n]*?:''\)/,'')
  .replace('認証失敗／日','メール送信失敗／日').replace('招待制環境に反映し','試験会員だけに反映し')

@@ -27,6 +27,11 @@ async function checkObject(bucket,stamp,prefix){
  return {synthetic:true,verified:1,bytes:row.bytes};
 }
 
+async function digest(bytes){
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+}
+
 // Pilot automation has no D1 handle. Only generated records can reach the scheduled rehearsal.
 export const rehearsalCron='0 18 * * SUN';
 export async function weeklyRehearsal(event,bucket){
@@ -45,11 +50,21 @@ export async function weeklyRehearsal(event,bucket){
   const receipt=await bucket.get(prefix+'latest.json');
   const last=receipt&&await receipt.json();
   if(last?.source===label&&last.week===week&&last.etag===previous.etag&&last.verified===1&&last.bytes===previous.size&&
-    last.synthetic===true&&String(last.stamp)===previous.customMetadata.stamp)return {...last,status:'already checked'};
+    last.synthetic===true&&String(last.stamp)===previous.customMetadata.stamp&&last.sha256){
+   // Only compare ciphertext with the bytes verified on the original run.
+   // The ephemeral rehearsal key is deliberately unavailable on retries.
+   const stored=await bucket.get(slot);
+   if(!stored||stored.etag!==last.etag||stored.size!==last.bytes||stored.size>4096)
+    throw Error('unexpected synthetic object');
+   const bytes=await stored.arrayBuffer();
+   if(bytes.byteLength!==last.bytes||await digest(bytes)!==last.sha256)throw Error('synthetic checksum mismatch');
+   return {...last,status:'already checked'};
+  }
  }
- let etag;
+ let etag,sha256;
  const target={
   async put(_,value){
+   sha256=await digest(value);
    const saved=await bucket.put(slot,value,{onlyIf:previous?{etagMatches:previous.etag}:{etagDoesNotMatch:'*'},
     customMetadata:{week:String(week),stamp:String(stamp)}});
    if(!saved)throw Error('concurrent run');
@@ -58,7 +73,7 @@ export async function weeklyRehearsal(event,bucket){
   get:()=>bucket.get(slot)
  };
  const check=await checkObject(target,stamp,'fixture/');
- const marker={source:label,stamp,week,bytes:check.bytes,etag,synthetic:true,verified:check.verified};
+ const marker={source:label,stamp,week,bytes:check.bytes,etag,sha256,synthetic:true,verified:check.verified};
  await bucket.put(prefix+'latest.json',JSON.stringify(marker),{httpMetadata:{contentType:'application/json'}});
  return marker;
 }

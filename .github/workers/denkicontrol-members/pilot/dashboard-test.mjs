@@ -55,6 +55,18 @@ test('dashboard decisions reach isolated worker, update queue, revoke sessions a
   node('confirm').returnValue='apply';node('reason').value='test decision';
   node('confirm').onclose();await ctx.done;
  }
+ // Revoke access after opening a decision but before the operator confirms.
+ allowed=false;
+ await decide(1,'承認');
+ assert.equal(ctx.state(),null);
+ assert.equal(node('reason').value,'');
+ assert.equal(node('question').textContent,'');
+ assert.equal(node('detail').textContent,'');
+ assert.equal(node('board').hidden,true);
+ assert.equal(db.db.prepare('SELECT count(*) n FROM dc_picture').get().n,0);
+ allowed=true;
+ await node('refresh').onclick();
+ assert.equal(ctx.state().pending,2);
  await decide(1,'承認');
  assert.equal(ctx.state().pending,1);
  assert.equal(db.db.prepare('SELECT photo FROM dc_picture').get().photo,photo);

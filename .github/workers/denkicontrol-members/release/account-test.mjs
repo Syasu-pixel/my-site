@@ -20,6 +20,8 @@ test('release terms rebuilt from both originals, no demo endpoints or preview si
   const html=read(path);
   const prior=html.replace(read(lang+'.html'),'').replace(/<li><a href="#member-[a-z]+">[^<]+<\/a><\/li>/g,'');
   assert.equal(policy(prior,lang),html);
+  assert.ok(files[lang].includes('href="https://denkicontrol.com/'+(lang==='en'?'en/':'')+'services/gxworks2-online-support.html"'));
+  for(const [,href] of files[lang].matchAll(/href="(\/[^"]*)"/g))assert.match(href,/^\/(en\/)?mypage\//);
   assert.match(files[lang],/src="data:image\/png;base64,/);
   assert.match(files[lang],/href="https:\/\/denkicontrol.com\/(?:en\/)?privacy-policy\//);
  }

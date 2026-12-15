@@ -29,6 +29,7 @@ export function assets(){
  const a=buildAssets(layout),file='/mypage/linked.mjs';
  for(const [from,to] of [
  ['https://9d381f81.denkicontrol-preview.pages.dev/','https://denkicontrol.com/'],
+ ["url:(en && translated ? '/en' : '')+'/articles/'","url:policyBase+(en && translated ? 'en/' : '')+'articles/'"],
  ['会員規約・個人情報の取り扱い（案）','会員利用規約・個人情報の取り扱い'],
  ['Draft membership terms and privacy','Membership terms and privacy'],
  ['運営確認用','マイアカウント'],['Private preview','My account'],
@@ -55,6 +56,8 @@ export function assets(){
     .replace(/(<a class="dc-brand"[^>]*>)/,'$1<img src="data:image/png;base64,'+logo+'" alt="" width="46" height="46">')
     .replace('体験版は JavaScript を有効にしてお試しください。','マイページを使うには JavaScript を有効にしてください。')
     .replace('try this preview','use your account')
+    .replace('href="/">Japanese top page','href="https://denkicontrol.com/">Japanese top page')
+    .replace(/(<a class="dc-account-menu"[^>]*>[\s\S]*?<\/a>)/,'$1<a class="dc-contact dc-consult-menu" href="https://denkicontrol.com/'+(lang==='en'?'en/':'')+'services/gxworks2-online-support.html"><span>GX Works2</span> <strong>'+(lang==='en'?'Online Consultation':'オンライン相談')+'</strong></a>')
     .replace(/href="(\/(?:en\/)?(?:privacy-policy|games|profile|contact)\/[^"]*)"/g,'href="https://denkicontrol.com$1"');
  }
  return a;

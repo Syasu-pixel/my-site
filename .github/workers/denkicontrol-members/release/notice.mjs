@@ -25,6 +25,14 @@ function content(r){
  if(!text)throw Error('notice kind');
  return {subject:en?'Denki Control | Account closure':'電気コントロール｜退会手続きのお知らせ',text};
 }
+// Count attempts before transport, including retries. New signups stop earlier
+// so returning members and closure notices can share the remaining allowance.
+export async function reserveMessage(db,date,existing){
+ return db.prepare(`INSERT INTO dc_meter(day,attempts) SELECT ?,1 WHERE
+  (SELECT COALESCE(sum(attempts),0) FROM dc_meter WHERE day>=?)<?
+  ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`)
+  .bind(date,date.slice(0,8)+'01',existing?3000:2400,existing?100:80).first();
+}
 export async function dispatch(env,now,transport=fetch){
  const db=env.MEMBERS,k=await key(env);
  const expired=await db.prepare('DELETE FROM dc_delivery WHERE created<=? RETURNING id').bind(now-86400).all();
@@ -38,11 +46,19 @@ export async function dispatch(env,now,transport=fetch){
   try{
    const bytes=Uint8Array.from(atob(row.box),c=>c.charCodeAt(0));
    const to=new TextDecoder().decode(await crypto.subtle.decrypt(params(env,bytes.slice(0,12)),k,bytes.slice(12)));
+   const date=new Date(now*1000).toISOString().slice(0,10);
+   if(!await reserveMessage(db,date,true)){
+    // A budget wait is not a delivery failure. Keep the original receipt deadline.
+    await db.prepare('UPDATE dc_delivery SET retry=?,attempts=attempts-1 WHERE id=? AND retry=?')
+     .bind((Math.floor(now/86400)+1)*86400,row.id,now+600).run();
+    throw Error('mail limit');
+   }
    const response=await transport('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'closure-'+row.id},
     body:JSON.stringify({from:env.MAIL_FROM,to:[to],...content(row)})});
    if(!response.ok||!(await response.json()).id)throw Error('delivery');
-   await db.prepare('DELETE FROM dc_delivery WHERE id=?').bind(row.id).run();
+   await db.batch([db.prepare('DELETE FROM dc_delivery WHERE id=?').bind(row.id),
+    db.prepare('UPDATE dc_meter SET sent=sent+1 WHERE day=?').bind(date)]);
   }catch{failed++}
  }
  if(failed)throw Error('membership delivery incomplete');

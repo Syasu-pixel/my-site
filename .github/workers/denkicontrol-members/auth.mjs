@@ -1,4 +1,4 @@
-import {sealAddress} from './release/notice.mjs';
+import {sealAddress,reserveMessage} from './release/notice.mjs';
 const bytes = new TextEncoder();
 // Tie new pilot challenges to the specific bilingual notice shown at registration.
 const draftTerms='pilot-20261215-9d381f81';
@@ -149,10 +149,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       if(!await limit('total',3600,120).first())return;
       const date=new Date(now*1000).toISOString().slice(0,10);
       if(pilot){
-        const known=!!existing;
-        const allowed=await stmt(`INSERT INTO dc_meter(day,attempts) SELECT ?,1 WHERE
-          (SELECT COALESCE(sum(attempts),0) FROM dc_meter WHERE day>=?)<?
-          ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`,date,date.slice(0,8)+'01',known?3000:2400,known?100:80).first();
+        const allowed=await reserveMessage(db,date,!!existing);
         if(!allowed)return;
       }
       const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code);

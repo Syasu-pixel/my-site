@@ -1,6 +1,7 @@
+import {sealAddress} from './release/notice.mjs';
 const bytes = new TextEncoder();
 // Tie new pilot challenges to the specific bilingual notice shown at registration.
-const pilotTerms='pilot-20261215-9d381f81';
+const draftTerms='pilot-20261215-9d381f81';
 const asHex = data => Array.from(new Uint8Array(data), n=>n.toString(16).padStart(2,'0')).join('');
 const random = () => asHex(crypto.getRandomValues(new Uint8Array(32)));
 function pin() {
@@ -77,6 +78,9 @@ async function deliver(env,to,code,language,ticket,transport=fetch) {
 }
 export async function context(request,env,ctx,headers,rehearsal=null) {
   const pilot=env.MODE==='invitation';
+  const release=pilot&&env.MEMBER_ORIGIN==='https://members.denkicontrol.com'&&env.RELEASE_VERSION==='member-v1';
+  const publicJoin=release&&env.PUBLIC_SIGNUP==='1';
+  const pilotTerms=release?env.RELEASE_VERSION:draftTerms;
   const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
   const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
   if(rehearsal)check(pilot&&env.MEMBER_ORIGIN==='https://member.example.invalid'&&env.RESEND_API_KEY==='fake-only'&&typeof rehearsal.mail==='function',503,'closed');
@@ -134,7 +138,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       if(pilot) {
         if(rehearsal&&!to.endsWith('.invalid'))return;
         existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
-        if(!existing&&((!rehearsal&&!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
+        if(!existing&&((!publicJoin&&!rehearsal&&!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
         if(to===owner)return;
       }
       const [cooldown]=await db.batch([limit('cool:'+mail,60,1)]);
@@ -152,7 +156,9 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         if(!allowed)return;
       }
       const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code);
-      await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
+      const issue=stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600);
+      if(release)await db.batch([issue,stmt('INSERT INTO dc_pending_address VALUES(?,?,?)',requestKey,await sealAddress(env,to),data.lang==='en'?'en':'ja')]);
+      else await issue.run();
       try { await deliver(env,to,code,data.lang,await seal(requestKey,code),rehearsal?.mail); }
       catch {
         await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
@@ -180,7 +186,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       const subject=random();
       const challenge=await stmt('SELECT mail_key FROM dc_challenge WHERE request_key=?',requestKey).first();
       const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
-      const mayJoin=(rehearsal||listed.includes(challenge?.mail_key))?1:0;
+      const mayJoin=(publicJoin||rehearsal||listed.includes(challenge?.mail_key))?1:0;
       const rows=await db.batch([
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)

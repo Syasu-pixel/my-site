@@ -24,13 +24,20 @@ export function attachNotices(db,lang){
   cancelled:'退会申請を取り消しました。',
   purged:'退会処理が完了しました。ブラウザ内のゲーム記録は残ります。'
  };
+ let busy=false;
  return async function drain(testSink){
+  if(busy || db.isTransaction)return false;
+  busy=true;
+  try{return await deliver(testSink)}
+  finally{busy=false}
+ };
+ async function deliver(testSink){
   for(const row of db.prepare('SELECT * FROM notice_queue ORDER BY seq').all()){
    const date=row.deadline?new Date(row.deadline*1000).toISOString():'';
    const ack=await testSink({id:id+'-'+row.seq,kind:row.kind,text:labels[row.kind]+date});
    if(ack!==true)return false;
    db.prepare('DELETE FROM notice_queue WHERE seq=?').run(row.seq);
   }
-  return true;
+  return !db.prepare('SELECT 1 FROM notice_queue LIMIT 1').get();
  };
 }

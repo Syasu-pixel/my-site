@@ -1,0 +1,44 @@
+import {withDesk} from '../pilot/desk-worker.mjs';
+import {weekly} from '../pilot-backup.mjs';
+import {dispatch} from './notice.mjs';
+import {ready} from '../auth.mjs';
+export const origin='https://members.denkicontrol.com';
+export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *';
+function configure(raw){
+ const env={...raw,MODE:'invitation',MEMBER_ORIGIN:origin,PILOT_ORIGIN:origin,PILOT_DESK_ENABLED:'1',
+  PILOT_INVITES:'',PILOT_OPERATOR_AUTH:'',PILOT_GAME_ENABLED:'0',PILOT_BACKUP_ENABLED:'1',MEMBER_PROGRESS:'1',
+  ADMIN_WRITE_ENABLED:'0',PILOT_RETIRE_ENABLED:raw.RETIRE_ENABLED==='1'?'1':'0'};
+ const secrets=[env.MEMBER_KEY,env.NOTICE_KEY,env.PILOT_BACKUP_KEY];
+ if(raw.RELEASE_VERSION!=='member-v1'||!ready(env,new URL(origin))||!env.PRIVATE_PILOT_BACKUPS||
+   secrets.some(s=>!/^[a-f0-9]{64}$/.test(s))||new Set(secrets).size!==3)throw Error('release configuration');
+ return env;
+}
+export function service(assets){
+ const site=withDesk(assets);
+ return {
+ async fetch(request,raw,ctx){
+  const url=new URL(request.url);
+  if(url.origin!==origin||url.pathname.startsWith('/ops/'))return new Response(null,{status:404});
+  let env;
+  try{env=configure(raw)}catch{return new Response(null,{status:503})}
+  if(url.pathname.startsWith('/admin/')&&request.method==='POST')return new Response(null,{status:405});
+  if(url.pathname==='/admin/members'&&request.method==='GET'){
+   const result=await site.fetch(request,env,ctx);
+   if(!result.ok)return result;
+   const data=await result.json();
+   data.open=Boolean(data.open&&env.PUBLIC_SIGNUP==='1');
+   return Response.json(data,{headers:result.headers});
+  }
+  return site.fetch(request,env,ctx);
+ },
+ async scheduled(event,raw){
+  const env=configure(raw),now=Math.floor(Date.now()/1000),stamp=Math.floor(event.scheduledTime/1000);
+  if(!Number.isSafeInteger(stamp)||stamp>now||now-stamp>3600)throw Error('invalid schedule');
+  if(event.cron===backupCron)return weekly(env,stamp);
+  if(event.cron!==maintenanceCron)throw Error('unknown schedule');
+  // No synthetic branch here. Maintenance cannot take a backup or shift its cadence.
+  try{await site.scheduled(event,{...env,PILOT_BACKUP_ENABLED:'0'})}
+  finally{await dispatch(env,now)}
+ }
+ };
+}

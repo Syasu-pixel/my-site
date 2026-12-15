@@ -11,7 +11,9 @@ export async function readProgress(bytes,secret,active){
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:context},await key(secret),data.slice(12));
  const parsed=JSON.parse(new TextDecoder().decode(raw));
  if(parsed.version!==1||!(active instanceof Set))throw Error('active members required');
- return {...parsed,profiles:parsed.profiles.filter(p=>active.has(p.code)),saves:parsed.saves.filter(p=>active.has(p.code))};
+ const filtered={...parsed,profiles:parsed.profiles.filter(p=>active.has(p.code)),saves:parsed.saves.filter(p=>active.has(p.code))};
+ if(parsed.bests)filtered.bests=parsed.bests.filter(p=>active.has(p.code));
+ return filtered;
 }
 export async function weekly(env,now){
  if(env.MODE!=='invitation'||env.PILOT_BACKUP_ENABLED!=='1')return 'off';
@@ -30,10 +32,14 @@ export async function weekly(env,now){
  }
  const id='progress-v1/'+Math.floor(now/(7*day))+'.bin';
  const join=" JOIN dc_account a USING(subject) JOIN dc_number n USING(subject) WHERE a.closed_at IS NULL AND n.kind='regular'";
- const [profiles]=await db.batch([
-   db.prepare("SELECT n.code,p.revision,json_remove(p.details,'$.photo','$.holds','$.normalized') details FROM dc_profile p"+join+" ORDER BY n.code"),
- ]);
+ const full=env.MEMBER_PROGRESS==='1';
+ const queries=[db.prepare("SELECT n.code,p.revision,json_remove(p.details,'$.photo','$.holds','$.normalized') details FROM dc_profile p"+join+" ORDER BY n.code")];
+ if(full)queries.push(
+   db.prepare("SELECT n.code,p.game,p.slot,p.revision,p.written_at,p.payload FROM dc_save p"+join+" ORDER BY n.code,p.game,p.slot"),
+   db.prepare("SELECT n.code,p.board,p.score,p.received_ms FROM dc_best p"+join+" ORDER BY n.code,p.board"));
+ const [profiles,saves,bests]=await db.batch(queries);
  const source={version:1,stamp:now,profiles:profiles.results,saves:[]};
+ if(full)Object.assign(source,{saves:saves.results,bests:bests.results});
  const raw=enc.encode(JSON.stringify(source));
  if(raw.length>4000000)throw Error('pilot size limit');
  const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -42,7 +48,7 @@ export async function weekly(env,now){
  const written=await bucket.put(id,file,{onlyIf:{etagDoesNotMatch:'*'}});
  if(written===null)throw Error('archive conflict');
  const copy=await bucket.get(id);
- const active=new Set([...source.profiles,...source.saves].map(r=>r.code));
+ const active=new Set([...source.profiles,...source.saves,...(source.bests||[])].map(r=>r.code));
  const restored=await readProgress(await copy.arrayBuffer(),secret,active);
  if(JSON.stringify(restored)!==JSON.stringify(source))throw Error('verification');
  await db.prepare('INSERT OR IGNORE INTO dc_backup(id,stamp,bytes) VALUES(?,?,?)').bind(id,now,file.length).run();
@@ -56,7 +62,11 @@ export async function recoveryPreview(env,bytes){
  const rows=await env.MEMBERS.prepare(`SELECT n.code FROM dc_number n JOIN dc_account a USING(subject)
    JOIN dc_identity i USING(subject) WHERE n.kind='regular' AND a.state='active' AND a.closed_at IS NULL AND i.mail_key=n.mail_key`).all();
  const archive=await readProgress(bytes,env.PILOT_BACKUP_KEY,new Set(rows.results.map(r=>r.code)));
- return {...archive,saves:[]};
+ if(env.MEMBER_PROGRESS==='1'){
+   if(!Array.isArray(archive.bests))throw Error('incomplete backup');
+   return archive;
+ }
+ return {version:archive.version,stamp:archive.stamp,profiles:archive.profiles,saves:[]};
 }
 
 // Read the latest registered object only. Never accept a path or target database from HTTP.

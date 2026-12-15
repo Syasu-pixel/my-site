@@ -101,6 +101,39 @@ test('native generated text arrow must prove disjoint paint at both footer phase
   }
  }finally{await page.close();}
 });
+
+test('clipped SVG strokes are proven outside both capture phases',async()=>{
+ for(const width of [390,1440]){
+  const page=await browser.newPage({viewport:{width,height:1000},deviceScaleFactor:1});
+  const plain='<main></main>';
+  const make=(mode)=>'<main><svg width="76" height="48" viewBox="0 0 76 48" style="display:block;overflow:'+mode+'" stroke="black"><path d="M8 7L69 35" stroke-width="32"/><g transform="translate(4 4)"><circle cx="20" cy="20" r="5"/></g></svg></main>';
+  async function capture(height,svg='',css=''){
+   await page.setContent(html(height,css).replace(plain,svg||plain));
+   await page.evaluate(()=>document.fonts.ready);
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   return capturePhaseStableFooter(page);
+  }
+  try{
+   const before=await capture(8219.8125),clipped=await capture(6809.5,make('hidden'));
+   assert.equal(clipped.eligibility.boundedSvgViewports,1);
+   assert.equal(clipped.eligibility.after.boundedSvgViewports,1);
+   assert.deepEqual(clipped.contract,before.contract);
+   assert.equal(pixels(clipped.bytes,before.bytes),0);
+   const wrong=await capture(6809.5,make('hidden'),'footer{color:red}');
+   assert.notDeepEqual(wrong.contract,before.contract);
+   assert.ok(pixels(wrong.bytes,before.bytes)>0);
+   for(const [name,svg,css] of [
+    ['unclipped',make('visible'),''],
+    ['clip touches capture',make('hidden'),'main{display:flex;align-items:flex-end}svg{transform:none;position:relative;top:1px}'],
+    ['positioned escape',make('hidden'),'svg{position:fixed;top:0}'],
+    ['transformed ancestor',make('hidden'),'main{transform:translateY(1px)}'],
+    ['SVG filter',make('hidden'),'svg{filter:drop-shadow(0 40px 30px red)}'],
+    ['foreign paint',make('hidden').replace('</svg>','<foreignObject width="10" height="10"><div>outside box</div></foreignObject></svg>'),''],
+   ])await assert.rejects(capture(6809.5,svg,css),/ineligible/,name);
+  }finally{await page.close();}
+ }
+});
+
 test.after(()=>browser.close());
 
 // Exercise the real process exit gate, not just helper comparisons. A negative

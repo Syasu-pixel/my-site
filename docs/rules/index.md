@@ -22,6 +22,10 @@
 |---|---|
 | [.github/article-components/end/INTEGRATION.md](../../.github/article-components/end/INTEGRATION.md) — 関連記事カード・コンパクト版の採用記録 | 採用済み記事部品の編集・統合・検査・公開経路を扱う。初版採用記録と現在の移行状態を区別する。 |
 | [.github/workers/denkicontrol-members/README.md](../../.github/workers/denkicontrol-members/README.md) — マイアカウント｜運営者2枠の本人確認と保存 | 会員専用のD1、運営者の番号予約・メール認証・プロフィール・ゲーム保存を扱う場合。公開状況は別途確認する。 |
+| [.github/workers/denkicontrol-members/admin-members.md](../../.github/workers/denkicontrol-members/admin-members.md) — 会員管理の先行接続 | 会員管理と運営認証の接続を変更・検証する場合。 |
+| [.github/workers/denkicontrol-members/international-delivery.md](../../.github/workers/denkicontrol-members/international-delivery.md) — 日英の会員登録とメール配信  /  2026-12-14 | 会員メールの日英対応と配信試験を確認する場合。 |
+| [.github/workers/denkicontrol-members/pilot-decisions.md](../../.github/workers/denkicontrol-members/pilot-decisions.md) — マイアカウントの先行確認と一般受付の準備 | 会員受付の準備、保管期間、ログインとランキングの設計を扱う場合。 |
+| [.github/workers/denkicontrol-members/pilot/README.md](../../.github/workers/denkicontrol-members/pilot/README.md) — 招待制の統合試験 | 招待制の試験環境、復旧、ゲーム連携の実装・公開判定を扱う場合。 |
 | [.github/article-components/sidebar/INTEGRATION.md](../../.github/article-components/sidebar/INTEGRATION.md) — sidebar-toc-v2 — 採用済み部品の統合手順 | 採用済み記事部品の編集・統合・検査・公開経路を扱う。初版採用記録と現在の移行状態を区別する。 |
 | [docs/additional-page-shells.md](../additional-page-shells.md) — トップ・相談・キャリア入口の共通枠 | トップ・相談・キャリア入口の共通枠、生成・比較・公開・採用基準を扱う。 |
 | [docs/adopted-image-github-placement-rule.md](../adopted-image-github-placement-rule.md) — 採用済み画像のGitHub配置ルール | 画像の制作・採用・配置・品質審査・キャラクター利用を扱う。 |
@@ -577,6 +581,8 @@
 | [scripts/test-search-privacy.py](../../scripts/test-search-privacy.py) | 検索生データの公開前検査・PR差分・配信成果物検査を扱う場合。 値を出力しないオフライン検査と架空回帰試験。完全な情報漏えい防止の保証ではない。 |
 | [.github/workers/denkicontrol-members/check-reservations.sql](../../.github/workers/denkicontrol-members/check-reservations.sql) | 会員用D1の初期予約直後。 運営者の2番号と予約状態、保護トリガー数を読み取り専用で照合する。 |
 | [.github/workers/denkicontrol-members/check-access.sql](../../.github/workers/denkicontrol-members/check-access.sql) | 運営者のメール本人確認の前後。 個人用・公式用の確認状態とプロフィールの更新番号を照合する。 |
+| [.github/workers/denkicontrol-members/member-policy.mjs](../../.github/workers/denkicontrol-members/member-policy.mjs) | 会員情報の保持期限や退会処理を変更・検証する場合。 会員の保持期限と退会日程の計算。 |
+| [.github/workers/denkicontrol-members/member-policy-test.mjs](../../.github/workers/denkicontrol-members/member-policy-test.mjs) | 会員情報の保持期限や退会処理を変更・検証する場合。 保持期限と退会処理の境界試験。 |
 
 ## 省略表記の参照先
 

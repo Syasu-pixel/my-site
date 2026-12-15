@@ -34,7 +34,7 @@ export function withDesk(assets){
     headers.set('Content-Type','text/html; charset=utf-8');
     headers.set('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'`);
     const banner=maintenanceNotice(key==='en',true,env.SIGN_OUT_NOTICE,env.SIGN_OUT_AT,env.SIGN_OUT_NOTICE_END);
-    const html=assets[key].replace('<main id="desk">','<main id="desk" data-volt="'+(volt&&env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1'?'1':'0')+'" data-game="'+(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1'?'1':'0')+'">').replaceAll('__DC_NONCE__',nonce);
+    const html=assets[key].replace('<main id="desk">','<main id="desk"'+(env.SIGNUP_PAUSED===true?' data-signup="paused"':'')+' data-volt="'+(volt&&env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1'?'1':'0')+'" data-game="'+(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1'?'1':'0')+'">').replaceAll('__DC_NONCE__',nonce);
     return new Response(banner?html.replace('<main id="desk"','<aside role="status" style="margin:1rem;padding:1rem;background:#fff2c7;color:#302100">'+banner+'</aside><main id="desk"'):html,{headers});
    }
    const image=key.endsWith('.webp');

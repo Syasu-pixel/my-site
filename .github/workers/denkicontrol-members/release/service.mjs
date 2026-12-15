@@ -21,6 +21,15 @@ export function service(assets){
   if(url.origin!==origin||url.pathname.startsWith('/ops/'))return new Response(null,{status:404});
   let env;
   try{env=configure(raw)}catch{return new Response(null,{status:503})}
+  if(request.method==='GET'&&/^\/(?:en\/)?(?:mypage|account-check)\/$/.test(url.pathname)){
+   // This is a public status only. Issuance and redemption still recheck both gates.
+   let accepting=false;
+   if(env.PUBLIC_SIGNUP==='1'){
+    try{accepting=(await env.MEMBERS.prepare('SELECT opened FROM dc_gate WHERE id=1').first())?.opened===1}
+    catch{accepting=false}
+   }
+   env.SIGNUP_PAUSED=!accepting;
+  }
   if(url.pathname.startsWith('/admin/')&&request.method==='POST')return new Response(null,{status:405});
   if(url.pathname==='/admin/members'&&request.method==='GET'){
    const result=await site.fetch(request,env,ctx);

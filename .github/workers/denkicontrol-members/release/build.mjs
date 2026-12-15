@@ -3,12 +3,30 @@ import {readFileSync} from 'node:fs';
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {origin} from './service.mjs';
+import {createHash} from 'node:crypto';
+// The reviewed layout from 854cb4d88fc2552751efbf31b853164c0ccaa764.
+// No dependency on another PR's history, desk.js or session storage.
+const reviewed={
+ 'data.js':'cfc8e141026c39467957e9beaf33ed590a2b61b445866fc0d893c79f0295c61e',
+ 'desk.css':'f4bc51211aac96e9d76a4b222b3fa9a1982a1fb3221f1fc0a16e1fab6ad2cce2',
+ 'en.html':'e4c43b7f77d4ae5dc89d51244e298ff250b9da9c61257b134d0e7559c9aedc08',
+ 'engineers.webp':'267e2ff6b36f9f105ebee21da51fa09de774a8b142288d276dae13946c5e1bf2',
+ 'header.css':'c9ac0edfb82494b5d62b2e029d5b78c05e588d8c26fb6ee18c2a155ef6d04f96',
+ 'header.js':'9357f356f212b0c4e86b59c5cbdeaf0aeeb355a633c7b51cb1f5ba08ab331f68',
+ 'ja.html':'7decbe16fb8b6477df3b5d4d07be4d2d1514df4868381d1e73dfe07d1a746c07',
+};
+function layout(name){
+ if(!Object.hasOwn(reviewed,name))throw Error('Unknown account source');
+ const b=readFileSync(new URL('./layout/'+name,import.meta.url));
+ if(createHash('sha256').update(b).digest('hex')!==reviewed[name])throw Error('Changed member layout: '+name);
+ return b;
+}
 function change(s,from,to){
  if(!s.includes(from))throw Error('Missing source: '+from);
  return s.replaceAll(from,to);
 }
 export function assets(){
- const a=buildAssets(),file='/mypage/linked.mjs';
+ const a=buildAssets(layout),file='/mypage/linked.mjs';
  for(const [from,to] of [
  ['https://9d381f81.denkicontrol-preview.pages.dev/','https://denkicontrol.com/'],
  ['会員規約・個人情報の取り扱い（案）','会員利用規約・個人情報の取り扱い'],
@@ -29,6 +47,7 @@ export function assets(){
  a['/mypage/header.js']=a['/mypage/header.js']
   .replaceAll('マイアカウント','マイページ').replaceAll('My Account','My Page')
   .replace('ログイン中・確認版','ログイン中').replace('Signed in · Preview','Signed in').replace('Sign-in preview','Register or sign in')
+  .replace(":(en?'Register or sign in':'登録・ログイン')",":(document.getElementById('desk')?.dataset.signup==='paused'?(en?'Sign in':'ログイン'):(en?'Register or sign in':'登録・ログイン'))")
   +'\n'+local('search.js');
  for(const lang of ['ja','en']){
    a[lang]=change(a[lang],'<a class="dc-brand" href="'+(lang==='ja'?'/':'/en/')+'"',

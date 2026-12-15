@@ -90,6 +90,8 @@ test('same account across languages, earned badge order, export scope and sign-o
  const order=['watcher','archive','shelf'];
  await ja.save({display:order});
  seconds+=65;
+ store.db.exec('UPDATE dc_gate SET opened=0');
+ env.PUBLIC_SIGNUP='0'; // Existing accounts can still use a fresh code.
  const en=await signIn('en');
  const after=await en.refresh();
  assert.equal(home.number,after.number);
@@ -102,4 +104,23 @@ test('same account across languages, earned badge order, export scope and sign-o
  await en.logout(true);
  await assert.rejects(ja.refresh(),/login/);
  await assert.rejects(en.refresh(),/login/);
+});
+
+test('new registration notice checks both gates, including while resuming a session',async t=>{
+ const store=database(':memory:',false),app=service(files);
+ t.after(()=>store.db.close());
+ const env={...fixture(store),RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),PRIVATE_PILOT_BACKUPS:{}};
+ store.db.exec(read('../pilot/schema.sql'));
+ for(const [flag,gate] of [['0',0],['1',0],['0',1],['1',1]]){
+  store.db.exec('UPDATE dc_gate SET opened='+gate);
+  for(const path of ['/mypage/','/en/mypage/','/account-check/','/en/account-check/']){
+   const response=await app.fetch(new Request(origin+path),{...env,PUBLIC_SIGNUP:flag},{});
+   assert.equal(response.status,200);
+   const html=await response.text();
+   assert.equal(html.includes('data-signup="paused"'),!(gate&&flag==='1'));
+   assert.match(response.headers.get('cache-control'),/no-store/);
+  }
+ }
+ store.db.exec('DROP TABLE dc_gate');
+ assert.match(await (await app.fetch(new Request(origin+'/mypage/'),{...env,PUBLIC_SIGNUP:'1'},{})).text(),/data-signup="paused"/);
 });

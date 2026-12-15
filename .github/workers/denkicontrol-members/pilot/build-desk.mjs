@@ -9,23 +9,23 @@ function asset(name){
  const path=name==='ja.html'?'mypage/index.html':name==='en.html'?'en/mypage/index.html':'mypage/'+name;
  return execFileSync('git',['show',pinned+':'+path],{cwd:new URL('.',import.meta.url),maxBuffer:16*1024*1024});
 }
-export function buildAssets(){
+export function buildAssets(assetReader=asset){
  const assets={};
  for(const name of ['desk.css','header.css','data.js','engineers.webp'])
-   assets['/mypage/'+name]=asset(name).toString(name.endsWith('.webp')?'base64':'utf8');
+   assets['/mypage/'+name]=assetReader(name).toString(name.endsWith('.webp')?'base64':'utf8');
  for(const name of ['catalog.mjs','member-desk.mjs'])assets['/'+name]=file('../'+name).toString();
  assets['/mypage/desk.css']+='\n@media(max-width:560px) and (max-height:650px){#desk .signup .lead{aspect-ratio:auto;min-height:70px;padding:10px 16px}#desk .signup .lead img{object-position:50% 32%}#desk .signup .lead:after{background:linear-gradient(90deg,#05244fdf,#05244f88)}#desk .signup .formbox{padding:12px 16px}}';
  const client=file('linked.mjs').toString();
  if(!client.includes('const trial=null;')||/localCode|localLink|fake-only/.test(client))throw Error('local mail dependency');
  assets['/mypage/linked.mjs']=client;
- const header=asset('header.js').toString()
+ const header=assetReader('header.js').toString()
    .replace(/ const key=[\s\S]*? function ask\(/,' function isActive(){return !!window.dcPreviewAccount?.active()}\n function ask(')
    .replace(/     const profile=account\(\);[\s\S]*?location.assign\(.*?;/,'')
    .replaceAll('体験版','確認版').replaceAll('登録・ログイン体験','登録・ログイン');
  if(header.includes('sessionStorage')||!header.includes('window.dcAskSignout'))throw Error('header mismatch');
  assets['/mypage/header.js']=header;
  for(const lang of ['ja','en']){
-   const html=asset(lang+'.html').toString()
+   const html=assetReader(lang+'.html').toString()
      .replace('<script src="/assets/js/site-search.js" defer></script>','')
      .replace('<script src="/mypage/desk.js"></script>','<script type="module" src="/mypage/linked.mjs"></script>')
      .replace(/<img [^>]*site-logo-dcl.png[^>]*>/g,'')

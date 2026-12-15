@@ -186,6 +186,8 @@ function showSteps(){
 }
 function signPanel(){
  let html=showSteps()+(trial?hint(t('隔離テスト用です。実際のメールは送信しません。','Local rehearsal only. No email is sent.')):hint(t('現在は確認用に登録された方のみご利用いただけます。','Access is currently limited to approved testers.')));
+ const paused=root.dataset?.signup==='paused';
+ if(paused)html=showSteps()+hint(t('現在、新規登録は休止中です。登録済みの方はいつもと同じメールアドレスでログインできます。','New registrations are paused. Existing members can sign in with their registered email address.'));
  if(verifiedDemo)return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile('','helmet')+
  hint(t('進行状況はこのブラウザに残ります。','Game progress stays in this browser.'))+
  '<button type="button" class="primary wide" data-review disabled>'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
@@ -194,7 +196,7 @@ function signPanel(){
  '<label for="deviceKind">'+t('利用する端末','Device')+'</label><select id="deviceKind" style="width:100%;padding:10px;border-radius:10px;font:inherit;color:inherit;background:inherit"><option value="personal">'+t('個人用・最終利用から90日間','Personal · 90 days from last use')+'</option><option value="shared">'+t('共有端末・最長12時間','Shared · up to 12 hours')+'</option></select>'+
  '<p class="help">'+t('個人用では利用のたびに期限が延びます。共有端末では使い終わったらログアウトしてください。','Each use renews your personal session. Sign out after using a shared device.')+'</p><button class="primary wide">'+t('ログイン','Sign in')+ic('next')+'</button></form>'+(fromMail?'':btn('sendDemo',t('新しいコードを発行','Get a new code'),'secondary wide'))+btn('backDemo',t('戻る','Back'),'secondary wide');
  }
- return html+'<h2>'+t('登録・ログイン','Register or sign in')+'</h2><form id="request"><label for="mail">'+t('メールアドレス','Email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" type="email" autocomplete="email" value="'+esc(address)+'" required></div>'+
+ return html+'<h2>'+(paused?t('ログイン','Sign in'):t('登録・ログイン','Register or sign in'))+'</h2><form id="request"><label for="mail">'+t('メールアドレス','Email address')+'</label><div class="field mail">'+ic('mail')+'<input id="mail" type="email" autocomplete="email" value="'+esc(address)+'" required></div>'+
  (trial?hint(t('末尾が .invalid の架空のアドレスを使用してください。','Use a fictional address ending in .invalid.')):'<p><a target="_blank" rel="noopener noreferrer" href="'+policyBase+(en?'en/':'')+'privacy-policy/#member-terms">'+t('会員規約・個人情報の取り扱い（案）','Draft membership terms and privacy')+'</a></p>')+
  '<label><input type="checkbox" id="consent" style="width:auto" required> '+(trial?t('架空の情報で登録を試します','Use fictional data for this test'):t('会員規約と個人情報の取り扱いを確認し、同意します。','I have read and agree to the membership terms and privacy policy.'))+'</label><button class="primary wide">'+t('確認コードを送る','Send code')+'</button></form>';
 }

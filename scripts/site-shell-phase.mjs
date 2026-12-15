@@ -205,6 +205,45 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       }
       return maximum;
     };
+
+    // A native, clipped inline SVG viewport can bound its descendants'
+    // vector strokes even when their DOM geometry excludes stroke outsets.
+    // Do not estimate those outsets, alter the SVG, or suppress other paint checks.
+    const svgViewportProofs=new Map();
+    const svgViewportAway=e=>{
+      let viewport=e instanceof SVGSVGElement?e:e.ownerSVGElement;
+      while(viewport?.ownerSVGElement)viewport=viewport.ownerSVGElement;
+      if(!viewport)return false;
+      if(svgViewportProofs.has(viewport))return svgViewportProofs.get(viewport);
+      const prove=()=>{
+        const s=getComputedStyle(viewport),r=viewport.getBoundingClientRect();
+        if(viewport.ownerDocument!==document||viewport.getClientRects().length!==1
+          ||!(r.width>0&&r.height>0)||!['hidden','clip'].includes(s.overflowX)
+          ||!['hidden','clip'].includes(s.overflowY)
+          // Chromium reports its native SVG content-box clip without an explicit zero length.
+          ||!['0px','content-box','content-box 0px'].includes(s.overflowClipMargin)
+          ||viewport.querySelector('foreignObject, use, svg, [popover]')
+          ||intersects(r,2))return false;
+        // Keep the proof in ordinary, untransformed flow. In particular do
+        // not infer a viewport clip for top-layer or positioned escape cases.
+        for(let p=viewport;p;p=p.parentElement){
+          const st=getComputedStyle(p);
+          if(!['static','relative'].includes(st.position)||hasTransform(st)
+            ||st.perspective!=='none'||st.offsetPath!=='none'
+            ||st.filter!=='none'||(st.backdropFilter&&st.backdropFilter!=='none')
+            ||(st.webkitBoxReflect&&st.webkitBoxReflect!=='none')
+            ||(st.zoom&&st.zoom!=='1')||p.matches(':modal, :popover-open, :fullscreen'))return false;
+        }
+        for(const child of viewport.querySelectorAll('*')){
+          const cs=getComputedStyle(child);
+          if(!(child instanceof SVGElement)||!['static','relative'].includes(cs.position))return false;
+        }
+        return true;
+      };
+      const away=prove();
+      svgViewportProofs.set(viewport,away);
+      return away;
+    };
     let externalElements=0;
     for(const e of document.querySelectorAll('*')) {
       if(root.contains(e))continue;
@@ -249,7 +288,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       if(ancestor)continue;
       externalElements++;
       const box=shadowOutset(s.boxShadow),text=shadowOutset(s.textShadow);
-      if(box===null||text===null||(stickyOwner&&s.borderImageSource!=='none')||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0)) {
+      if(box===null||text===null||(stickyOwner&&s.borderImageSource!=='none')||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0 && !svgViewportAway(e))) {
         issues.push({kind:'unbounded-external-paint',element:label(e)});continue;
       }
       const outline=s.outlineStyle==='none'?0:Math.max(0,parseFloat(s.outlineWidth)||0)+Math.max(0,parseFloat(s.outlineOffset)||0);
@@ -267,7 +306,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
         }
       }
     }
-    return {eligible:issues.length===0,externalElements,boundedPseudos,flowShadows,issues,textRequests};
+    return {eligible:issues.length===0,externalElements,boundedPseudos,boundedSvgViewports:[...svgViewportProofs.values()].filter(Boolean).length,flowShadows,issues,textRequests};
   },fixedOverlay);
   if(evidence.eligible&&evidence.textRequests.length){
     let proof=[];

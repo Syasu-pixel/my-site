@@ -40,6 +40,17 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_column_admin_with_b13(source):
+ pairs=column_reader_pairs('b13AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B13 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='8eaef38675fa32d50cea893e84be1212ad6f6f320b8cf68d6fddc6ade5e72d28' or digest(after)!='d806f9ff5ae30e0425bb274fd6313017a491978a684beee18b30992dd85bcae8':raise ValueError('Unreviewed B13 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='1da9bca0ac94a5007ad56bf6b5e790fd02a291bf8b8140989ded2bfd22658b9a':raise ValueError('Unexpected B13 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='6c2adf888eee8b00fb5d934c6f72b1b8c1f64ceb6529a326ec35e5ccce835a50':raise ValueError('B13 candidate must restore complete B12 admin')
+ return restored
+
 def reverse_column_admin_with_b12(source):
  pairs=column_reader_pairs('b12AdminPairs')
  if len(pairs)!=1:raise ValueError('Expected exactly one B12 candidate admin mapping pair')
@@ -401,6 +412,7 @@ inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b13(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b10(source_bytes.decode('utf-8')).encode('utf-8')

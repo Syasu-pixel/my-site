@@ -36,7 +36,13 @@ export async function verifyColumnAssets(root) {
   }
 }
 
-export function beforeReviewedAccounts(path,html) {
+// Only the two exact B13 fragments may replace the corresponding B12 rails.
+const approvedB13Rails = Object.freeze({
+  'index.html': '0570fd8a03d9ba4fb0f5d963c5f6899fda5732ff000356825aa23f5aca0b6b46',
+  'en/index.html': 'bba0d788f02df45f0a6de08a922243eb3d2694649e0731cf1f461dcc6c4a3365'
+});
+
+export function beforeReviewedAccounts(path,html,{b13RailTransition}={}) {
   const lang=path.startsWith('en/')?'en':'ja';
   const expected=approved[lang];
   const home=path==='index.html'||path==='en/index.html';
@@ -58,7 +64,12 @@ export function beforeReviewedAccounts(path,html) {
   replaceAt(css+'</style>',previousStyle+'</style>');
   if (home) {
     const rail=unique(/<section class="info-box dc-column-rail"[\s\S]*?<\/section>/g,'Column rail');
-    assert.equal(digest(rail),expected.rail,'Column presentation or directory differs from approved preview: '+path);
+    let expectedRail=expected.rail;
+    if(b13RailTransition!==undefined){
+      expectedRail=approvedB13Rails[path];
+      assert.deepEqual(b13RailTransition,[expected.rail,expectedRail],'Invalid B13 rail transition: '+path);
+    }
+    assert.equal(digest(rail),expectedRail,'Column presentation or directory differs from approved preview: '+path);
     const latest='<section class="info-box info-box--latest" id="new">';
     replaceAt(rail+'\n            '+latest,latest);
     replaceAt('<link rel="stylesheet" href="/assets/columns/column-rail.css"></head>','</head>');

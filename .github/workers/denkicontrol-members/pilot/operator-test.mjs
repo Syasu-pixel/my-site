@@ -163,3 +163,43 @@ test('assembled management screen clears pending results on signout and never re
  assert.equal(get('scores').hidden,true);assert.equal(get('runs').children.length,0);
  assert.deepEqual(redirects,['./login.html']);
 });
+test('staging admin uses only staging Auth and RPC with no cookies, no writes and no production fallback',async t=>{
+ const {db}=setup(t);
+ const {fixture}=await import('../sqlite-test.mjs');
+ const {default:worker}=await import('../worker.mjs');
+ const uid='00000000-1111-2222-3333-444444444444';
+ const env={...fixture(db),MODE:'invitation',MEMBER_ORIGIN:host,PILOT_ORIGIN:host,
+  PILOT_OPERATOR_AUTH:'staging',PILOT_ADMIN_READ_ENABLED:'1',PILOT_ADMIN_USER_ID:uid,
+  PILOT_ADMIN_PUBLISHABLE_KEY:'sb_publishable_trial',ADMIN_WRITE_ENABLED:'1',ADMIN_READ_ENABLED:'1',
+  ADMIN_USER_ID:uid,ADMIN_PUBLISHABLE_KEY:'sb_publishable_other'};
+ const stage='https://dtqwnhmpieruiufbodnz.supabase.co';
+ const token=base=>'Bearer fake.'+Buffer.from(JSON.stringify({iss:base+'/auth/v1'})).toString('base64url')+'.sample';
+ const get=(extra={},method='GET',overrides={})=>worker.fetch(new Request(host+'/admin/members',{method,
+  headers:{'Sec-Fetch-Site':'same-origin',Authorization:token(stage),...extra}}),{...env,...overrides},{});
+ let calls=0,allow=false,user=uid;
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  calls++;
+  assert.equal(init.headers.apikey,env.PILOT_ADMIN_PUBLISHABLE_KEY);
+  assert.equal(init.headers.Authorization,token(stage));
+  assert.equal(init.redirect,'error');
+  if(url===stage+'/auth/v1/user')return Response.json({id:user,is_anonymous:false,role:'authenticated'});
+  assert.equal(url,stage+'/rest/v1/rpc/dc_comment_d1_operator_self');
+  return Response.json(allow);
+ });
+ for(const headers of [{Cookie:'member=fake'},{Origin:'https://denkicontrol.com'},{'Sec-Fetch-Site':'cross-site'}]){
+  assert.equal((await get(headers)).status,403);
+ }
+ assert.equal((await get({},'POST')).status,403);
+ assert.equal((await get({Authorization:token('https://other.example.invalid')})).status,401);
+ assert.equal((await get({},'GET',{PILOT_ADMIN_USER_ID:undefined})).status,503);
+ assert.equal(calls,0);
+ assert.equal((await get()).status,403);
+ allow=true;user='member';assert.equal((await get()).status,403);
+ user=uid;
+ const result=await get();
+ assert.equal(result.status,200);
+ const data=await result.json();
+ assert.equal(data.people[0].name,'Member');assert.equal(data.write,false);
+ assert.equal(data.open,false);assert.equal(db.db.prepare('SELECT count(*) n FROM dc_pilot_operator').get().n,0);
+ allow=false;assert.equal((await get()).status,403);
+});

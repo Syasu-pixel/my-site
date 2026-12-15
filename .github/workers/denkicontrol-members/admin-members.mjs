@@ -2,10 +2,19 @@ import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
-const site='https://denkicontrol.com';
-const identity='https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user';
 export async function adminMembers(request,env,headers,readBody){
-  check(request.headers.get('Origin')===site,403,'access');
+  const staging=env.PILOT_OPERATOR_AUTH==='staging';
+  const site=staging?'https://denkicontrol-members-pilot.syasuta0819.workers.dev':'https://denkicontrol.com';
+  const identity=staging?'https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1/user':'https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user';
+  if(staging){
+    const target=new URL(request.url);
+    check(env.MODE==='invitation'&&target.origin===site&&env.MEMBER_ORIGIN===site&&env.PILOT_ORIGIN===site&&
+      target.pathname==='/admin/members'&&!target.search&&request.method==='GET'&&
+      request.headers.get('Sec-Fetch-Site')==='same-origin'&&!request.headers.has('Cookie'),403,'access');
+    env={MODE:'invitation',MEMBERS:env.MEMBERS,ADMIN_READ_ENABLED:env.PILOT_ADMIN_READ_ENABLED,
+      ADMIN_USER_ID:env.PILOT_ADMIN_USER_ID,ADMIN_PUBLISHABLE_KEY:env.PILOT_ADMIN_PUBLISHABLE_KEY};
+  }
+  check(request.headers.get('Origin')===site||(staging&&!request.headers.has('Origin')),403,'access');
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
@@ -17,6 +26,15 @@ export async function adminMembers(request,env,headers,readBody){
     /^sb_publishable_[\w-]+$/.test(env.ADMIN_PUBLISHABLE_KEY),503,'closed');
   const auth=request.headers.get('Authorization')||'';
   check(/^Bearer [\w.-]{16,8192}$/.test(auth),401,'login');
+  if(staging){
+    // Avoid transferring a token from another project. Auth still verifies its signature below.
+    let issuer;
+    try{
+      const parts=auth.slice(7).split('.');
+      if(parts.length===3)issuer=JSON.parse(atob(parts[1].replaceAll('-','+').replaceAll('_','/'))).iss;
+    }catch{}
+    check(issuer==='https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1',401,'login');
+  }
   const response=await fetch(identity,{headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   check(response.ok,403,'access');
   const u=await response.json();

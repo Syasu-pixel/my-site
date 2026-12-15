@@ -57,7 +57,7 @@ test('private entry serves only pinned UI assets and only on the enabled invitat
  assert.equal((await request('/mypage/')).status,404);
  assert.doesNotMatch(await (await request('/account-check/')).text(),/linked\.mjs/);
 });
-for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without an inbox in the API',async t=>{
+for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire?' verified sign-in, closure notice, undo and scheduled purge':' invitation uses normal Worker without an inbox in the API'),async t=>{
  const {request,env,sent,db}=setup(t);
  const source=await (await request('/mypage/linked.mjs')).text();
  assert.doesNotMatch(source,/localCode|localLink|fake-only/);
@@ -75,6 +75,9 @@ for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without 
  const prefix=lang==='en'?'/en':'';
  const first=await screen(prefix+'/mypage/');
  assert.match(first.root.innerHTML,/privacy-policy\/#member-terms/);
+ const terms=first.root.innerHTML.match(/href="([^"]+\/privacy-policy\/#member-terms)"/g);
+ assert.equal(terms?.length,1);
+ assert.equal(terms[0], 'href="https://ai-editorial-mypage-demo-202.denkicontrol-preview.pages.dev'+prefix+'/privacy-policy/#member-terms"');
  await first.sendTo('unlisted@example.invalid');
  assert.equal(sent.length,0);assert.match(first.root.innerHTML,/one-time-code/);
  const accepted=await screen(prefix+'/mypage/');await accepted.sendTo(env.PILOT_INVITES);
@@ -96,6 +99,34 @@ for(const lang of ['ja','en'])test(lang+' invitation uses normal Worker without 
  await next.desk.save({name:'DeskTester',icon:'bolt'});
  const home=await screen(prefix+'/mypage/');
  assert.match(home.root.innerHTML,/DeskTester/);
+ if(retire){
+  const sql=db.db;
+  const count=table=>sql.prepare('SELECT count(*) AS n FROM '+table).get().n;
+  const clock=Date.now;t.after(()=>{Date.now=clock});
+  env.PILOT_RETIRE_ENABLED='1';
+  await home.desk.closure(true);
+  const pending=await screen(prefix+'/mypage/');
+  assert.match(pending.root.innerHTML,lang==='en'?/We received your closure request/:/退会申請を受け付けました/);
+  assert.doesNotMatch(pending.root.innerHTML,/DeskTester/);
+  await pending.desk.closure(false);
+  assert.match((await screen(prefix+'/mypage/')).root.innerHTML,/DeskTester/);
+  await site.scheduled({},env);
+  assert.equal(count('dc_profile'),1);
+  const active=await screen(prefix+'/mypage/');
+  await active.desk.closure(true);
+  const until=sql.prepare('SELECT closed_at FROM dc_account').get().closed_at+2592000;
+  Date.now=()=>(until-1)*1000;
+  await site.scheduled({},env);
+  assert.equal(count('dc_identity'),1);
+  Date.now=()=>until*1000;
+  await site.scheduled({},env);
+  for(const table of ['dc_session','dc_identity','dc_profile','dc_account','dc_save','dc_challenge'])assert.equal(count(table),0,table);
+  assert.equal(sql.prepare('SELECT count(*) n FROM dc_number WHERE mail_key IS NOT NULL').get().n,0);
+  assert.equal(sent.length,1);
+  await site.scheduled({},env);
+  assert.match((await screen(prefix+'/mypage/')).root.innerHTML,/id="request"/);
+  return;
+ }
  const other=await screen(prefix+'/mypage/');
  const stale=await screen(prefix+'/mypage/');
  const previous=db.db.prepare('SELECT scope FROM dc_session').get().scope;

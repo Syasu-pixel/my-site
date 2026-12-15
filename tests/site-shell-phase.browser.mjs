@@ -124,6 +124,7 @@ test('clipped SVG strokes are proven outside both capture phases',async()=>{
    assert.ok(pixels(wrong.bytes,before.bytes)>0);
    for(const [name,svg,css] of [
     ['unclipped',make('visible'),''],
+    ['expanded clip',make('clip'),'svg{overflow-clip-margin:content-box 150px}'],
     ['clip touches capture',make('hidden'),'main{display:flex;align-items:flex-end}svg{transform:none;position:relative;top:1px}'],
     ['positioned escape',make('hidden'),'svg{position:fixed;top:0}'],
     ['transformed ancestor',make('hidden'),'main{transform:translateY(1px)}'],

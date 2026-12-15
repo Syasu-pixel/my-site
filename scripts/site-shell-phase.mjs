@@ -219,7 +219,9 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
         const s=getComputedStyle(viewport),r=viewport.getBoundingClientRect();
         if(viewport.ownerDocument!==document||viewport.getClientRects().length!==1
           ||!(r.width>0&&r.height>0)||!['hidden','clip'].includes(s.overflowX)
-          ||!['hidden','clip'].includes(s.overflowY)||s.overflowClipMargin!=='0px'
+          ||!['hidden','clip'].includes(s.overflowY)
+          // Chromium reports its native SVG content-box clip without an explicit zero length.
+          ||!['0px','content-box','content-box 0px'].includes(s.overflowClipMargin)
           ||viewport.querySelector('foreignObject, use, svg, [popover]')
           ||intersects(r,2))return false;
         // Keep the proof in ordinary, untransformed flow. In particular do

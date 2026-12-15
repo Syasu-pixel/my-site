@@ -49,6 +49,14 @@ export function voltAssets(){
   return;
  }`)
  .replace("'<div class=\"menu\">'","'<div class=\"menu\"><p class=\"fine\">'+l('会員試験版 · 初期能力で競います。自己ベスト更新時に操作を照合し、表示名と記録を掲載します。','Trial · Base stats. New bests send inputs for verification and show your name and record.')+'</p>'")
+ .replace('}catch{if(el.isConnected)el.innerHTML=',`}catch(err){
+  if(id!==reqId||!el.isConnected)return;
+  if(err.message==='login'){
+   const link=document.createElement('a');link.href=lang==='ja'?'/mypage/#login':'/en/mypage/#login';
+   link.textContent=l('ログインして試験ランキングを見る','Sign in to view trial rankings');
+   el.replaceChildren(link);return;
+  }
+  el.innerHTML=`)
  .replaceAll("'vr1.'","'vr.pilot.v11.'");
  if(/https:|X-Volt-Player|await api\(|parent.gamePref|send\(\)/.test(src)||!src.includes('recordVolt(s,session,log)'))throw Error('unexpected game version');
  out[dir+'rush.js']="import {startVolt,topVolt,finishVolt} from './client.js';\n"+src;

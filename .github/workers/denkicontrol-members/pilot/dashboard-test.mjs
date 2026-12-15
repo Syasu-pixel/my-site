@@ -6,8 +6,10 @@ import {readFileSync} from 'node:fs';
 import worker from '../worker.mjs';
 import {database,fixture} from '../sqlite-test.mjs';
 
-const source=process.env.DC_TRIAL_FIXTURES==='1'?readFileSync(new URL('../dashboard.mjs',import.meta.url),'utf8'):
- execFileSync('git',['show','f4eb4bb716557507cc0d24db45a54c081dc518ed:admin/members.mjs'],{cwd:new URL('.',import.meta.url),encoding:'utf8'});
+import {managementAssets} from './management-assets.mjs';
+const input=process.env.DC_TRIAL_FIXTURES==='1'?JSON.parse(readFileSync(new URL('../snapshot/dashboard.json',import.meta.url),'utf8')):
+ ['members.html','members.mjs','admin-shell.css','members.css'].map(name=>execFileSync('git',['show','f4eb4bb716557507cc0d24db45a54c081dc518ed:admin/'+name],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+const source=managementAssets(...input)['members.mjs'];
 test('dashboard decisions reach isolated worker, update queue, revoke sessions and leave receipts',async t=>{
  const owners=database(),db=database(':memory:',false),original=globalThis.fetch;
  t.after(()=>{owners.db.close();db.db.close();globalThis.fetch=original});
@@ -23,8 +25,9 @@ test('dashboard decisions reach isolated worker, update queue, revoke sessions a
  INSERT INTO dc_number VALUES(17,'0000000011','regular','closed','hidden','test');
  UPDATE dc_account SET closed_at=1 WHERE subject='closed';
  INSERT INTO dc_review(subject,kind,note,opened) VALUES('closed','通報','hidden',1);`);
+ let allowed=true;
  globalThis.fetch=async url=>{
-  if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(true);
+  if(url.endsWith('/rest/v1/rpc/dc_comment_d1_operator_self'))return Response.json(allowed);
   assert.equal(new URL(url).pathname,'/auth/v1/user');
   return Response.json({id,role:'authenticated',is_anonymous:false});
  };
@@ -38,7 +41,7 @@ test('dashboard decisions reach isolated worker, update queue, revoke sessions a
   fetch:async(url,opts)=>{
     assert.equal(new URL(url).pathname,'/admin/members');
     const res=await worker.fetch(new Request(env.MEMBER_ORIGIN+'/admin/members',{method:opts.method,body:opts.body,headers:{...opts.headers,Origin:location.origin}}),env,{});
-    assert.equal(res.status,200);return res;
+    assert.equal(res.status,allowed?200:403);return res;
   }};
  runInNewContext(source.replace(/refresh\(\);\s*$/,'globalThis.started=refresh();').replace('submitDecision({version','globalThis.done=submitDecision({version')+'\nglobalThis.state=()=>data;',ctx);
  await ctx.started;
@@ -60,4 +63,11 @@ test('dashboard decisions reach isolated worker, update queue, revoke sessions a
  assert.equal(ctx.state().log.length,2);
  assert.equal(db.db.prepare('SELECT count(*) n FROM dc_session').get().n,0);
  assert.equal(ctx.state().people[0].status,'停止中');
+ allowed=false;
+ await node('refresh').onclick();
+ assert.equal(ctx.state(),null);
+ assert.equal(node('scores').hidden,true);
+ assert.equal(node('board').hidden,true);
+ assert.equal(node('panel').innerHTML,'');
+ assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
 });

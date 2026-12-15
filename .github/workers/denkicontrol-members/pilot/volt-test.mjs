@@ -22,6 +22,7 @@ test('Volt trial has a closed local module graph and no external leaderboard',as
   assert.doesNotMatch(src,/X-Volt-Player|chatgpt\.site|parent.gamePref/);
   for(const [,url] of src.matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(assets[new URL(url,'https://example.invalid'+path).pathname],url);
  }
+ assert.match(assets['/trial/volt/rush.js'],/Sign in to view trial rankings/);
  assert.match(assets['/trial/volt/rush.js'],/recordVolt\(s,session,log\)/);
 });
 test('sign up, play, verify, rank and sign out across all six Volt modes at both speeds',async t=>{
@@ -67,5 +68,5 @@ test('sign up, play, verify, rank and sign out across all six Volt modes at both
  }
  assert.equal(db.db.prepare('SELECT count(*) AS n FROM dc_best').get().n,12);
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
- await api('logout',{scope});await assert.rejects(topVolt(1,1));
+ await api('logout',{scope});await assert.rejects(topVolt(1,1),/login/);
 });

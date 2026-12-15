@@ -41,7 +41,7 @@ export async function weeklyRehearsal(event,bucket){
  // The 13 slots are exclusive to this synthetic rehearsal, separate from progress-v1/.
  const week=Math.floor((stamp+3*86400+9*3600)/604800);
  const manual=event.manual===true;
- const prefix=manual?'synthetic-manual/v1/':'synthetic-weekly/v1/';
+ const prefix=manual?'synthetic-manual/v2/'+Math.floor(stamp/3600)+'/':'synthetic-weekly/v1/';
  const slot=prefix+(manual?'latest':week%13)+'.bin';
  const label=manual?'manual':'scheduled';
  const previous=await bucket.head(slot);

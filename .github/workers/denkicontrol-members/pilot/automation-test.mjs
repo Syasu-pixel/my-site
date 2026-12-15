@@ -61,3 +61,26 @@ test('a retry reads the encrypted object and detects same-size corruption withou
  assert.equal(writes,2);
  assert.deepEqual(items.get('synthetic-weekly/v1/latest.json').json(),receipt);
 });
+
+test('manual checks at 19 and 21 JST read back independent copies without touching earlier or weekly files',async t=>{
+ const start=Date.UTC(2026,11,15,10);
+ t.mock.timers.enable({apis:['Date'],now:start});
+ const files=new Map(),reads=[];
+ const bucket={head:k=>files.get(k),get(k){reads.push(k);return files.get(k)},async put(k,v,o){
+  assert.match(k,/^synthetic-manual\/v2\/[0-9]+\/latest\.(json|bin)$/);
+  assert.ok(!files.has(k));
+  const obj={etag:crypto.randomUUID(),customMetadata:o.customMetadata,size:v.length,arrayBuffer:()=>v.buffer.slice(0),json:()=>JSON.parse(v)};
+  files.set(k,obj);return obj;
+ }};
+ for(const hours of [0,2]){
+  const scheduledTime=start+hours*3600000;
+  t.mock.timers.setTime(scheduledTime);
+  const tick={manual:true,cron:rehearsalCron,scheduledTime};
+  const result=await weeklyRehearsal(tick,bucket);
+  assert.equal(result.verified,1);assert.equal(result.stamp,scheduledTime/1000);
+  assert.equal(result.status,undefined);
+  assert.ok(reads.filter(k=>k==='synthetic-manual/v2/'+Math.floor(scheduledTime/3600000)+'/latest.bin').length>=2);
+  assert.equal((await weeklyRehearsal(tick,bucket)).status,'already checked');
+ }
+ assert.equal(files.size,4);
+});

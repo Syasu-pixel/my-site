@@ -430,7 +430,7 @@ export async function capturePhaseStableFooter(page, options={}) {
   const restoredSceneIssues=await verifyScene(page,scene,0);
   await scene.dispose();
   if(overlay&&JSON.stringify(await fixedOverlayContract(page))!==JSON.stringify(overlay))throw Error('Fixed overlay restoration failed');
-  if(restoredSceneIssues.length)throw Error('Scene restoration failed: '+restoredSceneIssues.join('; '));
+  if(restoredSceneIssues.length)throw new Error('Scene restoration failed: '+restoredSceneIssues.join('; '),failure?{cause:failure}:undefined);
   const restored=await shellContract(page,selector);
   if(JSON.stringify(original)!==JSON.stringify(restored)) throw Error('Footer capture changed original contract');
   if(failure)throw Error('Footer phase capture ineligible: '+failure.message);

@@ -397,10 +397,22 @@ def restore_torque_navigation(page,source):
  if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
  return prior
 
+ranking_notice=json.loads(read(ROOT/'scripts/ranking-policy.json'))
+def before_ranking_notice(page,source):
+ if page not in ranking_notice:return source
+ change=ranking_notice[page]
+ if hashlib.sha256(source).hexdigest()!=change['after']:raise ValueError('Ranking policy bytes differ: '+page)
+ for name,anchor in [('section',b'<section class="policy-card" id="ads">'),('item',b'<li><a href="#ads">')]:
+  addition=change[name].encode('utf-8')+anchor
+  if source.count(addition)!=1:raise ValueError('Ranking policy insertion differs: '+page)
+  source=source.replace(addition,anchor,1)
+ if hashlib.sha256(source).hexdigest()!=change['before']:raise ValueError('Original privacy policy differs: '+page)
+ return source
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ source_bytes=before_ranking_notice(page,normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes()))))
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b10(source_bytes.decode('utf-8')).encode('utf-8')

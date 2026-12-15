@@ -1,3 +1,4 @@
+import {beforeRankingPolicy,rankingTransition} from '../scripts/ranking-policy.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {resolve,dirname} from 'node:path';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -41,7 +42,7 @@ for(const variant of ['unchanged','reviewed navigation','missing approval','wron
 
 for(const variant of ['exact policy','extra source','extra candidate','changed footer','wrong policy baseline','reversed edit'])test('real CLI '+variant,async()=>{
  const policy='privacy-policy/index.html';
- const head=await readFile(policy,'utf8');
+ const head=beforeRankingPolicy(policy,await readFile(policy,'utf8'),true);
  const part=head.match(/<section class="policy-card" id="article-comments">[\s\S]*?<\/section>/g);
  assert.equal(part?.length,1,'Reviewed policy section must be present for these transition fixtures');
  const index='<li><a href="#article-comments">記事コメントの取り扱い</a></li>';
@@ -85,3 +86,18 @@ test('reviewed shell inverse rejects changes to the Instagram and X destinations
     assert.throws(()=>beforeReviewedAccounts(lang==='ja'?'index.html':'en/index.html',html));
   }
 });
+
+for(const path of ['privacy-policy/index.html','en/privacy-policy/index.html']){
+ test('only reviewed ranking section and navigation may change in '+path,async()=>{
+   const after=await readFile(path,'utf8'),before=beforeRankingPolicy(path,after,true);
+   assert.ok(rankingTransition(path,before,after));
+   assert.ok(!rankingTransition(path,before+'extra',after));
+   assert.ok(!rankingTransition(path,after,before));
+   assert.throws(()=>beforeRankingPolicy(path,after+'extra',true));
+   for(const mark of ['id="game-ranking"','href="#game-ranking"']){
+     assert.throws(()=>beforeRankingPolicy(path,after.replace(mark,mark+' changed')));
+   }
+   const html=after.replace('</footer>','additional content</footer>');
+   assert.notEqual(beforeRankingPolicy(path,html),before);
+ });
+}

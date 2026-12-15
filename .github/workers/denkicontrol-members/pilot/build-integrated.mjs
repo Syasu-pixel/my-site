@@ -32,7 +32,7 @@ export default {
   if(!url.pathname.startsWith('/ops/'))return site.fetch(request,{...env,VOLT_ENGINE:voltEngine},ctx);
   if(env.MODE!=='invitation'||env.PILOT_DESK_ENABLED!=='1'||env.PILOT_OPERATOR_ENABLED!=='1'||!ready(env,url))
     return new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
-  return operatorRequest(request,env.MEMBERS,ops,env.PRIVATE_PILOT_BACKUPS);
+  return operatorRequest(request,env.MEMBERS,ops,env.PRIVATE_PILOT_BACKUPS,env.PILOT_BACKUP_KEY===env.MEMBER_KEY?null:env.PILOT_BACKUP_KEY);
  }
 };`;
 }

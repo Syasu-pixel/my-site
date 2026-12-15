@@ -106,7 +106,7 @@ $('drill').onclick=async()=>{
  const seq=epoch;$('drill').disabled=true;$('drillState').textContent='試験用データを暗号化して照合中…';
  try{
   const r=await api('storage-check',{});
-  if(seq===epoch&&r.synthetic&&r.verified===1)$('drillState').textContent='合成データ1件を保存・復元済み（'+r.bytes+'バイト）・ '+new Date(r.stamp*1000).toLocaleString('ja')+(r.repeat?' ・ 同じ時間帯の結果を再表示':'');
+  if(seq===epoch&&r.synthetic&&r.verified===1)$('drillState').textContent='合成データ1件を保存・復元済み（'+r.bytes+'バイト）・ '+new Date(r.stamp*1000).toLocaleString('ja')+(r.repeat?' ・ 継続鍵で再読込・復号照合済み':'');
  }catch{if(seq===epoch)$('drillState').textContent='R2の保存・復元は未確認です。'}
  finally{$('drill').disabled=false}
 };

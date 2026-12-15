@@ -1,10 +1,10 @@
 // Operator-only synthetic test. No access to D1, accounts or configured secrets.
 // Caller supplies only the private pilot bucket.
-import {weekly,latestRecovery} from '../pilot-backup.mjs';
+import {weekly,latestRecovery,readProgress} from '../pilot-backup.mjs';
 export async function verifyStorage(bucket){
  return checkObject(bucket,Math.floor(Date.now()/1000),'synthetic-check/'+crypto.randomUUID()+'/');
 }
-async function checkObject(bucket,stamp,prefix){
+async function checkObject(bucket,stamp,prefix,secret){
  const profile={code:'00000000FE',revision:1,details:'{"name":"Synthetic"}'};
  let row;
  const memory={
@@ -19,7 +19,7 @@ async function checkObject(bucket,stamp,prefix){
   batch:([s])=>[{results:[s.profile]}]
  };
  const env={MODE:'invitation',PILOT_BACKUP_ENABLED:'1',MEMBERS:memory,
-  PILOT_BACKUP_KEY:Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),
+  PILOT_BACKUP_KEY:secret??Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),
   PRIVATE_PILOT_BACKUPS:{put:(k,v)=>bucket.put(prefix+k,v,{onlyIf:{etagDoesNotMatch:'*'}}),get:k=>bucket.get(prefix+k)}};
  const result=await weekly(env,stamp);
  const copy=await latestRecovery(env,stamp);
@@ -76,4 +76,24 @@ export async function weeklyRehearsal(event,bucket){
  const marker={source:label,stamp,week,bytes:check.bytes,etag,sha256,synthetic:true,verified:check.verified};
  await bucket.put(prefix+'latest.json',JSON.stringify(marker),{httpMetadata:{contentType:'application/json'}});
  return marker;
+}
+export async function manualRecovery(bucket,secret){
+ if(!bucket||!/^[a-f0-9]{64}$/.test(secret||''))throw Error('settings');
+ const stamp=Math.floor(Date.now()/1000),hour=Math.floor(stamp/3600);
+ const slot='synthetic-manual/v3/'+hour+'/latest.bin';
+ const prior=await bucket.head(slot);
+ if(!prior)await checkObject({
+  put:async(_,v)=>{if(!await bucket.put(slot,v,{onlyIf:{etagDoesNotMatch:'*'},customMetadata:{stamp:String(stamp)}}))throw Error('race')},
+  get:()=>bucket.get(slot)
+ },stamp,'fixture/',secret);
+ const obj=await bucket.get(slot);
+ if(!obj||obj.size>4096||(prior&&obj.etag!==prior.etag))throw Error('object');
+ const saved=Number(obj.customMetadata?.stamp);
+ if(!Number.isSafeInteger(saved)||Math.floor(saved/3600)!==hour||saved>stamp)throw Error('stamp');
+ const data=await obj.arrayBuffer();
+ if(data.byteLength!==obj.size)throw Error('length');
+ const out=await readProgress(data,secret,new Set(['00000000FE']));
+ const p=out.profiles[0];
+ if(out.stamp!==saved||out.profiles.length!==1||p.revision!==1||p.details!=='{"name":"Synthetic"}'||out.saves.length)throw Error('restore');
+ return {synthetic:true,verified:1,bytes:obj.size,stamp:saved,repeat:!!prior};
 }

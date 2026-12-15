@@ -1,4 +1,4 @@
-import {weeklyRehearsal,rehearsalCron} from './storage-preview.mjs';
+import {manualRecovery} from './storage-preview.mjs';
 import {scoreReview} from '../score-review.mjs';
 import {memberOperations} from '../admin-members.mjs';
 const pilotHost='https://denkicontrol-members-pilot.syasuta0819.workers.dev';
@@ -7,7 +7,7 @@ async function digestOf(token){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function operatorRequest(req,db,assets,bucket){
+export async function operatorRequest(req,db,assets,bucket,secret){
  const url=new URL(req.url),path=url.pathname;
  const headers=new Headers({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer',
  'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin',
@@ -40,8 +40,8 @@ export async function operatorRequest(req,db,assets,bucket){
    if(!proof)return fail(401);
    if(path==='/ops/storage-check'){
     if(req.method!=='POST'||!bucket)return fail(404);
-    const marker=await weeklyRehearsal({cron:rehearsalCron,scheduledTime:Date.now(),manual:true},bucket);
-    return Response.json({synthetic:true,verified:marker.verified,bytes:marker.bytes,stamp:marker.stamp,repeat:!!marker.status},{headers});
+    const marker=await manualRecovery(bucket,secret);
+    return Response.json({synthetic:true,verified:marker.verified,bytes:marker.bytes,stamp:marker.stamp,repeat:marker.repeat},{headers});
    }
    if(path==='/ops/scores')return await scoreReview(req,db,headers,'pilot-'+digest.slice(0,12),digest);
    if(path!=='/ops/members'||!['GET','POST'].includes(req.method))return fail(405);

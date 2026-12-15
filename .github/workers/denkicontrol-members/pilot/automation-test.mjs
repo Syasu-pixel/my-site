@@ -84,3 +84,22 @@ test('manual checks at 19 and 21 JST read back independent copies without touchi
  }
  assert.equal(files.size,4);
 });
+import {manualRecovery} from './storage-preview.mjs';
+test('manual persistent read decrypts each time without rewriting corrupt or inaccessible objects',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,15,10)});
+ const map=new Map(),key='a'.repeat(64);
+ const b={head:k=>map.get(k),get:k=>map.get(k),put(k,v,o){
+  assert.match(k,/^synthetic-manual\/v3\/[0-9]+\/latest.bin$/);
+  assert.equal(o.onlyIf.etagDoesNotMatch,'*');assert.ok(!map.has(k));
+  const row={etag:'one',customMetadata:o.customMetadata,size:v.length,arrayBuffer:()=>v.buffer.slice(0)};
+  map.set(k,row);return row;
+ }};
+ await assert.rejects(manualRecovery(b),/settings/);
+ assert.equal((await manualRecovery(b,key)).repeat,false);
+ await assert.rejects(manualRecovery(b,'b'.repeat(64)));
+ assert.equal((await manualRecovery(b,key)).repeat,true);
+ const row=[...map.values()][0],read=row.arrayBuffer;
+ row.arrayBuffer=()=>{const buf=read();new Uint8Array(buf)[16]^=1;return buf};
+ await assert.rejects(manualRecovery(b,key));assert.equal(map.size,1);
+ t.mock.timers.tick(7200000);assert.equal((await manualRecovery(b,key)).repeat,false);assert.equal(map.size,2);
+});

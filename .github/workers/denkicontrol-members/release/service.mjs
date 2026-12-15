@@ -1,13 +1,20 @@
 import {withDesk} from '../pilot/desk-worker.mjs';
 import {weekly} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
-import {ready} from '../auth.mjs';
+import {email,ready} from '../auth.mjs';
 export const origin='https://members.denkicontrol.com';
 export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *';
 function configure(raw){
  const env={...raw,MODE:'invitation',MEMBER_ORIGIN:origin,PILOT_ORIGIN:origin,PILOT_DESK_ENABLED:'1',
   PILOT_INVITES:'',PILOT_OPERATOR_AUTH:'',PILOT_GAME_ENABLED:'0',PILOT_BACKUP_ENABLED:'1',MEMBER_PROGRESS:'1',
   ADMIN_WRITE_ENABLED:'0',PILOT_RETIRE_ENABLED:raw.RETIRE_ENABLED==='1'?'1':'0'};
+ // One explicitly configured operator-controlled test mailbox, never an owner reservation.
+ // Keep both the public flag and the existing D1 gate authoritative.
+ if(raw.CHECK_ADDRESS){
+  const check=email(raw.CHECK_ADDRESS);
+  if(!check||check===email(raw.OWNER_EMAIL)||raw.PUBLIC_SIGNUP!=='0')throw Error('invalid check mailbox');
+  env.PILOT_INVITES=check;
+ }
  const secrets=[env.MEMBER_KEY,env.NOTICE_KEY,env.PILOT_BACKUP_KEY];
  if(raw.RELEASE_VERSION!=='member-v1'||!ready(env,new URL(origin))||!env.PRIVATE_PILOT_BACKUPS||
    secrets.some(s=>!/^[a-f0-9]{64}$/.test(s))||new Set(secrets).size!==3)throw Error('release configuration');

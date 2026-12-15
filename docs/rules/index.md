@@ -583,6 +583,8 @@
 | [.github/workers/denkicontrol-members/check-access.sql](../../.github/workers/denkicontrol-members/check-access.sql) | 運営者のメール本人確認の前後。 個人用・公式用の確認状態とプロフィールの更新番号を照合する。 |
 | [.github/workers/denkicontrol-members/member-policy.mjs](../../.github/workers/denkicontrol-members/member-policy.mjs) | 会員情報の保持期限や退会処理を変更・検証する場合。 会員の保持期限と退会日程の計算。 |
 | [.github/workers/denkicontrol-members/member-policy-test.mjs](../../.github/workers/denkicontrol-members/member-policy-test.mjs) | 会員情報の保持期限や退会処理を変更・検証する場合。 保持期限と退会処理の境界試験。 |
+| [.github/workers/denkicontrol-members/pilot/check-registration.mjs](../../.github/workers/denkicontrol-members/pilot/check-registration.mjs) | 日英の会員登録画面と会員規約を公開前に確認する場合。 登録画面から正式な会員規約へのリンクと掲載先を照合する。 |
+| [.github/workers/denkicontrol-members/pilot/check-registration-test.mjs](../../.github/workers/denkicontrol-members/pilot/check-registration-test.mjs) | 日英の会員登録画面と会員規約を公開前に確認する場合。 規約リンクの言語違い、重複、欠落、確認案の検出試験。 |
 
 ## 省略表記の参照先
 

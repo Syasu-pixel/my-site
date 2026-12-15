@@ -6,6 +6,7 @@ import {memberDesk} from '../member-desk.mjs';
 import {database,fixture} from '../sqlite-test.mjs';
 import {buildAssets} from './build-desk.mjs';
 import {withDesk} from './desk-worker.mjs';
+import {attachNotices} from './notice-rehearsal.mjs';
 const assets=buildAssets(),site=withDesk(assets);
 function setup(t){
  const db=database(':memory:',false);
@@ -102,14 +103,21 @@ for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire
  assert.match(home.root.innerHTML,/DeskTester/);
  if(retire){
   const sql=db.db;
+  const deliver=attachNotices(sql,lang),receipts=new Map();
+  const inbox=async event=>{receipts.set(event.id,event);return true};
   const count=table=>sql.prepare('SELECT count(*) AS n FROM '+table).get().n;
   const clock=Date.now;t.after(()=>{Date.now=clock});
   env.PILOT_RETIRE_ENABLED='1';
   await home.desk.closure(true);
+  assert.equal(await deliver(async e=>{await inbox(e);return false}),false);
+  assert.equal(await deliver(inbox),true);
+  assert.equal(receipts.size,1);
   const pending=await screen(prefix+'/mypage/');
   assert.match(pending.root.innerHTML,lang==='en'?/We received your closure request/:/退会申請を受け付けました/);
   assert.doesNotMatch(pending.root.innerHTML,/DeskTester/);
   await pending.desk.closure(false);
+  await deliver(inbox);
+  assert.match([...receipts.values()][1].text,lang==='en'?/cancelled/:/取り消しました/);
   assert.match((await screen(prefix+'/mypage/')).root.innerHTML,/DeskTester/);
   await site.scheduled({},env);
   assert.equal(count('dc_profile'),1);
@@ -118,6 +126,9 @@ for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire
   const until=sql.prepare('SELECT closed_at FROM dc_account').get().closed_at+2592000;
   Date.now=()=>(until-1)*1000;
   await site.scheduled({},env);
+  await deliver(inbox);
+  assert.equal(receipts.size,3);
+  assert.ok([...receipts.values()][2].text.endsWith(new Date(until*1000).toISOString()));
   assert.equal(count('dc_identity'),1);
   Date.now=()=>until*1000;
   await site.scheduled({},env);
@@ -125,6 +136,10 @@ for(const lang of ['ja','en'])for(const retire of [false,true])test(lang+(retire
   assert.equal(sql.prepare('SELECT count(*) n FROM dc_number WHERE mail_key IS NOT NULL').get().n,0);
   assert.equal(sent.length,1);
   await site.scheduled({},env);
+  await deliver(inbox);await deliver(inbox);
+  assert.deepEqual([...receipts.values()].map(e=>e.kind),['requested','cancelled','requested','purged']);
+  assert.match([...receipts.values()][3].text,lang==='en'?/Game progress/:/ゲーム記録/);
+  assert.doesNotMatch(JSON.stringify([...receipts.values()]),/DeskTester|@|mail_key|scope/);
   assert.match((await screen(prefix+'/mypage/')).root.innerHTML,/id="request"/);
   return;
  }

@@ -14,7 +14,15 @@ export function checkRegistration(ja,en,jaPolicy,enPolicy){
   if(links.length!==1||links[0][1]!==expected)failures.push(lang+' registration link');
   const sections=[...policy.matchAll(/<section\b[^>]*\sid=["']member-terms["'][^>]*>([\s\S]*?)<\/section>/gi)];
   if(sections.length!==1||!sections[0][1].includes(title))failures.push(lang+' membership section');
-  if(/一般受付前の確認案|Pre-launch draft|Draft membership terms|個人情報の取り扱い（案）/i.test(html+(sections[0]?.[1]??'')))failures.push(lang+' draft');
+  const blocks=[...policy.matchAll(/<section\b[^>]*\sid=["']member-([^"']+)["'][^>]*>([\s\S]*?)<\/section>/gi)];
+  for(const part of ['privacy','retention','safety']){
+   const group=blocks.filter(b=>b[1]===part);
+   if(group.length!==1||!group[0][2].trim())failures.push(lang+' '+part);
+  }
+  const retention=blocks.find(b=>b[1]==='retention')?.[2]??'';
+  if(!(lang==='ja'?/13世代[\s\S]*?91日/:/13 encrypted weekly copies[\s\S]*?91 days/i).test(retention))
+   failures.push(lang+' backup retention');
+  if(/一般受付前の確認案|Pre-launch draft|Draft membership terms|個人情報の取り扱い（案）|試験環境では|during testing|private test site/i.test(html+blocks.map(b=>b[2]).join(' ')))failures.push(lang+' draft');
  }
  return failures;
 }

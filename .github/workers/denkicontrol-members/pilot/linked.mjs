@@ -265,11 +265,26 @@ function favorites(){
  '<div class="field search">'+ic('search')+'<input id="filter" type="search" value="'+esc(query)+'" aria-label="'+t('絞り込み','Filter')+'" placeholder="'+(favoriteTab==='search'?t('記事名で検索','Search articles'):t('お気に入りを絞り込む','Filter favorites'))+'"></div><div id="list">'+favoriteList()+'</div><div class="tools line">'+hint(t('星を押すと追加・解除できます。','Select a star to add or remove.'))+
  (favoriteTab==='games'?'':favoriteTab==='articles'?btn('favs:search',ic('add')+t('記事を追加','Add articles'),'more'):btn('favs:articles',t('保存した記事を見る','View saved articles')+ic('go'),'more'))+'</div></section>';
 }
+function memberNotices(){
+ const labels={
+  '承認':t('プロフィール画像を承認しました。','Your profile picture was approved.'),
+  '差し戻し':t('プロフィール画像を変更してください。','Please choose a different profile picture.'),
+  '警告':t('運営からの警告があります。利用規約をご確認ください。','You received a warning. Please review the membership terms.'),
+  '7日間停止':t('7日間の利用停止が記録されました。','A seven-day suspension was recorded.'),
+  '30日間停止':t('30日間の利用停止が記録されました。','A 30-day suspension was recorded.'),
+  '停止解除':t('利用停止が解除されました。','Your suspension was lifted.')
+ };
+ const rows=(a.notices||[]).filter(n=>has(labels,n.action)&&Number.isSafeInteger(n.stamp));
+ if(!rows.length)return '';
+ return '<section class="card" role="status"><h2>'+t('運営からのお知らせ','Account notices')+'</h2><ul>'+
+ rows.map(n=>'<li>'+esc(new Date(n.stamp*1000).toLocaleDateString(en?'en-US':'ja-JP'))+'　'+esc(labels[n.action])+'</li>').join('')+
+ '</ul>'+hint(t('お問い合わせ・異議申立ては support@denkicontrol.com まで。確認コードは書かないでください。','Questions or appeals? Contact support@denkicontrol.com. Never include your sign-in code.'))+'</section>';
+}
 function home(){
  const updates=watched().filter(id=>diff(id)>0);
  const focus=updates[0]||watched()[0];
  const all=t('すべて見る','View all');
- return '<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
+ return memberNotices()+'<div class="pairs overview"><section class="card">'+wrap('soft',t('ソフトの更新','Software updates'),tag(t('登録 ','Tracking ')+watched().length+t(' 件','')))+
  (focus?softwareTile(focus,'summary'):link('software',t('使用中のソフトを追加','Add your software')))+
  (updates.length>1?hint(t('ほかに更新のあるソフト ','More updates ')+(updates.length-1)):'')+
  '</section><section class="card">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
@@ -433,7 +448,8 @@ function settings(){
 function pendingClosure(){
  const date=new Date((closingAt+2592000)*1000).toLocaleString(en?'en-US':'ja-JP',{timeZoneName:'short'});
  return '<section class="card">'+wrap('user',t('退会申請中','Account closure pending'))+
- hint(t('取消期限は次の日時です。','You can cancel before the following deadline.'))+'<p><strong>'+esc(date)+'</strong></p>'+
+ '<p role="status">'+t('退会申請を受け付けました。ランキングへの掲載を停止しました。','We received your closure request. Your scores are hidden from rankings.')+'</p>'+
+ hint(t('取り消すには、次の期限までに再ログインし、ログインから10分以内に操作してください。','To cancel, sign in again and confirm within 10 minutes, before this deadline.'))+'<p><strong>'+esc(date)+'</strong></p>'+
  hint(t('期限後は元のアカウントに戻せません。ブラウザ内のゲーム記録は残ります。','After this deadline you cannot recover the account. Browser game saves are unaffected.'))+
  btn('restore',t('退会申請を取り消す','Cancel account closure'),'primary')+btn('logout',t('ログアウト','Sign out'))+'</section>';
 }

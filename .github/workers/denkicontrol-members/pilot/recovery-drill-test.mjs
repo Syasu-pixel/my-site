@@ -52,11 +52,30 @@ test('weekly receipt cannot mask missing, corrupted or undecryptable copies afte
   }});
  await assert.rejects(weekly({...options(),PRIVATE_PILOT_BACKUPS:{put:()=>null}},when),/conflict/);
  assert.equal(await weekly(options(),when),'verified');
+ // Open the existing test files in a fresh process. No secret in argv, logs or environment.
+ const {execFileSync}=await import('node:child_process');
+ const child=`
+ import {readFileSync} from 'node:fs';
+ import {join} from 'node:path';
+ import {database} from '${new URL('../sqlite-test.mjs',import.meta.url).href}';
+ import {drill} from '${new URL('./recovery-drill.mjs',import.meta.url).href}';
+ const path=name=>join(process.argv[1],name);
+ const db=database(path('fixture.db'),false);
+ try{
+  const env={MODE:'invitation',MEMBERS:db,PILOT_BACKUP_ENABLED:'1',
+    PILOT_BACKUP_KEY:readFileSync(path('test-only.key')).toString('hex'),
+    PRIVATE_PILOT_BACKUPS:{get(){const data=readFileSync(path('mock.bin'));return {size:data.length,arrayBuffer:()=>Uint8Array.from(data).buffer}}}};
+  process.stdout.write(JSON.stringify(await drill(env,Number(process.argv[2]))));
+ }finally{db.db.close()}
+ `;
+ const recover=()=>JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',child,dir,String(when+86400)],{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+ assert.deepEqual(recover(),{stamp:when,verified:1});
  db.db.close();db=database(join(dir,'fixture.db'),false);
  assert.equal(await weekly(options(),when+60),'fresh');
  assert.deepEqual(await drill(options(),when+86400),{stamp:when,verified:1});
  await assert.rejects(weekly({...options(),PILOT_BACKUP_KEY:'c'.repeat(64)},when+60));
  const bytes=readFileSync(archive);bytes[17]^=1;writeFileSync(archive,bytes);
+ assert.throws(recover);
  await assert.rejects(weekly(options(),when+60));
  await assert.rejects(weekly({...options(),PRIVATE_PILOT_BACKUPS:{get:()=>null}},when+60),/length/);
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);

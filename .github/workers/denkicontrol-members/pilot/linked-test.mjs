@@ -32,7 +32,7 @@ async function screen(lang,link=''){
   setTimeout(){},clearTimeout(){}};
  const script=(await read('/mypage/linked.mjs')).replace(/^import .*member-desk.*$/m,'').replace('perform(startAccount);','globalThis.start=perform(startAccount);');
  runInNewContext(await read('/mypage/data.js')+'\n'+script+
-  '\nglobalThis.ui={setAddress:v=>address=v,desk,send,refresh,draw,verify:async()=>{await call("verify",{code:previewCode||trial.code,device:"personal"});await refresh("home")}}',ctx);
+  '\nglobalThis.ui={showNotices:list=>{a.notices=list;draw()},setAddress:v=>address=v,desk,send,refresh,draw,verify:async()=>{await call("verify",{code:previewCode||trial.code,device:"personal"});await refresh("home")}}',ctx);
  await ctx.start;
  return {...ctx.ui,pin,notice,root,toast,listeners,location,account:ctx.window.dcPreviewAccount};
 }
@@ -62,6 +62,9 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  assert.equal(await ja.desk.available('TestPlayer'),true);
  await ja.desk.save({name:'TestPlayer',icon:'bolt',stars:['factory-tycoon','plc-basic'],software:{gx3:{ver:'1.130L',notify:true}}});
  await ja.refresh('home');assert.match(ja.root.innerHTML,/こんにちは、TestPlayer/);
+ ja.showNotices([{stamp:1800000000,action:'警告',reason:'private admin text'},{stamp:1800000000,action:'<script>bad</script>'}]);
+ assert.match(ja.root.innerHTML,/運営からの警告/);
+ assert.doesNotMatch(ja.root.innerHTML,/private admin text|<script>bad/);
  for(const page of ['favorites','settings','profile','games','software']){
    ja.location.hash='#'+page;ja.draw();assert.match(ja.root.innerHTML,/TestPlayer/);
  }
@@ -96,11 +99,16 @@ test('Japanese setup, profile, sign out and English return through worker and SQ
  const click=(ui,act)=>ui.listeners.click({target:{closest:()=>({closest:()=>null,hasAttribute:()=>false,dataset:{act}})}});
  await again.refresh('settings');assert.match(again.root.innerHTML,/退会を申請する/);
  await click(again,'close');assert.match(again.root.innerHTML,/退会申請中/);
+ assert.match(again.root.innerHTML,/ランキングへの掲載を停止/);
  assert.doesNotMatch(again.root.innerHTML,/NewPlayer/);
  const pending=await screen('en');
  assert.match(pending.root.innerHTML,/Cancel account closure/);
+ assert.match(pending.root.innerHTML,/within 10 minutes/);
  await click(pending,'restore');assert.match(pending.root.innerHTML,/Hello, NewPlayer/);
- await pending.account.logout();delta+=65000;
+ pending.showNotices([{stamp:1800000000,action:'差し戻し'}]);
+ assert.match(pending.root.innerHTML,/Please choose a different profile picture/);
+ await pending.account.logout();
+ assert.doesNotMatch(pending.root.innerHTML,/Account notices|NewPlayer/);delta+=65000;
  const second=await screen('en');
  second.setAddress('second@example.invalid');await second.send();await second.verify();
  assert.equal(await second.desk.available('NewPlayer'),false);

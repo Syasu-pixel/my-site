@@ -130,17 +130,25 @@ test('old picture cannot be approved, new picture and reports enter separate que
  assert.equal(db.prepare('SELECT count(*) n FROM dc_picture').get().n,1);
  await a.call('report',{scope:first.scope,number:second.number,reason:'report'});
  const state=await admin();assert.equal(state.pending,1);
- await decide('7日間停止',second.number,state.queue[0].id);
+ const approval=(await b.call('me')).notices;
+ assert.deepEqual(approval.map(x=>x.action),['承認']);
+ assert.deepEqual(Object.keys(approval[0]).sort(),['action','stamp']);
+ assert.deepEqual((await a.call('me')).notices,[]);
+ await decide('警告',second.number,state.queue[0].id);
+ assert.deepEqual((await b.call('me')).notices.map(x=>x.action),['警告','承認']);
+ await a.call('report',{scope:first.scope,number:second.number,reason:'report2'});
+ await decide('7日間停止',second.number,(await admin()).queue[0].id);
  await b.call('me',{},401);
  await admin({version:state.version,action:'停止解除',number:second.number,ticket:0,reason:'stale'},409);
  await decide('停止解除',second.number);
  second=await login(b,other);
  assert.equal(second.profile.name,'ひまわり');
+ assert.deepEqual(second.notices.map(x=>x.action),['停止解除','7日間停止','警告','承認']);
 });
 test('closure protects private profile, undo and mail metrics',async()=>{
  assert.equal((await b.call('export',{scope:second.scope})).saves,undefined);
  await b.call('close',{scope:second.scope});
- assert.ok((await b.call('me')).closedAt);
+ const closed=await b.call('me');assert.ok(closed.closedAt);assert.equal(closed.notices,undefined);
  await b.call('export',{scope:second.scope},403);
  await b.call('name-check',{scope:second.scope,name:'別名'},403);
  await b.call('restore',{scope:second.scope});

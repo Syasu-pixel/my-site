@@ -7,7 +7,7 @@ import {weekly,recoveryPreview} from './pilot-backup.mjs';
 const now=1800000000, due=now-30*86400;
 function setup(t){
  const db=database(':memory:',false);t.after(()=>db.db.close());
- for(const name of ['schema','leaderboard','evidence'])db.db.exec(readFileSync(new URL('./pilot/'+name+'.sql',import.meta.url),'utf8'));
+ for(const name of ['schema','leaderboard','evidence','game','volt'])db.db.exec(readFileSync(new URL('./pilot/'+name+'.sql',import.meta.url),'utf8'));
  const env=fixture(db);
  let bytes;
  Object.assign(env,{MODE:'invitation',PILOT_ORIGIN:env.MEMBER_ORIGIN,PILOT_RETIRE_ENABLED:'1',
@@ -26,6 +26,9 @@ test('30-day boundary, cascading retirement, clean re-registration and archived 
  assert.equal((await archive()).profiles.length,2);
  sql(`UPDATE dc_account SET closed_at=${due} WHERE subject='gone';
  INSERT INTO dc_session VALUES('s','scope','gone',1,1,2000000000);
+ INSERT INTO dc_best VALUES('test-board','gone',500,1000);
+ INSERT INTO dc_line_run VALUES('gone','scope','ticket',42,1000);
+ INSERT INTO dc_volt_run VALUES('gone','scope','ticket2',42,1000,'test-board',0,1,0,0);
  INSERT INTO dc_challenge VALUES('req','key2','p',2000000000,0,NULL);
  INSERT INTO dc_save VALUES('gone','example',1,1,1,'{}');
  INSERT INTO dc_hold VALUES('alias','gone',2000000000);
@@ -35,9 +38,10 @@ test('30-day boundary, cascading retirement, clean re-registration and archived 
  INSERT INTO dc_proof VALUES('r','gone','test',42,1000,1,'[]','best','test',3000,NULL);`);
  assert.equal((await archive()).profiles.length,1);
  assert.equal(await retireDue(env,now-1),0);
+ for(const table of ['best','line_run','volt_run'])assert.equal(one('SELECT count(*) n FROM dc_'+table).n,table==='best'?2:1,table);
  assert.equal(await retireDue(env,now),1);
  assert.equal(await retireDue(env,now),0);
- for(const table of ['session','challenge','save','hold','picture','proof','best'])
+ for(const table of ['session','challenge','save','hold','picture','proof','best','line_run','volt_run'])
    assert.equal(one('SELECT count(*) n FROM dc_'+table).n,0,table);
  for(const table of ['account','profile','identity','review']){
    assert.equal(one('SELECT count(*) n FROM dc_'+table).n,1,table);

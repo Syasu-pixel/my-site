@@ -9,7 +9,7 @@ export function memberDesk(call){
    if(closedAt)return {screen:'closure',closedAt};
    check(!!scope&&!!number&&!!profile);
    return {screen:profile.name?'home':'setup',number,revision,name:profile.name,
-     icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
+     notices:structuredClone(live.notices||[]),icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
      stars:[...profile.stars,...profile.favorites],software:structuredClone(profile.software),
      display:[...profile.display],earned:[...profile.earned]};
  }

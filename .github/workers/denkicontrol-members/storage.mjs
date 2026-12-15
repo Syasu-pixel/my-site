@@ -69,7 +69,13 @@ export async function storage(c,row,route,data) {
     let renamedAt=stored?.renamed_at??null;
     if(route==='/me') {
       shape(data,[]);
-      if(c.pilot)return {scope,kind:row.kind,number:row.code,revision,renamedAt,profile:details,saves:[]};
+      if(c.pilot){
+        // Only public decision types and dates for the signed-in member. No free-text audit fields.
+        const notices=await stmt(`SELECT action,stamp FROM dc_audit WHERE number=? AND stamp>? AND stamp<=?
+          AND action IN ('承認','差し戻し','警告','7日間停止','30日間停止','停止解除')
+          ORDER BY stamp DESC,id DESC LIMIT 5`,row.code,now-90*86400,now).all();
+        return {scope,kind:row.kind,number:row.code,revision,renamedAt,profile:details,saves:[],notices:notices.results};
+      }
       const saves=await stmt(`SELECT game,slot,revision,written_at,payload IS NOT NULL AS occupied
         FROM dc_save WHERE subject=? ORDER BY game,slot`,subject).all();
       return {scope,kind:row.kind,number:row.code,revision,renamedAt,profile:details,saves:saves.results};

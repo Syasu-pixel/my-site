@@ -138,6 +138,8 @@
 | [docs/reference-notes/sto-basic.md](../reference-notes/sto-basic.md) — sto-basic 公式参照メモ | articles/sto-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/stripper.md](../reference-notes/stripper.md) — stripper 公式参照メモ | ストリッパー記事の被覆区分・型式別適用電線・公式資料を更新または確認する。 |
 | [docs/reference-notes/terminal-block-basic.md](../reference-notes/terminal-block-basic.md) — terminal-block-basic 公式参照メモ | 端子台記事の技術説明・識別例・安全表現・画像を編集または確認する。未完了事項と公開承認を区別する。 |
+| [docs/reference-notes/shielded-cable-basic.md](../reference-notes/shielded-cable-basic.md) — シールド線の基礎 公式参照メモ | シールド線の断面、ノイズの伝わり方と接続条件を更新または確認する。 |
+| [docs/reference-notes/terminal-block-jumper-basic.md](../reference-notes/terminal-block-jumper-basic.md) — terminal-block-jumper-basic 公式参照メモ | 渡り線・ジャンパー線・コモンバーの役割、ピン配置、適合と安全の説明を更新または確認する。 |
 | [docs/reference-notes/vacuum-switch-basic.md](../reference-notes/vacuum-switch-basic.md) — vacuum-switch-basic 公式参照メモ | articles/vacuum-switch-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/while-pressed-circuit-basic.md](../reference-notes/while-pressed-circuit-basic.md) — while-pressed-circuit-basic 公式参照メモ | articles/while-pressed-circuit-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/rule-alignment-v1.md](../rule-alignment-v1.md) — AI編集部ルール整合メモ v1 | AI編集部の再評価・保守・再開判断、または通常チャットで曜日の役割を依頼された場合。必ず運用状態文書を先に読み、自動再開しない。 |
@@ -193,6 +195,8 @@
 | [docs/reference-notes/ssr-basic.md](../reference-notes/ssr-basic.md) — SSR（ソリッドステートリレー）公式参照メモ | SSRのAC・DC負荷区分、ゼロクロス、放熱器、漏れ電流や安全条件の確認時。 |
 | [docs/reference-notes/pneumatic-silencer-basic.md](../reference-notes/pneumatic-silencer-basic.md) — 空圧サイレンサ：参照メモ | 空圧排気サイレンサの流量・背圧、ねじ規格、詰まりや作動への影響の確認時。 |
 | [docs/reference-notes/panel-heater-basic.md](../reference-notes/panel-heater-basic.md) — 盤用ヒーターの一次資料メモ | 盤内の結露対策、適合するヒーター・制御機器、設置条件の確認時。 |
+| [docs/reference-notes/clamp-meter.md](../reference-notes/clamp-meter.md) — クランプメーターの選び方：一次資料と検証範囲 | 負荷電流用4機種の交流・直流対応、波形の条件、導体径と測定レンジの確認時。 |
+| [docs/reference-notes/torque-screwdriver-comparison.md](../reference-notes/torque-screwdriver-comparison.md) — 制御盤・端子台向けトルクドライバーの比較：一次資料と検証範囲 | 端子メーカーの締付指定、トルクドライバーの調整範囲・目盛・ビット、無通電での作業条件を確認するとき。 |
 | [docs/reference-notes/crimping-tools.md](../reference-notes/crimping-tools.md) — 圧着工具の選び方：一次資料と検証範囲 | 端子・電線・適合工具の組合せ、ダイス指定、型式別仕様の確認時。 |
 | [docs/reference-notes/circuit-protector-basic.md](../reference-notes/circuit-protector-basic.md) — サーキットプロテクタ 公式参照メモ | サーキットプロテクタの用途・適用規格、回路条件と遮断器との違いを確認するとき。 |
 | [docs/reference-notes/vacuum-ejector-basic.md](../reference-notes/vacuum-ejector-basic.md) — 真空発生器（エジェクタ）の公式参照メモ | 真空エジェクタの給気・吸着・排気、機種の用途と取扱条件を確認するとき。 |
@@ -300,7 +304,7 @@
 | [docs/reference-notes/field-knowledge-round17-2026-11-08.md](../reference-notes/field-knowledge-round17-2026-11-08.md) — 現場知識調査 第17回 — 世界の故障事例・暗黙知・旧Bの再検証 | 第17回の原典本文・故障経緯・工具適合・A/B/CとJP判定・旧Bの追補・記事別採否を参照する。掲載承認や実機実証ではない。 |
 | [docs/reference-notes/field-knowledge-round18-2026-11-08.md](../reference-notes/field-knowledge-round18-2026-11-08.md) — 現場知識調査 第18回 — 空圧・油圧・搬送同期・低速軸受と再発防止 | 第18回の原典本文・診断過程・測定条件・A/B/CとJP判定・旧B再検証・記事別採否を参照する。掲載承認・実機実証・監視設定ではない。 |
 | [docs/reference-notes/field-knowledge-round19-2026-11-08.md](../reference-notes/field-knowledge-round19-2026-11-08.md) — 第19回：B判定再検証・国内メーカー型式別条件 | FK10〜FK18の現行B集計・優先度・型式別条件・再検証履歴を参照する。原典原因の実証や掲載承認とは区別する。 |
-| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 第5週のFK12-001・FK16-007とPLC出力保持・インバータ漏電の新着追補を参照する。 12/13臨時調査の原点表示、袋の二度印字、出力の読み返し、ロールの送りずれは現場報告と公式根拠を分けて参照する。 |
+| [docs/reference-notes/field-knowledge-weekly-2026-11-11.md](../reference-notes/field-knowledge-weekly-2026-11-11.md) — 週次現場知識・B判定追補（2026-11-11） | FK10-001/004・FK14-014の第1週再検証と、FK12-002・FK17-006・現場呼称「ワゴ／ワゴウ」の第2週追補を参照する。旧B判定維持、適用条件・未確認事項を区別し、記事掲載は未承認。 第3週のFK17-008・FK18-004、H8PS・F1Jの照合と未処理候補も参照する。 第4週のFK12-004・FK14-010・FK15-008とサーマル整定の重複確認も参照する。 第5週のFK12-001・FK16-007とPLC出力保持・インバータ漏電の新着追補を参照する。 12/13臨時調査の原点表示、袋の二度印字、出力の読み返し、ロールの送りずれは現場報告と公式根拠を分けて参照する。 12/16週次のFK12-010/011、アナログ入力の診断と特注プーリの部分検証を参照する。 |
 | [docs/reference-notes/interlock-basic.md](../reference-notes/interlock-basic.md) — インターロック回路 記事刷新の根拠ノート | インターロック回路記事の技術根拠・画像・安全機能との区別を確認する。 |
 | [docs/reference-notes/mega.md](../reference-notes/mega.md) — mega 公式参照メモ | メガー記事の根拠・安全条件・機種差・画像の採否を確認する。 |
 | [docs/reference-notes/alternate-operation-circuit-basic.md](../reference-notes/alternate-operation-circuit-basic.md) — 交互運転回路の技術参照メモ | 交互運転回路の記事更新・技術根拠・画像説明を確認する。 |

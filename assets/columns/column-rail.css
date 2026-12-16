@@ -1,0 +1,47 @@
+#column-rail {
+  --col-ink:#192f49; --col-link:#174d8c; --col-paper:#fff; --col-accent:#895106;
+  --col-line:#d4e1ef; --col-wash:#f2f7fd;
+  scroll-margin-block:112px 24px; text-align:left;
+}
+html[data-dc-theme=dark] #column-rail {
+  --col-ink:#f2f7ff; --col-link:#acd4ff; --col-paper:#162537; --col-accent:#ffcd78;
+  --col-line:#46607b; --col-wash:#22374d;
+}
+#column-rail [hidden] {display:none!important}
+#column-rail .dc-column-kicker {font-size:11px; font-weight:800; color:var(--col-accent); letter-spacing:.07em; line-height:1.7}
+#column-rail h3 {color:var(--col-ink)!important; border-color:var(--col-line)!important}
+#column-rail a {text-decoration:none; color:var(--col-link)}
+#column-rail .dc-column-cover {display:block; position:relative; border-radius:9px; overflow:hidden; background:var(--col-wash); margin-top:9px}
+#column-rail .dc-column-cover[aria-haspopup] {cursor:zoom-in; touch-action:pan-y pinch-zoom}
+#column-rail .dc-column-cover img {width:100%; height:auto; display:block; aspect-ratio:1200/630; object-fit:cover}
+#column-rail .dc-column-cover svg {box-sizing:content-box; position:absolute; bottom:5px; right:5px; border-radius:50%; padding:5px; background:#0f233cce; color:white}
+#column-rail .dc-column-title {display:block; min-height:4.5em; font-size:14px; font-weight:800; line-height:1.5; margin:8px 0 6px; color:var(--col-ink); text-wrap:pretty}
+#column-rail .dc-column-controls {display:flex; align-items:center; justify-content:space-between; max-width:258px; margin:0 auto; gap:3px}
+#column-rail button {box-sizing:border-box; display:grid; place-items:center; padding:0; width:36px; height:36px; border-radius:50%; border:1px solid var(--col-line); background:var(--col-paper); color:var(--col-link); cursor:pointer; line-height:1}
+#column-rail .dc-column-count {font:700 12px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums; color:var(--col-ink); white-space:nowrap}
+#column-rail .dc-column-play {margin-left:4px; background:var(--col-wash); color:var(--col-ink); border-color:transparent}
+#column-rail .dc-column-play[data-stopped=true] path:first-child,
+#column-rail .dc-column-play[data-stopped=false] path:last-child {display:none}
+#column-rail .dc-column-all {display:block; text-align:center; font-size:13px; font-weight:750; line-height:1.4; padding:10px 2px 4px; margin-top:9px; border-top:1px solid var(--col-line)}
+#column-rail button:hover {border-color:var(--col-link); background:var(--col-wash)}
+#column-rail a:hover {text-decoration:underline; text-underline-offset:3px}
+#column-rail :is(button,a):focus-visible {outline:3px solid #4283d4; outline-offset:2px}
+#column-rail dialog {box-sizing:border-box; width:min(92vw,900px); max-width:none; max-height:92dvh; margin:auto; border:0; padding:0; background:var(--col-paper); color:var(--col-ink); border-radius:16px; box-shadow:0 20px 60px #030b1c55}
+#column-rail dialog::backdrop {background:rgb(6 15 30 / 78%)}
+#column-rail dialog img {display:block; width:100%; height:auto; max-height:67dvh; object-fit:contain}
+#column-rail dialog button {position:absolute; top:10px; right:10px; width:40px; height:40px; font-size:24px; background:#12213ce0; color:white; border-color:#ffffff77}
+#column-rail dialog div {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px; font-size:clamp(16px,2vw,20px); line-height:1.5}
+#column-rail dialog a {margin-left:auto; font-size:15px; font-weight:750; padding:11px 16px; background:#184e91; color:#fff; border-radius:9px}
+html:has(#column-rail dialog[open]) {overflow:hidden}
+@media(max-width:760px){
+  #column-rail .dc-column-title {min-height:3em; font-size:16px}
+  #column-rail button {width:42px; height:42px}
+}
+/* The stacked rail inherits a fixed desktop width from .info-box. */
+@media (max-width:1100px) {
+  .top-right-rail .feature-info-stack > :is(.instagram-comic-feed,.dc-column-rail,.info-box--latest) {
+    box-sizing:border-box!important; width:100%!important; min-width:0!important; max-width:100%!important;
+  }
+  .top-right-rail .feature-info-stack {min-width:0!important; width:100%!important; max-width:100%!important}
+  #column-rail .dc-column-cover {max-width:480px; margin-inline:auto}
+}

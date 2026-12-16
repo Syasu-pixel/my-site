@@ -1,0 +1,112 @@
+/* The opening, rules and tour live inside the game frame. */
+#modal[data-view=welcome] .content{gap:10px;padding:14px 20px 16px}
+#modal[data-view=welcome] .arena{max-height:clamp(120px,28dvh,246px);object-position:50% 47%}
+#modal[data-view=welcome] .firstPitch p{margin-top:3px}
+#modal .startChoices .btn{flex-direction:column;gap:2px;line-height:1.25}
+#modal .startChoices .btn small{font-size:.87rem;font-weight:700}
+#modal[data-view=welcome] .btn{padding:9px 8px;min-height:44px}
+.rookieRoute{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.rookieRoute>div{display:grid;place-items:center;align-content:center;padding:6px 1px;line-height:1.32;border-radius:10px;font-size:.92rem;background:#e1edf9;color:#174e82}
+.rookieRoute>div:first-child{background:#d8f2e9;color:#155d55}
+.rookieRoute>div:nth-child(2){background:#ffeacd;color:#8d4716}
+.rookieRoute>div:last-child{background:#e9e4ff;color:#573e92}
+.rookieRoute b{font-weight:900}
+#modal[data-view=welcome] .languages{margin:0}
+#modal[data-view=help] .card p{color:#365471;font-weight:600}
+#modal[data-view=help] details .cards{margin-top:12px}
+#modal[data-view=help] summary{color:#15548a}
+#modal[data-view=settings] .twocol .btn{min-width:0}
+@media(max-width:550px),(max-height:675px){
+ #modal[data-view=welcome] .content{gap:8px;padding:10px 12px 12px}
+ #modal[data-view=welcome] .firstPitch h2{font-size:1.17rem}
+ #modal[data-view=welcome] .firstPitch p,#modal[data-view=welcome] .startTip{font-size:.95rem;line-height:1.42}
+ #modal[data-view=welcome] .twocol{gap:7px}
+ #modal[data-view=welcome] .btn{padding:8px 4px;font-size:.93rem;line-height:1.3}
+ #modal[data-view=welcome] .rookieRoute>div{font-size:.875rem}
+ #modal[data-view=welcome] .arena{max-height:min(22dvh,155px)}
+ #modal[data-view=welcome] .cupCover div{padding:18px 9px 6px}
+}
+@media(max-width:380px) {
+ #modal[data-view=welcome] .rookieRoute{gap:3px}
+ html[lang=en] #modal[data-view=welcome] .rookieRoute>div{font-size:.805rem;letter-spacing:-.02em}
+}
+@media(max-height:555px){
+ #modal[data-view=welcome] .firstPitch{order:-2}
+ #modal[data-view=welcome] .startChoices{order:-1}
+}
+@media(max-height:310px){
+ #modal[data-view=welcome] .content{gap:6px;padding-top:7px}
+ #modal[data-view=welcome] .firstPitch p{line-height:1.3}
+ #modal[data-view=welcome] .btn{padding-block:5px}
+}
+#tour[open]{
+ position:fixed;inset:0;box-sizing:border-box;background:transparent;animation:none;
+ color:#123457;border:0;border-radius:0;padding:0;margin:0;box-shadow:none;
+ max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;isolation:isolate;
+}
+#tour::backdrop{background:transparent;backdrop-filter:none}
+#tour-mark{
+ position:absolute;display:block;border:3px solid #ffcd39;background:transparent;
+ box-shadow:0 0 0 2px #fffbed,0 0 16px 5px #ffd43c88,0 0 0 200vmax #0618389c;
+ transition:none;translate:none;filter:none;outline-offset:3px;
+}
+#tour-hand{position:absolute;pointer-events:none;filter:drop-shadow(0 2px 1px #11294b88)}
+#tour-hand svg{width:100%;height:100%;overflow:visible;animation:pointAt 1.1s ease-in-out infinite;}
+@keyframes pointAt{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+#tour-panel{
+ position:absolute;width:min(398px,94%);overflow:auto;overscroll-behavior:contain;
+ background:#fffdf4;border-radius:20px;border:3px solid #142f50;
+ box-shadow:0 4px 0 #0a223c,0 8px 24px #04132e55;scrollbar-width:thin;
+}
+.tour-head{
+ position:sticky;top:0;background:linear-gradient(110deg,#163465,#135f9d);color:white;
+ display:flex;align-items:center;gap:10px;padding:6px 10px 6px 15px;
+}
+#tour-count{font-size:.9rem;border-radius:8px;background:#ffe085;color:#513405;
+ font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:900;padding:4px 8px}
+#tour-title{flex:1;font-size:1.14rem;line-height:1.26}
+#tour-skip{background:#0d3a6e;color:white;border:1px solid #90bedd;border-radius:10px;
+ min-height:42px;padding:6px 11px;font-size:.94rem;flex-shrink:0}
+.tour-line{height:4px;background:#c9dff4}
+.tour-line i{display:block;height:100%;background:#ffbd26;transition:width .2s}
+#tour-copy{padding:12px 16px 10px;font-size:1rem;line-height:1.55;min-height:4.43em;overflow-wrap:anywhere}
+.tour-control{display:grid;grid-template-columns:1fr 1.7fr;gap:12px;padding:0 15px 15px}
+.tour-control button{background:white;border:2px solid #9cb4ca;border-radius:13px;min-height:44px;
+ font-weight:800;box-shadow:0 3px #c2d1de;color:#193c60}
+#tour-next{background:linear-gradient(#ffe486,#ffc334);border-color:#ae6512;color:#482e08;box-shadow:0 3px #ac6311}
+#tour-next span[aria-hidden]{font:900 1.35rem/0 Arial;vertical-align:-1px;margin-left:4px}
+#tour-back:disabled{opacity:.46}
+#tour button:focus-visible{outline-color:#387fe0;outline-width:3px;outline-offset:1px}
+#tour-skip:focus-visible{outline-color:#fff}
+.tour-sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@media(max-width:435px),(max-height:530px){
+ .tour-head{padding:4px 9px;gap:7px}
+ #tour-count{padding:4px 6px;font-size:.875rem}
+ #tour-title{font-size:1rem}
+ #tour-skip{font-size:.875rem;min-height:40px;padding:4px 8px}
+ #tour-copy{padding:9px 12px;line-height:1.45;min-height:3.98em}
+ .tour-control{padding:0 11px 12px;gap:9px}
+}
+@media(max-height:390px) and (min-width:470px){
+ #tour-panel{display:grid;grid-template-columns:minmax(0,1fr) min(24vw,106px);border-width:2px;grid-template-rows:auto 4px auto;width:min(470px,87%)}
+ .tour-head{grid-column:1;position:static;padding:3px 7px}
+ #tour-skip{min-height:36px}
+ .tour-line{grid-column:1}
+ #tour-copy{grid-column:1;font-size:.95rem;padding:6px 10px;line-height:1.32;min-height:0}
+ .tour-control{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:1fr;align-content:center;padding:6px 9px 9px 5px}
+ .tour-control button{min-height:40px}
+}
+@media(max-height:460px) and (max-width:469px){
+ #tour-panel{border-width:2px;border-radius:14px}
+ #tour-copy{padding:5px 10px;min-height:0;font-size:.92rem;line-height:1.32}
+ .tour-head{padding:3px 7px}
+ #tour-title{font-size:.96rem}
+ #tour-skip{min-height:34px}
+ .tour-line{height:3px}
+ .tour-control{padding:0 8px 8px}
+ .tour-control button{min-height:37px}
+}
+@media(prefers-reduced-motion:reduce){
+ #tour-hand svg{animation:none}
+ .tour-line i{transition:none}
+}

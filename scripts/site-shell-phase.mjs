@@ -36,38 +36,48 @@ async function fixedOverlayContract(page) {
 }
 
 // Read-only native layout evidence for a narrow generated-arrow paint class.
+// The CDP session lives with this disposable page. Chromium can briefly
+// clear the automation target's pointer/hover state when a secondary session
+// detaches; doing so between screenshots can reselect a responsive image.
+const textPseudoSessions=new WeakMap();
+function textPseudoSession(page) {
+  let session=textPseudoSessions.get(page);
+  if(!session) {
+    session=page.context().newCDPSession(page);
+    textPseudoSessions.set(page,session);
+  }
+  return session;
+}
 async function proveTextPseudos(page, requests) {
-  const session=await page.context().newCDPSession(page);
-  try{
-    const {root}=await session.send('DOM.getDocument');
-    const {documents,strings}=await session.send('DOMSnapshot.captureSnapshot',{computedStyles:[]});
-    if(documents.length!==1)return [];
-    const d=documents[0], proved=[];
-    for(const request of requests){
-      const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:request.selector});
-      if(!nodeId)continue;
-      const {node}=await session.send('DOM.describeNode',{nodeId,depth:1});
-      const matches=(node.pseudoElements??[]).filter(x=>x.pseudoType===request.pseudo.slice(2));
-      if(matches.length!==1)continue;
-      const id=d.nodes.backendNodeId.indexOf(matches[0].backendNodeId);
-      if(id<0)continue;
-      const owner=(n)=>{while(n>=0&&n!==id)n=d.nodes.parentIndex[n];return n===id;};
-      const layout=d.layout.nodeIndex.flatMap((n,k)=>owner(n)?[k]:[]);
-      if(!layout.length)continue;
-      const text=d.textBoxes.layoutIndex.flatMap((n,k)=>layout.includes(n)?[k]:[]);
-      if(!text.length||text.some(k=>strings[d.layout.text[d.textBoxes.layoutIndex[k]]]!==request.glyph))continue;
-      const rects=[...layout.map(k=>d.layout.bounds[k]),...text.map(k=>d.textBoxes.bounds[k])];
-      if(rects.some(x=>x.length!==4||x.some(y=>!Number.isFinite(y))||x[2]<0||x[3]<0))continue;
-      // Layout bounds include the border box and native generated text runs.
-      // Surround them with a conservative four-em glyph/raster guard. Only
-      // ordinary unshadowed arrows can use this, at both measured phases.
-      const pad=4*request.font+2;
-      const bottom=Math.max(...rects.map(x=>x[1]+x[3]))+pad;
-      const clearance=request.footerTop-bottom;
-      if(clearance>0)proved.push({selector:request.selector,pseudo:request.pseudo,glyph:request.glyph,font:request.font,clearance});
-    }
-    return proved;
-  }finally{await session.detach();}
+  const session=await textPseudoSession(page);
+  const {root}=await session.send('DOM.getDocument');
+  const {documents,strings}=await session.send('DOMSnapshot.captureSnapshot',{computedStyles:[]});
+  if(documents.length!==1)return [];
+  const d=documents[0], proved=[];
+  for(const request of requests){
+    const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:request.selector});
+    if(!nodeId)continue;
+    const {node}=await session.send('DOM.describeNode',{nodeId,depth:1});
+    const matches=(node.pseudoElements??[]).filter(x=>x.pseudoType===request.pseudo.slice(2));
+    if(matches.length!==1)continue;
+    const id=d.nodes.backendNodeId.indexOf(matches[0].backendNodeId);
+    if(id<0)continue;
+    const owner=(n)=>{while(n>=0&&n!==id)n=d.nodes.parentIndex[n];return n===id;};
+    const layout=d.layout.nodeIndex.flatMap((n,k)=>owner(n)?[k]:[]);
+    if(!layout.length)continue;
+    const text=d.textBoxes.layoutIndex.flatMap((n,k)=>layout.includes(n)?[k]:[]);
+    if(!text.length||text.some(k=>strings[d.layout.text[d.textBoxes.layoutIndex[k]]]!==request.glyph))continue;
+    const rects=[...layout.map(k=>d.layout.bounds[k]),...text.map(k=>d.textBoxes.bounds[k])];
+    if(rects.some(x=>x.length!==4||x.some(y=>!Number.isFinite(y))||x[2]<0||x[3]<0))continue;
+    // Layout bounds include the border box and native generated text runs.
+    // Surround them with a conservative four-em glyph/raster guard. Only
+    // ordinary unshadowed arrows can use this, at both measured phases.
+    const pad=4*request.font+2;
+    const bottom=Math.max(...rects.map(x=>x[1]+x[3]))+pad;
+    const clearance=request.footerTop-bottom;
+    if(clearance>0)proved.push({selector:request.selector,pseudo:request.pseudo,glyph:request.glyph,font:request.font,clearance});
+  }
+  return proved;
 }
 
 // Eligibility is deliberately fail-closed. External paint must not disappear
@@ -205,6 +215,45 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       }
       return maximum;
     };
+
+    // A native, clipped inline SVG viewport can bound its descendants'
+    // vector strokes even when their DOM geometry excludes stroke outsets.
+    // Do not estimate those outsets, alter the SVG, or suppress other paint checks.
+    const svgViewportProofs=new Map();
+    const svgViewportAway=e=>{
+      let viewport=e instanceof SVGSVGElement?e:e.ownerSVGElement;
+      while(viewport?.ownerSVGElement)viewport=viewport.ownerSVGElement;
+      if(!viewport)return false;
+      if(svgViewportProofs.has(viewport))return svgViewportProofs.get(viewport);
+      const prove=()=>{
+        const s=getComputedStyle(viewport),r=viewport.getBoundingClientRect();
+        if(viewport.ownerDocument!==document||viewport.getClientRects().length!==1
+          ||!(r.width>0&&r.height>0)||!['hidden','clip'].includes(s.overflowX)
+          ||!['hidden','clip'].includes(s.overflowY)
+          // Chromium reports its native SVG content-box clip without an explicit zero length.
+          ||!['0px','content-box','content-box 0px'].includes(s.overflowClipMargin)
+          ||viewport.querySelector('foreignObject, use, svg, [popover]')
+          ||intersects(r,2))return false;
+        // Keep the proof in ordinary, untransformed flow. In particular do
+        // not infer a viewport clip for top-layer or positioned escape cases.
+        for(let p=viewport;p;p=p.parentElement){
+          const st=getComputedStyle(p);
+          if(!['static','relative'].includes(st.position)||hasTransform(st)
+            ||st.perspective!=='none'||st.offsetPath!=='none'
+            ||st.filter!=='none'||(st.backdropFilter&&st.backdropFilter!=='none')
+            ||(st.webkitBoxReflect&&st.webkitBoxReflect!=='none')
+            ||(st.zoom&&st.zoom!=='1')||p.matches(':modal, :popover-open, :fullscreen'))return false;
+        }
+        for(const child of viewport.querySelectorAll('*')){
+          const cs=getComputedStyle(child);
+          if(!(child instanceof SVGElement)||!['static','relative'].includes(cs.position))return false;
+        }
+        return true;
+      };
+      const away=prove();
+      svgViewportProofs.set(viewport,away);
+      return away;
+    };
     let externalElements=0;
     for(const e of document.querySelectorAll('*')) {
       if(root.contains(e))continue;
@@ -249,7 +298,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
       if(ancestor)continue;
       externalElements++;
       const box=shadowOutset(s.boxShadow),text=shadowOutset(s.textShadow);
-      if(box===null||text===null||(stickyOwner&&s.borderImageSource!=='none')||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0)) {
+      if(box===null||text===null||(stickyOwner&&s.borderImageSource!=='none')||s.filter!=='none'||(s.backdropFilter&&s.backdropFilter!=='none')||(e instanceof SVGElement && s.stroke!=='none' && Number(s.strokeOpacity)!==0 && !svgViewportAway(e))) {
         issues.push({kind:'unbounded-external-paint',element:label(e)});continue;
       }
       const outline=s.outlineStyle==='none'?0:Math.max(0,parseFloat(s.outlineWidth)||0)+Math.max(0,parseFloat(s.outlineOffset)||0);
@@ -267,7 +316,7 @@ export async function assertIndependentFooter(page, selector='footer.site-footer
         }
       }
     }
-    return {eligible:issues.length===0,externalElements,boundedPseudos,flowShadows,issues,textRequests};
+    return {eligible:issues.length===0,externalElements,boundedPseudos,boundedSvgViewports:[...svgViewportProofs.values()].filter(Boolean).length,flowShadows,issues,textRequests};
   },fixedOverlay);
   if(evidence.eligible&&evidence.textRequests.length){
     let proof=[];
@@ -391,7 +440,7 @@ export async function capturePhaseStableFooter(page, options={}) {
   const restoredSceneIssues=await verifyScene(page,scene,0);
   await scene.dispose();
   if(overlay&&JSON.stringify(await fixedOverlayContract(page))!==JSON.stringify(overlay))throw Error('Fixed overlay restoration failed');
-  if(restoredSceneIssues.length)throw Error('Scene restoration failed: '+restoredSceneIssues.join('; '));
+  if(restoredSceneIssues.length)throw new Error('Scene restoration failed: '+restoredSceneIssues.join('; '),failure?{cause:failure}:undefined);
   const restored=await shellContract(page,selector);
   if(JSON.stringify(original)!==JSON.stringify(restored)) throw Error('Footer capture changed original contract');
   if(failure)throw Error('Footer phase capture ineligible: '+failure.message);

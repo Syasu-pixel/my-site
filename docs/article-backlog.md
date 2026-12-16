@@ -452,3 +452,6 @@
 - 四コマ追従 — https://denkicontrol.com/articles/power-signal-wiring-separation-basic.html、2026-12-13 トップ掲載候補（正式採用済み）。記事本文の改稿とは別。台本: docs/comic-scripts/power-signal-wiring-separation-basic-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/interlock-basic.html、2026-12-13 修正版正式採用。トップ掲載対象。記事本文の改稿とは別。台本: docs/comic-scripts/interlock-basic-yonkoma-01.md。
 - 四コマ追従 — https://denkicontrol.com/articles/npn-pnp-basic.html、2026-12-13 修正版正式採用。トップ掲載対象。記事本文の改稿とは別。台本: docs/comic-scripts/npn-pnp-basic-yonkoma-01.md。
+
+## 工具・測定｜新規記事
+- [クランプメーターの選び方](https://denkicontrol.com/articles/clamp-meter.html) — 交流専用と直流対応の負荷電流計4機種。電圧測定・漏れ電流測定との混同を避け、波形と外径を比較する。四コマ未作成。

@@ -40,6 +40,72 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_column_admin_with_b13(source):
+ pairs=column_reader_pairs('b13AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B13 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='8eaef38675fa32d50cea893e84be1212ad6f6f320b8cf68d6fddc6ade5e72d28' or digest(after)!='d806f9ff5ae30e0425bb274fd6313017a491978a684beee18b30992dd85bcae8':raise ValueError('Unreviewed B13 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='1da9bca0ac94a5007ad56bf6b5e790fd02a291bf8b8140989ded2bfd22658b9a':raise ValueError('Unexpected B13 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='6c2adf888eee8b00fb5d934c6f72b1b8c1f64ceb6529a326ec35e5ccce835a50':raise ValueError('B13 candidate must restore complete B12 admin')
+ return restored
+
+def reverse_column_admin_with_b12(source):
+ pairs=column_reader_pairs('b12AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B12 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='68c376f52f205f03ace8c8331220b75c57e8a1426d1b85bd99729ecab636ec12' or digest(after)!='8eaef38675fa32d50cea893e84be1212ad6f6f320b8cf68d6fddc6ade5e72d28':raise ValueError('Unreviewed B12 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='6c2adf888eee8b00fb5d934c6f72b1b8c1f64ceb6529a326ec35e5ccce835a50':raise ValueError('Unexpected B12 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='f8d658c4d9716a5c89bea5b9014dfaeae53bf95201294fec4f212fcbd1e70eb6':raise ValueError('B12 candidate must restore complete B11 admin')
+ return restored
+
+def reverse_column_admin_with_b11(source):
+ pairs=column_reader_pairs('b11AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B11 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='7c3be9597e0714f9e3cbacfae3413f4ab413bbd55593143cb620cc5bf9d22669' or digest(after)!='68c376f52f205f03ace8c8331220b75c57e8a1426d1b85bd99729ecab636ec12':raise ValueError('Unreviewed B11 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='f8d658c4d9716a5c89bea5b9014dfaeae53bf95201294fec4f212fcbd1e70eb6':raise ValueError('Unexpected B11 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='3e4b31a14211af870f1a49e81d4f172ef6e58552ea81efa51a101d7fb6206a43':raise ValueError('B11 candidate must restore complete B10 admin')
+ return restored
+
+def reverse_column_admin_with_b10(source):
+ pairs=column_reader_pairs('b10AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B10 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='9e19afbdf4d68e017bd8fc210d7f6bc1c0386de0c52d1805ce7e4cdc2128b86d' or digest(after)!='7c3be9597e0714f9e3cbacfae3413f4ab413bbd55593143cb620cc5bf9d22669':raise ValueError('Unreviewed B10 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='3e4b31a14211af870f1a49e81d4f172ef6e58552ea81efa51a101d7fb6206a43':raise ValueError('Unexpected B10 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='15bc420f187dc343a537673046f3da94956f2804bb29c96ba13c7dfa159c6f79':raise ValueError('B10 candidate must restore complete B09 admin')
+ return restored
+
+def reverse_column_admin_with_b09(source):
+ pairs=column_reader_pairs('b09AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B09 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='54dcc09ce07f10eb65d7514b2c2987a5be0480f843e13207e12d13b8e55cefa4' or digest(after)!='9e19afbdf4d68e017bd8fc210d7f6bc1c0386de0c52d1805ce7e4cdc2128b86d':raise ValueError('Unreviewed B09 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='15bc420f187dc343a537673046f3da94956f2804bb29c96ba13c7dfa159c6f79':raise ValueError('Unexpected B09 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='f4609fe0a1b55c2099951ec5b8977ba7189ef7cfce3a787edd9daaf8efbd1a8e':raise ValueError('B09 candidate must restore complete B08 admin')
+ return restored
+
+def reverse_column_admin_with_b08(source):
+ pairs=column_reader_pairs('b08AdminPairs')
+ if len(pairs)!=1:raise ValueError('Expected exactly one B08 candidate admin mapping pair')
+ before,after=pairs[0]
+ if digest(before)!='96b82ae8c51a8b3f157d70cf81f79e830029f474e26203742437ea432977b271' or digest(after)!='54dcc09ce07f10eb65d7514b2c2987a5be0480f843e13207e12d13b8e55cefa4':raise ValueError('Unreviewed B08 candidate mapping')
+ if after not in source:return source
+ if source.count(after)!=1 or digest(source)!='f4609fe0a1b55c2099951ec5b8977ba7189ef7cfce3a787edd9daaf8efbd1a8e':raise ValueError('Unexpected B08 candidate admin source')
+ restored=source.replace(after,before,1)
+ if digest(restored)!='98c6caabb267e5984b6dbcf53979fa45d5ee4954cd399ea7f5397162ab22b145':raise ValueError('B08 candidate must restore complete B07 admin')
+ return restored
+
 def reverse_column_admin_with_b07(source):
  pairs=column_reader_pairs('b07AdminPairs')
  if len(pairs)!=1:raise ValueError('Expected exactly one B07 candidate admin mapping pair')
@@ -284,10 +350,75 @@ def normalize_reviewed_home_share(page, source):
  return head+sep+tail
 approved_english_sources={p['path']:p['sourceSha256'] for p in english_shell_manifest if p['path'] in approved_english_shells}
 if set(approved_english_sources)!=approved_english_shells:raise ValueError('Approved English shell sources missing')
+# #2166 pattern: restore only the two reviewed navigation additions on each
+# historical admin page. Both original inventory checks below remain mandatory.
+def reverse_affiliate_navigation(page, source, proof):
+ marker='<a href="./affiliate.html">アフィリエイト</a>'.encode('utf-8')
+ if source.count(marker)!=2 or hashlib.sha256(source).hexdigest()!=proof['head']:
+  raise ValueError('Unexpected affiliate navigation change: '+page)
+ before=source.replace(marker,b'')
+ if hashlib.sha256(before).hexdigest()!=proof['base']:
+  raise ValueError('Affiliate navigation must restore the exact prior page: '+page)
+ return before
+
+affiliate_proof=read(PKG/'admin-affiliate-nav-reversible.json')
+if digest(affiliate_proof)!='7e55adaece368567b61c26a67cbe3fc7f4694d071a44095cdf18553d8aeb7a5d':
+ raise ValueError('Unreviewed affiliate navigation proof')
+affiliate_navigation=json.loads(affiliate_proof)
+if set(affiliate_navigation)!={'admin/index.html','admin/cases.html'}:
+ raise ValueError('Unexpected affiliate navigation scope')
+
+# Restore only these exact, reversible Step 2-A navigation inserts before
+# checking the pre-existing home share, column and historical inventory proofs.
+clamp_nav={
+ "index.html": [
+  "b019944a0d16682e448e355e95202efb470dc20293e0d5f54cf74deae62b72df",
+  "dd438d3aeb5fdf58b02f4e91a9e78c51bea5bd18df7d8ed82b0d89377f916d46"
+ ],
+ "categories/tools-guide.html": [
+  "c39acc9e99174d1fa2354cd2ff010c63e5cfe1ae38a6de57d0032506fbb959ab",
+  "51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337"
+ ],
+ "categories/comparison-guide.html": [
+  "c8332bc91192979a145ecd200134e423d8ce17fec318f66de6e2d85bf5af36c5",
+  "979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f"
+ ]
+}
+def restore_clamp_navigation(page, source):
+ if page not in clamp_nav:return source
+ old,new=clamp_nav[page]
+ rows=[r for r in json.loads(read(ROOT/'.github/site-shells/additional/reviewed-navigation-deltas.json'))['changes'] if r['path']==page and r['beforeSourceSha256']==old and r['afterSourceSha256']==new]
+ if len(rows)!=1 or hashlib.sha256(source).hexdigest()!=new:raise ValueError('Unexpected clamp navigation: '+page)
+ r=rows[0];after=r['after'].encode()
+ if source.count(after)!=1:raise ValueError('Ambiguous clamp navigation: '+page)
+ prior=source.replace(after,r['before'].encode(),1)
+ if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
+ return prior
+
+# Reverse only the new tool article's fixed navigation fragments; existing proofs still run.
+torque_nav={'index.html': ('dd438d3aeb5fdf58b02f4e91a9e78c51bea5bd18df7d8ed82b0d89377f916d46', '568dfda2001387875b980c5c0b1895d71d0400661a6a304b1c4bbff17b2e4d33'), 'categories/tools-guide.html': ('51a9e5863cdef02466c699d3a998be0566f846e19204daa630bf3e938d726337', '9d0b23a84f5856ebc8a12a08501ad477e570e00d0169d593fbd5cbc1e02e9916'), 'categories/comparison-guide.html': ('979485f4893790dfd2091acb23352f9cbb0a990b21d479de0dfdd7254c3fa59f', 'cd2d02d0349febed43a6f39035fa633a6856b06a332536c38ab5535044ee4f3f')}
+def restore_torque_navigation(page,source):
+ if page not in torque_nav:return source
+ old,new=torque_nav[page]
+ rows=[r for r in json.loads(read(ROOT/'.github/site-shells/additional/reviewed-navigation-deltas.json'))['changes'] if r['path']==page and r['beforeSourceSha256']==old and r['afterSourceSha256']==new]
+ if len(rows)!=1 or hashlib.sha256(source).hexdigest()!=new:raise ValueError('Unexpected torque navigation: '+page)
+ after=rows[0]['after'].encode()
+ if source.count(after)!=1:raise ValueError('Ambiguous torque navigation: '+page)
+ prior=source.replace(after,rows[0]['before'].encode(),1)
+ if hashlib.sha256(prior).hexdigest()!=old:raise ValueError('Changed original navigation: '+page)
+ return prior
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=normalize_reviewed_home_share(page,(ROOT/page).read_bytes())
+ source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b13(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b10(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b09(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/index.html':source_bytes=reverse_column_admin_with_b08(source_bytes.decode('utf-8')).encode('utf-8')
+ if page in affiliate_navigation:source_bytes=reverse_affiliate_navigation(page,source_bytes,affiliate_navigation[page])
  git_blob=hashlib.sha1(b'blob '+str(len(source_bytes)).encode()+b'\0'+source_bytes).hexdigest()
  if git_blob!=item['gitBlob']:
   # Keep the historical inventory immutable. For articles only, verify that
@@ -358,8 +489,15 @@ for item in inventory:
  if article:entry.update(asideCount=coverage[page]['asideCount'],endAdapter=coverage[page]['endAdapter'],knownSelfLinks=coverage[page].get('knownSelfLinks',[]))
  ledger.append(entry)
 counts=dict(collections.Counter(r['state'] for r in ledger))
-if len(ledger)!=315 or sum(r['article'] for r in ledger)!=292 or sum(counts.values())!=315:raise ValueError('Inventory reconciliation failed')
-(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':315,'articles':292,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
+# Preserve the full historical 315/292 sets and add exactly one Japanese route.
+def check_exact_article_additions(paths, old_count, old_hash):
+ additions={'articles/clamp-meter.html','articles/torque-screwdriver-comparison.html'}
+ if any(paths.count(p)!=1 for p in additions) or len(paths)!=len(set(paths)) or len(paths)!=old_count+len(additions) or digest('\n'.join(sorted(p for p in paths if p not in additions)))!=old_hash:
+  raise ValueError('Unexpected scope outside the two approved tool articles')
+check_exact_article_additions([r['path'] for r in ledger],315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c')
+check_exact_article_additions(targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97')
+if len(ledger)!=317 or sum(r['article'] for r in ledger)!=294 or sum(counts.values())!=317:raise ValueError('Inventory reconciliation failed')
+(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':317,'articles':294,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
 with (build/'coverage-ledger.csv').open('w',encoding='utf-8-sig',newline='') as f:
  fields=['path','article','state','kind','strategy','productionApplied'];writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');writer.writeheader();writer.writerows(ledger)
 print(json.dumps({'preservedArticles':len(rows),'serviceByteIdentical':True,'ledgerCounts':counts},ensure_ascii=False))

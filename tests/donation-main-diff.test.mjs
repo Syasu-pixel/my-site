@@ -67,3 +67,21 @@ for(const variant of ['exact policy','extra source','extra candidate','changed f
   assert.equal(result.status,variant==='exact policy'?0:1,result.stdout+result.stderr);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('reviewed shell inverse rejects changes to the Instagram and X destinations, marks, and the rail', async()=>{
+  const {beforeReviewedAccounts,verifyColumnAssets}=await import('../scripts/reviewed-home-accounts.mjs');
+  const {footerAccounts}=await import('../scripts/footer-accounts.mjs');
+  const shared=await footerAccounts('.');
+  await verifyColumnAssets('.');
+  for (const lang of ['ja','en']){
+    const path=lang==='ja'?'categories/control-basics.html':'en/categories/control-basics.html';
+    const html='<style>'+shared.css+'</style><footer><nav></nav>\n  '+shared[lang]+'</footer>';
+    assert.match(beforeReviewedAccounts(path,html),/class="dc-footer-instagram-mark"/);
+    for(const change of ['https://www.instagram.com/denkicontrol/','https://x.com/denkicontrol','<svg','width:20px','class="dc-footer-x"']){
+      assert.ok(html.includes(change));
+      assert.throws(()=>beforeReviewedAccounts(path,html.replace(change,change+'-unexpected')));
+    }
+    assert.throws(()=>beforeReviewedAccounts(path,html+shared[lang]));
+    assert.throws(()=>beforeReviewedAccounts(lang==='ja'?'index.html':'en/index.html',html));
+  }
+});

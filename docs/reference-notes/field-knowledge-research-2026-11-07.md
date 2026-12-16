@@ -146,6 +146,7 @@
 2026-12-02週次追補：[FK12-004・FK14-010・FK15-008・サーマル整定](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-02)。旧B3件維持、優先度高25件に調査履歴、新着1件は重複。
 2026-12-09週次追補：[FK12-001・FK16-007と新着2件](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09)。中優先度B2件維持、RUN中書込みと漏電の出典・適用境界を追補。
 2026-12-13臨時追補：[FK17-007／FK11-005／FK15-001と監視BW-010](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13)。個別原因はB維持。公式資料で説明できる範囲と記事の差分を分離。
+2026-12-16週次追補：[12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16)：FK12-010/011のB／JP-B維持、新着2件は補足・部分検証。異常出力と受信診断を区別。
 
 #### 症状索引
 
@@ -157,6 +158,7 @@
 | 通信不良／地絡／センサバイアス復帰 | [第4週調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-02) | got-touch-panel-basic／three-phase-induction-motor-basic。振動センサ専用slug未割当。B維持 |
 | 停電後の状態差／運転台数依存の漏電保護／RUN中書込み後の出力残留 | [第5週調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09) | self-hold-circuit／inverter-basic／plc-output-troubleshooting-basic。型式・保持・回路条件を区別 |
 | 原点表示が二通り／二度印字／指令が一定でも変動／送りずれ | [12/13臨時調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | home-return-circuit-basic／photoelectric-sensor-basic／analog-output-basic／encoder-basic |
+| もっともらしい表示／上限下限の異常出力／主軸取外し不可 | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | analog-input-basic／timing-pulley-basic案（未割当）。診断と設計条件を区別 |
 | 圧力表示の遅れ／残留ON／複数警報 | [FK18-005/006・FK16-001の再検証](field-knowledge-round19-2026-11-08.md#fk18-005-r19) | `analog-input-basic` / `plc-input-troubleshooting-basic` / `inverter-basic`。型式一致未了 |
 | 芯が出ない／締結後に測定値が変わる | [FK13-001](field-knowledge-round13-2026-11-08.md#fk13-001)、F-045/047 | `three-phase-induction-motor-basic`：短い補足のみ |
 | ダイヤルとレーザーの値が合わない | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002) | 専用slug未特定 |
@@ -202,6 +204,7 @@
 | 軸受メタル／IEPE／サーマル整定 | [第4週資料対照](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-02) | すべり軸受と転がり軸受、正式製品名と通称、設定値と運転電流を区別 | three-phase-induction-motor-basic／thermal-relay-basic |
 | ラッチ／RUN中書込み・online edit／メガー・メガテスター | [第5週用語の境界](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09) | 命令名と停電保持、メーカー固有の編集機能、絶縁抵抗計の呼称を区別 | self-hold-circuit／plc-basic／tester |
 | 近点ドグ／マーカー／二度打ち／データエコー／空回り | [12/13用語の区別](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | スイッチと原点、出力値と端子実測、軸回転と実送りは別 | home-return-circuit-basic／analog-output-basic／encoder-basic |
+| バーンアウト／raw counts／live zero／ループ識別／タイミングプーリ | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | メーカー仕様、教育用訳、呼称例を区別。全国共通とはしない | analog-input-basic／新規slug案 |
 | パイロット／ダンプナ／残留ON | [第19回メーカー対照](field-knowledge-round19-2026-11-08.md#primary) | 原語の新規登録ではなく、参照圧・計器応答・入力保証条件の補足 | `solenoid-valve-troubleshooting-basic` / `tester` |
 | 猫脚／ソフトフット | [FK13-001 / V01](field-knowledge-round13-2026-11-08.md#fk13-001) | 国内取扱企業が使用する脚とベースの接触不良等。芯ずれそのものと同義ではない。地域/会社全体の普及率未確認 | `three-phase-induction-motor-basic` |
 | bolt bound | [FK13-001 / R13-04](field-knowledge-round13-2026-11-08.md#fk13-001) | ボルト穴等で横移動を制約される文脈。単なる締付トルク過大と訳さない。国内俗称未確認 | 専用なし |
@@ -245,6 +248,7 @@
 | GOT2000通信設定／ASPA-A-200／J7TC-01-10 | [第4週公式資料](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-02) | 対象型式の仕様・感度・設定範囲。元事例の原因は未確定 |
 | FX5 CPU／Delta MS300／漏電遮断器・絶縁抵抗計 | [第5週公式資料](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09) | CPU・FW・版と配線条件、保護器・測定対象を確認。異機種へ数値転用しない |
 | Kinetix 350／MR-HTN／E3S-DB／1769-OF8C／RP-7400 | [12/13一次資料](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | 方式、反射板、出力エコー、接触測長を機種別に区別。施工機の同定ではない |
+| EJX430J／FX5-4AD／CA450／オーダープーリ | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | 出力コード、受信レンジ・診断方式、計器機能、個別設計条件を確認 |
 | AE診断器・ロガー・圧力計 | [第19回M04〜M12](field-knowledge-round19-2026-11-08.md#primary) | MK-560旧版、LR8431記録条件、FD流体条件。別型式へ数値転用しない |
 | ダイヤルゲージ／レーザー芯出し | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002)：測定系の再現性と正確さ、支持治具 | V07は姿勢注意のみ。専用slug未特定 |
 | トルクレンチ／交換ヘッド | [FK13-006/007/008](field-knowledge-round13-2026-11-08.md#fk13-006)：有効長、力点、摩擦と軸力 | V02 KTC適用表、V03 KTC、V04 NBK。専用slug未特定 |
@@ -277,6 +281,7 @@
 | 片側交換と複合故障／地絡までの損傷連鎖／指標回復と健全性 | [第4週四層評価](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-02) | B維持、原典の報告・推測と独立した仕様確認を分離 |
 | 通電中保持と停電保持／絶縁劣化と漏れ電流／出力命令削除と実端子状態 | [第5週四層評価](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09) | B維持、保護を弱めず、原典と一次資料の支持範囲を区別 |
 | 数値・表示・イベント・実動作のどこで差が生じたか | [12/13記事別照合](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | 同時刻・同一基準点の記録で比較。修復結果や他機種の原理から真因を断定しない |
+| 異常値の方向と故障位置／診断状態と保持値／正常レンジと対象の一致 | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | 元故障は未実証。旧B維持、特注設計の適合は未確認 |
 | メーカーの原理確認と故障原因の実証を区別 | [第19回4層記録](field-knowledge-round19-2026-11-08.md#fk18-001-r19) | 原典観測→推定→公式条件→編集判断。全15件B維持 |
 | 同じ値が何度も出れば正しいか | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002) | 治具由来の系統誤差と繰返しを分ける |
 | 交換計画があれば様子見してよいか | [FK13-003](field-knowledge-round13-2026-11-08.md#fk13-003) | 悪化傾向による対応予定の再評価。日数を一般基準にしない |

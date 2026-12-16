@@ -128,6 +128,15 @@ for target,expectedHash in a['expectedAssetsSha256Lf'].items():
   b18_layout_routes=set(["en/articles/dc-motor-control-basic.html", "en/articles/iai-robocylinder-basic.html", "en/articles/inverter-basic.html", "en/articles/magnetic-switch-basic.html", "en/articles/servo-motor-basic.html"])
   check(b18_layout_routes<=previous and len(b18_layout_routes)==5,target,"b18-layout-routes")
   previous-=b18_layout_routes
+  b19_layout_routes=set(["en/articles/alternate-operation-circuit-basic.html", "en/articles/buzzer-circuit-basic.html", "en/articles/delayed-start-circuit-basic.html", "en/articles/home-return-circuit-basic.html", "en/articles/while-pressed-circuit-basic.html"])
+  check(b19_layout_routes<=previous and len(b19_layout_routes)==5,target,"b19-layout-routes")
+  previous-=b19_layout_routes
+  b20_layout_routes=set(["en/articles/gxw3-comparison-instruction-basic.html", "en/articles/gxw3-counter-up-down-reset.html", "en/articles/gxw3-mov-instruction-basic.html", "en/articles/gxw3-one-shot-rise-fall-detection.html", "en/articles/gxw3-out-set-rst-coil-usage.html"])
+  check(b20_layout_routes<=previous and len(b20_layout_routes)==5,target,"b20-layout-routes")
+  previous-=b20_layout_routes
+  b21_layout_routes=set(["en/articles/emergency-stop-switch-basic.html", "en/articles/light-curtain-basic.html", "en/articles/safety-door-switch-interlock-basic.html", "en/articles/safety-relay-control-basic.html", "en/articles/sto-basic.html"])
+  check(b21_layout_routes<=previous and len(b21_layout_routes)==5,target,"b21-layout-routes")
+  previous-=b21_layout_routes
   added=sorted(english_feedback-previous)
   old_tail="    '/en/articles/proximity-sensor-basic.html'"
   new_tail=old_tail+',\n'+',\n'.join("    '/"+p+"'" for p in added)

@@ -69,3 +69,37 @@ html[data-dc-theme=dark] .mobile-admin-nav a.active{background:#203248;border-co
   .main > .mobile-admin-nav a[href="./health.html"]{justify-content:center;flex-wrap:wrap;column-gap:4px;row-gap:1px}
   .main > .mobile-admin-nav a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 }
+
+/* Dashboard only: keep the full menu in the normal reading order. */
+.shell>.side{box-sizing:border-box;height:100vh;height:100dvh;overflow-y:auto}
+.shell>.side .side-note{position:static;margin:20px 0 0}
+.shell>.side .nav a{box-sizing:border-box;min-height:44px;min-width:0;display:flex;align-items:center;flex-wrap:wrap;line-height:1.35;gap:3px;overflow-wrap:anywhere}
+.shell>.side .nav a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.shell>.side .nav>a>.health-unread-badge{padding:2px 6px;line-height:1.3}
+.shell .topbar button{min-height:44px;min-width:44px;flex-shrink:0;white-space:nowrap}
+@media(min-width:901px) and (max-height:720px){
+ .shell>.side{padding-block:12px}
+ .shell>.side .nav{margin-top:12px;gap:4px}
+ .shell>.side .nav a{padding-block:5px}
+}
+@media(max-width:900px){
+ .shell>.main>.mobile-admin-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px}
+ .shell>.main>.mobile-admin-nav a{box-sizing:border-box;min-width:0;min-height:44px;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px;padding:4px;white-space:normal;text-align:center;line-height:1.35;font-size:12px;overflow-wrap:anywhere}
+ .shell>.main>.mobile-admin-nav a:last-child:nth-child(7){grid-column:1/-1}
+ .shell>.main>.mobile-admin-nav a>.health-unread-badge{max-width:100%;line-height:1.25;padding:2px 5px}
+}
+@media(min-width:500px) and (max-width:900px){
+ .shell>.main>.mobile-admin-nav:has(>a:nth-child(7)){grid-template-columns:repeat(8,minmax(0,1fr))}
+ .shell>.main>.mobile-admin-nav:has(>a:nth-child(7)) a{grid-column:span 2}
+ .shell>.main>.mobile-admin-nav:has(>a:nth-child(7)) a:nth-child(5),
+ .shell>.main>.mobile-admin-nav:has(>a:nth-child(7)) a:last-child:nth-child(7){grid-column:span 3}
+}
+@media(max-width:620px){
+ .shell>.main .topbar{height:auto;min-height:58px;position:static;flex-wrap:wrap;gap:5px;padding:6px 8px}
+ .shell>.main .topbar h1{white-space:normal;overflow-wrap:anywhere;min-width:0}
+ .shell>.main .topbar button{padding:6px 8px}
+ .shell>.main>.mobile-admin-nav{top:0}
+}
+@media(max-width:900px) and (max-height:500px){
+ .shell>.main .topbar,.shell>.main>.mobile-admin-nav{position:static}
+}

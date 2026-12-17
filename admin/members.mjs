@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const writable=()=>sandbox||data?.write===true;
+const writable=()=>sandbox;
 const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hostname);
 const live=location.origin==='https://denkicontrol.com';
 const api='https://members.denkicontrol.com/admin/members';
@@ -62,7 +62,7 @@ function render(){
  $('board').hidden=false;
  $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.pending??data.queue?.length,'件');
  $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&(data.pending??data.queue?.length)?' '+(data.pending??data.queue.length):''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
- const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>復元履歴は7日、週次コピーは12世代の計画です。最終成功日時を確認してください。未接続は成功を意味しません。</p>');
+ const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>週次バックアップの保存期間は最大91日です。最終成功日時を確認してください。未接続は成功を意味しません。</p>');
  const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(writable()?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
  $('panel').innerHTML=[
  '<div class="pair">'+overview+billing()+quotas()+save+forecast()+'</div>',
@@ -92,31 +92,18 @@ $('board').onclick=e=>{
  const title=b.textContent;
  intent={person,item,title,number};
  $('question').textContent=(number?number+' ・ ':'')+title+'しますか？';
- $('detail').textContent=!sandbox?'招待制環境に反映し、判断理由を記録します。':'見本にだけ反映します。実際の会員情報や受付状態は変わりません。';
+ $('detail').textContent='見本にだけ反映します。実際の会員情報や受付状態は変わりません。';
  $('reason').value='';$('confirm').returnValue='';$('confirm').showModal();
 };
 $('confirm').onclose=()=>{
  if(!writable()||!intent||$('confirm').returnValue!=='apply'||!$('reason').value.trim())return;
- const {person,item,title,number}=intent;intent=null;
- if(!sandbox){submitDecision({version:data.version,number:number||'',ticket:item?.id||0,action:title,reason:$('reason').value.trim()});return}
+ const {person,item,title}=intent;intent=null;
  if(item)data.queue=data.queue.filter(x=>x!==item);
  if(!person&&!item)data.open=!data.open;
  else if(title==='7日間停止'||title==='30日間停止'||title==='停止解除')person.status=title==='停止解除'?'利用中':'停止中';
  data.log.unshift({title:new Date().toLocaleTimeString('ja')+' '+(person?.number||'')+' '+title,reason:$('reason').value.trim()});
  render();
 };
-async function submitDecision(input){
- const initial=user;
- clear();const current=epoch;$('notice').textContent='反映中…';
- try{
-  const {data:{session}}=await sb.auth.getSession();
-  if(current!==epoch||!session||session.user.id!==initial)return;
-  const res=await fetch(api,{method:'POST',body:JSON.stringify(input),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(12000)});
-  if(current!==epoch)return;
-  if(!res.ok)throw Error();
-  await refresh();
- }catch{if(current===epoch)$('notice').textContent='反映結果を確認できません。更新後、対応履歴を確認してください。'}
-}
 async function refresh(){
  clear();const current=epoch;
  if(sandbox){data=sample;$('notice').textContent='操作確認版 ｜ すべて架空のデータです。操作はこの画面だけに反映され、再読み込みでリセットされます。';render();return}

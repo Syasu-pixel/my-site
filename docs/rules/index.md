@@ -143,6 +143,7 @@
 | [docs/reference-notes/sto-basic.md](../reference-notes/sto-basic.md) — sto-basic 公式参照メモ | articles/sto-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/stripper.md](../reference-notes/stripper.md) — stripper 公式参照メモ | ストリッパー記事の被覆区分・型式別適用電線・公式資料を更新または確認する。 |
 | [docs/reference-notes/terminal-block-basic.md](../reference-notes/terminal-block-basic.md) — terminal-block-basic 公式参照メモ | 端子台記事の技術説明・識別例・安全表現・画像を編集または確認する。未完了事項と公開承認を区別する。 |
+| [docs/reference-notes/shielded-cable-basic.md](../reference-notes/shielded-cable-basic.md) — シールド線の基礎 公式参照メモ | シールド線の断面、ノイズの伝わり方と接続条件を更新または確認する。 |
 | [docs/reference-notes/terminal-block-jumper-basic.md](../reference-notes/terminal-block-jumper-basic.md) — terminal-block-jumper-basic 公式参照メモ | 渡り線・ジャンパー線・コモンバーの役割、ピン配置、適合と安全の説明を更新または確認する。 |
 | [docs/reference-notes/vacuum-switch-basic.md](../reference-notes/vacuum-switch-basic.md) — vacuum-switch-basic 公式参照メモ | articles/vacuum-switch-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
 | [docs/reference-notes/while-pressed-circuit-basic.md](../reference-notes/while-pressed-circuit-basic.md) — while-pressed-circuit-basic 公式参照メモ | articles/while-pressed-circuit-basic.html の技術内容・画像・公式資料・用語を更新または監査する。 |
@@ -200,6 +201,7 @@
 | [docs/reference-notes/pneumatic-silencer-basic.md](../reference-notes/pneumatic-silencer-basic.md) — 空圧サイレンサ：参照メモ | 空圧排気サイレンサの流量・背圧、ねじ規格、詰まりや作動への影響の確認時。 |
 | [docs/reference-notes/panel-heater-basic.md](../reference-notes/panel-heater-basic.md) — 盤用ヒーターの一次資料メモ | 盤内の結露対策、適合するヒーター・制御機器、設置条件の確認時。 |
 | [docs/reference-notes/clamp-meter.md](../reference-notes/clamp-meter.md) — クランプメーターの選び方：一次資料と検証範囲 | 負荷電流用4機種の交流・直流対応、波形の条件、導体径と測定レンジの確認時。 |
+| [docs/reference-notes/torque-screwdriver-comparison.md](../reference-notes/torque-screwdriver-comparison.md) — 制御盤・端子台向けトルクドライバーの比較：一次資料と検証範囲 | 端子メーカーの締付指定、トルクドライバーの調整範囲・目盛・ビット、無通電での作業条件を確認するとき。 |
 | [docs/reference-notes/crimping-tools.md](../reference-notes/crimping-tools.md) — 圧着工具の選び方：一次資料と検証範囲 | 端子・電線・適合工具の組合せ、ダイス指定、型式別仕様の確認時。 |
 | [docs/reference-notes/circuit-protector-basic.md](../reference-notes/circuit-protector-basic.md) — サーキットプロテクタ 公式参照メモ | サーキットプロテクタの用途・適用規格、回路条件と遮断器との違いを確認するとき。 |
 | [docs/reference-notes/vacuum-ejector-basic.md](../reference-notes/vacuum-ejector-basic.md) — 真空発生器（エジェクタ）の公式参照メモ | 真空エジェクタの給気・吸着・排気、機種の用途と取扱条件を確認するとき。 |

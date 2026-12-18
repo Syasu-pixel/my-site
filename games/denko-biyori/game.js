@@ -110,11 +110,7 @@ function choose(i){
 function advance(){
   if(g.phase!=='result')return;
   if(g.just.finalJob){
-    if(g.m===11){
-      g.phase='end';g.ending=endingId();
-      g.history.push({runID:g.runID,name:g.name,run:g.run,ending:g.ending,lv:g.lv,perfect:perfect(),stats:total(),side:gotJobs(),awards:g.awards,points:scoreYear()});
-      return;
-    }
+    if(needCup())return;
     g.m++;g.t=0;g.drank=false;
   }
   g.phase=g.t===8?'required':g.t===4&&g.choices.length===g.m?'episode':'home';g.just=null;
@@ -152,7 +148,7 @@ function finish(id,plan,mini){
   const score=base+mini+extra,rank=grade(score),r=ranks.indexOf(rank);
   g.streak=r===0?g.streak+1:0;g.best=Math.max(g.best,g.streak);
   const meta={score,base,mini,extra,rank,test,place,plan,finalJob:main};
-  if(main)g.main.push(meta);else g.jobs[id]=meta;
+  if(main){delete g.jobPlan;g.main.push(meta);}else g.jobs[id]=meta;
   const currency=reward(id,rank);
   const gains=gain((main?35:26)-r*3,currency,main?30:-jobCost(),{[a]:(main?4:3)+(plan===1?1:0),[b]:(main?4:3)+(plan===2?1:0)});
   if(main&&r<=1){g.sp++;gains.push('月末特典 SP +1')}
@@ -162,4 +158,16 @@ function finish(id,plan,mini){
 }
 function scoreYear(){
   return total().reduce((a,b)=>a+b,0)*3+[...g.main,...Object.values(g.jobs)].reduce((a,b)=>a+b.score,0)+g.awards.length*60;
+}
+
+function careerOptions(){
+ const main=endingId();
+ if(main===5)return [5];
+ const top=Math.max(...total());
+ return [...new Set([main,...range(4).filter(k=>effective(k)===top||effective(k)>=140)])];
+}
+function finishYear(choice=endingId()){
+ if(g.phase==='end')return;
+ g.phase='end';g.ending=choice;
+ g.history.push({runID:g.runID,name:g.name,run:g.run,ending:g.ending,lv:g.lv,perfect:perfect(),stats:total(),side:gotJobs(),awards:g.awards,points:scoreYear(),medal:g.cup?.medal,partner:g.cup?.partner});
 }

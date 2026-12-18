@@ -5,6 +5,8 @@ import {dirname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {prepareEntrances} from './publication.mjs';
 import {origin} from './service.mjs';
+import {entrances} from './entrance.mjs';
+import {assets} from './build.mjs';
 
 test('reviewed site switch does not touch unrelated files or accept partial rollout',t=>{
  const temp=mkdtempSync(join(tmpdir(),'dc-publication-'));
@@ -48,4 +50,21 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
   assert.ok(!readFileSync(join(output,path),'utf8').includes(origin));
  }
  assert.throws(()=>prepareEntrances(pending,output,input,on));
+});
+
+test('registered shared pages include bilingual articles, cover the legacy English fallback, and preserve unrelated content',()=>{
+ const header=(lang,consult)=>'<head></head><header class="site-header dc-shell" data-lang="'+lang+'"><div class="dc-actions">'+consult+'</div><nav class="dc-drawer dc-menu-drawer"></nav></header><main>Original body</main><script>void 0</script><footer class="dc-shared-footer">Original footer</footer>';
+ const jp=header('ja','<a class="dc-consult" href="/services/gxworks2-online-support.html"><span>GX Works2</span><strong>オンライン相談</strong></a>');
+ const en=header('en','');
+ const svc=header('ja','<span class="dc-consult" aria-current="page"><span>GX Works2</span><strong>オンライン相談</strong></span>');
+ for(const [path,source,localized] of [['articles/plc-basic.html',jp,'/mypage/'],['en/articles/area-sensor-basic.html',en,'/en/mypage/'],['services/gxworks2-online-support.html',svc,'/mypage/']]){
+  const output=entrances(path,source,assets());
+  assert.ok(output.includes('class="dc-member" href="'+origin+localized+'"'));
+  assert.ok(output.includes('class="dc-account-menu" href="'+origin+localized+'"'));
+  assert.ok(output.includes('class="dc-contact dc-consult-menu"'));
+  assert.ok(!output.includes('class="dc-consult"'));
+  assert.equal(output.split('<main>')[1],source.split('<main>')[1]);
+ }
+ assert.throws(()=>entrances('en/articles/a-new-unexpected-page.html',en,assets()),/Unexpected header/);
+ assert.throws(()=>entrances('admin/index.html',jp,assets()),/Unsupported member entrance/);
 });

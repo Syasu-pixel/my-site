@@ -1,5 +1,9 @@
 // Pure state transitions. Times are measured on the active game clock in milliseconds.
 export const DURATION=60000, PRACTICE_GOAL=12, CHARGE=10, FEVER=5000, RECOVERY=480;
+// Award the new rate on the milestone shipment itself, including during Fever.
+export const COMBO_STEP=5;
+export const comboMultiplier=combo=>1+Math.floor(combo/COMBO_STEP)*.5;
+export const shipmentPoints=(combo,fever)=>100*comboMultiplier(combo)*(fever?2:1);
 export const ranks=[0,2500,5000,9000,14000,20000];
 export function createShift(practice=false,random=Math.random){
   const queue=practice?[0,1,2,2]:[0,1+Math.floor(random()*2)];
@@ -29,7 +33,7 @@ export function sort(s,lane,t){
   s.queue.shift();append(s);
   s.hits++;s.combo++;s.top=Math.max(s.combo,s.top);
   const fever=t<s.feverUntil;
-  const earned=fever?200:100;
+  const earned=shipmentPoints(s.combo,fever);
   s.score+=earned;
   let triggered=false;
   if(!fever && ++s.charge===CHARGE){

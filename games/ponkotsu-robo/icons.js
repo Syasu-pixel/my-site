@@ -1,5 +1,7 @@
 'use strict';
 const drawings={
+ shield:'<path fill="#38ceff" d="M24 3Q34 10 43 10v12q0 15-19 23Q5 37 5 22V10Q14 10 24 3Z"/><path stroke="none" fill="#1077d6" d="M24 8q7 5 14 6v9q0 9-14 17Z"/><path fill="#fff" d="m14 24 7 7 14-14" stroke="#fff" stroke-width="5"/>',
+ repair:'<path fill="#2bc89a" d="M24 43 7 26C-6 10 14 0 24 14 34 0 54 10 41 26Z"/><path stroke="white" stroke-width="5" d="M24 17v14m-7-7h14"/>',
  star:'<path fill="#ffce14" d="M24 3l6.5 13.5L46 19 35 29.5 37 45 24 37.5 11 45 13 29.5 2 19l15-2.5z"/><path d="M24 11l-4 9-8 1.5" stroke="#fff6a4"/>',
  bolt:'<path fill="#ffd521" d="M21 3H40L27 20h12L10 46l8-19H7Z"/>',
  nut:'<path fill="#ee8b14" d="M4 16l10-11 19 1 11 11v15L34 44H14L4 32Z"/><path fill="#ffdb3e" d="M4 16L14 4h20l10 12v9L34 38H14L4 25Z"/><path d="M10 16l7-8h14" stroke="#fff7b8"/><circle cx="24" cy="21" r="9" fill="#c26b09"/><path d="M17 25q7-10 14 0" fill="#172841"/>',

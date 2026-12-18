@@ -143,12 +143,26 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game #clock{font-size:1.65em}
 #game .numHud{margin-left:auto;display:grid;text-align:right;gap:3px}
 #game #score{color:var(--gold);font-size:1.3em}
-#game #kills{font-size:.86em;color:#d1defe}
+#game .tally{display:flex;justify-content:flex-end;gap:1em;font-size:.86em;white-space:nowrap;color:#d1defe}
+#game #combo{display:none;color:#ffe897}
+@container game (min-width:960px) and (min-height:500px){
+ #game #combo:not(:empty){display:inline}
+}
+#game #wave.bonus{color:var(--gold)}
+#game #rush.active{color:#8dfaf0}
+#game #rush.active+.gauge #pbar{background:#65e5de}
 #game .footHud{inset:auto 0 0;justify-content:space-between;background:linear-gradient(transparent,#060b24b0)}
 #game .power{margin-left:auto;text-align:right;color:var(--gold);font-size:.85em;width:min(34%,240px);white-space:nowrap}
 #game #pbar{background:linear-gradient(90deg,#f48400,#ffea4d)}
 #game #bossbar{position:absolute;top:76px;left:50%;transform:translateX(-50%);text-align:center;font-size:14px;width:min(45%,380px);text-shadow:1px 2px black}
-#game #bossbar .gauge{height:7px}
+#game #bossbar .gauge{height:6px;margin-top:2px}
+#game #bossbar{width:min(66%,380px);font-size:clamp(11px,2.9cqw,14px);line-height:1.2;pointer-events:none}
+#game #bossbar b{display:inline-block;border-radius:3px;background:#080e24df;padding:2px 8px}
+#game #bossbar .baron b{color:#dcbfff}
+#game #bossbar .baron i{background:linear-gradient(#dfb8ff,#ac70ff)}
+#game #bossbar .king b{color:#ffe58e}
+#game #bossbar .king i{background:linear-gradient(#ffda57,#ff783a)}
+#game #bossbar .king+.baron{margin-top:3px}
 #game #message{position:absolute;top:23%;left:50%;transform:translateX(-50%);max-width:95%;font:900 clamp(14px,2.3cqw,24px)/1.45 sans-serif;color:var(--gold);text-align:center;text-shadow:0 2px #1c1343;white-space:nowrap}
 #game #message.show{padding:8px 14px;background:#0d113ad9;border-radius:6px;box-shadow:inset 0 -2px #627fc6}
 #game.calm *,#game.calm *:before{animation:none!important;transition:none!important}
@@ -233,7 +247,6 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .tools .tool{width:36px;min-width:36px;height:36px}
  #game .clock strong,#game .life b{font-size:12px}
  #game #clock{font-size:17px}
- #game #message{top:33%}
 }
 @container game (max-width:390px){
  #game .tabs>.btn,#game .kits>.btn{font-size:12px}
@@ -241,6 +254,7 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .card .itemArt{width:36px}
  #game .entry .icon{width:28px}
  #game .life b,#game .clock strong{font-size:10px}
+ #game #score{font-size:1.1em}
  #game .shortcuts .btn{font-size:12px}
  #game .statline{font-size:12px}
 }
@@ -262,15 +276,12 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .padGuide{font-size:14px;gap:9px;padding:14px 16px;background:#0d1837;border-radius:8px}
 #game .padGuide>div{justify-content:space-between}
 #game .padGuide span{color:var(--cyan)}
-#game #combo{position:absolute;top:clamp(72px,10cqh,120px);right:3cqw;color:#fff599;letter-spacing:-.02em;text-shadow:0 2px #992b16,0 4px #200b22,0 0 12px #ffb72e66;transform:rotate(-4deg);font:italic 1000 clamp(14px,2.3cqw,32px) "Arial Black",sans-serif}
-#game #combo.hot{color:#ffba32}
 #game .report{border:1px solid #404e74;border-radius:6px}
 #game .report summary{display:block;color:var(--cyan);font:800 14px sans-serif;text-align:center}
 #game .dmg{display:flex;align-items:center;gap:8px;position:relative;text-align:left;padding-bottom:4px}
 #game .dmg b{margin-left:auto;font-family:monospace}
 #game .dmg i{height:3px;position:absolute;bottom:1px;left:0}
 @container game (max-width:580px){
- #game #combo{top:104px;font-size:13px}
  #game .tools{gap:5px}
  #game .tools .tool{min-width:33px;width:35px;height:35px}
  #game .tools .tool:first-child{min-width:35px;padding-inline:6px}
@@ -306,10 +317,17 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .loadPanel .kitDetail{flex:1}
 #game .loadPanel .kitDetail .icon{width:42px;height:42px}
 #game .startBar{display:flex;align-items:center;gap:14px;padding-top:14px;border-top:1px solid #445985;text-align:left}
-#game .startBar>div{flex:1;white-space:nowrap}
-#game .startBar b{color:var(--cyan);font:900 clamp(14px,2.2cqw,19px) monospace}
-#game .startBar .btn{flex:1.15}
-#game .startBar p{font-size:14px}
+#game .pace{display:flex;gap:5px;min-width:0;justify-content:center}
+#game .pace .btn{min-width:0;flex:1;gap:7px;padding:6px 8px;white-space:nowrap;line-height:1.15}
+#game .pace small{font-size:13px;color:var(--ice)}
+#game .pace .sel small{color:#ffe476}
+#game .startBar .pace{flex:1.35}
+#game .startBar .primary{flex:1}
+@container game (max-width:520px){
+ #game .pace .btn{flex-direction:column;gap:2px;font-size:14px;padding:4px 2px}
+ #game .pace small{font-size:12px}
+ #game .startBar .primary{white-space:nowrap}
+}
 #game .workshop{width:min(100%,730px)}
 #game .pilotXP,#game .blueprint,#game .earned{display:flex;gap:16px;align-items:center;text-align:left;padding:12px 18px;background:#081435;border:1px solid #314e84;border-radius:6px}
 #game .pilotXP>div,#game .earned>div{flex:1}
@@ -344,12 +362,10 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 #game .entry{padding-right:25px}
 #game .timeline{position:absolute;top:0;left:0;right:0;height:3px;background:#132642}
 #game .timeline i{display:block;height:100%;background:#8ceeff}
-#game #bonus,#game #buffs{position:absolute;color:#abfff5;text-shadow:0 2px 1px #060820;font-size:14px;left:16px;top:76px}
-#game #bonus{top:auto;left:50%;transform:translateX(-50%);bottom:12%;color:var(--gold);white-space:nowrap}
-#game #bonus:not(:empty){padding:6px 12px;background:#251936e6;border:1px solid #ffa602;border-radius:5px}
+#game #buffs{position:absolute;color:#abfff5;text-shadow:0 2px 1px #060820;font-size:14px;left:16px;top:76px}
 #game .storageWarning{position:absolute;bottom:0;left:0;background:#81122a;color:#fff;padding:5px 14px}
 @container game (max-width:760px){
- #game .loadout{grid-template-columns:1fr}
+ #game .loadout{grid-template-columns:minmax(0,1fr)}
  #game .loadPilot,#game .mapList{gap:8px}
  #game .loadPilot .btn,#game .workshop .actions .btn{font-size:14px}
  #game .mapList .btn>.icon:first-child{width:65px}
@@ -358,7 +374,6 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .mapList small,#game .kits small{font-size:12px}
  #game .startBar{padding:9px 0;position:sticky;bottom:-14px;background:#101935;box-shadow:0 5px 0 #101935;gap:8px}
  #game .startBar .primary{font-size:16px;padding:8px 5px;min-height:45px}
- #game .startBar p{font-size:12px}
  #game .kits .icon{width:42px;height:44px}
  #game .training .statBtn{padding:8px;gap:6px;font-size:14px}
  #game .statBtn>.icon{width:26px;height:26px}
@@ -418,10 +433,15 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
 @container game (max-width:720px) or (max-height:500px){
  #game #partTracker{bottom:53px;left:9px;font-size:12px;padding:3px 4px}
  #game #partTracker .icon{width:17px;height:17px}
- #game #bonus{bottom:94px;font-size:12px}
 }
 @container game (max-width:400px){
- #game .loadPilot .actions .btn{font-size:12px}
+ #game .loadPanel{padding-inline:10px}
+ #game .loadPilot .kits .btn{padding-inline:1px;font-size:12px}
+ #game .loadPilot .kits .icon{width:36px;height:38px}
+ #game .loadPilot .actions .btn{font-size:12px;padding-inline:2px;white-space:normal}
+ #game .mapList .btn>span{min-width:0}
+ #game .mapList .btn>.icon:last-child{width:18px}
+ #game .startBar .primary{font-size:15px;gap:3px}
  #game .quick .btn>.icon{width:18px}
  #game .mapList .btn{font-size:14px}
  #game .loadPanel .btn.botBtn>.icon{display:none}
@@ -492,4 +512,83 @@ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;backgroun
  #game .song strong{font-size:15px}
  #game .song em{display:none}
  #game .jukebox .actions>.btn{font-size:13px}
+}
+
+/* On short and narrow screens, reuse the parts indicator slot for notices. */
+@container game (max-width:960px) or (max-height:560px){
+ #game #message{top:auto;left:10px;bottom:54px;transform:none;max-width:calc(100% - 84px);font-size:13px;line-height:1.3;white-space:normal;text-align:left}
+ #game #message.show{padding:5px 8px;box-shadow:none;background:#08132ae0}
+ #game .hud:has(#message.show) #partTracker{display:none}
+}
+@container game (max-height:400px){
+ #game #radarPanel:not([hidden])~#message{max-width:calc(100% - 206px)}
+}
+@container game (min-width:721px) and (min-height:561px) and (max-width:960px){
+ #game #message{bottom:68px;left:16px;max-width:calc(100% - 106px)}
+}
+
+/* An evolution reads as a replacement in the same slot, even in reduced motion. */
+#game .belt span.evo,#game .slot.evo{border-color:#ffdc65;background:radial-gradient(#644484,#392351 65%,#170f35);box-shadow:inset 0 0 0 1px #ec9c3c80,0 0 6px #ffd02a42}
+#game .evoPair{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffe497;font:bold 24px/1 monospace;letter-spacing:-4px}
+#game .evoPair .icon{width:clamp(32px,6cqh,51px);height:auto;aspect-ratio:1;opacity:.83}
+#game .evoPair .icon:last-child{width:clamp(48px,10cqh,88px);opacity:1;filter:drop-shadow(0 0 6px #ffce586e)}
+#game #message.evolveToast{display:flex;align-items:center;justify-content:center;gap:10px;top:auto;left:12px;bottom:70px;transform:none;padding:6px 12px;background:#191536ef;border:1px solid #e9ad46;text-align:left;font-size:15px;line-height:1.2;white-space:normal}
+#game #message.evolveToast small{display:block;font-size:11px;color:#fff}
+#game #message.evolveToast .icon{width:23px}
+#game #message.evolveToast .icon:last-child{width:34px}
+#game .hud:has(.evolveToast) #partTracker{display:none}
+@container game (max-width:720px){
+ #game .card .evoPair{grid-area:1/1/4/2;display:flex;flex-direction:column;gap:3px;font-size:15px}
+ #game .card .evoPair span{transform:rotate(90deg)}
+ #game .card .evoPair .icon{width:22px}
+ #game .card .evoPair .icon:last-child{width:36px}
+ #game #message.evolveToast{font-size:12px;bottom:54px;left:8px;gap:6px;padding:4px 7px}
+ #game .hud #radarPanel:not([hidden])~#message.evolveToast{max-width:calc(100% - 188px)}
+ #game #radarPanel:not([hidden])~#message.evolveToast .evoPair>:not(:last-child){display:none}
+}
+@container game (max-height:440px){
+ #game #message.evolveToast{bottom:48px;max-width:39%;font-size:12px;padding:3px 6px}
+}
+
+#game #partTracker{line-height:1.28;white-space:pre-line;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;border-color:#40cce5;color:#d4f7ff}
+#game #partStatus::first-line{color:#61f6ff;font-weight:900}
+#game #partTracker.ready{color:#ffdf75;border-color:#f4c655}
+#game #partTracker .icon{width:26px;height:26px}
+@container game (max-width:440px) or (max-height:450px){
+ #game #partTracker{font-size:11px;gap:4px}
+ #game #partTracker .icon{width:20px;height:20px}
+ #game #buffs{max-width:30%;font-size:10px}
+}
+
+/* Survival choices and the roster for the selected route */
+#game .challenge .btn:not(.sel){border-color:#9777da;color:#ecd9ff;background:linear-gradient(#493d80,#251f51)}
+#game .lineup{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:39px;border-block:1px solid #4d76b04d;padding:4px 0;color:#e3ecff}
+#game .lineup span{display:flex;align-items:center;gap:5px;font-size:13px;line-height:1.25;font-weight:800}
+#game .lineup img.icon{flex:none;width:37px;height:36px;object-fit:contain}
+#game .beastTabs .btn{font-size:14px;line-height:1.15}
+#game .catalog .entry img.icon,#game .blueprint img.icon{object-fit:contain}
+#game .loadPanel .loadPilot{gap:clamp(6px,1.05cqh,10px)}
+#game .loadPanel .loadPilot .tabs .btn{min-height:37px;padding-block:7px}
+@container game (max-width:620px){
+ #game .lineup span{font-size:12px}
+ #game .lineup img.icon{width:30px;height:30px}
+ #game .beastTabs>.btn{flex:1 1 28%}
+ #game .garage .tabs>.btn{font-size:13px}
+ #game #bossbar b{font-size:11px;line-height:1.1}
+}
+
+#game #partTracker[hidden]{display:none}
+#game .blueprint.tier3{border-color:#a579fa;background-color:#241946}
+#game .blueprint.tier3 .icon{filter:drop-shadow(0 0 7px #b475fe88)}
+#game .blueprint.tier3 strong{color:#ebceff}
+#game .botSkills{display:grid;gap:5px}
+#game .botSkills div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;padding:8px 12px;border-radius:5px;background:#182d58;font-size:14px;line-height:1.4}
+#game .botSkills div b{color:#77f8ca}
+#game .botSkills div:nth-child(2) b{color:#ffdc72}
+#game .botSkills div:nth-child(3) b{color:#ecbbff}
+#game .damageStats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;color:#7dffcb;font-variant-numeric:tabular-nums}
+#game .damageParts{color:#e2ccff;font-size:13px}
+@container game (max-width:510px){
+ #game .botSkills div{font-size:13px;padding:6px 9px}
+ #game .damageStats{font-size:13px}
 }

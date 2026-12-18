@@ -4,9 +4,9 @@ export const tracks=[
   ['Switch On',128],['Belt Runner',148],['Voltage Heart',140],
   ['Frost Signal',112],['Spare Parts Shuffle',118],
   ['Breaker Roar',158],['Overdrive Zero',174]
-].map(([title,bpm],i)=>({title,bpm,url:'./music/'+i+'.mp3',length:32*240/bpm}));
+].map(([title,bpm],i)=>({title,bpm,url:'./music/'+i+'.mp3?v=7',length:32*240/bpm}));
 
-export const theme=(game,hasBoss)=>hasBoss?(game.wave===10?6:5):game.map;
+export const theme=(game,hasBoss)=>hasBoss?((game.survival?game.enemies.some(e=>e.finalBoss&&e.hp>0):game.wave===10)?6:5):game.map;
 
 export class Soundtrack {
   constructor(context,status=()=>{}){
@@ -38,7 +38,15 @@ export class Soundtrack {
   volume(value){
     if(this.level===value)return;
     this.level=value;
-    this.live?.gain.gain.setTargetAtTime(value,this.ctx.currentTime,.06)
+    const g=this.live?.gain.gain,t=this.ctx.currentTime;
+    if(g){g.cancelScheduledValues(t);g.setTargetAtTime(value,t,.06)}
+  }
+  previewCue(star){
+    if(!this.live?.preview)return;
+    const g=this.live.gain.gain,t=this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(this.level*.43,t,.035);
+    g.setTargetAtTime(this.level,t+(star ? .66 : .48),.08)
   }
   fade(seconds){
     const live=this.live;if(!live)return;
@@ -86,5 +94,77 @@ export class Soundtrack {
       // next transition, never in a per-frame retry loop.
       else if(this.live?.id>=5)this.fade(.15)
     }
+  }
+}
+
+// A single, reusable stereo buffer per cue. No timers or per-note audio
+// nodes in the last wave. The master pitch follows each track's key.
+const steps=[-3,2,0,-4,5,-2,0]; // F major to D, G, F, Db, Bb, Eb, F
+export function renderLevelCue(c,kind){
+  const rate=24000,short=kind==='siege',star=kind==='star';
+  const size=Math.round(rate*(short ? .205 : star ? .89 : .68));
+  const buffer=c.createBuffer(2,size,rate),l=buffer.getChannelData(0),r=buffer.getChannelData(1);
+  const tau=Math.PI*2;
+  function bell(start,note,gain,life,pan){
+    const begin=Math.round(start*rate),hz=349.228*2**(note/12);
+    const end=Math.min(size,begin+Math.ceil(life*5*rate));
+    for(let n=begin;n<end;n++){
+      const t=(n-begin)/rate;
+      const phase=tau*hz*(t-.00085*(1-Math.exp(-t*230)));
+      const env=gain*Math.min(1,t*510,(end-n)/310)*Math.exp(-t/life);
+      const ring=Math.sin(phase)+.27*Math.sin(phase*1.004)+
+        (.36*Math.sin(phase*2)+.19*Math.sin(phase*3.01))*Math.exp(-t*32);
+      l[n]+=env*ring*(1-pan);r[n]+=env*ring*(1+pan)
+    }
+  }
+  // Tactile downward pop under the ascending glass notes.
+  for(let n=0;n<rate*.139;n++){
+    const t=n/rate;
+    const f=105*t+2.35*(1-Math.exp(-92*t));
+    const hit=(short ? .059 : .142)*Math.min(1,t*900)*Math.exp(-t*45)*
+      (Math.sin(tau*f)+.19*Math.sin(2*tau*f));
+    l[n]=r[n]=hit
+  }
+  if(short){
+    bell(0,7,.057,.033,-.12);bell(.048,12,.078,.045,.1)
+  }else{
+    const ladder=star?[0,4,7,12,16,19]:[0,4,7,12];
+    ladder.forEach((note,i)=>{
+      const time=i*(star ? .046 : .054),pan=i%2 ? .19 : -.19;
+      bell(time,note,.087,.057,pan);
+      bell(time+.096,note,.021,.073,-pan)
+    });
+    const land=star ? .334 : .237;
+    bell(land,-12,.096,.102,0);
+    bell(land,4,.054,.086,-.23);
+    bell(land+.008,12,.12,.118,.1);
+    bell(land+.073,19,.043,.098,-.24);
+    if(star){
+      bell(land+.133,16,.046,.079,.28);
+      bell(land+.203,24,.048,.086,-.18)
+    }
+  }
+  return buffer
+}
+export class LevelCue {
+  constructor(c){this.ctx=c;this.buffers=new Map();this.last=-1}
+  stop(){
+    if(!this.voice)return;
+    const t=this.ctx.currentTime,{src,amp}=this.voice;
+    amp.gain.setTargetAtTime(0,t,.006);
+    src.stop(t+.035);this.voice=null
+  }
+  play(kind,id){
+    const c=this.ctx;
+    if(kind==='siege'&&c.currentTime-this.last<.14)return;
+    if(!this.buffers.has(kind))this.buffers.set(kind,renderLevelCue(c,kind));
+    this.stop();
+    const src=c.createBufferSource(),amp=c.createGain();
+    src.buffer=this.buffers.get(kind);
+    src.playbackRate.value=2**((steps[id]??0)/12);
+    src.connect(amp);amp.connect(c.destination);
+    const voice=this.voice={src,amp};
+    src.onended=()=>{if(this.voice===voice)this.voice=null};
+    this.last=c.currentTime;src.start(this.last)
   }
 }

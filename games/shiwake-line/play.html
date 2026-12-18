@@ -9,24 +9,26 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="仕分け名人！出荷ライン｜電気コントロール">
 <meta property="og:url" content="https://denkicontrol.com/games/shiwake-line/">
-<meta property="og:description" content="流れてくる荷物をマークで仕分け。10個連続で正解して、自己ベストを狙おう！ 遊び方とコツを紹介します。">
+<meta property="og:description" content="流れてくる荷物をマークで仕分け。5コンボごとに得点倍率アップ！ 遊び方とコツを紹介します。">
 <meta property="og:image" content="https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/art/shiwake-ogp.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="先輩と後輩の前を、丸・三角・四角の荷物が流れる出荷ライン。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://denki-shiwake-line.hushed-ridge-8788.chatgpt.site/art/shiwake-ogp.jpg">
-<link rel="stylesheet" href="style.css?v=side-notices">
+<link rel="stylesheet" href="style.css?v=keys-1">
 <script src="../stage.js"></script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M8 17V6l13-3v13M8 10l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.6" fill="currentColor"/><ellipse cx="18" cy="16" rx="3" ry="2.6" fill="currentColor"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
   <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v4q0 8-6 8T6 8zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v4m-5 1h10"/></symbol>
   <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
   <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/></symbol>
   <symbol id="practice" viewBox="0 0 24 24"><path d="M3 9q.6-3.5 4-3.5h10q3.5 0 4 3.5l1.6 7.5q-.4 4-4 2l-3.3-3.2H8.7l-3.3 3.2q-3.6 2-4-2Z"/><path d="M6 10.7h4m-2-2v4m7-1h.2M18 10h.2"/></symbol>
+  <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1m-13 3h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15.3h8"/></symbol>
   <symbol id="book" viewBox="0 0 24 24"><path d="M12 20Q7 17 2 18V4q5-1 10 2 5-3 10-2v14q-5-1-10 2Zm0-14v14"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
   <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 0v3m6.5 2.5 2-2M12 9v4.5l3 1.5"/></symbol>
@@ -45,11 +47,17 @@
       <div id="stars" aria-hidden="true"></div>
     </div>
     <div class="best"><svg><use href="#trophy"/></svg><div><span data-t="best">自己ベスト</span><b id="record">0</b><small data-t="points">点</small></div></div>
-    <button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button>
+    <div class="tools">
+      <button type="button" data-fever-effects aria-pressed="true" data-aria-label="effects" aria-label="フィーバー演出"><svg aria-hidden="true"><use href="#bolt"/></svg><span data-t="effects">フィーバー演出</span><span class="fxShort" data-t="effectsShort">演出</span><b aria-hidden="true">ON</b></button>
+      <button type="button" data-open-keys aria-haspopup="dialog" data-aria-label="keyTitle" aria-label="キー設定"><svg aria-hidden="true"><use href="#keyboard"/></svg><span data-t="keyTitle">キー設定</span></button>
+      <button id="listen" aria-pressed="false" data-aria-label="listen"><span class="playIcon"></span><span>BGM</span></button>
+      <button type="button" class="switch-language" data-switch lang="en" data-aria-label="switchTo"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span><span class="shortLanguage" aria-hidden="true"></span></button>
+    </div>
     <div class="menu">
       <button class="primary" id="challenge"><svg><use href="#timer"/></svg><span data-t="challenge">60秒チャレンジ</span></button>
       <div class="subrow">
         <button id="training" class="lite"><svg><use href="#practice"/></svg><span data-t="practice">練習</span></button>
+        <button id="ranking" class="lite"><svg><use href="#trophy"/></svg><span data-t="ranking">ランキング</span></button>
         <button id="instructions" class="lite"><svg><use href="#book"/></svg><span data-t="how">遊び方</span></button>
       </div>
     </div>
@@ -62,7 +70,7 @@
       <div id="timeBubble"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span id="timerLabel" data-t="clock">残り</span><b id="time">60</b></div>
       <div class="readout chain"><span id="chainLabel" data-t="combo">コンボ</span><b id="combo">0</b><div class="gauge" id="gauge"></div></div>
       <div class="sideNotice" id="comboNotice" role="status" hidden>
-        <span data-t="combo">コンボ</span><b id="comboValue"></b>
+        <span data-t="multiplier">コンボ倍率</span><b id="comboValue"></b>
       </div>
       <div class="sideNotice" id="feverNotice" hidden>
         <span data-t="feverLabel">フィーバー</span><b id="feverTime" role="timer"></b>
@@ -91,10 +99,15 @@
         <div class="green"><svg><use href="#square"/></svg><kbd>D</kbd></div>
       </div>
       <p data-html="guide1">手前の箱と<strong>同じマーク</strong>のボタンを押そう。最初の1個で時計が動き出すよ。</p>
-      <p data-html="guide2">1個につき<strong>100点</strong>。10個連続で正解すると、<strong>5秒間は得点が2倍！</strong> ミスするとコンボとフィーバーが終わるよ。</p>
-      <p class="foot" data-html="guide3">パソコンでは A・S・D または 1・2・3 で仕分け。スペースキーで一時停止。</p>
+      <p data-html="guide2">基本は1個100点。<strong>5コンボごとに＋0.5倍！</strong> 10連続で2倍、20連続で3倍と、上限なく伸びるよ。</p>
+      <p data-html="guideFever">10個でゲージ満タン。<strong>5秒間さらに2倍！</strong> ミスで倍率は1倍に戻り、フィーバーも終了。</p>
+      <p class="foot" id="guideKeys">パソコンでは A・S・D または 1・2・3 で仕分け。スペースキーで一時停止。</p>
     </div>
-    <div id="pauseInfo" hidden><p id="soFar"></p><button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button></div>
+    <div id="pauseInfo" hidden><p id="soFar"></p>
+      <label id="musicControl"><svg><use href="#music"/></svg><span data-t="musicLevel">BGM音量</span><input type="range" id="musicLevel" min="0" max="100" step="5"><output id="volumeLabel" for="musicLevel"></output></label>
+      <button type="button" data-fever-effects aria-pressed="true" data-aria-label="effects" aria-label="フィーバー演出"><svg aria-hidden="true"><use href="#bolt"/></svg><span data-t="effects">フィーバー演出</span><span class="fxShort" data-t="effectsShort">演出</span><b aria-hidden="true">ON</b></button>
+      <div class="pauseTools"><button type="button" data-open-keys aria-haspopup="dialog" data-aria-label="keyTitle" aria-label="キー設定"><svg aria-hidden="true"><use href="#keyboard"/></svg><span data-t="keyTitle">キー設定</span></button><button type="button" class="switch-language" data-switch lang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span data-t="switchTo">English</span></button></div>
+    </div>
     <div id="report" hidden>
       <div id="honor"></div>
       <div class="points"><b id="total"></b> <span data-t="points">点</span></div>
@@ -102,9 +115,17 @@
       <dl>
         <div><dt data-t="sent">出荷成功</dt><dd id="sent"></dd></div>
         <div><dt data-t="accuracy">正解率</dt><dd id="accuracy"></dd></div>
-        <div><dt data-t="streak">最大コンボ</dt><dd id="streak"></dd></div>
+        <div><dt data-t="streak">最大コンボ</dt><dd><span id="streak"></span> <small id="peakBoost"></small></dd></div>
       </dl>
       <p id="feedback"></p>
+      <div id="contest" hidden>
+        <form id="enroll" autocomplete="off">
+          <label for="nickname" data-t="nickname">ニックネーム（本名は使わないでね）</label>
+          <div class="signup"><input id="nickname" name="nickname" autocapitalize="off" spellcheck="false" maxlength="10" required><button class="lite" type="submit" id="sendScore" data-t="sendScore">登録する</button></div>
+        </form>
+        <p id="entryStatus" role="status"></p>
+        <button id="toBoard"><svg><use href="#trophy"/></svg><span data-t="openBoard">ランキングを見る</span></button>
+      </div>
     </div>
     <div class="actions">
       <button id="mainAction" class="primary"></button>
@@ -113,5 +134,68 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="game.js?v=side-notices"></script>
+<dialog id="keySettings" aria-labelledby="keyHeading">
+  <div class="panel">
+    <div class="ribbon"><h2 id="keyHeading"><svg aria-hidden="true"><use href="#keyboard"/></svg><span data-t="keyTitle">キー設定</span></h2></div>
+    <button type="button" class="knob" id="closeKeys" data-aria-label="close" aria-label="閉じる"><svg aria-hidden="true"><use href="#x"/></svg></button>
+    <div class="keyBody">
+      <div id="keyEditor">
+        <p id="keyHint" role="status"></p>
+        <button type="button" data-key-slot="0" aria-describedby="keyHint">
+          <span class="keyIcon red"><svg aria-hidden="true"><use href="#circle"/></svg></span>
+          <span class="keyName"><strong data-t="keyRed">赤い丸</strong><small></small></span>
+          <kbd></kbd>
+        </button>
+        <button type="button" data-key-slot="1" aria-describedby="keyHint">
+          <span class="keyIcon blue"><svg aria-hidden="true"><use href="#triangle"/></svg></span>
+          <span class="keyName"><strong data-t="keyBlue">青い三角</strong><small></small></span>
+          <kbd></kbd>
+        </button>
+        <button type="button" data-key-slot="2" aria-describedby="keyHint">
+          <span class="keyIcon green"><svg aria-hidden="true"><use href="#square"/></svg></span>
+          <span class="keyName"><strong data-t="keyGreen">緑の四角</strong><small></small></span>
+          <kbd></kbd>
+        </button>
+        <button type="button" data-key-slot="3" aria-describedby="keyHint">
+          <span class="keyIcon navy"><svg aria-hidden="true"><use href="#pause"/></svg></span>
+          <span class="keyName"><strong data-t="pause">一時停止</strong><small></small></span>
+          <kbd></kbd>
+        </button>
+      </div>
+      <div class="keyOptions">
+        <p id="presetTitle" data-t="presetTitle">出荷キーのセット</p>
+        <div id="keyPresets" role="group" aria-labelledby="presetTitle"></div>
+        <label class="keyExtras"><input id="extraKeys" type="checkbox"><span data-t="useExtras">予備キーも使う</span></label>
+        <div class="keyActions">
+          <button type="button" class="lite" id="resetKeys" data-t="resetKeys">初期設定に戻す</button>
+          <button type="button" class="primary" id="saveKeys" data-t="saveKeys">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="rankingView" aria-labelledby="rankHeading">
+  <div class="panel">
+    <div class="ribbon"><h2 id="rankHeading"><svg><use href="#trophy"/></svg><span data-t="ranking">ランキング</span></h2></div>
+    <button id="closeBoard" class="knob" data-aria-label="close"><svg><use href="#x"/></svg></button>
+    <div class="boardBody">
+      <div class="tabs" role="group" data-aria-label="scope">
+        <button data-mode="today" data-t="today"></button>
+        <button data-mode="all" data-t="overall"></button>
+        <button data-mode="local" data-t="local"></button>
+      </div>
+      <p id="boardNote"></p>
+      <div id="recordsScroll" tabindex="0">
+        <table id="records">
+          <thead><tr><th data-t="place"></th><th id="who"></th><th data-t="score"></th><th data-t="combo"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="boardMessage" role="status"></div>
+      </div>
+      <div id="personalPlace" hidden></div>
+      <div class="rankActions"><button id="fromBoard" class="primary"></button></div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="game.js?v=keys-1"></script>
 </body></html>

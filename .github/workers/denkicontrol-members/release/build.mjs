@@ -1,4 +1,5 @@
 import {buildAssets} from '../pilot/build-desk.mjs';
+import {addReviewedBadges} from './account-badges.mjs';
 import {readFileSync} from 'node:fs';
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -60,7 +61,7 @@ export function assets(){
     .replace(/(<a class="dc-account-menu"[^>]*>[\s\S]*?<\/a>)/,'$1<a class="dc-contact dc-consult-menu" href="https://denkicontrol.com/'+(lang==='en'?'en/':'')+'services/gxworks2-online-support.html"><span>GX Works2</span> <strong>'+(lang==='en'?'Online Consultation':'オンライン相談')+'</strong></a>')
     .replace(/href="(\/(?:en\/)?(?:privacy-policy|games|profile|contact)\/[^"]*)"/g,'href="https://denkicontrol.com$1"');
  }
- return a;
+ return addReviewedBadges(a);
 }
 export function dashboard(source){
  return change(source,'https://denkicontrol-members.syasuta0819.workers.dev/admin/members',origin+'/admin/members')

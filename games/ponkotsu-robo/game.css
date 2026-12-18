@@ -185,3 +185,57 @@ canvas#field{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cards .special:not(.charged) .ico{opacity:.75}
 @media (max-height:560px) and (orientation:landscape){.tip{font-size:12px;max-height:6.4em;overflow:auto}.hudTitle{max-width:39%}}
 @keyframes reveal{from{opacity:.6}to{opacity:1}}
+
+/* Survival workshop */
+.labOpen{width:100%;min-height:48px}
+.labCrew small{display:block;font-size:14px}
+.boosted{color:#06723e}
+.labIntro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;margin-bottom:15px;border-radius:15px;background:repeating-linear-gradient(-50deg,#ffffff06 0 12px,transparent 12px 24px),linear-gradient(105deg,#122443,#134b72);border:3px solid var(--ink);color:#fff}
+.labIntro strong{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:20px;color:#ffe055}
+.labIntro strong span{color:#dcfbff;font-size:14px;padding:3px 8px;border-radius:7px;background:#0a1c35}
+.labIntro p{margin-top:4px;font-size:15px;line-height:1.45}
+.labIntro .pic{width:80px;flex:none;filter:drop-shadow(0 4px #07152788)}
+.labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.labCard{--glow:#ff9d42;display:flex;flex-direction:column;gap:9px;padding:14px 16px;background:white;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px #a8bcd4;position:relative}
+.lab1{--glow:#5ecbff}.lab2{--glow:#69ebbb}.lab3{--glow:#bcabff}.lab4{--glow:#ffdc44}
+.labTitle{display:flex;align-items:center;gap:12px}
+.labTitle>div:last-child{flex:1}
+.labTitle h3{font-size:19px;line-height:1.3}
+.labIcon{flex:none;display:grid;place-items:center;width:50px;height:50px;border:2px solid var(--ink);border-radius:13px;background:linear-gradient(150deg,#ffffffae,transparent 70%),var(--glow);box-shadow:inset 0 -4px #0001}
+.labIcon .ico{width:36px;height:36px}
+.pips{display:flex;gap:4px;max-width:240px;align-items:center;margin-top:3px}
+.pips i{height:11px;flex:1;border:1.6px solid var(--ink);border-radius:4px;background:#e0eaf2}
+.pips i.lit{background:var(--glow);box-shadow:inset 0 2px #ffffff80}
+.pips small{margin-left:5px;font-size:14px;color:#36506f}
+.labCard p{font-size:15px;line-height:1.5;color:#263b58}
+.labBottom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-top:auto}
+.labBottom b,.labBottom small{display:block;white-space:nowrap}
+.labBottom b{font-size:16px;color:#005694}
+.labBottom small{font-size:14px;color:#435874}
+.buyLab{border-width:2px;border-radius:11px;min-height:44px;min-width:119px;padding:7px 10px;font-size:15px;gap:5px}
+.buyLab .money{gap:3px}.buyLab .ico{height:21px;width:21px}
+.buyLab:disabled{filter:none;background:#dfeaf5;color:#36506a;opacity:1;box-shadow:0 3px #8198ae}
+.labMax{font-size:16px;letter-spacing:.06em;color:#075940;background:#c7f5de;border:2px solid #137057;padding:7px 15px;border-radius:11px}
+.labNote{display:flex;gap:5px;align-items:center;font-size:14px;color:#5b4150;padding-top:3px}
+.labNote .ico{width:18px;height:18px}
+.labExit{margin-top:20px}
+.labCard.justBuilt{animation:labFlash .55s ease-out}
+@keyframes labFlash{from{background:#ffea89;box-shadow:0 0 0 4px #ffc136}to{background:white}}
+@media(min-width:761px){
+ .labCard:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(175px,1fr) 1fr minmax(245px,1.2fr);align-items:center;gap:6px 15px}
+ .labCard:last-child .labBottom{margin-top:0}
+ .labCard:last-child .labNote{grid-column:3}
+}
+@media(max-width:760px){
+ .labGrid{grid-template-columns:1fr;gap:12px}.labIntro{padding:10px 12px;gap:6px;margin-bottom:12px}
+ .labIntro strong{font-size:17px;gap:6px}.labIntro .pic{width:60px}.labIntro p{font-size:14px}
+ .labCard{padding:12px 13px 14px;gap:8px}.labTitle h3{font-size:17px}.labIcon{width:43px;height:43px}.labIcon .ico{width:31px;height:31px}
+ .labTitle{gap:10px}.buyLab{padding:5px 7px;font-size:14px;min-width:110px}
+ .labBottom b{font-size:15px}.labBottom small{font-size:13px}
+}
+@media(max-width:365px){
+ .tabs:has([data-do="lab:0"]){gap:4px}
+ .tabs [data-do="lab:0"],.tabs [data-do^="tab:"]{padding:5px;font-size:13px}
+ .labCard{padding-inline:10px}.labIntro .pic{width:47px}
+ .labBottom{gap:7px}.labBottom:has(.buyLab) .buyLab{min-width:96px}
+}

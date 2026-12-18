@@ -10,14 +10,16 @@ const approved = {
     "footer": "ae72d71089b57ee8212455f641bc4f354a8b0ae2c91536936fa9b779213381ee",
     "b09Rail": "b74211ebcef8a61faa6113c23eacc43229246e7f53145a5c8baa22c8e93af0b3",
     "b10Rail": "d908f61652b68d701c16fe88db920a56dead73bd5e5ac3288138f22ccee507d0",
-    "rail": "45eecee592fda6303877204288b522588bf0d0a744c649311849a877bca6146c",
+    "b11Rail": "45eecee592fda6303877204288b522588bf0d0a744c649311849a877bca6146c",
+    "rail": "e0f325342ef2141dda47432304368375915316751f075ba4add83b9751221d39",
     "old": "<div class=\"dc-footer-social\" aria-label=\"SNS\">\n    <a class=\"dc-footer-instagram\" href=\"https://www.instagram.com/denkicontrol/\" target=\"_blank\" rel=\"noopener noreferrer\">\n      <span class=\"dc-footer-instagram-mark\" aria-hidden=\"true\">◎</span>\n      <span>電気コントロール Instagram</span>\n    </a>\n  </div>"
   },
   "en": {
     "footer": "79248e98f0cbcea0de0bb48278333479ae8a5ed467bfef38d23461f14e4f2769",
     "b09Rail": "9db26e56e716b034c6ad6e674897ec03e10b31fbbf95fa3c2b32f3eed95d4d11",
     "b10Rail": "51fedd06fd6e7363d34dbbb8374de7a06968ba9eced6eb66d5873c7981f4b777",
-    "rail": "ed3109b1d9cda2a830087ff886bd23e77569dc3a1cf5969a91158f3f2bf07869",
+    "b11Rail": "ed3109b1d9cda2a830087ff886bd23e77569dc3a1cf5969a91158f3f2bf07869",
+    "rail": "53bb1c6c3535ba3801b75fe69d996f0aefa7149f7249c7d74c2a1c6417f1de4f",
     "old": "<div class=\"dc-footer-social\" aria-label=\"Social media\">\n    <a class=\"dc-footer-instagram\" href=\"https://www.instagram.com/denkicontrol/\" target=\"_blank\" rel=\"noopener noreferrer\">\n      <span class=\"dc-footer-instagram-mark\" aria-hidden=\"true\">◎</span>\n      <span>Denkicontrol Instagram</span>\n    </a>\n  </div>"
   }
 };
@@ -34,7 +36,13 @@ export async function verifyColumnAssets(root) {
   }
 }
 
-export function beforeReviewedAccounts(path,html) {
+// Only the two exact B13 fragments may replace the corresponding B12 rails.
+const approvedB13Rails = Object.freeze({
+  'index.html': '0570fd8a03d9ba4fb0f5d963c5f6899fda5732ff000356825aa23f5aca0b6b46',
+  'en/index.html': 'bba0d788f02df45f0a6de08a922243eb3d2694649e0731cf1f461dcc6c4a3365'
+});
+
+export function beforeReviewedAccounts(path,html,{b13RailTransition}={}) {
   const lang=path.startsWith('en/')?'en':'ja';
   const expected=approved[lang];
   const home=path==='index.html'||path==='en/index.html';
@@ -56,7 +64,12 @@ export function beforeReviewedAccounts(path,html) {
   replaceAt(css+'</style>',previousStyle+'</style>');
   if (home) {
     const rail=unique(/<section class="info-box dc-column-rail"[\s\S]*?<\/section>/g,'Column rail');
-    assert.equal(digest(rail),expected.rail,'Column presentation or directory differs from approved preview: '+path);
+    let expectedRail=expected.rail;
+    if(b13RailTransition!==undefined){
+      expectedRail=approvedB13Rails[path];
+      assert.deepEqual(b13RailTransition,[expected.rail,expectedRail],'Invalid B13 rail transition: '+path);
+    }
+    assert.equal(digest(rail),expectedRail,'Column presentation or directory differs from approved preview: '+path);
     const latest='<section class="info-box info-box--latest" id="new">';
     replaceAt(rail+'\n            '+latest,latest);
     replaceAt('<link rel="stylesheet" href="/assets/columns/column-rail.css"></head>','</head>');

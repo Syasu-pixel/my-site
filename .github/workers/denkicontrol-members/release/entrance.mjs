@@ -1,8 +1,10 @@
 // Transform a generated additional-page/arcade candidate only. Never modify article sources.
 import {origin} from './service.mjs';
 const targets=new Set(['index.html','en/index.html','games/index.html','en/games/index.html','privacy-policy/index.html','en/privacy-policy/index.html']);
+const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html']);
+export const isSharedEntrancePath=path=>targets.has(path)||/^(?:(?:en\/)?(?:articles|categories|columns|services)\/[a-z0-9-]+\.html|(?:en\/)?(?:profile|contact|columns)\/index\.html)$/.test(path);
 export function entrances(path,html,desk,preview=false){
- if(!targets.has(path))throw Error('Unsupported member entrance');
+ if(!isSharedEntrancePath(path))throw Error('Unsupported member entrance');
  const expected=path==='games/index.html'?['ja','en']:[path.startsWith('en/')?'en':'ja'];
  const languages=[];
  if(html.includes('data-dc-members')||!html.includes('dc-shared-footer'))throw Error('Expected generated page');
@@ -14,11 +16,17 @@ export function entrances(path,html,desk,preview=false){
    if(tag?.length!==1)throw Error('Missing member control: '+lang);
    return tag[0].replace(/href="[^"]+"/,'href="'+dest+'"');
   }
-  const consult=header.match(/<a class="dc-consult"[^>]*>[\s\S]*?<\/a>/g);
+  const currentConsult=/^(?:en\/)?services\/gxworks2-online-support\.html$/.test(path);
+  const consult=header.match(currentConsult?/<span class="dc-consult" aria-current="page">[\s\S]*?<\/strong><\/span>/g:/<a class="dc-consult"[^>]*>[\s\S]*?<\/a>/g);
   const drawer=header.match(/<nav class="dc-drawer dc-menu-drawer"[^>]*>/g);
-  if(consult?.length!==1||drawer?.length!==1||header.includes('class="dc-member"'))throw Error('Unexpected header: '+path);
-  return header.replace(consult[0],button('dc-member')).replace(drawer[0],drawer[0]+button('dc-account-menu')+
-    consult[0].replace('class="dc-consult"','class="dc-contact dc-consult-menu"').replace('</span><strong>','</span> <strong>'));
+  const absent=legacyWithoutConsult.has(path);
+  if((consult?.length||0)!==Number(!absent)||drawer?.length!==1||header.includes('class="dc-member"')||header.includes('dc-consult-menu'))throw Error('Unexpected header: '+path);
+  const consultation=absent?'<a class="dc-contact dc-consult-menu" href="/en/services/gxworks2-online-support.html"><span>GX Works2</span> <strong>Online Consultation</strong></a>':
+   consult[0].replace(/^<span class="dc-consult" aria-current="page">/, '<a class="dc-consult" aria-current="page" href="/'+path+'">').replace(/<\/strong><\/span>$/, '</strong></a>').replace('class="dc-consult"','class="dc-contact dc-consult-menu"').replace('</span><strong>','</span> <strong>');
+  const primary=button('dc-member');
+  const from=absent?'<div class="dc-actions">':consult[0];
+  if(header.split(from).length!==2)throw Error('Expected one primary action anchor: '+path);
+  return header.replace(from,absent?from+primary:primary).replace(drawer[0],drawer[0]+button('dc-account-menu')+consultation);
  });
  if(JSON.stringify(languages)!==JSON.stringify(expected)||updated.split('</head>').length!==2)throw Error('Unexpected language scope: '+path);
  const css=desk['/mypage/header.css'].split('/* Shared metrics')[0];

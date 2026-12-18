@@ -51,10 +51,10 @@
     if (next !== lang) {
       lang = next;
       translateShell();
-      frame.contentWindow.dispatchEvent(new Event('arcade-language'));
+      frame.contentWindow?.dispatchEvent(new Event('arcade-language'));
     }
     updateLinks();
-    frame.contentWindow.postMessage({type:'denko-locale', value:lang},location.origin);
+    frame.contentWindow?.postMessage({type:'denko-locale', value:lang},location.origin);
   }
   window.gamePref = {select, closeMenus, current:() => lang, mode:() => selected};
   window.addEventListener('message', event => {
@@ -81,8 +81,12 @@
   });
   window.addEventListener('hashchange',openGuide);
   frame.allowFullscreen = true;
-  frame.src = 'play.html';
   updateLinks();
-  view.querySelector('.play-area').appendChild(frame);
   openGuide();
+  const game = location.pathname.split('/')[2];
+  const area = view.querySelector('.play-area');
+  window.arcadeAccess.launch(game, area, () => {
+    frame.src = 'play.html';
+    area.appendChild(frame);
+  });
 })();

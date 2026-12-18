@@ -1,0 +1,60 @@
+// Transform a generated additional-page/arcade candidate only. Never modify article sources.
+import {origin} from './service.mjs';
+const targets=new Set(['index.html','en/index.html','games/index.html','en/games/index.html','privacy-policy/index.html','en/privacy-policy/index.html']);
+const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html']);
+export const isSharedEntrancePath=path=>targets.has(path)||/^(?:(?:en\/)?(?:articles|categories|columns|services)\/[a-z0-9-]+\.html|(?:en\/)?(?:profile|contact|columns)\/index\.html)$/.test(path);
+export function entrances(path,html,desk,preview=false){
+ if(!isSharedEntrancePath(path))throw Error('Unsupported member entrance');
+ const expected=path==='games/index.html'?['ja','en']:[path.startsWith('en/')?'en':'ja'];
+ const languages=[];
+ if(html.includes('data-dc-members')||!html.includes('dc-shared-footer'))throw Error('Expected generated page');
+ const updated=html.replace(/<header class="site-header dc-shell" data-lang="(ja|en)">[\s\S]*?<\/header>/g,(header,lang)=>{
+  languages.push(lang);
+  const dest=(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/');
+  function button(name){
+   const tag=desk[lang].match(new RegExp('<a class="'+name+'" href="[^"]+">[\\s\\S]*?</a>','g'));
+   if(tag?.length!==1)throw Error('Missing member control: '+lang);
+   return tag[0].replace(/href="[^"]+"/,'href="'+dest+'"');
+  }
+  const currentConsult=/^(?:en\/)?services\/gxworks2-online-support\.html$/.test(path);
+  const consult=header.match(currentConsult?/<span class="dc-consult" aria-current="page">[\s\S]*?<\/strong><\/span>/g:/<a class="dc-consult"[^>]*>[\s\S]*?<\/a>/g);
+  const drawer=header.match(/<nav class="dc-drawer dc-menu-drawer"[^>]*>/g);
+  const absent=legacyWithoutConsult.has(path);
+  if((consult?.length||0)!==Number(!absent)||drawer?.length!==1||header.includes('class="dc-member"')||header.includes('dc-consult-menu'))throw Error('Unexpected header: '+path);
+  const consultation=absent?'<a class="dc-contact dc-consult-menu" href="/en/services/gxworks2-online-support.html"><span>GX Works2</span> <strong>Online Consultation</strong></a>':
+   consult[0].replace(/^<span class="dc-consult" aria-current="page">/, '<a class="dc-consult" aria-current="page" href="/'+path+'">').replace(/<\/strong><\/span>$/, '</strong></a>').replace('class="dc-consult"','class="dc-contact dc-consult-menu"').replace('</span><strong>','</span> <strong>');
+  const primary=button('dc-member');
+  const from=absent?'<div class="dc-actions">':consult[0];
+  if(header.split(from).length!==2)throw Error('Expected one primary action anchor: '+path);
+  return header.replace(from,absent?from+primary:primary).replace(drawer[0],drawer[0]+button('dc-account-menu')+consultation);
+ });
+ if(JSON.stringify(languages)!==JSON.stringify(expected)||updated.split('</head>').length!==2)throw Error('Unexpected language scope: '+path);
+ const css=desk['/mypage/header.css'].split('/* Shared metrics')[0];
+ if(!css.includes('.dc-member')||css.includes('</style>'))throw Error('Missing member styles');
+ return updated.replace('</head>','<style data-dc-members>'+css+'</style></head>');
+}
+
+// Write a separate staging tree after integrated page generation.
+// The output must be reviewed together with the service before enabling signups.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {resolve,dirname,sep} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {assets} from './build.mjs';
+export function stage(readFrom,writeTo,desk){
+ const input=resolve(readFrom),out=resolve(writeTo),repo=fileURLToPath(new URL('../../../../',import.meta.url));
+ if(out===input||out.startsWith(input+sep)||input.startsWith(out+sep)||out.startsWith(repo)||out+sep===repo)throw Error('Use separate staging output');
+ const pages=[...targets].map(path=>{
+   const original=readFileSync(resolve(input,path),'utf8');
+   if(path.includes('privacy-policy/')&&!original.includes('id="member-terms"'))throw Error('Missing member terms');
+   return [path,entrances(path,original,desk)];
+ });
+ for(const [path,html] of pages){
+   const dest=resolve(out,path);
+   mkdirSync(dirname(dest),{recursive:true});
+   writeFileSync(dest,html,{flag:'wx'});
+ }
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ if(process.argv.length!==4||process.env.DC_TRIAL_FIXTURES==='1')throw Error('Expected generated site directory and new output directory');
+ stage(process.argv[2],process.argv[3],assets());
+}

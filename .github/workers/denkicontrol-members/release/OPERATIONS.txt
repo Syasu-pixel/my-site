@@ -1,0 +1,10 @@
+一般会員用の公開候補。既存の運営者・試験用 Worker や DB には適用しない。
+新規の会員用 D1 に ../pilot/schema.sql、../pilot/leaderboard.sql、notifications.sql の順に適用。dc_gate は閉じたまま開始。
+公開前に非公開 R2 に progress-v1/ の91日経過時の削除を設定。D1 全体の復旧と週次の部分復旧は別。週次だけでは認証先や画像を戻せない。
+管理用の既存認証を使う。ADMIN_USER_ID と ADMIN_PUBLISHABLE_KEY は本番管理用に合わせる。ADMIN_READ_ENABLED は閲覧時のみ1。管理用POSTは不可。
+MEMBER_KEY、NOTICE_KEY、PILOT_BACKUP_KEY に個別の32バイト乱数を小文字16進で保管。復旧用鍵を紛失すると暗号化した保存物を読めない。OWNER_EMAIL、MAIL_FROM、RESEND_API_KEY も設定画面で登録し、ソースには書き込まない。
+Node 24 で node build.mjs を実行。../pilot/build-desk.mjs が固定している会員画面の Git 履歴も必要。生成物はコミットしない。
+wrangler.example.toml は未接続の設定例。DNS、DB、非公開バケット、メール配信元、無料枠、日英規約と管理画面の接続を確認し、生成した Worker を別環境で検証する。
+月曜03時JSTは写真を除いたプロフィール、サーバー内のセーブと自己ベストを暗号化して保存し、読み戻して照合。4MBを超える場合は失敗。件数と容量を監視し、エラー時は受付を停止して分割保存に移行する。復旧の確認は latestRecovery で行い、現在の本人照合が成立する有効会員だけを対象とする。
+10分ごとに通知を処理。配信業者の受付とメールの到着は別に確認する。RETIRE_ENABLED=1 の場合だけ本人申請から30日経過した会員を最大20件ずつ削除。停止時は0。休眠による削除はない。
+一般登録にはPUBLIC_SIGNUP=1とdc_gate.opened=1の両方が必要。緊急時はどちらかを0に戻す。運営者本人の実ログイン、通知の受信、隔離DBでの削除、復元、規約の確認を記録してから受付を開く。

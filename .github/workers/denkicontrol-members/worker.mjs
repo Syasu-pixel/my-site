@@ -1,0 +1,173 @@
+import {volt} from './pilot/volt.mjs';
+import {gameAction} from './pilot/game.mjs';
+import {expireEvidence} from './evidence.mjs';
+import {weekly} from './pilot-backup.mjs';
+import {context,check,shape,ready,expire} from './auth.mjs';
+import {storage} from './storage.mjs';
+import {adminMembers} from './admin-members.mjs';
+import {render} from './page.mjs';
+
+async function readBody(request,max) {
+  check(request.body && Number(request.headers.get('Content-Length')||0)<=max,413,'size');
+  const input=request.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true});
+  let text='',size=0;
+  for (;;) {
+    const {done,value}=await input.read();
+    if(done) break;
+    size+=value.byteLength;
+    if(size>max) { await input.cancel(); check(false,413,'size'); }
+    try {text+=decoder.decode(value,{stream:true});} catch {check(false);}
+  }
+  try {return JSON.parse(text+decoder.decode());} catch {check(false);}
+}
+async function api(c,route,data,env) {
+  if(route==='/request') return c.begin(data);
+  if(route==='/prefill') return c.prefill(data);
+  if(route==='/verify') return c.verify(data);
+  const row=await c.current();
+  c.authenticated=row;
+  if(route!=='/me') check(data?.scope===row.scope,409,'changed');
+  if(['/switch','/logout','/logout-all'].includes(route)) {
+    shape(data,['scope']);
+    return route==='/switch'?c.switchOwner(row):c.logout(row,route==='/logout-all');
+  }
+  if(c.pilot){
+    const {stmt,now,sessionKey}=c;
+    if(route==='/session-check'){
+      shape(data,['scope']);
+      return {closedAt:row.closed_at??null};
+    }
+    if(route==='/close'||route==='/restore'){
+      shape(data,['scope']);
+      check(row.signed_at<=now && now-row.signed_at<600,403,'access');
+      const closing=route==='/close';
+      const [result]=await c.db.batch([
+        stmt(`UPDATE dc_account SET closed_at=? WHERE subject=? AND closed_at IS ${closing?'NULL':'NOT NULL'} AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=? AND scope=?) RETURNING subject`,closing?now:null,row.subject,sessionKey,row.scope),
+        stmt('DELETE FROM dc_session WHERE subject=? AND session_key<>? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',row.subject,sessionKey,sessionKey)
+      ]);
+      check(result.results.length,409,'stale');
+      return {closed:closing};
+    }
+    if(row.closed_at){
+      check(route==='/me',403,'access');
+      return {scope:row.scope,closedAt:row.closed_at};
+    }
+    if(route.startsWith('/game/')){
+      check(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1',404,'missing');
+      if(route.startsWith('/game/volt/')){
+        check(env.PILOT_VOLT_ENABLED==='1',404,'missing');
+        return volt(c,row,route,data,env.VOLT_ENGINE);
+      }
+      return gameAction(c,row,route,data);
+    }
+    if(route==='/export'){
+      shape(data,['scope']);
+      check(row.signed_at<=now && now-row.signed_at<600,403,'access');
+      const member=await stmt(`SELECT n.code,p.details FROM dc_session s JOIN dc_number n USING(subject)
+          JOIN dc_account a USING(subject) LEFT JOIN dc_profile p USING(subject)
+          WHERE s.subject=? AND s.session_key=? AND s.scope=? AND s.expires>?
+          AND a.closed_at IS NULL AND a.until_at<=?`,row.subject,sessionKey,row.scope,now,now).first();
+      check(member,403,'access');
+      const fields=['name','icon','photo','stars','favorites','software','display','earned'];
+      const profile=member.details?JSON.parse(member.details):null;
+      return {format:'dc-member-v1',exportedAt:new Date(now*1000).toISOString(),number:member.code,
+        profile:profile&&Object.fromEntries(fields.map(key=>[key,profile[key]]))};
+    }
+    if(route==='/report'){
+      shape(data,['scope','number','reason']);
+      check(typeof data.number==='string'&&/^[0-9A-F]{10}$/.test(data.number)&&typeof data.reason==='string'&&data.reason.trim()&&data.reason.length<=120);
+      await c.throttle(row.subject,'report',3600,10);
+      await stmt(`INSERT OR IGNORE INTO dc_review(subject,kind,note,opened,reporter)
+        SELECT n.subject,'通報',?,?,? FROM dc_number n JOIN dc_account a USING(subject) WHERE code=? AND n.subject<>? AND a.closed_at IS NULL AND
+        (SELECT count(*) FROM dc_review WHERE reporter=?)<5`,data.reason.trim(),now,row.subject,data.number,row.subject,row.subject).run();
+      return {accepted:true};
+    }
+    check(route!=='/save' && route!=='/load',403,'closed');
+  }
+  return storage(c,row,route,data);
+}
+// The default export never accepts non-invited addresses. Only local tests
+// inject an in-memory mailbox, with a fixed .invalid origin and fake credentials.
+export function createWorker(rehearsal=null){
+return {
+  async scheduled(event,env) { if(env.MEMBERS)await expire(env.MEMBERS);
+    if(env.MODE==='invitation'){
+      const now=Math.floor(Date.now()/1000);
+      await env.MEMBERS.batch([
+        env.MEMBERS.prepare('DELETE FROM dc_hold WHERE until_at<=?').bind(now),
+        env.MEMBERS.prepare("DELETE FROM dc_meter WHERE day<date(?,'unixepoch','-90 days')").bind(now),
+        env.MEMBERS.prepare('DELETE FROM dc_audit WHERE stamp<=?').bind(now-365*86400)
+      ]);
+      if(env.PILOT_EVIDENCE_ENABLED==='1')await expireEvidence(env.MEMBERS);
+      if(env.PILOT_RETIRE_ENABLED==='1')await retireDue(env,now);
+      // Use the scheduled tick for cadence. Startup jitter must not skip a week.
+      // Keep retirement, session expiry and other housekeeping on wall time.
+      const tick=Math.floor(event?.scheduledTime/1000);
+      await weekly(env,Number.isSafeInteger(tick)&&tick<=now&&tick>=now-3600?tick:now);
+    } },
+  async fetch(request,env,ctx) {
+    const url=new URL(request.url);
+    const headers=new Headers({
+      'Content-Type':'application/json; charset=UTF-8','Cache-Control':'private, no-store',
+      'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+      'X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY',
+      'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      'Cross-Origin-Resource-Policy':'same-origin'
+    });
+    try {
+      check(ready(env,url),503,'closed');
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||url.pathname==='/admin/members/evidence'){
+        // Optional: use a separate binding to the invitation DB from the existing
+        // management endpoint. Never grant writes against the owner binding.
+        const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
+          ?{...env,MODE:'invitation',MEMBERS:env.PILOT_MEMBERS}:env;
+        check(target.MEMBERS,503,'closed');
+        return await adminMembers(request,target,headers,readBody);
+      }
+      if(request.method==='GET' && url.pathname==='/') {
+        headers.set('Location','/account-check/#code');
+        return new Response(null,{status:302,headers});
+      }
+      if(request.method==='GET' && ['/account-check/','/en/account-check/'].includes(url.pathname)) {
+        const nonce=crypto.randomUUID().replaceAll('-','');
+        headers.set('Content-Type','text/html; charset=UTF-8');
+        headers.set('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src blob:; connect-src 'self'`);
+        return new Response(render(url.pathname.startsWith('/en/'),nonce,env.MODE==='invitation',env.SIGN_OUT_NOTICE,env.SIGN_OUT_AT,env.SIGN_OUT_NOTICE_END),{headers});
+      }
+      check(url.pathname.startsWith('/member-api/') && !url.search,404,'missing');
+      check(request.method==='POST',405,'method');
+      check(request.headers.get('Origin')===env.MEMBER_ORIGIN &&
+        ['same-origin',null].includes(request.headers.get('Sec-Fetch-Site')) &&
+        request.headers.get('X-DC-Account')==='1' &&
+        /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
+      const route=url.pathname.substring('/member-api'.length);
+      const data=await readBody(request,route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
+      const c=await context(request,env,ctx,headers,rehearsal);
+      const result=await api(c,route,data,env);
+      if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish','/game/volt/start','/game/volt/finish'].includes(route)){
+        await c.renew(c.authenticated);
+      }
+      return Response.json(result,{headers});
+    } catch(error) {
+      const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
+        'closed','limited','code','address','stale','cooldown','duplicate'].includes(error.message);
+      headers.delete('Set-Cookie');
+      return Response.json({error:safe?error.message:'unavailable'},{status:safe?error.status:503,headers});
+    }
+  }
+};
+}
+export default createWorker();
+
+export async function retireDue(env,now){
+ if(env.MODE!=='invitation'||env.PILOT_RETIRE_ENABLED!=='1')return 0;
+ if(!Number.isSafeInteger(now)||now<2592000||env.PILOT_ORIGIN!==env.MEMBER_ORIGIN||!env.PILOT_ORIGIN)throw Error('retirement settings');
+ const db=env.MEMBERS;
+ const result=await db.prepare(`DELETE FROM dc_account WHERE subject IN (
+   SELECT a.subject FROM dc_account a JOIN dc_number n USING(subject)
+   WHERE a.closed_at IS NOT NULL AND a.closed_at<=? AND n.kind='regular'
+   AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='dc_retire_regular' AND tbl_name='dc_account')
+   ORDER BY a.closed_at,a.subject LIMIT 20
+ ) RETURNING 1 AS removed`).bind(now-2592000).all();
+ return result.results.length;
+}

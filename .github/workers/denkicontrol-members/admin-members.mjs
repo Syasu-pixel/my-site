@@ -1,0 +1,135 @@
+import {scoreReview} from './score-review.mjs';
+import {inspect,decideProof,flagProof} from './evidence.mjs';
+import {check} from './auth.mjs';
+// No member cookie, client-supplied role, or preview hostname grants admin access.
+export async function adminMembers(request,env,headers,readBody){
+  const staging=env.PILOT_OPERATOR_AUTH==='staging';
+  const site=staging?'https://denkicontrol-members-pilot.syasuta0819.workers.dev':'https://denkicontrol.com';
+  const identity=staging?'https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1/user':'https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user';
+  if(staging){
+    const target=new URL(request.url);
+    check(env.MODE==='invitation'&&target.origin===site&&env.MEMBER_ORIGIN===site&&env.PILOT_ORIGIN===site&&
+      target.pathname==='/admin/members'&&!target.search&&request.method==='GET'&&
+      request.headers.get('Sec-Fetch-Site')==='same-origin'&&!request.headers.has('Cookie'),403,'access');
+    env={MODE:'invitation',MEMBERS:env.MEMBERS,ADMIN_READ_ENABLED:env.PILOT_ADMIN_READ_ENABLED,
+      ADMIN_USER_ID:env.PILOT_ADMIN_USER_ID,ADMIN_PUBLISHABLE_KEY:env.PILOT_ADMIN_PUBLISHABLE_KEY};
+  }
+  check(request.headers.get('Origin')===site||(staging&&!request.headers.has('Origin')),403,'access');
+  headers.set('Access-Control-Allow-Origin',site);
+  headers.set('Vary','Origin');
+  const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
+  headers.set('Access-Control-Allow-Methods',write?'GET, POST':'GET');
+  headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+  check(request.method==='GET'||(write&&request.method==='POST'),405,'method');
+  check(env.ADMIN_READ_ENABLED==='1'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(env.ADMIN_USER_ID)&&
+    /^sb_publishable_[\w-]+$/.test(env.ADMIN_PUBLISHABLE_KEY),503,'closed');
+  const auth=request.headers.get('Authorization')||'';
+  check(/^Bearer [\w.-]{16,8192}$/.test(auth),401,'login');
+  if(staging){
+    // Avoid transferring a token from another project. Auth still verifies its signature below.
+    let issuer;
+    try{
+      const parts=auth.slice(7).split('.');
+      if(parts.length===3)issuer=JSON.parse(atob(parts[1].replaceAll('-','+').replaceAll('_','/'))).iss;
+    }catch{}
+    check(issuer==='https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1',401,'login');
+  }
+  const response=await fetch(identity,{headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
+  check(response.ok,403,'access');
+  const u=await response.json();
+  check(u.id===env.ADMIN_USER_ID&&u.is_anonymous===false&&u.role==='authenticated',403,'access');
+  // Confirm the current dashboard role for each request, including reads.
+  // This existing RPC checks auth.uid() against ai_editorial_admins and rejects anonymous sessions.
+  const role=await fetch(new URL('/rest/v1/rpc/dc_comment_d1_operator_self',identity).href,{
+    method:'POST',headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth,'Content-Type':'application/json'},
+    body:'{}',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)
+  });
+  check(role.ok&&(await role.json())===true,403,'access');
+  return memberOperations(request,env,headers,readBody,u,pilot,write);
+}
+// Only called after the caller has checked its own operator session.
+export async function memberOperations(request,env,headers,readBody,u,pilot,write){
+  const now=Math.floor(Date.now()/1000);
+  const day=Math.floor((now+32400)/86400)*86400-32400;
+  const db=env.MEMBERS;
+  if(new URL(request.url).pathname==='/admin/members/scores'){
+    check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',503,'closed');
+    if(request.method==='POST')check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');
+    return scoreReview(request,db,headers,u.id);
+  }
+  if(new URL(request.url).pathname==='/admin/members/evidence'){
+    check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1',503,'closed');
+    if(request.method==='POST'){
+      check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''));
+      const {id,action}=await readBody(request,512);
+      check(['approve','reject','flag'].includes(action));
+      // Once the review desk is enabled, all verdicts must use its audited endpoint.
+      check(action==='flag'||env.ADMIN_SCORE_ENABLED!=='1',403,'access');
+      const ok=action==='flag'?await flagProof(db,id):await decideProof(db,id,action==='approve');
+      check(ok,409,'stale');
+      return Response.json({ok},{headers});
+    }
+    const query=new URL(request.url).searchParams;
+    if(query.has('id')){
+      const proof=await inspect(db,query.get('id'));
+      check(proof,404,'missing');
+      return Response.json(proof,{headers});
+    }
+    const number=query.get('number');
+    check(!number||/^[A-F0-9]{10}$/.test(number));
+    const list=await db.prepare(`SELECT id,n.code,board,score,received_ms,state,reason,expires_ms
+     FROM dc_proof JOIN dc_number n USING(subject) WHERE expires_ms>?
+       AND (? IS NULL OR n.code=?) ORDER BY (state='pending') DESC,received_ms DESC LIMIT 100`)
+      .bind(Date.now(),number,number).all();
+    return Response.json({records:list.results},{headers});
+  }
+  if(request.method==='POST'){
+    check(/^application\/json$/i.test(request.headers.get('Content-Type')||''));
+    const {version,number,ticket,action,reason}=await readBody(request,2048);
+    check(Number.isSafeInteger(version)&&Number.isSafeInteger(ticket)&&ticket>=0&&typeof reason==='string'&&reason.trim()&&reason.length<=120);
+    const gate=action==='受付を停止'||action==='受付を再開';
+    const target=gate?null:await db.prepare('SELECT n.subject,a.until_at FROM dc_number n JOIN dc_account a USING(subject) WHERE code=? AND a.closed_at IS NULL AND n.kind=?').bind(number,'regular').first();
+    check(gate?ticket===0&&number==='':!!target);
+    const item=ticket?await db.prepare('SELECT kind FROM dc_review WHERE id=? AND subject=?').bind(ticket,target.subject).first():null;
+    check(!ticket||!!item,409,'stale');
+    if(!gate)check((item?.kind==='画像'?['承認','差し戻し']:item?['警告','問題なし','7日間停止','30日間停止']:target.until_at>now?['停止解除']:['7日間停止']).includes(action));
+    if(action==='7日間停止')check(target.until_at<=now,409,'stale');
+    const nonce=crypto.randomUUID(),subject=target?.subject||'';
+    const statements=[db.prepare(`INSERT INTO dc_audit(stamp,actor,number,action,reason,nonce)
+      SELECT ?,?,?,?,?,? WHERE (SELECT version FROM dc_gate WHERE id=1)=? AND
+      (?=0 OR EXISTS(SELECT 1 FROM dc_review WHERE id=? AND subject=?)) AND
+      (?='' OR EXISTS(SELECT 1 FROM dc_account WHERE subject=? AND closed_at IS NULL)) RETURNING id`).bind(now,u.id,number,action,reason.trim(),nonce,version,ticket,ticket,subject,subject,subject)];
+    if(action==='承認')statements.push(db.prepare(`INSERT INTO dc_picture(subject,photo) SELECT subject,photo FROM dc_review
+      WHERE id=? AND kind='画像' AND EXISTS(SELECT 1 FROM dc_audit WHERE nonce=?) ON CONFLICT(subject) DO UPDATE SET photo=excluded.photo`).bind(ticket,nonce));
+    if(ticket)statements.push(db.prepare('DELETE FROM dc_review WHERE id=? AND EXISTS(SELECT 1 FROM dc_audit WHERE nonce=?)').bind(ticket,nonce));
+    const [receipt]=await db.batch(statements);
+    check(receipt.results.length,409,'stale');
+    return Response.json({ok:true},{headers});
+  }
+  // Exclude both reserved identities. Never expose raw profiles or save payloads.
+  const fromMembers=" FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.kind IN ('regular','founder') AND a.state='active'";
+  const [counts,people,games,owners]=await db.batch([
+    db.prepare('SELECT count(*) total,count(CASE WHEN i.verified_at>=? THEN 1 END) today,count(CASE WHEN EXISTS(SELECT 1 FROM dc_session s WHERE s.subject=n.subject AND s.expires>?) THEN 1 END) active'+fromMembers).bind(day,now),
+    db.prepare("SELECT n.code number,coalesce((SELECT json_extract(details,'$.name') FROM dc_profile WHERE subject=n.subject),'') name,(SELECT count(*) FROM dc_save WHERE subject=n.subject AND payload IS NOT NULL) slots,"+(pilot?"CASE WHEN a.closed_at IS NOT NULL THEN '退会申請中' WHEN a.until_at>"+now+" THEN '停止中' ELSE '利用中' END":"'利用中'")+" status"+fromMembers+' ORDER BY i.verified_at DESC,n.code LIMIT 100'),
+    db.prepare("SELECT s.game,count(distinct s.subject) users,count(*) slots FROM dc_save s JOIN dc_number n USING(subject) JOIN dc_account a USING(subject) WHERE n.kind IN ('regular','founder') AND a.state='active' AND s.payload IS NOT NULL GROUP BY s.game ORDER BY users DESC"),
+    db.prepare("SELECT count(*) amount FROM dc_number WHERE kind IN ('personal','official')")
+  ]);
+  const bytes=counts.meta?.size_after;
+  let ops={open:false,queue:null,log:null,backup:null,daily:null,monthly:null,failed:null,sync:null};
+  if(pilot){
+    const date=new Date(now*1000).toISOString().slice(0,10);
+    const [gate,meter,queue,log,backup]=await db.batch([
+      db.prepare('SELECT version,opened,(SELECT count(*) FROM dc_review JOIN dc_account USING(subject) WHERE closed_at IS NULL) pending FROM dc_gate WHERE id=1'),
+      db.prepare('SELECT coalesce(sum(sent),0) monthly,coalesce(sum(sent) FILTER (WHERE day=?),0) daily,coalesce(sum(failed) FILTER (WHERE day=?),0) failed,coalesce(sum(sync) FILTER (WHERE day=?),0) sync FROM dc_meter WHERE day>=?').bind(date,date,date,date.slice(0,8)+'01'),
+      db.prepare("SELECT id,code number,r.kind type,note,photo FROM dc_review r JOIN dc_number n USING(subject) JOIN dc_account a USING(subject) WHERE a.closed_at IS NULL ORDER BY id LIMIT 10"),
+      db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours')||' '||number||' '||action title,reason FROM dc_audit ORDER BY id DESC LIMIT 50"),
+      db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours') ts FROM dc_backup ORDER BY stamp DESC LIMIT 1")
+    ]);
+    const {opened,version,pending}=gate.results[0];
+    ops={scoreDesk:write&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
+  }
+  return Response.json({...counts.results[0],owners:owners.results[0].amount,people:people.results,games:games.results,
+    mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
+    ...ops},{headers});
+}

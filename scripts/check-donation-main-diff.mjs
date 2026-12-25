@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {checkReviewedNavigationDelta,normalizeReviewedHomeShare} from './check-reviewed-navigation-delta.mjs';
+import {checkReviewedNavigationDelta,normalizeReviewedHomeShare,beforeMemberTerms} from './check-reviewed-navigation-delta.mjs';
 
 // Strictly compare production-style generated additional pages with each pinned side’s versioned builder.
 // This does NOT replace screenshot / browser interaction reviews.
@@ -864,6 +864,11 @@ for(const path of headPaths){
     navigationChanges++;
   }else if(beforeSource!==afterSource&&['index.html','categories/control-basics.html'].includes(path)){
     checkReviewedNavigationDelta(path,beforeSource,afterSource,before,after,navigation);navigationChanges++;
+  }else if(beforeSource!==afterSource&&[policyPath,'en/privacy-policy/index.html'].includes(path)&&afterSource.includes('id="member-terms"')){
+    const original=path===policyPath?policyAfter:'983d354276879ace07a7cd5b5df9b402a6e282f9a5eedd5c8a14c6d23c6c0f8b';
+    assert.equal(sha256(beforeSource),original,'Unexpected pre-membership policy: '+path);
+    assert.equal(beforeMemberTerms(path,afterSource),beforeSource,'Unexpected source edit outside membership: '+path);
+    assert.equal(beforeMemberTerms(path,after),before,'Unexpected generated edit outside membership: '+path);
   }else if(beforeSource!==afterSource&&path===policyPath){
     assert.equal(sha256(beforeSource),policyBefore,'Policy baseline differs from reviewed source');
     assert.equal(sha256(afterSource),policyAfter,'Policy candidate differs from reviewed source');

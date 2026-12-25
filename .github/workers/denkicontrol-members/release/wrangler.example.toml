@@ -1,0 +1,24 @@
+name = "denkicontrol-member-service"
+main = "entry.generated.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [{pattern = "members.denkicontrol.com", custom_domain = true}]
+
+[triggers]
+crons = ["0 18 * * SUN","*/10 * * * *"]
+
+[vars]
+RELEASE_VERSION = "member-v1"
+ADMIN_READ_ENABLED = "0"
+PUBLIC_SIGNUP = "0"
+RETIRE_ENABLED = "0"
+
+[[d1_databases]]
+binding = "MEMBERS"
+database_name = "denkicontrol-members-live"
+database_id = "REPLACE_WITH_NEW_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "PRIVATE_PILOT_BACKUPS"
+bucket_name = "denkicontrol-members-live-private"

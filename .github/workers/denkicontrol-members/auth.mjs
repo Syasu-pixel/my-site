@@ -1,0 +1,279 @@
+const bytes = new TextEncoder();
+// Tie new pilot challenges to the specific bilingual notice shown at registration.
+const pilotTerms='pilot-20261215-9d381f81';
+const asHex = data => Array.from(new Uint8Array(data), n=>n.toString(16).padStart(2,'0')).join('');
+const random = () => asHex(crypto.getRandomValues(new Uint8Array(32)));
+function pin() {
+  const n = new Uint32Array(1);
+  do { crypto.getRandomValues(n); } while (n[0]>=4200000000);
+  return String(n[0]%100000000).padStart(8,'0');
+}
+export function check(ok, status=400, reason='invalid') {
+  if (!ok) throw Object.assign(new Error(reason), {status});
+}
+export function shape(data, keys) {
+  check(data && typeof data==='object' && !Array.isArray(data) &&
+    Object.keys(data).length===keys.length && keys.every(k=>Object.hasOwn(data,k)));
+}
+export function email(value) {
+  if(typeof value!=='string'||value.length>512||/[\u0000-\u001f\u007f]/.test(value))return '';
+  const parts=value.trim().split('@');
+  if(parts.length!==2)return '';
+  const [local,domain]=parts;
+  // Unquoted ASCII local parts. Do not fold dots or strip +aliases.
+  if(!local||local.length>64||!/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)||
+     local.startsWith('.')||local.endsWith('.')||local.includes('..'))return '';
+  // Convert international domain labels only, never the mailbox itself.
+  if(!domain||/[^\p{L}\p{N}\p{M}.\-\u3002\uff0e\uff61]/u.test(domain))return '';
+  let host;
+  try{host=new URL('https://'+domain+'/').hostname}catch{return ''}
+  const labels=host.split('.');
+  if(labels.length<2||host.length>253||!labels.every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x))||
+    !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels.at(-1)))return '';
+  const result=local.toLowerCase()+'@'+host;
+  return result.length<=254?result:'';
+}
+const cookieName='__Host-dcMember', challengeName='__Host-dcChallenge';
+const lifetime=12*60*60, personalLifetime=90*86400;
+const cookie=(name,value,maxAge)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(maxAge===null?'':'; Max-Age='+maxAge);
+function readCookie(request,name) {
+  const matches=(request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).filter(v=>v.startsWith(name+'='));
+  const value=matches[0]?.slice(name.length+1);
+  return matches.length===1 && /^[a-f0-9]{64}$/.test(value) ? value : '';
+}
+export function ready(env,url) {
+  return (env.MODE==='owners'||(env.MODE==='invitation'&&env.PILOT_ORIGIN===url.origin&&url.hostname!=='denkicontrol-members.syasuta0819.workers.dev')) && env.MEMBERS && url.protocol==='https:' &&
+    env.MEMBER_ORIGIN===url.origin && /^[0-9a-f]{64}$/.test(env.MEMBER_KEY||'') &&
+    email(env.OWNER_EMAIL) && email(env.MAIL_FROM) && env.RESEND_API_KEY;
+}
+async function deliver(env,to,code,language,ticket,transport=fetch) {
+  const en=language==='en', t=(ja,eng)=>en?eng:ja;
+  const brand=t('電気コントロール サポート','Denki Control Support');
+  const url=env.MEMBER_ORIGIN+(en?'/en':'')+'/account-check/#fill='+ticket;
+  const title=t('ログイン確認コード','Your sign-in code');
+  const lead=t('確認コードをリクエストしたブラウザで、下のボタンを開いてください。','Use the button below in the same browser where you requested this code.');
+  const label=t('コードを入力した状態で開く','Open the code entry page');
+  const finish=t('8桁が入力されたら「ログイン」を押してください。','Once the eight digits appear, select Sign in.');
+  const manual=t('別の端末でメールを開いた場合は、元の画面の「8桁のコード」欄に上の数字を入力してください。','Reading this on another device? Enter the digits above in the original 8-digit code field.');
+  const expiry=t('有効期限は発行から10分です。','This code expires in 10 minutes.');
+  const warning=t('コードとリンクは誰にも共有しないでください。心当たりがない場合は、このメールを破棄してください。','Never share this code or link. If you did not request it, ignore this message.');
+  const html=`<!doctype html><html lang="${language}"><body style="margin:0;background:#edf3f7;color:#142c43;font:16px/1.7 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background:#fff;border-radius:14px">
+<tr><td style="background:#112e48;color:white;border-top:5px solid #19b6a4;padding:18px 24px;border-radius:14px 14px 0 0;font-weight:bold">${brand}</td></tr>
+<tr><td style="padding:24px"><h1 style="font-size:22px;margin:0 0 14px">${title}</h1>
+<div style="background:#edf7f6;text-align:center;padding:16px 0;border-radius:10px"><strong style="font:700 30px/1.5 monospace;letter-spacing:3px;color:#103950;white-space:nowrap;user-select:all">${code}</strong><br><span style="font-size:14px;color:#285766">${expiry}</span></div>
+<p>${lead}</p><a href="${url}" style="display:block;text-align:center;background:#006e66;color:white;padding:14px 8px;border-radius:8px;font-weight:bold;text-decoration:none">${label}</a>
+<p>${finish}</p><p style="font-size:14px">${manual}</p><div style="border-top:1px solid #dae4ea;padding-top:16px;color:#496278;font-size:13px">${warning}<br>${brand} · denkicontrol.com</div>
+</td></tr></table></td></tr></table></body></html>`;
+  const response=await transport('https://api.resend.com/emails',{
+    method:'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
+    headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({from:brand+' <'+email(env.MAIL_FROM)+'>',to:[to],
+      subject:brand+'｜'+title,html,
+      text:[brand,title,code,expiry,lead,url,finish,manual,warning].join('\n\n')})
+  });
+  if (!response.ok) throw new Error('delivery');
+}
+export async function context(request,env,ctx,headers,rehearsal=null) {
+  const pilot=env.MODE==='invitation';
+  const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
+  const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
+  if(rehearsal)check(pilot&&env.MEMBER_ORIGIN==='https://member.example.invalid'&&env.RESEND_API_KEY==='fake-only'&&typeof rehearsal.mail==='function',503,'closed');
+  const key=await crypto.subtle.importKey('raw',bytes.encode(env.MEMBER_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const digest=async (...values)=>asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(values))));
+  const owner=email(env.OWNER_EMAIL);
+  const ownerKey=await digest('mail',owner);
+  const sessionKey=await digest('session',readCookie(request,cookieName));
+  function limit(bucket,seconds,max) {
+    return stmt(`INSERT INTO dc_limit(bucket,hits,expires) VALUES(?,1,?)
+      ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END,
+      expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
+      WHERE expires<=? OR hits<? RETURNING hits`,bucket,now+seconds,now,now,now,max);
+  }
+  async function throttle(subject,action,seconds,max){
+    const bucket=await digest('member-limit',subject,action,seconds);
+    check(await limit('member:'+bucket,seconds,max).first(),429,'limited');
+  }
+  // A link alone cannot recover a PIN. Each challenge has its own key.
+  async function linkKey(id) {
+    const raw=await crypto.subtle.sign('HMAC',key,bytes.encode('prefill:'+id));
+    return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  }
+  async function seal(id,code) {
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},await linkKey(id),bytes.encode(code));
+    return asHex(iv)+asHex(ciphertext);
+  }
+  async function prefill(data) {
+    shape(data,['ticket']);
+    const nonce=readCookie(request,challengeName);
+    check(nonce && typeof data.ticket==='string' && /^[a-f0-9]{72}$/.test(data.ticket),401,'code');
+    const id=await digest('request',nonce);
+    const packed=Uint8Array.from(data.ticket.match(/../g),s=>parseInt(s,16));
+    const params={name:'AES-GCM',iv:packed.slice(0,12)};
+    const raw=await crypto.subtle.decrypt(params,await linkKey(id),packed.slice(12)).catch(()=>null);
+    check(raw && await stmt('SELECT 1 FROM dc_challenge WHERE request_key=? AND expires>? AND tries<5 AND consumed IS NULL',id,now).first(),401,'code');
+    return {code:new TextDecoder().decode(raw)};
+  }
+  async function begin(data) {
+    shape(data,pilot?['email','lang','consent']:['email','lang']);if(pilot)check(data.consent===true);
+    const to=email(data.email);
+    check(to,400,'address');
+    check(['ja','en'].includes(data.lang));
+    const prior=readCookie(request,challengeName);
+    const priorKey=prior?await digest('request',prior):null;
+    const nonce=random(), requestKey=await digest('request',nonce);
+    const network=await digest('ip',request.headers.get('CF-Connecting-IP')||'unknown');
+    headers.append('Set-Cookie',cookie(challengeName,nonce,600));
+    // Keep mailbox eligibility and quota outcomes out of the response.
+    ctx.waitUntil((async()=>{
+      if(!await limit('ip:'+network,900,12).first() || (!pilot&&to!==owner))return;
+      const mail=pilot?await digest('mail',to):ownerKey;
+      let existing=null;
+      if(pilot) {
+        if(rehearsal&&!to.endsWith('.invalid'))return;
+        existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
+        if(!existing&&((!rehearsal&&!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
+        if(to===owner)return;
+      }
+      const [cooldown]=await db.batch([limit('cool:'+mail,60,1)]);
+      if (!cooldown.results.length) return;
+      const [hour,day]=await db.batch([limit('hour:'+mail,3600,6),limit('day:'+mail,86400,20)]);
+      if (!hour.results.length || !day.results.length) return;
+      if(pilot&&!existing&&!await limit('signup:'+network,900,4).first())return;
+      if(!await limit('total',3600,120).first())return;
+      const date=new Date(now*1000).toISOString().slice(0,10);
+      if(pilot){
+        const known=!!existing;
+        const allowed=await stmt(`INSERT INTO dc_meter(day,attempts) SELECT ?,1 WHERE
+          (SELECT COALESCE(sum(attempts),0) FROM dc_meter WHERE day>=?)<?
+          ON CONFLICT(day) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING day`,date,date.slice(0,8)+'01',known?3000:2400,known?100:80).first();
+        if(!allowed)return;
+      }
+      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code);
+      await stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600).run();
+      try { await deliver(env,to,code,data.lang,await seal(requestKey,code),rehearsal?.mail); }
+      catch {
+        await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
+        console.error('member_delivery_failed');return;
+      }
+      if(pilot&&priorKey)await stmt('DELETE FROM dc_challenge WHERE request_key=? AND mail_key=?',priorKey,mail).run();
+      if(pilot)await stmt('UPDATE dc_meter SET sent=sent+1 WHERE day=?',date).run();
+    })().catch(()=>console.error('member_request_failed')));
+    return {accepted:true};
+  }
+  async function verify(data) {
+    const explicit=pilot&&Object.hasOwn(data||{},'device');
+    shape(data,explicit?['code','device']:['code']);
+    if(explicit)check(['personal','shared'].includes(data.device));
+    const persistent=pilot&&data.device==='personal';
+    const nonce=readCookie(request,challengeName);
+    check(nonce && typeof data.code==='string' && /^[0-9]{8}$/.test(data.code),401,'code');
+    const requestKey=await digest('request',nonce);
+    const proof=await digest(pilot?pilotTerms:'pin',requestKey,data.code);
+    const claim=random(), token=random(), hash=await digest('session',token);
+    const scope=random();
+    // The random claim exists only in the successful transaction. Concurrent/replayed
+    // submissions cannot mint a second session, even if they have the same proof.
+    if(pilot){
+      const subject=random();
+      const challenge=await stmt('SELECT mail_key FROM dc_challenge WHERE request_key=?',requestKey).first();
+      const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
+      const mayJoin=(rehearsal||listed.includes(challenge?.mail_key))?1:0;
+      const rows=await db.batch([
+        stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
+        stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
+          SELECT next,printf('%010X',next),'regular',?,c.mail_key,?
+          FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
+          WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,pilotTerms,claim,mayJoin),
+        stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
+        stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
+          SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
+          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000),
+        stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
+        stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
+      ]);
+      if(!rows[3].results.length){
+        await stmt("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1",now).run();
+        check(false,401,'code');
+      }
+      headers.append('Set-Cookie',cookie(challengeName,'',0));
+      headers.append('Set-Cookie',persistent?cookie(cookieName,token,personalLifetime):
+        cookie(cookieName,token,null));
+      return {verified:true,newAccount:!!rows[1].results.length};
+    }
+    const result=await db.batch([
+      stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END
+        WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
+      stmt(`INSERT INTO dc_identity(subject,mail_key,verified_at)
+        SELECT n.subject,c.mail_key,? FROM dc_number n JOIN dc_account a USING(subject)
+        JOIN dc_challenge c ON c.consumed=?
+        WHERE a.state='reserved' AND n.kind IN ('personal','official') AND c.mail_key=?
+        AND NOT EXISTS(SELECT 1 FROM dc_identity i WHERE i.subject=n.subject)`,
+        now,claim,ownerKey),
+      stmt(`INSERT INTO dc_session(session_key,scope,subject,expires)
+        SELECT ?,?,i.subject,? FROM dc_identity i JOIN dc_number n USING(subject)
+        JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.consumed=? AND c.mail_key=i.mail_key
+        WHERE a.state='reserved' AND n.kind IN ('personal','official') AND c.mail_key=?
+        ORDER BY (n.kind='personal') DESC LIMIT 1 RETURNING scope`,
+        hash,scope,now+lifetime,claim,ownerKey),
+      stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
+      stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
+    ]);
+    check(result[2].results.length,401,'code');
+    headers.append('Set-Cookie',cookie(challengeName,'',0));
+    headers.append('Set-Cookie',cookie(cookieName,token,lifetime));
+    return {verified:true};
+  }
+  async function renew(row){
+    if(!pilot||!row.persistent||row.closed_at!=null||row.expires>=now+personalLifetime)return;
+    const renewed=await stmt(`UPDATE dc_session SET expires=?
+      WHERE session_key=? AND scope=? AND subject=? AND persistent=1 AND expires>? AND expires<?
+      AND EXISTS(SELECT 1 FROM dc_account WHERE subject=? AND closed_at IS NULL AND until_at<=?)
+      RETURNING expires`,now+personalLifetime,sessionKey,row.scope,row.subject,now,now+personalLifetime,row.subject,now).first();
+    if(renewed)headers.append('Set-Cookie',cookie(cookieName,readCookie(request,cookieName),personalLifetime));
+  }
+  async function current() {
+    if(pilot){
+      const item=await stmt(`SELECT s.subject,s.scope,s.expires,s.signed_at,s.persistent,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
+        FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
+        WHERE session_key=? AND s.expires>? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?)`,sessionKey,now,now,now-2592000).first();
+      check(item,401,'login');
+      if(!item.closed_at&&now-item.last_active>86400)await stmt('UPDATE dc_account SET last_active=? WHERE subject=?',now,item.subject).run();
+      return item;
+    }
+    const row=await stmt(`SELECT s.subject,s.scope,s.expires,n.code,n.kind,i.mail_key
+      FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject)
+      JOIN dc_account a USING(subject) WHERE session_key=? AND s.expires>? AND a.state='reserved'`,sessionKey,now).first();
+    check(row && row.mail_key===ownerKey,401,'login');
+    return row;
+  }
+  async function switchOwner(row) {
+    check(!pilot,403,'access');
+    const token=random(), target=row.kind==='personal'?'official':'personal';
+    const changed=await stmt(`UPDATE dc_session SET session_key=?,scope=?,subject=(
+      SELECT n.subject FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject)
+      WHERE n.kind=? AND i.mail_key=? AND a.state='reserved')
+      WHERE session_key=? AND scope=? AND expires>? AND EXISTS (
+      SELECT 1 FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject)
+      WHERE n.kind=? AND i.mail_key=? AND a.state='reserved') RETURNING scope`,
+      await digest('session',token),random(),target,row.mail_key,sessionKey,row.scope,now,target,row.mail_key).first();
+    check(changed,403,'access');
+    headers.append('Set-Cookie',cookie(cookieName,token,row.expires-now));
+    return {switched:true};
+  }
+  async function logout(row,everywhere) {
+    if (everywhere) await stmt('DELETE FROM dc_session WHERE subject IN (SELECT subject FROM dc_identity WHERE mail_key=?)',row.mail_key).run();
+    else await stmt('DELETE FROM dc_session WHERE session_key=?',sessionKey).run();
+    headers.append('Set-Cookie',cookie(cookieName,'',0));
+    headers.append('Set-Cookie',cookie(challengeName,'',0));
+    return {signedOut:true};
+  }
+  return {pilot,db,stmt,now,throttle,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
+}
+export async function expire(db) {
+  const now=Math.floor(Date.now()/1000);
+  await db.batch(['dc_challenge','dc_limit','dc_session'].map(table=>
+    db.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(now)));
+}

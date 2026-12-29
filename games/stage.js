@@ -1,6 +1,12 @@
 // The engine is always presented inside the common game page.
 (() => {
-  if (parent === window || !parent.gamePref) {
+  let allowed = false;
+  try {
+    allowed = parent !== window && !!parent.gamePref &&
+      parent.arcadeAccess?.active(location.pathname.split('/')[2]);
+  } catch { /* Frames on other origins cannot authorise a game. */ }
+  if (!allowed) {
+    window.stop();
     location.replace('./' + location.search + location.hash);
     return;
   }

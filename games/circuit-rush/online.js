@@ -8,11 +8,13 @@ class WorkshopLink{
   this.readyState=0;this.key=crypto.randomUUID();this.box=[];this.flight=[];this.sending=false;this.polling=false;
   queueMicrotask(()=>{if(this.readyState===0){this.readyState=1;this.onopen?.()}})
  }
- post(lines,keepalive=false,signal){
+ async post(lines,keepalive=false,signal){
+  const op=lines.length && JSON.parse(lines[0]).op;
+  const permit=op==='join'||op==='resume'?await parent.arcadeAccess.ticket():undefined;
   return fetch('https://denko-workshop-online.hushed-ridge-8788.chatgpt.site/v1/workshop',{
    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
    headers:{'Content-Type':'text/plain;charset=UTF-8'},
-   body:JSON.stringify({slot:this.slot,key:this.key,lines}),keepalive,signal
+   body:JSON.stringify({slot:this.slot,key:this.key,lines,permit}),keepalive,signal
   })
  }
  send(line){

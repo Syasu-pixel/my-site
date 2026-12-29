@@ -13,6 +13,8 @@ export function rankingUI(storage,getText){
   let player=storage.get('player',null);
   let run,mode='today',loading=0,busy=false,entry='',fromReport=false;
   async function api(body){
+    if(parent.arcadeAccess.preview)throw Error('offline');
+    if(body)body={...body,permit:await parent.arcadeAccess.ticket()};
     const headers={};
     if(!body&&player)headers['X-Line-Player']=player;
     if(body)headers['Content-Type']='application/json';
@@ -47,9 +49,11 @@ export function rankingUI(storage,getText){
     $('contest').hidden=practice;
     if(practice)return;
     const t=getText();
-    $('enroll').hidden=['saved','held','noScore','deviceOnly','expired','invalid'].includes(entry);
+    $('enroll').hidden=['saved','held','noScore','deviceOnly','expired','invalid','review'].includes(entry);
     $('nickname').disabled=$('sendScore').disabled=busy;
-    $('entryStatus').textContent=t[entry];
+    $('entryStatus').textContent=entry==='review'
+      ?(t.lang==='en'?'This score is pending review. It is saved on this device.':'この記録は確認のため掲載を保留しています。端末には保存済みです。')
+      :t[entry];
     $('sendScore').textContent=busy?t.busy:t.sendScore;
     $('entryStatus').className=['saved','held'].includes(entry)?'registered':'';
     $('toBoard').disabled=busy;
@@ -68,7 +72,7 @@ export function rankingUI(storage,getText){
     const data=await api({action:'submit',...current,nickname,player}).catch(()=>({error:'error'}));
     if(run!==current)return;
     busy=false;
-    if(data.error)entry=['expired','invalid'].includes(data.error)?data.error:'error';
+    if(data.error)entry=['expired','invalid','review'].includes(data.error)?data.error:'error';
     else{
       storage.set('nickname',nickname);
       entry=data.saved?'saved':'held';

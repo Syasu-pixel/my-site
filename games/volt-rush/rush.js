@@ -510,7 +510,8 @@ function result(){
 }
 async function api(body,suffix=''){
  if(crateSeed&&body?.action==='start'&&body.mode!==3)return {seed:crateSeed,day:dayJST()};
- if(preview)throw Error('offline');
+ if(preview||parent.arcadeAccess.preview)throw Error('offline');
+ if(body)body={...body,permit:await parent.arcadeAccess.ticket()};
  let r=await fetch('https://denki-volt-rush.hushed-ridge-8788.chatgpt.site/api/board'+suffix,{credentials:'omit',referrerPolicy:'no-referrer',method:body?'POST':'GET',headers:{'X-Volt-Player':sid,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(body?.action==='post'?12000:4500)});
  const a=await r.json();if(!r.ok)throw Error(a.error||'offline');return a
 }

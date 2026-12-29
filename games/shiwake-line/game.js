@@ -2,7 +2,7 @@ import {createShift,sort,advance,ranks,PRACTICE_GOAL,DURATION,FEVER,CHARGE,COMBO
 import {copy} from './locales.js?v=keys-1';
 import {Line} from './line.js?v=fever-1';
 import {unlock,sfx,stopSong,playSong,songVolume} from './sound.js?v=score-music';
-import {rankingUI} from './ranking.js';
+import {rankingUI} from './ranking.js?v=gate1';
 import {keySettings} from './controls.js?v=keys-1';
 
 const $=id=>document.getElementById(id);

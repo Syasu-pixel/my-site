@@ -448,6 +448,17 @@ for item in inventory:
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
  source_bytes=before_member_terms(page,source_bytes)
  if page=='admin/index.html':source_bytes=reverse_member_admin_navigation(source_bytes.decode('utf-8')).encode('utf-8')
+ if page=='admin/cases.html':
+  # Only the exact two links added beside the prior affiliate destinations
+  # may be removed; preserve the historical case page and all later proofs.
+  member_link='<a href="./members.html">会員管理</a>'.encode('utf-8')
+  affiliate_link=b'<a href="./affiliate.html">'
+  if source_bytes.count(member_link)!=2 or source_bytes.count(member_link+affiliate_link)!=2:
+   raise ValueError('Unexpected case-page member navigation')
+  prior=source_bytes.replace(member_link+affiliate_link,affiliate_link)
+  if hashlib.sha1(b'blob '+str(len(prior)).encode()+b'\0'+prior).hexdigest()!='f322810a744ee8cfdd3b022ff1f26f4eb14a1afb':
+   raise ValueError('Member navigation must restore exact prior case page')
+  source_bytes=prior
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b13(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')

@@ -35,6 +35,16 @@
     const copy = '.dc-brand span, .dc-consult strong, .arc-nav span, .dc-icon-button span, .dc-search-label, .dc-submit, .search-box-empty, .dc-contact span:first-child, .dc-language, .game-bar, .game-help';
     const translated = source.querySelectorAll(copy);
     view.querySelectorAll(copy).forEach((node,i) => node.replaceChildren(...translated[i].cloneNode(true).childNodes));
+    // The optional My Page overlay retains the existing live shell and game frame.
+    // Copy only its localized header links; with entrances disabled none are present.
+    for (const field of ['.dc-member', '.dc-account-menu', '.dc-consult-menu']) {
+      const link = view.querySelector(field);
+      const counterpart = source.querySelector(field);
+      if (!link && !counterpart) continue;
+      if (!link || !counterpart) throw Error('Inconsistent member header');
+      link.setAttribute('href', counterpart.getAttribute('href'));
+      link.replaceChildren(...counterpart.cloneNode(true).childNodes);
+    }
     view.querySelector('footer').replaceWith(source.querySelector('footer').cloneNode(true));
     view.querySelector('.search-box-input').value = '';
     view.querySelector('.search-box-panel').hidden = true;

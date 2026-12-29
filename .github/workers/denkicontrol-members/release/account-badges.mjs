@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 // Final account presentation only. It cannot make server-ineligible badges earnable.
-const pinned={"archive": "4dd9ddf04b136a7041875bb79daff5b358eaed3436942159f7dd2a5f38871ecb", "debut": "bfc08f3a5b781e76a933a1e584db360d529fdd397c8438263a6ae1d73e28ae76", "factory": "b8d9c5b15fa06a146614ab9c2cbc0659ec8ede690cb8b1f2e99ac4fc330c0da8", "founder": "573c1c740f6e1b8ee4d3f7e2c48ce2a2864df600e1063853e28f46767b84d888", "master": "d0f9ef6e829fb502e7b3d2f398b448c4ed673363218e66bd7ff1c688bd31115d", "rush": "f2aabdcaeaa408db2328640c6bddf83d6364190516e63b293d7de52e203568ac", "shelf": "0f1232cf3baa1bb4afbd21e3bd8689f1faa7741d7b3cf5c9cbb4f96ffcf70bf1", "suite": "791932fcba626299476a911a363ae5def78a262bcf9830b68efb8ae0bb2d5cea", "watcher": "b21905b9bd74527cfbc5a0c0ba3ba6477383bd87a487ed1c60cacfca854cff3c"};
+const pinned={"archive": "af407bbaa7bbc91f1d10f04949d7bd155d2d62d6b1b766016e0d6c682a4ca056", "debut": "3c837fadaceb5f3c55ab94e86ff92a2c00d749b53e8c59af337a409643a810b5", "factory": "4f3d018064728906306e811d88d7ce88ed81d85679e125903371172809cc0e28", "founder": "7b549ef08206c59dc034bfd6b341612078f77c224354b77a3d510d0fcdea412d", "master": "6ad839cea4be69b7dd472a85431d4cfc5e9c0d783e86b0702906cf637ab0032e", "rush": "82dbdb683cba6732c1fd0f9ac2057db14028daaf5e2ef12b47e026503ade5d36", "shelf": "9b5a0179bc2c5b1f5c7dc784184512b31c661deb3897383df4be5f4c5dd49748", "suite": "4b4361a580a6b59f1ae17974bad93f6894037f21df24318ad7d0d81299b5f4a2", "watcher": "ae81e8cb220040a7b2c85d24a16f434a9b3ff53cc1111ec207d37924fb485448"};
 function replaceOne(source, target, replacement){
  if(source.split(target).length!==2)throw Error('Unexpected badge UI input');
  return source.replace(target,()=>replacement);

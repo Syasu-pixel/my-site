@@ -1,11 +1,17 @@
 // Transform a generated additional-page/arcade candidate only. Never modify article sources.
 import {origin} from './service.mjs';
-const targets=new Set(['index.html','en/index.html','games/index.html','en/games/index.html','privacy-policy/index.html','en/privacy-policy/index.html']);
+// Game detail indexes are reviewed public bilingual shells; never include their standalone play.html.
+export const gameDetailPages=Object.freeze([
+ 'games/circuit-rush/index.html','games/denko-biyori/index.html','games/factory-tycoon/index.html',
+ 'games/midnight-factory/index.html','games/ponkotsu-robo/index.html','games/shiwake-line/index.html','games/volt-rush/index.html'
+]);
+export const arcadePages=Object.freeze(['games/index.html','en/games/index.html',...gameDetailPages]);
+const targets=new Set(['index.html','en/index.html',...arcadePages,'privacy-policy/index.html','en/privacy-policy/index.html']);
 const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html']);
 export const isSharedEntrancePath=path=>targets.has(path)||/^(?:(?:en\/)?(?:articles|categories|columns|services)\/[a-z0-9-]+\.html|(?:en\/)?(?:profile|contact|columns)\/index\.html)$/.test(path);
 export function entrances(path,html,desk,preview=false){
  if(!isSharedEntrancePath(path))throw Error('Unsupported member entrance');
- const expected=path==='games/index.html'?['ja','en']:[path.startsWith('en/')?'en':'ja'];
+ const expected=(path==='games/index.html'||gameDetailPages.includes(path))?['ja','en']:[path.startsWith('en/')?'en':'ja'];
  const languages=[];
  if(html.includes('data-dc-members')||!html.includes('dc-shared-footer'))throw Error('Expected generated page');
  const updated=html.replace(/<header class="site-header dc-shell" data-lang="(ja|en)">[\s\S]*?<\/header>/g,(header,lang)=>{

@@ -1,12 +1,12 @@
 // Optional final overlay for the already verified Pages build. Disabled until review.
 import {readFileSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {entrances,isSharedEntrancePath} from './entrance.mjs';
+import {entrances,isSharedEntrancePath,arcadePages} from './entrance.mjs';
 import {assets} from './build.mjs';
 import {origin} from './service.mjs';
 
 const generated=['index.html','en/index.html','privacy-policy/index.html','en/privacy-policy/index.html'];
-const arcade=['games/index.html','en/games/index.html'];
+const arcade=arcadePages;
 export function prepareEntrances(pending,site,root,state=JSON.parse(readFileSync(new URL('./site-state.json',import.meta.url))),scope=generated){
  if(!state||typeof state.entrances!=='boolean'||Object.keys(state).length!==1)throw Error('Invalid member configuration');
  if(!state.entrances)return [];
@@ -20,7 +20,7 @@ export function prepareEntrances(pending,site,root,state=JSON.parse(readFileSync
   const output=resolve(site,path);
   if(realpathSync(output)!==output)throw Error('Unexpected publication symlink');
   const input=isArcade?readFileSync(output):found[0].bytes;
-  if(isArcade&&!input.equals(readFileSync(resolve(root,path))))throw Error('Unexpected game center change');
+  if(isArcade&&!input.equals(readFileSync(resolve(root,path))))throw Error('Unexpected arcade page change');
   const html=input.toString('utf8');
   if(path.includes('privacy-policy/')){
    const terms=readFileSync(new URL(path.startsWith('en/')?'./en.html':'./ja.html',import.meta.url),'utf8');

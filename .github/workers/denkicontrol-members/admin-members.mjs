@@ -3,6 +3,20 @@ import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 export async function adminMembers(request,env,headers,readBody){
+  // Server-side only, fixed diagnostic stage. No token, identity, request, SQL result,
+  // exception message, or other member data is logged. The public error is unchanged.
+  const diagnostic=env.MEMBER_ORIGIN==='https://members.denkicontrol.com'&&
+    env.PILOT_OPERATOR_AUTH!=='staging'&&env.ADMIN_READ_ENABLED==='1'&&
+    request.method==='GET'&&new URL(request.url).pathname==='/admin/members';
+  let stage='configuration';
+  try{return await readAdminMembers(request,env,headers,readBody,value=>{stage=value})}
+  catch(error){
+    if(diagnostic&&(error?.status===503||!Number.isInteger(error?.status)))
+      console.warn('dc-admin-read-failure',stage);
+    throw error;
+  }
+}
+async function readAdminMembers(request,env,headers,readBody,setStage){
   const staging=env.PILOT_OPERATOR_AUTH==='staging';
   const site=staging?'https://denkicontrol-members-pilot.syasuta0819.workers.dev':'https://denkicontrol.com';
   const identity=staging?'https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1/user':'https://pavitnsnmoaiospswiys.supabase.co/auth/v1/user';
@@ -22,8 +36,12 @@ export async function adminMembers(request,env,headers,readBody){
   headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   check(request.method==='GET'||(write&&request.method==='POST'),405,'method');
-  check(env.ADMIN_READ_ENABLED==='1'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(env.ADMIN_USER_ID)&&
-    /^sb_publishable_[\w-]+$/.test(env.ADMIN_PUBLISHABLE_KEY),503,'closed');
+  setStage('read-gate');
+  check(env.ADMIN_READ_ENABLED==='1',503,'closed');
+  setStage('user-id-config');
+  check(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(env.ADMIN_USER_ID),503,'closed');
+  setStage('publishable-key-config');
+  check(/^sb_publishable_[\w-]+$/.test(env.ADMIN_PUBLISHABLE_KEY),503,'closed');
   const auth=request.headers.get('Authorization')||'';
   check(/^Bearer [\w.-]{16,8192}$/.test(auth),401,'login');
   if(staging){
@@ -35,21 +53,26 @@ export async function adminMembers(request,env,headers,readBody){
     }catch{}
     check(issuer==='https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1',401,'login');
   }
+  setStage('identity-fetch');
   const response=await fetch(identity,{headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   check(response.ok,403,'access');
+  setStage('identity-response');
   const u=await response.json();
   check(u.id===env.ADMIN_USER_ID&&u.is_anonymous===false&&u.role==='authenticated',403,'access');
   // Confirm the current dashboard role for each request, including reads.
   // This existing RPC checks auth.uid() against ai_editorial_admins and rejects anonymous sessions.
+  setStage('role-fetch');
   const role=await fetch(new URL('/rest/v1/rpc/dc_comment_d1_operator_self',identity).href,{
     method:'POST',headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth,'Content-Type':'application/json'},
     body:'{}',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)
   });
+  setStage('role-response');
   check(role.ok&&(await role.json())===true,403,'access');
-  return memberOperations(request,env,headers,readBody,u,pilot,write);
+  setStage('member-data');
+  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage);
 }
 // Only called after the caller has checked its own operator session.
-export async function memberOperations(request,env,headers,readBody,u,pilot,write){
+export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{}){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
@@ -109,6 +132,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   }
   // Exclude both reserved identities. Never expose raw profiles or save payloads.
   const fromMembers=" FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.kind IN ('regular','founder') AND a.state='active'";
+  setStage('member-data-query');
   const [counts,people,games,owners]=await db.batch([
     db.prepare('SELECT count(*) total,count(CASE WHEN i.verified_at>=? THEN 1 END) today,count(CASE WHEN EXISTS(SELECT 1 FROM dc_session s WHERE s.subject=n.subject AND s.expires>?) THEN 1 END) active'+fromMembers).bind(day,now),
     db.prepare("SELECT n.code number,coalesce((SELECT json_extract(details,'$.name') FROM dc_profile WHERE subject=n.subject),'') name,(SELECT count(*) FROM dc_save WHERE subject=n.subject AND payload IS NOT NULL) slots,"+(pilot?"CASE WHEN a.closed_at IS NOT NULL THEN '退会申請中' WHEN a.until_at>"+now+" THEN '停止中' ELSE '利用中' END":"'利用中'")+" status"+fromMembers+' ORDER BY i.verified_at DESC,n.code LIMIT 100'),
@@ -119,6 +143,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   let ops={open:false,queue:null,log:null,backup:null,daily:null,monthly:null,failed:null,sync:null};
   if(pilot){
     const date=new Date(now*1000).toISOString().slice(0,10);
+    setStage('member-operations-query');
     const [gate,meter,queue,log,backup]=await db.batch([
       db.prepare('SELECT version,opened,(SELECT count(*) FROM dc_review JOIN dc_account USING(subject) WHERE closed_at IS NULL) pending FROM dc_gate WHERE id=1'),
       db.prepare('SELECT coalesce(sum(sent),0) monthly,coalesce(sum(sent) FILTER (WHERE day=?),0) daily,coalesce(sum(failed) FILTER (WHERE day=?),0) failed,coalesce(sum(sync) FILTER (WHERE day=?),0) sync FROM dc_meter WHERE day>=?').bind(date,date,date,date.slice(0,8)+'01'),
@@ -126,9 +151,11 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours')||' '||number||' '||action title,reason FROM dc_audit ORDER BY id DESC LIMIT 50"),
       db.prepare("SELECT datetime(stamp,'unixepoch','+9 hours') ts FROM dc_backup ORDER BY stamp DESC LIMIT 1")
     ]);
+    setStage('member-operations-response');
     const {opened,version,pending}=gate.results[0];
     ops={scoreDesk:write&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
   }
+  setStage('member-data-response');
   return Response.json({...counts.results[0],owners:owners.results[0].amount,people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
     ...ops},{headers});

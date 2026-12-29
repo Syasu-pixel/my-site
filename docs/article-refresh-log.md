@@ -237,7 +237,7 @@
 | `sto-basic` | 刷新main反映済み | 2026-09-28（公開記録日） | 未確認 | 2026-09-25 | [PR #1599](https://github.com/Syasu-pixel/my-site/pull/1599)・本書の個別履歴 | 本文表示から採録。未確認は推測補完しない。 |
 | `temperature-sensor-basic` | 刷新main反映・本番確認済み | 2026-11-24（JST） | 2026-11-23（本文） | 2026-11-23（本文・出典） | [PR #2041](https://github.com/Syasu-pixel/my-site/pull/2041)・[Pages run 45358218865](https://github.com/Syasu-pixel/my-site/actions/runs/45358218865)・本書の個別履歴 | 完成・凍結、最短再評価2027-02-21。IndexNow受付、今回の公開作業ではGoogle登録リクエスト未送信。検索反映未確認。 |
 | `terminal-block-basic` | 改善完了・凍結記録あり | 未確認 | 2026-11-11 | 2026-11-11 | [統合前の完了台帳](https://github.com/Syasu-pixel/my-site/blob/d474f1241545a779488adb92aa42605b1299b117/docs/existing-article-improvement-backlog.md) | 本文表示から採録。未確認は推測補完しない。 |
-| `terminal-block-jumper-basic` | 改善完了・凍結記録あり | 未確認 | 未確認 | 未確認 | [統合前の完了台帳](https://github.com/Syasu-pixel/my-site/blob/d474f1241545a779488adb92aa42605b1299b117/docs/existing-article-improvement-backlog.md) | 本文表示から採録。未確認は推測補完しない。 |
+| `terminal-block-jumper-basic` | 改稿main反映・本番確認済み | 2026-12-14 | 2026-12-14 | 2026-12-14 | [PR #2228](https://github.com/Syasu-pixel/my-site/pull/2228)・本書の個別履歴 | 日本語版。本文に記載の両日を確認。件数追加なし。 |
 | `tester` | 刷新main反映・本番確認済み | 2026-11-19 | 未確認（HTML独立表示なし） | 2026-11-18（参照・制作記録） | [PR #1985](https://github.com/Syasu-pixel/my-site/pull/1985)・本書の個別履歴 | 完成・凍結。公開確認日起点の最短再評価2027-02-17。IndexNow HTTP200受付。Google登録リクエストは2026-11-19 JSTに受付確認済み。今回更新版の再クロール・検索反映完了は未確認。 |
 | `thermal-relay-basic` | 刷新main反映・本番確認済み | 2026-11-18 | 2026-11-18 | 2026-11-18 | [PR #1968](https://github.com/Syasu-pixel/my-site/pull/1968)・本書の個別履歴 | 完成・凍結。最短再評価2027-02-16。IndexNow HTTP200受理。Google登録リクエストは2026-11-18に受付確認済み、検索反映完了は未確認。 |
 | `timer-circuit-basic` | 刷新main反映・本番確認済み | 2026-11-19 | 2026-11-19（公開・更新記録） | 2026-11-19（本文表記） | [PR #2000](https://github.com/Syasu-pixel/my-site/pull/2000)・本書の個別履歴 | 完成・凍結。最短再評価2027-02-17。IndexNow HTTP200受付。Google登録リクエスト1回を約21:46 JSTに受付確認（GOOGLE_REQUESTED）。既存URLは登録済み表示、更新版の再クロール・検索反映は未確認。 |
@@ -1417,3 +1417,7 @@
 - [flow-switch-basic](../en/articles/flow-switch-basic.html)
 - [pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
 - [temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)
+
+## 2026-12-14 — 端子台の渡り線（日本語版）
+
+- [公開記事](../articles/terminal-block-jumper-basic.html)の冒頭で用語を比較し、切替図で接続範囲を確認できるようにした。共有画像、検索見出し、サイトマップも更新。[PR #2228](https://github.com/Syasu-pixel/my-site/pull/2228)・[本番配信](https://github.com/Syasu-pixel/my-site/actions/runs/49188464353)を確認。[IndexNow](https://github.com/Syasu-pixel/my-site/actions/runs/49188464334) は対象1件の通知を受理（HTTP 200）。検索登録や改善結果は未判定。

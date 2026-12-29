@@ -40,6 +40,21 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_member_admin_navigation(source):
+ # Preserve the immutable B11 checks; reverse only the exact reviewed
+ # membership link pair and mobile layout before the historical proof.
+ prior_sha='1da9bca0ac94a5007ad56bf6b5e790fd02a291bf8b8140989ded2bfd22658b9a'
+ candidate_sha='cc1fad29cbe426eab9f2e2534127fff967e7967f231457c9a11e55260d253428'
+ marker='<a href="./members.html">会員管理</a>'
+ old_css='.mobile-admin-nav{display:flex;position:sticky;top:64px;z-index:9}'
+ new_css='.mobile-admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:64px;z-index:9}.mobile-admin-nav a{text-align:center;min-width:0}'
+ if marker not in source and new_css not in source:return source
+ if digest(source)!=candidate_sha or source.count(marker)!=2 or source.count(new_css)!=1:
+  raise ValueError('Unexpected member admin navigation source')
+ restored=source.replace(marker,'').replace(new_css,old_css,1)
+ if digest(restored)!=prior_sha:raise ValueError('Member admin navigation must restore the exact prior source')
+ return restored
+
 def reverse_column_admin_with_b13(source):
  pairs=column_reader_pairs('b13AdminPairs')
  if len(pairs)!=1:raise ValueError('Expected exactly one B13 candidate admin mapping pair')
@@ -412,6 +427,7 @@ inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ if page=='admin/index.html':source_bytes=reverse_member_admin_navigation(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b13(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b12(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/index.html':source_bytes=reverse_column_admin_with_b11(source_bytes.decode('utf-8')).encode('utf-8')

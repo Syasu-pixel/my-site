@@ -1417,3 +1417,39 @@
 - [flow-switch-basic](../en/articles/flow-switch-basic.html)
 - [pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
 - [temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)
+
+
+## 2026-12-10 — 英語記事のGoogle再クロール受付（11本）
+
+Google Search Console の URL 検査で、下記の 11 本が優先クロールのキューに入った表示を確認（日本時間、時刻は確認時の分）。Google によるクロール完了や検索結果への反映は未確認。IndexNow とは別の記録。
+
+- 08:19 JST：[air-regulator-basic](../en/articles/air-regulator-basic.html)
+- 08:33 JST：[pneumatic-silencer-basic](../en/articles/pneumatic-silencer-basic.html)
+- 08:33 JST：[vacuum-switch-basic](../en/articles/vacuum-switch-basic.html)
+- 08:34 JST：[solenoid-valve-manual-override-basic](../en/articles/solenoid-valve-manual-override-basic.html)
+- 08:34 JST：[pressure-switch-vs-gauge-basic](../en/articles/pressure-switch-vs-gauge-basic.html)
+- 08:35 JST：[flow-switch-basic](../en/articles/flow-switch-basic.html)
+- 08:35 JST：[float-switch-basic](../en/articles/float-switch-basic.html)
+- 08:36 JST：[temperature-sensor-basic](../en/articles/temperature-sensor-basic.html)
+- 08:36 JST：[analog-output-basic](../en/articles/analog-output-basic.html)
+- 08:37 JST：[din-rail-basic](../en/articles/din-rail-basic.html)
+- 08:37 JST：[terminal-block-basic](../en/articles/terminal-block-basic.html)
+
+チューブ継手は受付画面を確認できなかったため 11 本に含めない。08:38 JST、配線マーカーの記事で「1 日の割り当て量を超えた」と表示され、受付されず停止。同日の再送なし。
+
+## 2026-12-10〜11 — 英語記事のGoogle再クロール追加受付（日本時間）
+
+- 12月10日 21:52 JST の続報：朝に上限で止まった [wire-number-marker-basic](../en/articles/wire-number-marker-basic.html) を再試行し受付。12月10日の確認済み受付は計12本。
+- 12月11日朝： [wiring-duct-basic](../en/articles/wiring-duct-basic.html) と [power-signal-wiring-separation-basic](../en/articles/power-signal-wiring-separation-basic.html) を受付。
+- 12月11日 18時台の以下8本は、Search Console の「URL を優先クロール キューに追加しました」表示を確認。クロール完了や検索結果の反映は未確認。
+
+- [control-panel-grounding-basic](../en/articles/control-panel-grounding-basic.html)
+- [noise-filter-basic](../en/articles/noise-filter-basic.html)
+- [panel-heater-basic](../en/articles/panel-heater-basic.html)
+- [shielded-cable-basic](../en/articles/shielded-cable-basic.html)
+- [surge-protection-basic](../en/articles/surge-protection-basic.html)
+- [air-breaker-basic](../en/articles/air-breaker-basic.html)
+- [dc24v-power-troubleshooting-basic](../en/articles/dc24v-power-troubleshooting-basic.html)
+- [fuse-holder-basic](../en/articles/fuse-holder-basic.html)
+
+9本目の [motor-breaker-basic](../en/articles/motor-breaker-basic.html) は Google の送信エラーで受付未確認。割り当て超過ではない。再送せず停止。SSR と第14弾は今回未申請。

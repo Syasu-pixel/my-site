@@ -53,6 +53,10 @@ Canonical ProductionはGitHub Pages / `main` / `https://denkicontrol.com/`。本
 
 2026-09-06のNetlify Pilotの具体的な設定手順・初回接続・旧PR #1292の記録はGit履歴で確認する。現行の作業手順として再掲しない。旧記録を参照する際も現在の配信・生成・検証実装を優先する。
 
+## 英語刷新の本文・図解確認（提示前）
+
+日本語元記事を伴う英語刷新では [編集プレイブック](article-editing-playbook.md) と [公開前チェックリスト](new-article-checklist.md) に従い、記事ごとの対応表を既存のPreview検証記録に含める。画像の表示や比率が正常でも、英語版で日本語原文の実例や判断に必要な説明が失われていれば合格にしない。既存の表示検査・統合生成・承認条件は変更しない。
+
 ## PRのヘッダー・フッター視覚比較：最新mainを基準とする（2026-10-16）
 
 - **通常のPRレビューでは、古い固定コミットを合否判定の基準にしない。** `.github/workflows/site-shell-visual.yml` は検査対象PRの `pull_request.base.sha`（その実行時点のマージ先 `main`）を取得し、同じランナー・ブラウザ・設定でbaseとheadを比較する。古い記事刷新、画像変更、文字位置の変化を今回のPRに誤帰属しない。

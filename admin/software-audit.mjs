@@ -38,11 +38,11 @@ async function refresh(){
    if(authError||authorized!==true)throw Error('not operator');
    const {data:record,error}=await sb.from('dc_software_audit_snapshot').select('captured_at,records').eq('id',1).maybeSingle();
    if(token!==epoch)return;
-   if(error||!record||!Array.isArray(record.records)||record.records.length!==200)throw Error('invalid record');
+   if(error||!record||!Array.isArray(record.records)||record.records.length<200||record.records.length>300||new Set(record.records.map(x=>x?.id)).size!==record.records.length||record.records.some(x=>!x||typeof x.id!=='string'||typeof x.name!=='string'||typeof x.maker!=='string'||!Object.hasOwn(labels,x.status)))throw Error('invalid record');
    const timestamp=Date.parse(record.captured_at);
    if(!Number.isFinite(timestamp))throw Error('invalid timestamp');
    const stale=Date.now()-timestamp>26*3600000;
-   rows=record.records.map(x=>({...x,status:x.status==='ok'&&(stale||Date.now()-Date.parse(x.last_success)>26*3600000)?'blocked':x.status}));
+   rows=record.records.map(x=>({...x,status:x.status==='ok'&&(stale||(!Number.isFinite(Date.parse(x.last_success))||Date.now()-Date.parse(x.last_success)>26*3600000))?'blocked':x.status}));
    render(record.captured_at);$('#logout').hidden=false;
    $('#notice').textContent=stale?'監査記録が古くなっています。再確認が必要です。':'本番監査記録（閲覧専用）｜最新保存結果を表示しています。';
  }catch{if(token===epoch){clear();$('#notice').textContent='管理者権限または監査記録の取得を確認できませんでした。'}}

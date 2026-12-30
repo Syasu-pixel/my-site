@@ -147,6 +147,7 @@
 2026-12-09週次追補：[FK12-001・FK16-007と新着2件](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-09)。中優先度B2件維持、RUN中書込みと漏電の出典・適用境界を追補。
 2026-12-13臨時追補：[FK17-007／FK11-005／FK15-001と監視BW-010](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13)。個別原因はB維持。公式資料で説明できる範囲と記事の差分を分離。
 2026-12-16週次追補：[12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16)：FK12-010/011のB／JP-B維持、新着2件は補足・部分検証。異常出力と受信診断を区別。
+2026-12-30週次追補：[12/30週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-30)。FK13-003・FK15-002のB維持、PLC専用AIは仕様・診断限界・データ管理の補足候補（ブログ原典再取得待ち）。
 
 #### 症状索引
 
@@ -160,6 +161,7 @@
 | 原点表示が二通り／二度印字／指令が一定でも変動／送りずれ | [12/13臨時調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | home-return-circuit-basic／photoelectric-sensor-basic／analog-output-basic／encoder-basic |
 | もっともらしい表示／上限下限の異常出力／主軸取外し不可 | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | analog-input-basic／timing-pulley-basic案（未割当）。診断と設計条件を区別 |
 | 治具の測定差／増速後軸受故障／品種参照違い／原点復帰不良 | [12/23週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-23) | inverter-basic／plc-basic／plc-xymd-device-basic／equipment-maintenance-career、芯出し専用slug未割当 |
+| 振動の急速な悪化／位置検出系警報／AI診断の範囲 | [12/30週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-30) | equipment-maintenance-career／servo-motor-basic／plc-basic。旧B維持、AIは国内B候補 |
 | 圧力表示の遅れ／残留ON／複数警報 | [FK18-005/006・FK16-001の再検証](field-knowledge-round19-2026-11-08.md#fk18-005-r19) | `analog-input-basic` / `plc-input-troubleshooting-basic` / `inverter-basic`。型式一致未了 |
 | 芯が出ない／締結後に測定値が変わる | [FK13-001](field-knowledge-round13-2026-11-08.md#fk13-001)、F-045/047 | `three-phase-induction-motor-basic`：短い補足のみ |
 | ダイヤルとレーザーの値が合わない | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002) | 専用slug未特定 |
@@ -207,6 +209,7 @@
 | 近点ドグ／マーカー／二度打ち／データエコー／空回り | [12/13用語の区別](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | スイッチと原点、出力値と端子実測、軸回転と実送りは別 | home-return-circuit-basic／analog-output-basic／encoder-basic |
 | バーンアウト／raw counts／live zero／ループ識別／タイミングプーリ | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | メーカー仕様、教育用訳、呼称例を区別。全国共通とはしない | analog-input-basic／新規slug案 |
 | bar sag・ダレ／必要最小荷重／インデックス修飾／スライドブッシュ | [12/23週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-23) | 旧用語の補足・メーカー用語・説明訳を区別。全国共通の呼称とはしない | inverter-basic／plc-basic／equipment-maintenance-career／専用なし |
+| 傾向管理／リニアスケール・リニアエンコーダ／ディープデバッグ | [12/30週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-30) | 測定・メーカー名称・製品機能を区別、全国共通の通称とはしない | equipment-maintenance-career／servo-motor-basic／plc-basic |
 | パイロット／ダンプナ／残留ON | [第19回メーカー対照](field-knowledge-round19-2026-11-08.md#primary) | 原語の新規登録ではなく、参照圧・計器応答・入力保証条件の補足 | `solenoid-valve-troubleshooting-basic` / `tester` |
 | 猫脚／ソフトフット | [FK13-001 / V01](field-knowledge-round13-2026-11-08.md#fk13-001) | 国内取扱企業が使用する脚とベースの接触不良等。芯ずれそのものと同義ではない。地域/会社全体の普及率未確認 | `three-phase-induction-motor-basic` |
 | bolt bound | [FK13-001 / R13-04](field-knowledge-round13-2026-11-08.md#fk13-001) | ボルト穴等で横移動を制約される文脈。単なる締付トルク過大と訳さない。国内俗称未確認 | 専用なし |
@@ -252,6 +255,7 @@
 | Kinetix 350／MR-HTN／E3S-DB／1769-OF8C／RP-7400 | [12/13一次資料](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | 方式、反射板、出力エコー、接触測長を機種別に区別。施工機の同定ではない |
 | EJX430J／FX5-4AD／CA450／オーダープーリ | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | 出力コード、受信レンジ・診断方式、計器機能、個別設計条件を確認 |
 | EVO・ダイヤルゲージ／NSK NU208ET例／CLICK CL238／THK・NBリニアブッシュ | [12/23週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-23) | 測定姿勢・治具・軸受計算の制限・命令対応・型式別荷重条件。事例への機種同定なし |
+| SX-A1VA・K6CM-VBM／MELSERVO-J5・MPスケール／KV Intelligence | [12/30週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-30) | 計測条件・位置検出構成・AI対応範囲・版・クラウド条件。元設備の同定なし |
 | AE診断器・ロガー・圧力計 | [第19回M04〜M12](field-knowledge-round19-2026-11-08.md#primary) | MK-560旧版、LR8431記録条件、FD流体条件。別型式へ数値転用しない |
 | ダイヤルゲージ／レーザー芯出し | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002)：測定系の再現性と正確さ、支持治具 | V07は姿勢注意のみ。専用slug未特定 |
 | トルクレンチ／交換ヘッド | [FK13-006/007/008](field-knowledge-round13-2026-11-08.md#fk13-006)：有効長、力点、摩擦と軸力 | V02 KTC適用表、V03 KTC、V04 NBK。専用slug未特定 |
@@ -286,6 +290,7 @@
 | 数値・表示・イベント・実動作のどこで差が生じたか | [12/13記事別照合](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-13) | 同時刻・同一基準点の記録で比較。修復結果や他機種の原理から真因を断定しない |
 | 異常値の方向と故障位置／診断状態と保持値／正常レンジと対象の一致 | [12/16週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-16) | 元故障は未実証。旧B維持、特注設計の適合は未確認 |
 | 再現性と真値／運転点と軸受適合／アドレス有効と品種有効／機械起因の原点不良 | [12/23週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-23) | 旧B維持。新着は要検証候補、原典報告と推定・一次資料・未確認を分ける |
+| 整備予定と悪化速度／警報と実構成／AIの原因候補と実機の故障原因 | [12/30週次調査](field-knowledge-weekly-2026-11-11.md#weekly-2026-12-30) | 旧B維持、AIは公式資料の確認と原典未取得を区別。原因断定・運転継続・安全機能迂回は採らない |
 | メーカーの原理確認と故障原因の実証を区別 | [第19回4層記録](field-knowledge-round19-2026-11-08.md#fk18-001-r19) | 原典観測→推定→公式条件→編集判断。全15件B維持 |
 | 同じ値が何度も出れば正しいか | [FK13-002](field-knowledge-round13-2026-11-08.md#fk13-002) | 治具由来の系統誤差と繰返しを分ける |
 | 交換計画があれば様子見してよいか | [FK13-003](field-knowledge-round13-2026-11-08.md#fk13-003) | 悪化傾向による対応予定の再評価。日数を一般基準にしない |

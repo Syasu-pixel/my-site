@@ -4,6 +4,10 @@ import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
 import {context,check,shape,ready,expire} from './auth.mjs';
 import {storage} from './storage.mjs';
+import {appearance} from './appearance-service.mjs';
+import {ownerSoftwareTest} from './software-notices/owner-acceptance.mjs';
+import {memberSupport} from './support/service.mjs';
+import {softwareCatalog} from './software-notices/catalog-service.mjs';
 import {adminMembers} from './admin-members.mjs';
 import {render} from './page.mjs';
 
@@ -26,6 +30,9 @@ async function api(c,route,data,env) {
   if(route==='/verify') return c.verify(data);
   const row=await c.current();
   c.authenticated=row;
+  c.softwareQualified=c.pilot&&env.MEMBER_SOFTWARE_CATALOG_ENABLED==='1';
+  c.badgeGrowth=c.pilot&&env.MEMBER_BADGE_GROWTH_ENABLED==='1';
+  c.activeGameFavorites=c.pilot&&env.MEMBER_GAME_CATALOG_V39==='1';
   if(route!=='/me') check(data?.scope===row.scope,409,'changed');
   if(['/switch','/logout','/logout-all'].includes(route)) {
     shape(data,['scope']);
@@ -52,6 +59,10 @@ async function api(c,route,data,env) {
       check(route==='/me',403,'access');
       return {scope:row.scope,closedAt:row.closed_at};
     }
+    if(['/support','/support-send','/support-read'].includes(route))return memberSupport(c,row,route,data,env);
+    if(route==='/software-catalog')return softwareCatalog(c,row,data,env);
+    if(route==='/software-owner-test')return ownerSoftwareTest(c,row,data,env);
+    if(route==='/appearance'||route==='/appearance-save')return appearance(c,row,route,data,env);
     if(route.startsWith('/game/')){
       check(env.PILOT_GAME_ENABLED==='1'&&env.PILOT_EVIDENCE_ENABLED==='1',404,'missing');
       if(route.startsWith('/game/volt/')){
@@ -68,7 +79,7 @@ async function api(c,route,data,env) {
           WHERE s.subject=? AND s.session_key=? AND s.scope=? AND s.expires>?
           AND a.closed_at IS NULL AND a.until_at<=?`,row.subject,sessionKey,row.scope,now,now).first();
       check(member,403,'access');
-      const fields=['name','icon','photo','stars','favorites','software','display','earned'];
+      const fields=['name','icon','photo','stars','favorites','software','display','earned','tiers','badgeAt'];
       const profile=member.details?JSON.parse(member.details):null;
       return {format:'dc-member-v1',exportedAt:new Date(now*1000).toISOString(),number:member.code,
         profile:profile&&Object.fromEntries(fields.map(key=>[key,profile[key]]))};
@@ -116,7 +127,7 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||url.pathname==='/admin/members/evidence'){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support'].includes(url.pathname)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
@@ -141,7 +152,7 @@ return {
         request.headers.get('X-DC-Account')==='1' &&
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
-      const data=await readBody(request,route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
+      const data=await readBody(request,route==='/appearance-save'?850000:route==='/support-send'?4096:route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
       const c=await context(request,env,ctx,headers,rehearsal);
       const result=await api(c,route,data,env);
       if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish','/game/volt/start','/game/volt/finish'].includes(route)){
@@ -150,7 +161,7 @@ return {
       return Response.json(result,{headers});
     } catch(error) {
       const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
-        'closed','limited','code','address','stale','cooldown','duplicate'].includes(error.message);
+        'closed','limited','code','address','stale','cooldown','duplicate','audit','no-update','already-tested','mail-limit','mail','blocked','image'].includes(error.message);
       headers.delete('Set-Cookie');
       return Response.json({error:safe?error.message:'unavailable'},{status:safe?error.status:503,headers});
     }

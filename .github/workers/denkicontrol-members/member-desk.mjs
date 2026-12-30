@@ -1,6 +1,7 @@
 // Same-origin account UI adapter. Never hydrate a server profile from a sample or guest storage.
 import {titles,games,badges} from './catalog.mjs';
-export function memberDesk(call){
+export function memberDesk(call,activeGameIds=null){
+ const activeGame=id=>Object.hasOwn(games,id)&&(!activeGameIds||activeGameIds.includes(id));
  let live=null,epoch=0;
  const check=ok=>{if(!ok)throw new Error('changed')};
  function project(){
@@ -10,8 +11,8 @@ export function memberDesk(call){
    check(!!scope&&!!number&&!!profile);
    return {screen:profile.name?'home':'setup',number,revision,name:profile.name,
      notices:structuredClone(live.notices||[]),icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
-     stars:[...profile.stars,...profile.favorites],software:structuredClone(profile.software),
-     display:[...profile.display],earned:[...profile.earned]};
+     stars:[...profile.stars,...profile.favorites.filter(activeGame)],software:structuredClone(profile.software),
+     display:[...profile.display],earned:[...profile.earned],tiers:structuredClone(profile.tiers||{}),badgeAt:structuredClone(profile.badgeAt||{})};
  }
  async function refresh(){
    const seq=++epoch;live=null;
@@ -28,14 +29,14 @@ export function memberDesk(call){
  async function save(changes){
    check(live?.profile&&!live.closedAt);
    const before=live,seq=epoch;
-   const {earned,...fields}=before.profile;
+   const fields=Object.fromEntries(['name','icon','photo','stars','favorites','software','display'].filter(k=>Object.hasOwn(before.profile,k)).map(k=>[k,before.profile[k]]));
    const next=structuredClone(fields);
    for(const [k,value] of Object.entries(changes)){
      if(k==='stars'){
        check(Array.isArray(value)&&value.every(id=>typeof id==='string'&&
-         (Object.hasOwn(titles,id)!==Object.hasOwn(games,id))));
+         (Object.hasOwn(titles,id)!==activeGame(id))));
        next.stars=value.filter(id=>Object.hasOwn(titles,id));
-       next.favorites=value.filter(id=>Object.hasOwn(games,id));
+       next.favorites=[...before.profile.favorites.filter(id=>!activeGame(id)),...value.filter(activeGame)];
      }else{
        check(['name','icon','photo','software','display'].includes(k));
        next[k]=structuredClone(value);
@@ -77,5 +78,18 @@ export function memberDesk(call){
      live=null;++epoch;throw error;
    }
  }
- return {recheck,closure,refresh,available,save,logout,download,badges,view:project};
+ async function memberResource(route,fields={}){
+   check(live?.profile&&!live.closedAt);
+   const before=live,seq=epoch;
+   const result=await call(route,{...fields,scope:before.scope});
+   check(live===before&&epoch===seq);return result;
+ }
+ return {recheck,closure,refresh,available,save,logout,download,badges,view:project,
+  appearance:()=>memberResource('appearance'),
+  saveAppearance:(revision,cover,background)=>memberResource('appearance-save',{revision,cover,background}),
+  softwareCatalog:()=>memberResource('software-catalog'),
+  ownerSoftwareTest:product=>memberResource('software-owner-test',{product}),
+  support:(before=null)=>memberResource('support',{before}),
+  sendSupport:body=>memberResource('support-send',{body}),
+  readSupport:id=>memberResource('support-read',{id})};
 }

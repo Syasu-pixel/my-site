@@ -1,0 +1,4 @@
+CREATE TABLE dc_support_thread( subject TEXT PRIMARY KEY REFERENCES dc_account(subject) ON DELETE CASCADE, status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','resolved')), blocked INTEGER NOT NULL DEFAULT 0 CHECK(blocked IN(0,1)), revision INTEGER NOT NULL DEFAULT 0, member_read INTEGER NOT NULL DEFAULT 0, operator_read INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL ) STRICT;
+CREATE TABLE dc_support_message( id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL REFERENCES dc_support_thread(subject) ON DELETE CASCADE, sender TEXT NOT NULL CHECK(sender IN('member','operator')), body TEXT NOT NULL CHECK(length(body)>0 AND length(body)<=800), created INTEGER NOT NULL ) STRICT;
+CREATE INDEX dc_support_message_thread ON dc_support_message(subject,id);
+CREATE INDEX dc_support_thread_updated ON dc_support_thread(changed);

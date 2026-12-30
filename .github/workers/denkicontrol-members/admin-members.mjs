@@ -1,6 +1,7 @@
 import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
+import {operatorSupport} from './support/service.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 export async function adminMembers(request,env,headers,readBody){
   // Server-side only, fixed diagnostic stage. No token, identity, request, SQL result,
@@ -32,10 +33,11 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
-  headers.set('Access-Control-Allow-Methods',write?'GET, POST':'GET');
+  const supportWrite=pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1';
+  headers.set('Access-Control-Allow-Methods',(write||supportWrite)?'GET, POST':'GET');
   headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  check(request.method==='GET'||(write&&request.method==='POST'),405,'method');
+  check(request.method==='GET'||((write||supportWrite)&&request.method==='POST'),405,'method');
   setStage('read-gate');
   check(env.ADMIN_READ_ENABLED==='1',503,'closed');
   setStage('user-id-config');
@@ -76,6 +78,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(new URL(request.url).pathname==='/admin/members/support'){check(pilot,403,'access');return operatorSupport(request,env,headers,readBody)}
   if(new URL(request.url).pathname==='/admin/members/scores'){
     check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',503,'closed');
     if(request.method==='POST')check(write&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');

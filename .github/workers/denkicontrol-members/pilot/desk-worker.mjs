@@ -38,7 +38,7 @@ export function withDesk(assets){
     return new Response(banner?html.replace('<main id="desk"','<aside role="status" style="margin:1rem;padding:1rem;background:#fff2c7;color:#302100">'+banner+'</aside><main id="desk"'):html,{headers});
    }
    const image=key.endsWith('.webp');
-   headers.set('Content-Type',image?'image/webp':key.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8');
+   headers.set('Content-Type',image?'image/webp':key.endsWith('.svg')?'image/svg+xml; charset=utf-8':key.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8');
    return new Response(image?Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0)):assets[key],{headers});
   }
  };

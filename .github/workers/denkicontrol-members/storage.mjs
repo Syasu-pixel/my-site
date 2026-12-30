@@ -1,4 +1,7 @@
 import {articles,games,products,badges} from './catalog.mjs';
+import {growBadges} from './growth-badges.mjs';
+import {qualified} from './software-notices/qualified-data.mjs';
+import {parseVersion} from './software-notices/version-compare.mjs';
 import {check,shape} from './auth.mjs';
 const canonicalName=value=>value.normalize('NFKC').toLowerCase();
 const reservedNames=new Set(['admin','support','denkiControl'.toLowerCase(),'電気コントロール','公式']);
@@ -9,7 +12,7 @@ function list(keys,valid,max) {
   check(Array.isArray(keys) && keys.length<=max && keys.length===new Set(keys).size &&
     keys.every(k=>typeof k==='string' && valid(k)));
 }
-function validate(next,previous) {
+function validate(next,previous,expanded=false,growth=false,now=0,activeGameFavorites=false) {
   shape(next,['name','icon','photo','stars','favorites','software','display']);
   check(typeof next.name==='string' && (next.name===previous.name ||
     /^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(next.name.normalize('NFC'))));
@@ -20,11 +23,19 @@ function validate(next,previous) {
     (next.photo.length===87384 && /^[A-Za-z0-9+/]+==$/.test(next.photo) && atob(next.photo).length===65536)));
   list(next.stars,k=>articleKeys.has(k),articles.length);
   list(next.favorites,k=>Object.hasOwn(games,k),Object.keys(games).length);
+  if(activeGameFavorites){const active=new Set(['shiwake-line','volt-rush','midnight-factory','ponkotsu-robo']);check(next.favorites.every(id=>active.has(id)||previous.favorites.includes(id)));}
   check(next.software && typeof next.software==='object' && !Array.isArray(next.software));
   for(const [id,item] of Object.entries(next.software)) {
-    check(Object.hasOwn(products,id));
-    shape(item,['ver','notify']);
-    check(typeof item.notify==='boolean' && typeof item.ver==='string' && /^[0-9]{1,3}\.[0-9]{1,5}[A-Z]?$/.test(item.ver));
+    check(expanded?Object.hasOwn(qualified,id):Object.hasOwn(products,id));
+    if(expanded&&Object.hasOwn(item,'checkedOn')){
+      shape(item,['ver','notify','checkedOn']);
+      check(typeof item.checkedOn==='string'&&(item.checkedOn===''||(/^\d{4}-\d{2}-\d{2}$/.test(item.checkedOn)&&Number.isFinite(Date.parse(item.checkedOn))&&Date.parse(item.checkedOn)<=Date.now()+86400000)));
+    }else shape(item,['ver','notify']);
+    check(typeof item.notify==='boolean' && typeof item.ver==='string' && item.ver.length<=48 && (expanded?!!parseVersion(item.ver,qualified[id].adapter):/^[0-9]{1,3}\.[0-9]{1,5}[A-Z]?$/.test(item.ver)));
+  }
+  if(growth){
+    check(Array.isArray(next.display)&&next.display.length<=3&&next.display.every(x=>typeof x==='string'));
+    return growBadges(previous,next,now);
   }
   const earned=new Set(previous.earned);
   if(next.stars.length>=3) earned.add('shelf');
@@ -83,7 +94,7 @@ export async function storage(c,row,route,data) {
     shape(data,['scope','revision','profile']);
     check(validRevision(data.revision));
     check(data.revision===revision,409,'stale');
-    const fresh=validate(data.profile,details);
+    const fresh=validate(data.profile,details,c.softwareQualified===true,c.badgeGrowth===true,now,c.activeGameFavorites===true);
     const other=c.pilot?[]:(await peers()).results;
     check(other.length<=1,409,'stale');
     if(fresh.name!==details.name) {

@@ -10,6 +10,10 @@ export async function sealAddress(env,to){
  const bytes=await crypto.subtle.encrypt(params(env,iv),await key(env),utf.encode(to));
  return btoa(String.fromCharCode(...iv,...new Uint8Array(bytes)));
 }
+export async function openAddress(env,box){
+ const bytes=Uint8Array.from(atob(box),c=>c.charCodeAt(0));
+ return new TextDecoder().decode(await crypto.subtle.decrypt(params(env,bytes.slice(0,12)),await key(env),bytes.slice(12)));
+}
 function content(r){
  const en=r.lang==='en',date=r.deadline?new Date(r.deadline*1000).toISOString():'';
  const jp=date?new Date((r.deadline+32400)*1000).toISOString().slice(0,16).replace('T',' ')+'（日本時間）':'';

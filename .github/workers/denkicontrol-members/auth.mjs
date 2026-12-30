@@ -88,6 +88,17 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
   const digest=async (...values)=>asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(values))));
   const owner=email(env.OWNER_EMAIL);
   const ownerKey=await digest('mail',owner);
+  let ownerCheck=null;
+  if(release&&env.PUBLIC_SIGNUP==='0'&&typeof env.OWNER_CHECK_INVITE==='string'){
+    try{
+      const raw=JSON.parse(env.OWNER_CHECK_INVITE),address=email(raw?.email);
+      if(address&&address!==owner&&Object.keys(raw).length===4&&typeof raw.id==='string'&&/^[0-9a-f]{32}$/.test(raw.id)&&Number.isSafeInteger(raw.start)&&Number.isSafeInteger(raw.end)&&raw.start>0&&raw.end>raw.start&&raw.end-raw.start<=1800&&raw.start<=now&&now<raw.end)
+        ownerCheck={id:raw.id,mail:await digest('mail',address),start:raw.start,end:raw.end};
+    }catch{}
+  }
+  const closedCheckSQL="(SELECT opened FROM dc_gate WHERE id=1)=0 AND unixepoch()>=? AND unixepoch()<? AND NOT EXISTS(SELECT 1 FROM dc_owner_check_receipt WHERE id=?)";
+  const checkParams=ownerCheck?[ownerCheck.start,ownerCheck.end,ownerCheck.id]:[];
+  const ownerCheckIP=()=>{const ip=request.headers.get('CF-Connecting-IP');return !!ip&&ip!=='2a06:98c0:3600::103';};
   const sessionKey=await digest('session',readCookie(request,cookieName));
   function limit(bucket,seconds,max) {
     return stmt(`INSERT INTO dc_limit(bucket,hits,expires) VALUES(?,1,?)
@@ -121,7 +132,8 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     return {code:new TextDecoder().decode(raw)};
   }
   async function begin(data) {
-    shape(data,pilot?['email','lang','consent']:['email','lang']);if(pilot)check(data.consent===true);
+    const recovery=pilot&&Object.hasOwn(data||{},'purpose');
+    shape(data,pilot?(recovery?['email','lang','consent','purpose']:['email','lang','consent']):['email','lang']);if(pilot)check(data.consent===true);if(recovery)check(data.purpose==='recovery');
     const to=email(data.email);
     check(to,400,'address');
     check(['ja','en'].includes(data.lang));
@@ -134,12 +146,18 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     ctx.waitUntil((async()=>{
       if(!await limit('ip:'+network,900,12).first() || (!pilot&&to!==owner))return;
       const mail=pilot?await digest('mail',to):ownerKey;
-      let existing=null;
-      if(pilot) {
+      let existing=null,invited=false;
+      if(pilot){
         if(rehearsal&&!to.endsWith('.invalid'))return;
-        existing=await stmt("SELECT subject FROM dc_identity WHERE mail_key=?",mail).first();
-        if(!existing&&((!publicJoin&&!rehearsal&&!(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))||!(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened))return;
+        existing=await stmt("SELECT i.subject,a.closed_at FROM dc_identity i JOIN dc_account a USING(subject) WHERE i.mail_key=?",mail).first();
+        if(recovery&&(!existing?.closed_at||existing.closed_at<=now-2592000))return;
+        if(env.MEMBER_RECOVERY_REQUIRED==='1'&&!recovery&&existing?.closed_at)return;
         if(to===owner)return;
+        if(!existing){
+          const ordinary=(publicJoin||rehearsal||(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))&&(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened===1;
+          if(!ordinary&&!recovery&&ownerCheck?.mail===mail&&ownerCheckIP())invited=!!await stmt('SELECT 1 WHERE '+closedCheckSQL,...checkParams).first();
+          if(!ordinary&&!invited)return;
+        }
       }
       const [cooldown]=await db.batch([limit('cool:'+mail,60,1)]);
       if (!cooldown.results.length) return;
@@ -152,10 +170,16 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         const allowed=await reserveMessage(db,date,!!existing);
         if(!allowed)return;
       }
-      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code);
-      const issue=stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600);
-      if(release)await db.batch([issue,stmt('INSERT INTO dc_pending_address VALUES(?,?,?)',requestKey,await sealAddress(env,to),data.lang==='en'?'en':'ja')]);
-      else await issue.run();
+      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code,...(recovery?['recovery']:[]));
+      if(invited){
+        const issue=stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) SELECT ?,?,?,? WHERE '+closedCheckSQL+' RETURNING request_key',requestKey,mail,proof,now+600,...checkParams);
+        const [issued]=await db.batch([issue,stmt('INSERT INTO dc_pending_address SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM dc_challenge WHERE request_key=?)',requestKey,await sealAddress(env,to),data.lang==='en'?'en':'ja',requestKey)]);
+        if(!issued.results.length)return;
+      }else{
+        const issue=stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) VALUES(?,?,?,?)',requestKey,mail,proof,now+600);
+        if(release)await db.batch([issue,stmt('INSERT INTO dc_pending_address VALUES(?,?,?)',requestKey,await sealAddress(env,to),data.lang==='en'?'en':'ja')]);
+        else await issue.run();
+      }
       try { await deliver(env,to,code,data.lang,await seal(requestKey,code),rehearsal?.mail); }
       catch {
         await stmt('DELETE FROM dc_challenge WHERE request_key=?',requestKey).run();
@@ -174,28 +198,35 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     const nonce=readCookie(request,challengeName);
     check(nonce && typeof data.code==='string' && /^[0-9]{8}$/.test(data.code),401,'code');
     const requestKey=await digest('request',nonce);
-    const proof=await digest(pilot?pilotTerms:'pin',requestKey,data.code);
+    let proof=await digest(pilot?pilotTerms:'pin',requestKey,data.code);
     const claim=random(), token=random(), hash=await digest('session',token);
     const scope=random();
     // The random claim exists only in the successful transaction. Concurrent/replayed
     // submissions cannot mint a second session, even if they have the same proof.
     if(pilot){
       const subject=random();
-      const challenge=await stmt('SELECT mail_key FROM dc_challenge WHERE request_key=?',requestKey).first();
+      const challenge=await stmt('SELECT mail_key,proof FROM dc_challenge WHERE request_key=?',requestKey).first();
+      const recoveryProof=await digest(pilotTerms,requestKey,data.code,'recovery');
+      const recovery=challenge?.proof===recoveryProof;
+      if(recovery)proof=recoveryProof;
       const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
-      const mayJoin=(publicJoin||rehearsal||listed.includes(challenge?.mail_key))?1:0;
+      const mayJoin=(!recovery&&(publicJoin||rehearsal||listed.includes(challenge?.mail_key)))?1:0;
+      const invited=!recovery&&!!ownerCheck&&ownerCheck.mail===challenge?.mail_key&&ownerCheckIP();
+      const invitedClause=invited?' OR (c.mail_key=? AND c.expires-600>=? AND '+closedCheckSQL+')':'';
+      const inviteParams=invited?[ownerCheck.mail,ownerCheck.start,...checkParams]:[];
       const rows=await db.batch([
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
           SELECT next,printf('%010X',next),'regular',?,c.mail_key,?
           FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
-          WHERE c.consumed=? AND ?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1 AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,pilotTerms,claim,mayJoin),
+          WHERE c.consumed=? AND ((?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1)${invitedClause}) AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,pilotTerms,claim,mayJoin,...inviteParams),
         stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
         stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
           SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
-          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000),
+          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) AND (?=0 OR a.closed_at IS NOT NULL) AND (?=0 OR a.closed_at IS NULL OR ?=1) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000,+recovery,+(env.MEMBER_RECOVERY_REQUIRED==='1'),+recovery),
         stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
-        stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
+        stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim),
+        ...(invited?[stmt('INSERT INTO dc_owner_check_receipt SELECT ?,unixepoch() WHERE EXISTS(SELECT 1 FROM dc_number WHERE subject=? AND mail_key=?)',ownerCheck.id,subject,ownerCheck.mail)]:[])
       ]);
       if(!rows[3].results.length){
         await stmt("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1",now).run();

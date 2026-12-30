@@ -587,6 +587,11 @@
 | [.github/workers/denkicontrol-members/member-policy-test.mjs](../../.github/workers/denkicontrol-members/member-policy-test.mjs) | 会員情報の保持期限や退会処理を変更・検証する場合。 保持期限と退会処理の境界試験。 |
 | [.github/workers/denkicontrol-members/pilot/check-registration.mjs](../../.github/workers/denkicontrol-members/pilot/check-registration.mjs) | 日英の会員登録画面と会員規約を公開前に確認する場合。 登録画面から正式な会員規約へのリンクと掲載先を照合する。 |
 | [.github/workers/denkicontrol-members/pilot/check-registration-test.mjs](../../.github/workers/denkicontrol-members/pilot/check-registration-test.mjs) | 日英の会員登録画面と会員規約を公開前に確認する場合。 規約リンクの言語違い、重複、欠落、確認案の検出試験。 |
+| [.github/workers/denkicontrol-members/software-notices/audit-import.mjs](../../.github/workers/denkicontrol-members/software-notices/audit-import.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/native-audit-fixtures.json](../../.github/workers/denkicontrol-members/software-notices/native-audit-fixtures.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/native-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workflows/member-v39-acceptance.yml](../../.github/workflows/member-v39-acceptance.yml) | 会員サービスV39の公開候補を変更する場合。 認証・保存・通知・監査・相談の隔離回帰試験と入口閉鎖を検証する。 |
 
 ## 省略表記の参照先
 

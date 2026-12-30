@@ -220,7 +220,7 @@ function setCatalog(records,canTest=false){
  availableDirectory=directory.filter(p=>Object.hasOwn(verifiedVersions,p.id));availableIds=new Set(availableDirectory.map(p=>p.id));
 }
 const urlKeys=['product','download','manual'];
-const verifiedURLs=new Set([fpa,cc,...officialAllowlist(directory)]);
+const verifiedURLs=new Set(officialAllowlist(directory));
 const normalized=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s._・/-]+/g,'');
 const watched=()=>Object.keys(a.software).filter(id=>/^[a-z0-9]+$/.test(id)&&db.has(id));
 function softInfo(id){

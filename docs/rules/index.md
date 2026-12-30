@@ -592,6 +592,8 @@
 | [.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
 | [.github/workers/denkicontrol-members/software-notices/native-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
 | [.github/workflows/member-v39-acceptance.yml](../../.github/workflows/member-v39-acceptance.yml) | 会員サービスV39の公開候補を変更する場合。 認証・保存・通知・監査・相談の隔離回帰試験と入口閉鎖を検証する。 |
+| [.github/workers/denkicontrol-members/software-notices/admin-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
+| [.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
 
 ## 省略表記の参照先
 

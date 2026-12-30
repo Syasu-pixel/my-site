@@ -2,6 +2,7 @@ import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 import {operatorSupport} from './support/service.mjs';
+import {operatorAudit} from './software-notices/admin-audit.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 export async function adminMembers(request,env,headers,readBody){
   // Server-side only, fixed diagnostic stage. No token, identity, request, SQL result,
@@ -78,6 +79,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(new URL(request.url).pathname==='/admin/members/software-audit'){check(pilot,403,'access');return operatorAudit(request,env,headers)}
   if(new URL(request.url).pathname==='/admin/members/support'){check(pilot,403,'access');return operatorSupport(request,env,headers,readBody)}
   if(new URL(request.url).pathname==='/admin/members/scores'){
     check(pilot&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',503,'closed');

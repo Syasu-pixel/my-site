@@ -43,7 +43,24 @@ async function refresh(){
    if(!Number.isFinite(timestamp))throw Error('invalid timestamp');
    const stale=Date.now()-timestamp>26*3600000;
    rows=record.records.map(x=>({...x,status:x.status==='ok'&&(stale||(!Number.isFinite(Date.parse(x.last_success))||Date.now()-Date.parse(x.last_success)>26*3600000))?'blocked':x.status}));
-   render(record.captured_at);$('#logout').hidden=false;
+   let liveNote='会員サーバーの自動監査：未接続',displayStamp=record.captured_at;
+   try{
+     const r=await fetch('https://members.denkicontrol.com/admin/members/software-audit',{headers:{Authorization:'Bearer '+session.access_token},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8000)});
+     if(!r.ok)throw Error('server audit unavailable');const actual=await r.json();if(token!==epoch)return;
+     if(!['disabled','native','import'].includes(actual.mode)||!Array.isArray(actual.records)||new Set(actual.records.map(x=>x.id)).size!==actual.records.length||!Number.isSafeInteger(actual.nativeRules)||!Number.isSafeInteger(actual.activeFresh))throw Error('server audit format');
+     const mapped=new Map(actual.records.map(x=>[x.id,x]));
+     if(actual.mode==='disabled'){liveNote='会員サーバーの定期監査：停止中（候補 '+actual.nativeRules+' 製品）'}else{
+       liveNote='会員サーバーの定期監査：直近正常 '+actual.activeFresh+' 製品'+(actual.mode==='native'?' / 判定規則 '+actual.nativeRules+' 製品':'');
+       const stamp=Date.parse(actual.snapshotAt);if(Number.isFinite(stamp)&&stamp>timestamp)displayStamp=actual.snapshotAt;
+       rows=rows.map(x=>{const a=mapped.get(x.id);if(!a||a.automated!==true||!['ok','blocked','error'].includes(a.status))return x;
+         const last=Date.parse(a.last_success),attempt=Date.parse(a.last_attempt),prior=Date.parse(x.last_checked);
+         if(a.source!==x.source||!Number.isFinite(last)||(!Number.isFinite(attempt)&&a.live!==true)||Math.max(last,Number.isFinite(attempt)?attempt:0)<prior)return x;
+         return {...x,version:a.version||x.version,last_success:a.last_success,last_checked:a.last_attempt||a.last_success,status:a.live===true&&a.status==='ok'?'ok':a.status==='blocked'?'blocked':'exception',reason:a.live===true?'会員サーバーの最新取得・版判定に合格。':'会員サーバーの取得未確認。前回確認値を保持。'};
+       });
+     }
+   }catch{if(token!==epoch)return}
+   render(displayStamp);$('#logout').hidden=false;
+   $('#audit-time').textContent='記録最終日時：'+fmt(displayStamp)+'（日本時間）｜ '+liveNote;
    $('#notice').textContent=stale?'監査記録が古くなっています。再確認が必要です。':'本番監査記録（閲覧専用）｜最新保存結果を表示しています。';
  }catch{if(token===epoch){clear();$('#notice').textContent='管理者権限または監査記録の取得を確認できませんでした。'}}
 }

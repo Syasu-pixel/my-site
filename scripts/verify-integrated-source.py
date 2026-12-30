@@ -40,6 +40,24 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_software_audit_navigation(page, source):
+ # #2270: two exact new navigation links. Restore previous reviewed bytes
+ # before all existing historical proofs; do not change the inventory.
+ hashes={
+  'admin/index.html':('cc1fad29cbe426eab9f2e2534127fff967e7967f231457c9a11e55260d253428','8527bb9462427c03cf761f5c74a848207f2a09954d1c17e7910a5695ef74e6f3'),
+  'admin/cases.html':('0b82cf4cca6d448a37373b35d546908f1fd15f9ff6b894a4712e901ffb7c4fef','0d5d7245137aea19b1cdddb5f61de7fc610296096c4f3fc633b2f694a775a299'),
+ }
+ if page not in hashes:return source
+ old,new=hashes[page]
+ marker='<a href="./software-audit.html">ソフト監査</a>'.encode('utf-8')
+ adjacent='<a href="./members.html">会員管理</a>'.encode('utf-8')+marker
+ if hashlib.sha256(source).hexdigest()!=new or source.count(marker)!=2 or source.count(adjacent)!=2:
+  raise ValueError('Unexpected software audit admin navigation: '+page)
+ restored=source.replace(marker,b'')
+ if hashlib.sha256(restored).hexdigest()!=old:
+  raise ValueError('Software audit navigation must restore exact prior source: '+page)
+ return restored
+
 def reverse_member_admin_navigation(source):
  # Preserve the immutable B11 checks; reverse only the exact reviewed
  # membership link pair and mobile layout before the historical proof.
@@ -427,6 +445,7 @@ inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ source_bytes=reverse_software_audit_navigation(page,source_bytes)
  if page=='admin/index.html':source_bytes=reverse_member_admin_navigation(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/cases.html':
   # Only the exact two links added beside the prior affiliate destinations

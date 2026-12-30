@@ -43,7 +43,7 @@ export function parseVersion(value,adapter){
   if(!/^\d+\.\d+\.\d+\.\d+$/.test(v))return null;
   const p=v.split('.').map(Number);return p.every(Number.isSafeInteger)?p:null;
  }
- if(['kicad','freecad','numeric','keyence_cards','idec_ao_pdf','codesys_store','yokogawa_updates','schneider_somove','panasonic_panaterm7_history','panasonic_blog','fuji_plc_news','jwcad_download','ecad_product_news','fusion_release_notes','qelectrotech_stable','keyence_xg_table','keyence_cv_table','panasonic_major_blog','hioki_genone','keyence_autoid_table','librecad_stable'].includes(adapter)){
+ if(['kicad','freecad','numeric','keyence_cards','idec_ao_pdf','codesys_store','yokogawa_updates','schneider_somove','panasonic_panaterm7_history','panasonic_blog','panasonic_product_history','fuji_plc_news','jwcad_download','ecad_product_news','fusion_release_notes','qelectrotech_stable','keyence_xg_table','keyence_cv_table','panasonic_major_blog','hioki_genone','keyence_autoid_table','librecad_stable'].includes(adapter)){
   if(!(adapter==='keyence_cards'?/^\d+(?:\.\d+){0,3}$/:/^\d+(?:\.\d+){1,3}$/).test(v))return null;
   const p=v.split('.').map(Number);if(p.some(n=>!Number.isSafeInteger(n)))return null;return p;
  }

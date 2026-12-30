@@ -451,10 +451,10 @@ export const priorCatalog={
   "panaterm6": {
     "version": "6.0.13.2",
     "released_on": "2026-09-14",
-    "source": "https://industry.panasonic.com/global/en/whatsnew/software?tag=e04020-fa_plc-motion_controller",
-    "checked_at": "2026-12-30T05:45:04.635730+00:00",
-    "adapter": "panasonic_blog",
-    "source_status": "error"
+    "source": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_versioninfo/",
+    "checked_at": "2026-12-30T12:53:45.442525+00:00",
+    "adapter": "panasonic_product_history",
+    "source_status": "ok"
   },
   "ctrlweb": {
     "version": "3.6.0",
@@ -473,12 +473,12 @@ export const priorCatalog={
     "source_status": "error"
   },
   "panamulti": {
-    "version": "6.2.2.0",
-    "released_on": "2022-10-11",
-    "source": "https://industry.panasonic.com/global/en/whatsnew/software?tag=e04020-fa_plc-motion_controller",
-    "checked_at": "2026-12-30T05:45:20.554491+00:00",
-    "adapter": "panasonic_blog",
-    "source_status": "error"
+    "version": "6.2.3.1",
+    "released_on": "2025-07-01",
+    "source": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_multi_versioninfo/",
+    "checked_at": "2026-12-30T12:53:44.597966+00:00",
+    "adapter": "panasonic_product_history",
+    "source_status": "ok"
   },
   "sxexpert": {
     "version": "3.7.7.25",

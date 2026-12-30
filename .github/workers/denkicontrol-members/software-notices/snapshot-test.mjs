@@ -5,7 +5,7 @@ import {database} from '../sqlite-test.mjs';
 import {qualified} from './qualified-data.mjs';
 import {acceptSnapshot,needsUpdate,releaseKey} from './snapshot.mjs';
 import {enqueueSoftware,eligibleDelivery} from './queue.mjs';
-const now=Date.parse('2026-12-30T12:10:00Z')/1000, secret='a'.repeat(64);
+const now=Date.parse('2026-12-30T12:55:00Z')/1000, secret='a'.repeat(64);
 const fixture=JSON.parse(readFileSync(new URL('snapshot-test-fixture.json',import.meta.url),'utf8'));
 async function sign(raw){
  const k=await crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),x=>parseInt(x,16)),{name:'HMAC',hash:'SHA-256'},false,['sign']);

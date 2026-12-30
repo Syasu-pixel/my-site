@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {nativeIds,nativeGroups,collectNative,runNativeAudit,parseKeyence,parseLibre} from './native-audit.mjs';import {priorCatalog} from './prior-catalog.mjs';import {qualified} from './qualified-data.mjs';import {needsUpdate} from './snapshot.mjs';import {database} from '../sqlite-test.mjs';
 const fixture=JSON.parse(readFileSync(new URL('native-audit-fixtures.json',import.meta.url),'utf8'));
-const now=Date.parse('2026-12-30T12:32:00Z')/1000;
+const now=Date.parse('2026-12-30T12:55:00Z')/1000;
 const payload=cards=>'prefix var supportCards = '+JSON.stringify({cards})+'; suffix';
 function make(){const data=new Map(Object.entries(fixture['keyence-fixtures.json']).map(([u,r])=>[u,payload(r)]));const sf=fixture['softvt-fixtures.json'],lf=fixture['librecad-fixtures.json'];data.set('https://www.keyence.com/support/user/controls/hmi/software/update/',payload(sf['softvt-en']));data.set('https://www.keyence.com/support/user/controls/installer/',payload(sf['softvt-en-installer']));data.set('https://api.github.com/repos/LibreCAD/LibreCAD/releases/latest',JSON.stringify(lf.latest));data.set('https://api.github.com/repos/LibreCAD/LibreCAD/releases?per_page=30',JSON.stringify(lf.listing));for(const [u,content] of Object.entries(fixture['table-fixtures']))data.set(u,content);const calls=[];const fetcher=async u=>{calls.push(u);const r=new Response(data.get(u)||'',{status:data.has(u)?200:403});Object.defineProperty(r,'url',{value:u});return r};return {data,calls,fetcher}}
 const stats=x=>Object.values(x.results).filter(v=>v==='ok').length;

@@ -262,8 +262,8 @@ export const qualified={
   },
   "panaterm6": {
     "name": "PANATERM Ver.6",
-    "source": "https://industry.panasonic.com/global/en/whatsnew/software?tag=e04020-fa_plc-motion_controller",
-    "adapter": "panasonic_blog"
+    "source": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_versioninfo/",
+    "adapter": "panasonic_product_history"
   },
   "panaterm7": {
     "name": "PANATERM Ver.7",
@@ -272,8 +272,8 @@ export const qualified={
   },
   "panamulti": {
     "name": "PANATERM for Multi",
-    "source": "https://industry.panasonic.com/global/en/whatsnew/software?tag=e04020-fa_plc-motion_controller",
-    "adapter": "panasonic_blog"
+    "source": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_multi_versioninfo/",
+    "adapter": "panasonic_product_history"
   },
   "ctrlweb": {
     "name": "Control Web Creator",

@@ -2124,12 +2124,12 @@ export const directory=[
       "ja": {
         "product": "https://industry.panasonic.com/jp/ja/products/motor/fa-motor/ac-servo/panaterm",
         "download": "https://industry.panasonic.com/jp/ja/products/motor/fa-motor/ac-servo/panaterm",
-        "release": "https://industry.panasonic.com/jp/ja/products/motor/fa-motor/ac-servo/panaterm"
+        "release": "https://industry.panasonic.com/jp/ja/products/motor/fa-motor/ac-servo/panaterm/panaterm_versioninfo/"
       },
       "en": {
         "product": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
         "download": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
-        "release": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
+        "release": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_versioninfo/",
         "manual": "https://mediap.industry.panasonic.eu/assets/download-files/import/mn_minas_a6_panaterm_operating_pidsx_en.pdf"
       }
     },
@@ -2185,7 +2185,7 @@ export const directory=[
       "en": {
         "product": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
         "download": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
-        "release": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm",
+        "release": "https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo/panaterm/panaterm_multi_versioninfo/",
         "manual": "https://industry.panasonic.com/ac/cdn/e/motor/fa-motor/ac-servo/manual/panaterm-for-multi_e.pdf"
       }
     }

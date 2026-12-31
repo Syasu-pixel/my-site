@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -43,4 +44,28 @@ export function normalizeReviewedHomeShare(path, html, release) {
   normalized=normalized.replace(replacement,'<meta '+attribute+' content="'+originalHomeShare+'">');
  }
  return normalized+'</head>'+rest;
+}
+
+// #2260 is a candidate, not publication approval. Keep the pre-membership
+// manifest intact. Reverse just these four sections and their four TOC entries.
+const memberFragments = new Map([
+ ['privacy-policy/index.html',['ja','aa518b096eddffe28e32f4915025517ea81dc4546ccab43d5eb35130742c6c3c']],
+ ['en/privacy-policy/index.html',['en','05ec466c743c568f245d72bfbb4c1f344051650248b497e57a82c4f13230751e']]
+]);
+export function beforeMemberTerms(path,html){
+ if(!memberFragments.has(path))return html;
+ const [lang,hash]=memberFragments.get(path);
+ const url=new URL('../.github/workers/denkicontrol-members/release/'+lang+'.html',import.meta.url);
+ const sections=readFileSync(url,'utf8');
+ assert.equal(sha(sections),hash,'Unexpected membership text: '+path);
+ const headings=[...sections.matchAll(/id="(member-[a-z]+)"><h2>([^<]+)<\/h2>/g)];
+ assert.deepEqual(headings.map(m=>m[1]),['member-terms','member-privacy','member-retention','member-safety']);
+ const links=headings.map(([,id,label])=>'<li><a href="#'+id+'">'+label+'</a></li>').join('');
+ for(const [part,anchor] of [[sections,'<section class="policy-card" id="article-comments">'],[links,'<li><a href="#article-comments">']]){
+  assert.equal(html.split(anchor).length,2,'Missing or duplicate policy anchor: '+path);
+  assert.equal(html.split(part+anchor).length,2,'Membership text or contents differ: '+path);
+  html=html.replace(part+anchor,anchor);
+ }
+ assert.doesNotMatch(html,/(?:id="|href="#)member-/,'Unexpected membership markup: '+path);
+ return html;
 }

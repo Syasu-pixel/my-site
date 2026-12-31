@@ -1,3 +1,4 @@
+import {mountMemberSupport} from './member-support.mjs';
 const $=id=>document.getElementById(id);
 const writable=()=>sandbox;
 const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hostname);
@@ -5,7 +6,7 @@ const live=location.origin==='https://denkicontrol.com';
 const api='https://members.denkicontrol.com/admin/members';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let sb, data, view=0, epoch=0, user, intent;
-const tabs=['概要','会員一覧','画像・通報','ゲーム・保存','容量・料金','対応履歴'];
+const tabs=['概要','会員一覧','画像・通報','ゲーム・保存','容量・料金','対応履歴','会員との相談'];
 const sample={
  total:4, today:1, active:2,owners:2, open:false,
  people:['青空工房','リレー職人','ミナト','モーター猫'].map((name,i)=>({name,number:'000000002'+i,status:'利用中',slots:[3,2,0,1][i]})),
@@ -71,12 +72,15 @@ function render(){
  card('ゲーム別のクラウド保存',data.games.map(g=>row(esc(g.game),g.users+'人 ・ '+g.slots+'枠')).join('')||'<p>一般会員の保存記録はありません。</p>')+save,
  '<div class="pair">'+billing()+quotas()+forecast()+'</div>',
  card('対応履歴',data.log==null?'<p>未接続</p>':data.log.map(x=>row(esc(x.title),x.reason)).join('')||'<p>まだ対応はありません。</p>')
+ ,
+ card('会員との相談','<div id="member-support-body"></div>')
  ][view];
  for(const canvas of $('panel').querySelectorAll('canvas[data-photo]')){
   const raw=atob(data.queue.find(x=>x.id===Number(canvas.dataset.photo)).photo);
   if(raw.length===65536)canvas.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(raw,c=>c.charCodeAt(0)),128,128),0,0);
  }
  if($('filter')){$('filter').oninput=list;list()}
+ if(view===6){const mount=$('member-support-body'),current=epoch;if(sandbox){mount.textContent='確認版では実際の相談データを使用しません。'}else mountMemberSupport(mount,async(query,body)=>{const {data:{session}}=await sb.auth.getSession();if(!session||session.user.id!==user||current!==epoch||view!==6)throw Error('session');const headers={Authorization:'Bearer '+session.access_token};if(body)headers['Content-Type']='application/json';const r=await fetch(api+'/support'+query,{method:body?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('support');return r.json()},()=>current===epoch&&view===6);}
  estimate();
 }
 

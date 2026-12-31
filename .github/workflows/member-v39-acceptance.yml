@@ -1,0 +1,32 @@
+name: Member release acceptance (isolated)
+on:
+  pull_request:
+    paths:
+      - '.github/workers/denkicontrol-members/**'
+      - 'admin/member-support.mjs'
+      - 'admin/members.mjs'
+      - 'admin/members.css'
+      - '.github/workflows/member-v39-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authenticated-isolated-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Authenticated API, prior safeguards and signed source audit (no external mail)
+        working-directory: .github/workers/denkicontrol-members
+        run: |
+          node --test admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs
+          node release/v39-build.mjs
+          node --check release/entry-v39.generated.mjs
+      - name: Site entrance remains closed; administrator UI syntax
+        run: |
+          node --input-type=module -e "import fs from 'node:fs';if(JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json')).entrances!==false)throw Error('Release gate must remain closed for acceptance candidate')"
+          node --check admin/members.mjs
+          node --check admin/member-support.mjs

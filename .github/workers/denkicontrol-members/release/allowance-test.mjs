@@ -1,0 +1,37 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {database} from '../sqlite-test.mjs';
+import {origin} from './service.mjs';
+import {dispatch,reserveMessage,sealAddress} from './notice.mjs';
+for(const monthly of [false,true])test('sign-in and closure notices share one '+(monthly?'monthly':'daily')+' allowance',async t=>{
+ const store=database(':memory:',false),db=store.db;
+ t.after(()=>db.close());
+ for(const name of ['../pilot/schema.sql','notifications.sql'])db.exec(readFileSync(new URL(name,import.meta.url),'utf8'));
+ const env={MEMBERS:store,MEMBER_ORIGIN:origin,NOTICE_KEY:'a'.repeat(64)};
+ const stamp=Date.UTC(2026,11,31,23,45)/1000,today='2026-12-31';
+ const add=db.prepare('INSERT INTO dc_meter(day,attempts) VALUES (?,?)');
+ if(monthly)for(let i=1;i<=29;i++)add.run('2026-12-'+String(i).padStart(2,'0'),100);
+ add.run(today,monthly?99:80);
+ assert.ok(!await reserveMessage(store,today,false));
+ if(!monthly)db.exec("UPDATE dc_meter SET attempts=99");
+ const box=await sealAddress(env,'person@example.invalid');
+ const queue=db.prepare('INSERT INTO dc_delivery(recipient,box,lang,kind,created) VALUES(?,?,?,?,?)');
+ for(const kind of ['requested','cancelled'])queue.run('sample',box,'ja',kind,stamp);
+ let deliveries=0;
+ const mail=async(url,opts)=>{
+  assert.deepEqual(JSON.parse(opts.body).to,['person@example.invalid']);
+  deliveries++;
+  return Response.json({id:'mock'});
+ };
+ await assert.rejects(dispatch(env,stamp,mail),/delivery incomplete/);
+ assert.equal(deliveries,1);
+ assert.equal(db.prepare('SELECT attempts FROM dc_delivery').get().attempts,0);
+ assert.ok(!await reserveMessage(store,today,true));
+ await dispatch(env,stamp+600,mail);
+ assert.equal(deliveries,1);
+ await dispatch(env,stamp+900,mail);
+ assert.equal(deliveries,2);
+ assert.equal(db.prepare('SELECT sum(sent) n FROM dc_meter').get().n,2);
+ assert.equal(db.prepare('SELECT count(*) n FROM dc_delivery').get().n,0);
+});

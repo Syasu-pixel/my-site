@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {resolve,dirname} from 'node:path';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 const sha=s=>createHash('sha256').update(s).digest('hex');
+import {beforeMemberTerms} from '../scripts/check-reviewed-navigation-delta.mjs';
 const script=resolve('scripts/check-donation-main-diff.mjs');
 const homeCss='<style data-donation-hidden="home">.support-card{display:none!important}</style>';
 const categoryCss='\n/* Reversible donation-card visibility for category pages. */\n.support-card{display:none!important}\n';
@@ -41,7 +42,7 @@ for(const variant of ['unchanged','reviewed navigation','missing approval','wron
 
 for(const variant of ['exact policy','extra source','extra candidate','changed footer','wrong policy baseline','reversed edit'])test('real CLI '+variant,async()=>{
  const policy='privacy-policy/index.html';
- const head=await readFile(policy,'utf8');
+ const head=beforeMemberTerms(policy,await readFile(policy,'utf8'));
  const part=head.match(/<section class="policy-card" id="article-comments">[\s\S]*?<\/section>/g);
  assert.equal(part?.length,1,'Reviewed policy section must be present for these transition fixtures');
  const index='<li><a href="#article-comments">記事コメントの取り扱い</a></li>';
@@ -85,3 +86,19 @@ test('reviewed shell inverse rejects changes to the Instagram and X destinations
     assert.throws(()=>beforeReviewedAccounts(lang==='ja'?'index.html':'en/index.html',html));
   }
 });
+
+for(const path of ['privacy-policy/index.html','en/privacy-policy/index.html']){
+ test('member-v1 preserves all prior source bytes and rejects drift: '+path,async()=>{
+  const source=await readFile(path,'utf8');
+  const prior=beforeMemberTerms(path,source);
+  assert.equal(sha(prior),path.startsWith('en/')?
+    '983d354276879ace07a7cd5b5df9b402a6e282f9a5eedd5c8a14c6d23c6c0f8b':
+    '3bf986168c6a90052b331bd3953e424a8b97e5c173e2672d22a8a2dcc78e897e');
+  for(const changed of [prior,source.replace('member-v1','member-v2'),
+    source.replace('href="#member-safety"','href="#personal"'),
+    source+'<section id="member-terms"></section>',source+source]){
+   assert.throws(()=>beforeMemberTerms(path,changed));
+  }
+  assert.notEqual(beforeMemberTerms(path,source+'extra'),prior);
+ });
+}

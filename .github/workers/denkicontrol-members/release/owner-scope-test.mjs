@@ -229,3 +229,29 @@ test('one-shot migration requires enabled flag, actual existing operator role, e
  assert.equal(primary.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
  assert.equal(legacy.db.prepare('SELECT count(*) n FROM dc_number').get().n,2);
 });
+
+test('authenticated member read exposes only fixed owner diagnostic states without enabling writes',async t=>{
+ const primary=database(':memory:',false),owner=database(':memory:',false),legacy=database();
+ t.after(()=>[primary,owner,legacy].forEach(s=>s.db.close()));
+ primary.db.exec(file('../pilot/schema.sql')); owner.db.exec(ownerStoreSchema());
+ for(const {subject} of legacy.db.prepare('SELECT subject FROM dc_number').all())legacy.db.prepare('INSERT INTO dc_identity VALUES(?,?,1)').run(subject,legacyMail(fixture(primary)));
+ const id='11111111-2222-3333-4444-555555555555';
+ const env={...fixture(primary),RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),PRIVATE_PILOT_BACKUPS:{},PUBLIC_SIGNUP:'1',OWNER_SCOPE_ENABLED:'1',OWNER_MEMBERS:owner,OWNER_LEGACY:legacy,ADMIN_READ_ENABLED:'1',ADMIN_USER_ID:id,ADMIN_PUBLISHABLE_KEY:'sb_publishable_synthetic',OWNER_MIGRATION_ENABLED:'0'};
+ const old=globalThis.fetch;let role=false;
+ globalThis.fetch=async url=>{const u=new URL(url);if(u.pathname==='/auth/v1/user')return Response.json({id,is_anonymous:false,role:'authenticated'});if(u.pathname==='/rest/v1/rpc/dc_comment_d1_operator_self')return Response.json(role);throw Error('unexpected')};
+ t.after(()=>{globalThis.fetch=old});const svc=service({});
+ const read=()=>svc.fetch(new Request(origin+'/admin/members',{headers:{Origin:'https://denkicontrol.com',Authorization:'Bearer synthetic-fake-operator-token'}}),env,{waitUntil(){}}); 
+ assert.equal((await read()).status,403);role=true;
+ const stage=async(expected)=>{const r=await read();assert.equal(r.status,200);const b=await r.json();assert.equal(b.ownerDiagnosticRevision,'owner-readiness-v4');assert.equal(b.ownerMigrationStage,expected);assert.equal(b.ownerMigrationAvailable,false);return b};
+ await stage('ready');
+ const post=await svc.fetch(new Request(origin+'/admin/members/owner-migrate',{method:'POST',headers:{Origin:'https://denkicontrol.com',Authorization:'Bearer synthetic-fake-operator-token','Content-Type':'application/json'},body:JSON.stringify({confirm:'preserve-verified-owners-v1'})}),env,{waitUntil(){}});
+ assert.equal(post.status,405);
+ env.OWNER_SCOPE_ENABLED='0';await stage('scope-disabled');env.OWNER_SCOPE_ENABLED='1';
+ delete env.OWNER_MEMBERS;await stage('target-unbound');env.OWNER_MEMBERS=primary;await stage('target-alias');
+ env.OWNER_MEMBERS={prepare(){throw Error('secret synthetic failure')}};const error=await stage('target-read');assert.equal(error.owners,null);assert(!JSON.stringify(error).includes('secret synthetic failure'));env.OWNER_MEMBERS=owner;
+ delete env.OWNER_LEGACY;await stage('legacy-unbound');env.OWNER_LEGACY=legacy;
+ env.LEGACY_MEMBER_KEY='e'.repeat(64);await stage('legacy-identity');delete env.LEGACY_MEMBER_KEY;
+ assert.equal(owner.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
+ assert.equal(primary.db.prepare('SELECT count(*) n FROM dc_hold').get().n,0);
+ assert.equal(legacy.db.prepare('SELECT count(*) n FROM dc_number').get().n,2);
+});

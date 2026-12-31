@@ -57,9 +57,9 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
  assert.throws(()=>prepareEntrances(pending,output,input,on),/Unexpected arcade page change/);
  assert.equal(JSON.stringify(pending),snapshot);
  writeFileSync(detail,gameBody);
- assert.equal(prepareEntrances(pending,output,input,on).length,13);
+ assert.equal(prepareEntrances(pending,output,input,on).length,10);
  assert.equal(pending[0].bytes.toString(),'unchanged');
- assert.equal(pending.length,14);
+ assert.equal(pending.length,11);
  for(const {path,bytes} of pending.slice(1)){
   const html=bytes.toString();
   assert.ok(html.includes(origin+(path.startsWith('en/')?'/en':'')+'/mypage/'));
@@ -127,6 +127,13 @@ test('all catalogue-linked detail pages have both public header entrances and ke
    assert.equal(isSharedEntrancePath(play),false);
    assert.doesNotMatch(readFileSync(join(repo,play),'utf8'),/<header\b[^>]*\bdc-shell\b/);
   }
+ }
+ for(const path of ['games/circuit-rush/index.html','games/denko-biyori/index.html','games/factory-tycoon/index.html']){
+  assert.equal(isSharedEntrancePath(path),false,path);
+  const source=readFileSync(join(repo,path),'utf8');
+  assert.match(source,/location\.replace\(/);
+  assert.doesNotMatch(source,/class="dc-member"/);
+  assert.throws(()=>entrances(path,source,assets()),/Unsupported member entrance/);
  }
  assert.equal(isSharedEntrancePath('games/unreviewed/index.html'),false);
 });

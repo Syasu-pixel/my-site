@@ -1,6 +1,6 @@
 import {unsubscribe} from './dispatch.mjs';
 export async function unsubscribeRoute(request,env){
- const headers={'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
+ const headers={'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store, private','Referrer-Policy':'strict-origin','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
  const page=(s,status=200)=>new Response('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>電気コントロール | Denki Control</title><main>'+s+'</main></html>',{headers,status});
  if(env.SOFTWARE_OWNER_TEST_ENABLED!=='1'&&env.SOFTWARE_MAIL_ENABLED!=='1')return page('Not found',404);
  const url=new URL(request.url);

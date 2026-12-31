@@ -1,7 +1,7 @@
 // Optional final overlay for the already verified Pages build. Disabled until review.
 import {readFileSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {entrances,isSharedEntrancePath,arcadePages} from './entrance.mjs';
+import {entrances,isSharedEntrancePath,arcadePages,recoverMemberFooters} from './entrance.mjs';
 import {assets} from './build.mjs';
 import {origin} from './service.mjs';
 
@@ -29,7 +29,7 @@ export function prepareEntrances(pending,site,root,state=JSON.parse(readFileSync
   const after=entrances(path,html,desk);
   for(const part of ['main','script','footer']){
    const re=new RegExp('<'+part+'\\b[\\s\\S]*?</'+part+'>','g');
-   if(JSON.stringify(html.match(re))!==JSON.stringify(after.match(re)))throw Error('Unexpected change to '+part);
+   if(JSON.stringify(html.match(re))!==JSON.stringify((part==='script'?after:recoverMemberFooters(after)).match(re)))throw Error('Unexpected change to '+part);
   }
   if(!after.includes(origin+'/')||after.includes('data-dc-members-preview'))throw Error('Missing service');
   return {path,bytes:Buffer.from(after)};

@@ -77,9 +77,9 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
 test('actual isolated Chromium owner-migration confirmation is in-page, cancel-safe and one-shot',async t=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox']});t.after(()=>browser.close());
  const context=await browser.newContext({viewport:{width:390,height:850}}),posts=[];
- let completed=false,fail=true,dialogs=0,release,readiness='legacy-identity';
+ let completed=false,fail=true,dialogs=0,release,readiness='legacy-identity',revision=null,enabled=false;
  const adminHtml=file('../../../../admin/members.html'),adminModule=file('../../../../admin/members.mjs');
- const snapshot=()=>({total:0,today:0,active:0,owners:completed?2:0,open:true,people:[],queue:[],games:[],log:[],daily:0,monthly:0,mb:0,backup:null,sync:0,failed:0,ownerMigrationAvailable:!completed&&readiness==='ready',ownerMigrationStage:completed?undefined:readiness});
+ const snapshot=()=>({total:0,today:0,active:0,owners:completed?2:0,open:true,people:[],queue:[],games:[],log:[],daily:0,monthly:0,mb:0,backup:null,sync:0,failed:0,ownerDiagnosticRevision:revision,ownerMigrationAvailable:!completed&&enabled&&readiness==='ready',ownerMigrationStage:completed?'target-not-empty':readiness});
  const cors={'access-control-allow-origin':'https://denkicontrol.com','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
  await context.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url());
@@ -103,8 +103,13 @@ test('actual isolated Chromium owner-migration confirmation is in-page, cancel-s
  const page=await context.newPage();page.on('dialog',async d=>{dialogs++;await d.dismiss()});
  await page.goto('https://denkicontrol.com/admin/members.html');
  const start=page.getByRole('button',{name:'本人確認済みの2枠を接続する'}),confirm=page.getByRole('button',{name:'本人2枠の移行を確定する'});
- await page.getByText('旧本人認証の照合',{exact:true}).waitFor();assert.equal(await start.count(),0);assert.equal(posts.length,0);
- readiness='ready';await page.getByRole('button',{name:'最新の状態に更新'}).click();await page.getByText('事前照合合格',{exact:true}).waitFor();
+ await page.getByText('診断応答が未確認',{exact:true}).waitFor();assert.equal(await start.count(),0);
+ revision='owner-readiness-v4';
+ for(const [stage,label] of [['scope-disabled','本人枠の接続が停止中'],['target-unbound','専用DBが未接続'],['target-alias','専用DBの分離未確認'],['target-read','専用DBの読取失敗'],['legacy-unbound','旧DBが未接続'],['target-not-empty','専用DBに本人枠あり'],['legacy-identity','旧本人認証の照合'],['ready','事前照合合格']]){
+  readiness=stage;await page.getByRole('button',{name:'最新の状態に更新'}).click();await page.getByText(label,{exact:true}).waitFor();assert.equal(await start.count(),0);
+ }
+ await page.getByText(/実移行は停止中です/).waitFor();assert.equal(posts.length,0);
+ enabled=true;await page.getByRole('button',{name:'最新の状態に更新'}).click();
  await start.waitFor();await start.click();await confirm.waitFor();assert.equal(posts.length,0);
  await page.getByRole('button',{name:'戻る',exact:true}).click();await start.waitFor();assert.equal(posts.length,0);
  await start.click();await page.getByRole('button',{name:'容量・料金'}).click();await page.getByRole('button',{name:'概要',exact:true}).click();await start.waitFor();assert.equal(await confirm.count(),0);

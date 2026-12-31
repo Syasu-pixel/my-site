@@ -1,7 +1,7 @@
 -- Empty, isolated invitation test database ONLY. Never apply to the two owner databases.
 CREATE TABLE dc_gate(id INTEGER PRIMARY KEY CHECK(id=1),opened INTEGER NOT NULL DEFAULT 0 CHECK(opened IN(0,1)),version INTEGER NOT NULL DEFAULT 0) STRICT;
 INSERT INTO dc_gate(id) VALUES(1);
-CREATE TABLE dc_number(ordinal INTEGER PRIMARY KEY CHECK(ordinal BETWEEN 16 AND 1099511627774),code TEXT NOT NULL UNIQUE CHECK(code=printf('%010X',ordinal)),kind TEXT NOT NULL CHECK(kind='regular'),subject TEXT NOT NULL UNIQUE,mail_key TEXT UNIQUE,terms TEXT NOT NULL) STRICT;
+CREATE TABLE dc_number(ordinal INTEGER PRIMARY KEY CHECK(ordinal BETWEEN 1 AND 1099511627774),code TEXT NOT NULL UNIQUE CHECK(code=printf('%010X',ordinal)),kind TEXT NOT NULL CHECK(kind='regular'),subject TEXT NOT NULL UNIQUE,mail_key TEXT UNIQUE,terms TEXT NOT NULL) STRICT;
 CREATE TABLE dc_account(subject TEXT PRIMARY KEY REFERENCES dc_number(subject),state TEXT NOT NULL DEFAULT 'active',until_at INTEGER NOT NULL DEFAULT 0,closed_at INTEGER,last_active INTEGER NOT NULL) STRICT;
 CREATE TRIGGER create_account AFTER INSERT ON dc_number BEGIN
  INSERT INTO dc_account(subject,last_active) VALUES(new.subject,unixepoch());

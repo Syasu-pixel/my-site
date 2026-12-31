@@ -2,18 +2,21 @@
 import {origin} from './service.mjs';
 // Game detail indexes are reviewed public bilingual shells; never include their standalone play.html.
 export const gameDetailPages=Object.freeze([
- 'games/circuit-rush/index.html','games/denko-biyori/index.html','games/factory-tycoon/index.html',
  'games/midnight-factory/index.html','games/ponkotsu-robo/index.html','games/shiwake-line/index.html','games/volt-rush/index.html'
 ]);
 export const arcadePages=Object.freeze(['games/index.html','en/games/index.html',...gameDetailPages]);
 const targets=new Set(['index.html','en/index.html',...arcadePages,'privacy-policy/index.html','en/privacy-policy/index.html']);
 const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html']);
 export const isSharedEntrancePath=path=>targets.has(path)||/^(?:(?:en\/)?(?:articles|categories|columns|services)\/[a-z0-9-]+\.html|(?:en\/)?(?:profile|contact|columns)\/index\.html)$/.test(path);
+const footerLink=(lang,preview=false)=>' <span class="dc-footer-member-separator" aria-hidden="true">|</span> <a class="dc-footer-member" href="'+(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/')+'">'+(lang==='en'?'My Page':'マイページ')+'</a>';
+export function recoverMemberFooters(html,preview=false){
+ return ['ja','en'].reduce((x,lang)=>x.replaceAll(footerLink(lang,preview),''),html);
+}
 export function entrances(path,html,desk,preview=false){
  if(!isSharedEntrancePath(path))throw Error('Unsupported member entrance');
  const expected=(path==='games/index.html'||gameDetailPages.includes(path))?['ja','en']:[path.startsWith('en/')?'en':'ja'];
  const languages=[];
- if(html.includes('data-dc-members')||!html.includes('dc-shared-footer'))throw Error('Expected generated page');
+ if(html.includes('data-dc-members')||!/<header class="site-header dc-shell" data-lang=/.test(html)||!/<footer\b/.test(html))throw Error('Expected generated page');
  const updated=html.replace(/<header class="site-header dc-shell" data-lang="(ja|en)">[\s\S]*?<\/header>/g,(header,lang)=>{
   languages.push(lang);
   const dest=(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/');
@@ -35,9 +38,21 @@ export function entrances(path,html,desk,preview=false){
   return header.replace(from,absent?from+primary:primary).replace(drawer[0],drawer[0]+button('dc-account-menu')+consultation);
  });
  if(JSON.stringify(languages)!==JSON.stringify(expected)||updated.split('</head>').length!==2)throw Error('Unexpected language scope: '+path);
+ const footerLanguages=[];
+ const withFooter=updated.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/g,footer=>{
+  const langMatches=[...footer.matchAll(/id="footer-accounts-(ja|en)"/g)];
+  if(langMatches.length!==1||footer.includes('class="dc-footer-member"')||!/^<footer\b[^>]*class="(?:site-footer(?: dc-shared-footer)?|footer dc-shared-footer|dc-shared-footer)"/.test(footer))throw Error('Unexpected footer: '+path);
+  const lang=langMatches[0][1];footerLanguages.push(lang);
+  const profile=[...footer.matchAll(/<nav class="dc-footer-profile-link"[^>]*>[\s\S]*?<\/nav>/g)];
+  if(profile.length!==1)throw Error('Missing single footer profile navigation: '+path);
+  const nav=profile[0][0];
+  if(!nav.includes('href="/'+(lang==='en'?'en/':'')+'profile/"'))throw Error('Mismatched footer language: '+path);
+  return footer.replace(nav,nav.replace('</nav>',footerLink(lang,preview)+'</nav>'));
+ });
+ if(JSON.stringify(footerLanguages)!==JSON.stringify(expected)||recoverMemberFooters(withFooter,preview)!==updated)throw Error('Unexpected footer scope: '+path);
  const css=desk['/mypage/header.css'].split('/* Shared metrics')[0];
  if(!css.includes('.dc-member')||css.includes('</style>'))throw Error('Missing member styles');
- return updated.replace('</head>','<style data-dc-members>'+css+'</style></head>');
+ return withFooter.replace('</head>','<style data-dc-members>'+css+'</style></head>');
 }
 
 // Write a separate staging tree after integrated page generation.

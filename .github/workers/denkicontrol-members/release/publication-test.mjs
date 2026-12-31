@@ -7,9 +7,10 @@ import {tmpdir} from 'node:os';
 import {runInNewContext} from 'node:vm';
 import {prepareEntrances} from './publication.mjs';
 import {origin} from './service.mjs';
-import {entrances,isSharedEntrancePath,gameDetailPages,arcadePages,stage} from './entrance.mjs';
+import {entrances,isSharedEntrancePath,gameDetailPages,arcadePages,stage,recoverMemberFooters} from './entrance.mjs';
 import {assets} from './build.mjs';
 
+const fixtureFooter=lang=>'<footer class="dc-shared-footer"><nav class="dc-footer-profile-link"><a href="/'+(lang==='en'?'en/':'')+'profile/">Operator</a></nav><div id="footer-accounts-'+lang+'"></div></footer>';
 test('reviewed site switch does not touch unrelated files or accept partial rollout',t=>{
  const temp=mkdtempSync(join(tmpdir(),'dc-publication-'));
  const input=join(temp,'input'),output=join(temp,'output');
@@ -24,8 +25,9 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
  for(const lang of ['ja','en'])for(const kind of ['','games/','privacy-policy/']){
   const path=(lang==='en'?'en/':'')+kind+'index.html';
   const terms=kind==='privacy-policy/'?readFileSync(new URL(lang+'.html',import.meta.url),'utf8'):'';
-  const body='<head></head>'+header(lang)+(path==='games/index.html'?header('en'):'')+
-    '<main>'+terms+'</main><script>void 0</script><footer class="dc-shared-footer"></footer>';
+  let body='<head></head>'+header(lang)+(path==='games/index.html'?header('en'):'')+
+    '<main>'+terms+'</main><script>void 0</script>'+fixtureFooter(lang)+(path==='games/index.html'?fixtureFooter('en'):'');
+  if(path==='en/index.html')body=body.replace('</main><script>void 0</script>'+fixtureFooter(lang),fixtureFooter(lang)+'</main><script>void 0</script>');
   for(const dir of [input,output]){
    mkdirSync(dirname(join(dir,path)),{recursive:true});
    writeFileSync(join(dir,path),body);
@@ -33,7 +35,7 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
   if(kind!=='games/')pending.push({path,bytes:Buffer.from(body)});
  }
 
- const gameBody='<head></head>'+header('ja')+header('en')+'<main>Game content</main><script>void 0</script><footer class="dc-shared-footer"></footer>';
+ const gameBody='<head></head>'+header('ja')+header('en')+'<main>Game content</main><script>void 0</script>'+fixtureFooter('ja')+fixtureFooter('en');
  for(const path of gameDetailPages){
   for(const dir of [input,output]){
    mkdirSync(dirname(join(dir,path)),{recursive:true});
@@ -57,9 +59,9 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
  assert.throws(()=>prepareEntrances(pending,output,input,on),/Unexpected arcade page change/);
  assert.equal(JSON.stringify(pending),snapshot);
  writeFileSync(detail,gameBody);
- assert.equal(prepareEntrances(pending,output,input,on).length,13);
+ assert.equal(prepareEntrances(pending,output,input,on).length,10);
  assert.equal(pending[0].bytes.toString(),'unchanged');
- assert.equal(pending.length,14);
+ assert.equal(pending.length,11);
  for(const {path,bytes} of pending.slice(1)){
   const html=bytes.toString();
   assert.ok(html.includes(origin+(path.startsWith('en/')?'/en':'')+'/mypage/'));
@@ -80,7 +82,7 @@ test('reviewed site switch does not touch unrelated files or accept partial roll
 });
 
 test('registered shared pages include bilingual articles, cover the legacy English fallback, and preserve unrelated content',()=>{
- const header=(lang,consult)=>'<head></head><header class="site-header dc-shell" data-lang="'+lang+'"><div class="dc-actions">'+consult+'</div><nav class="dc-drawer dc-menu-drawer"></nav></header><main>Original body</main><script>void 0</script><footer class="dc-shared-footer">Original footer</footer>';
+ const header=(lang,consult)=>'<head></head><header class="site-header dc-shell" data-lang="'+lang+'"><div class="dc-actions">'+consult+'</div><nav class="dc-drawer dc-menu-drawer"></nav></header><main>Original body</main><script>void 0</script>'+fixtureFooter(lang);
  const jp=header('ja','<a class="dc-consult" href="/services/gxworks2-online-support.html"><span>GX Works2</span><strong>オンライン相談</strong></a>');
  const en=header('en','');
  const svc=header('ja','<span class="dc-consult" aria-current="page"><span>GX Works2</span><strong>オンライン相談</strong></span>');
@@ -90,7 +92,8 @@ test('registered shared pages include bilingual articles, cover the legacy Engli
   assert.ok(output.includes('class="dc-account-menu" href="'+origin+localized+'"'));
   assert.ok(output.includes('class="dc-contact dc-consult-menu"'));
   assert.ok(!output.includes('class="dc-consult"'));
-  assert.equal(output.split('<main>')[1],source.split('<main>')[1]);
+  assert.equal(recoverMemberFooters(output).split('<main>')[1],source.split('<main>')[1]);
+  assert.ok(output.includes('class="dc-footer-member" href="'+origin+localized+'"'));
  }
  assert.throws(()=>entrances('en/articles/a-new-unexpected-page.html',en,assets()),/Unexpected header/);
  assert.throws(()=>entrances('admin/index.html',jp,assets()),/Unsupported member entrance/);
@@ -112,8 +115,11 @@ test('all catalogue-linked detail pages have both public header entrances and ke
    const result=entrances(path,source,assets(),preview);
    const headers=[...result.matchAll(header)];
    assert.deepEqual(headers.map(m=>m[1]),languages,path);
+   const footers=[...result.matchAll(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)];
+   assert.equal(footers.length,languages.length,path);
+   for(const [i,lang] of languages.entries()){const dest=(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/');assert.ok(footers[i][0].includes('class="dc-footer-member" href="'+dest+'"'),path);}
    let index=0;
-   const recovered=result.replace(header,()=>originals[index++]).replace(/<style data-dc-members>[\s\S]*?<\/style>/,'');
+   const recovered=recoverMemberFooters(result,preview).replace(header,()=>originals[index++]).replace(/<style data-dc-members>[\s\S]*?<\/style>/,'');
    assert.equal(recovered,source,path);
    for(const [whole,lang] of headers){
     const href=(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/');
@@ -127,6 +133,13 @@ test('all catalogue-linked detail pages have both public header entrances and ke
    assert.equal(isSharedEntrancePath(play),false);
    assert.doesNotMatch(readFileSync(join(repo,play),'utf8'),/<header\b[^>]*\bdc-shell\b/);
   }
+ }
+ for(const path of ['games/circuit-rush/index.html','games/denko-biyori/index.html','games/factory-tycoon/index.html']){
+  assert.equal(isSharedEntrancePath(path),false,path);
+  const source=readFileSync(join(repo,path),'utf8');
+  assert.match(source,/location\.replace\(/);
+  assert.doesNotMatch(source,/class="dc-member"/);
+  assert.throws(()=>entrances(path,source,assets()),/Unsupported member entrance/);
  }
  assert.equal(isSharedEntrancePath('games/unreviewed/index.html'),false);
 });
@@ -167,4 +180,19 @@ test('game player language round trip localizes optional member links without re
    assert.equal(frames.length,1);assert.equal(frames[0],frame);
   }
  }
+});
+
+test('footer language and uniqueness are required; only the inserted link is reversible',()=>{
+ const source='<head></head><header class="site-header dc-shell" data-lang="ja"><a class="dc-consult" href="/contact/">GX Works2</a><nav class="dc-drawer dc-menu-drawer"></nav></header><main>Body</main>'+fixtureFooter('ja');
+ const desk=assets(),out=entrances('index.html',source,desk);
+ assert.match(out,/class="dc-footer-member" href="https:\/\/members\.denkicontrol\.com\/mypage\/">マイページ/);
+ assert.equal(recoverMemberFooters(out).match(/<footer\b[\s\S]*?<\/footer>/)[0],fixtureFooter('ja'));
+ const category=source.replace('class="dc-shared-footer"','class="footer dc-shared-footer"');
+ const categoryResult=entrances('categories/air-pneumatic.html',category,desk);
+ assert.match(categoryResult,/<footer class="footer dc-shared-footer">/);
+ assert.equal(recoverMemberFooters(categoryResult).match(/<footer\b[\s\S]*?<\/footer>/)[0],category.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
+ assert.throws(()=>entrances('categories/air-pneumatic.html',category.replace('footer dc-shared-footer','unknown-footer'),desk),/Unexpected footer/);
+ assert.throws(()=>entrances('index.html',source.replace(fixtureFooter('ja'),fixtureFooter('en')),desk),/footer scope/);
+ assert.throws(()=>entrances('index.html',source.replace('href="/profile/"','href="/en/profile/"'),desk),/Mismatched footer language/);
+ assert.throws(()=>entrances('index.html',source+fixtureFooter('ja'),desk),/footer scope/);
 });

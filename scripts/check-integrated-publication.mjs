@@ -3,9 +3,16 @@ import {resolve,dirname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {root} from './build-site-shells.mjs';
 import {ALL_COLUMN_COMMENT_PATHS} from '../assets/article-comments/column-scope.mjs';
+import {entrances,arcadePages} from '../.github/workers/denkicontrol-members/release/entrance.mjs';
+import {assets as memberAssets} from '../.github/workers/denkicontrol-members/release/build.mjs';
 const out=resolve(process.argv[2]||'../integration-build'),site=out+'-publication-fixture',ledger=JSON.parse(await readFile(resolve(out,'coverage-ledger.json'),'utf8'));
 const generated=spawnSync(process.execPath,['scripts/build-additional-shells.mjs',resolve(out,'additional-shells')],{cwd:root,encoding:'utf8'});if(generated.status!==0)throw Error(generated.stderr);
-for(const path of [...ledger.pages.map(p=>p.path),'assets/js/article-feedback.js']){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
+const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/additional/manifest.json'),'utf8')).pages.map(p=>p.path);
+const enabled=JSON.parse(await readFile(resolve(root,'.github/workers/denkicontrol-members/release/site-state.json'),'utf8')).entrances===true;
+const memberArcades=enabled?arcadePages:[];
+const desk=enabled?memberAssets():null;
+const withMembers=(path,html)=>Buffer.from(enabled?entrances(path,html.toString('utf8'),desk):html);
+for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js'])){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
 const run=(build,destination)=>spawnSync(process.execPath,['scripts/prepare-integrated-publication.mjs',build,destination],{cwd:root,encoding:'utf8'});
 const good=run(out,site);if(good.status!==0)throw Error(good.stderr);
 const config=JSON.parse(await readFile(resolve(root,'.github/article-components/integration.json'),'utf8'));
@@ -23,18 +30,16 @@ const expectedArticle=async path=>{
  const reviewed=Buffer.from((await readFile(resolve(out,'candidate',path),'utf8'))
    .replace('</head>','<style data-shell-extension="accounts">'+css+'</style></head>')
    .replace('<p class="dc-affiliate-disclosure"',pair+'\n<p class="dc-affiliate-disclosure"'));
- if(!path.startsWith('en/articles/'))return reviewed;
+ if(!path.startsWith('en/articles/'))return withMembers(path,reviewed);
  const s=reviewed.toString('utf8'),old='<nav class="dc-footer-profile-link" aria-label="About this site"><a href="/profile/">About the operator &amp; editorial policy</a></nav>';
  if(s.split(old).length!==2)throw Error('Missing/duplicate English footer in reviewed candidate: '+path);
- return Buffer.from(s.replace(old,old.replace('href="/profile/"','href="/en/profile/"')));
+ return withMembers(path,s.replace(old,old.replace('href="/profile/"','href="/en/profile/"')));
 };
-const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/additional/manifest.json'),'utf8')).pages.map(p=>p.path);
 const columnPaths=new Set(ALL_COLUMN_COMMENT_PATHS.map(p=>p.slice(1)));
 if(columnPaths.size!==67||[...columnPaths].some(p=>!additional.includes(p)))throw Error('Invalid sixty-seven-column scope');
 const expectedAdditional=async path=>{
  const reviewed=await readFile(resolve(out,'additional-shells/candidate',path),'utf8');
- if(!columnPaths.has(path))return Buffer.from(reviewed);
- const published=await readFile(resolve(site,path),'utf8');
+ if(!columnPaths.has(path))return withMembers(path,reviewed);
  const head='<link rel="stylesheet" href="/assets/css/article-end-feedback.css"><link rel="stylesheet" href="/assets/article-comments/comments.css">';
  const tail='<script defer src="/assets/js/article-feedback.js?v=20261208-columns"></script><script type="module" src="/assets/article-comments/entry-columns.mjs"></script>';
  const stockFeedback=(await readFile(resolve(root,'.github/article-components/end/components/feedback.njk'),'utf8')).split('{% else %}',2)[1].split('{% endif %}',1)[0];
@@ -42,17 +47,17 @@ const expectedAdditional=async path=>{
  const feedback=stockFeedback.replace('id="articleFeedbackCard"','id="articleFeedbackCard" data-feedback-language="ja" data-feedback-kind="column"').replace('この記事','このコラム');
  const additions=[head+'</head>','<div class="column-reader-controls">'+feedback+stockComments+'</div></article>',tail+'</body>'];
  const original=['</head>','</article>','</body>'];
- let recovered=published;
+ let expected=reviewed;
  for(let i=0;i<additions.length;i++){
-  if(recovered.split(additions[i]).length!==2)throw Error('Missing/duplicate stock column controls: '+path);
-  recovered=recovered.replace(additions[i],original[i]);
+  if(expected.split(original[i]).length!==2)throw Error('Missing/duplicate stock column anchor: '+path);
+  expected=expected.replace(original[i],additions[i]);
  }
- if(recovered!==reviewed)throw Error('Unexpected published column HTML change: '+path);
- return Buffer.from(published);
+ return withMembers(path,expected);
 };
 
 for(const path of [...config.targets,...additional])if(!(await readFile(resolve(site,path))).equals((additional.includes(path)?await expectedAdditional(path):await expectedArticle(path))))throw Error('Published HTML differs from reviewed candidate');
-for(const row of ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)))if(!(await readFile(resolve(site,row.path))).equals(await readFile(resolve(root,row.path))))throw Error('Unrequested page changed');
+for(const path of memberArcades)if(!(await readFile(resolve(site,path))).equals(withMembers(path,await readFile(resolve(root,path)))))throw Error('Published arcade differs from reviewed candidate: '+path);
+for(const row of ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)&&!memberArcades.includes(p.path)))if(!(await readFile(resolve(site,row.path))).equals(await readFile(resolve(root,row.path))))throw Error('Unrequested page changed');
 const bad=resolve(out,'publication-rejection-fixture'),first=config.targets[0];await mkdir(dirname(resolve(bad,'candidate',first)),{recursive:true});
 await mkdir(resolve(bad,'additional-shells'),{recursive:true});await copyFile(resolve(out,'additional-shells/preservation.json'),resolve(bad,'additional-shells/preservation.json'));
 await copyFile(resolve(out,'review',first),resolve(bad,'candidate',first));
@@ -62,6 +67,7 @@ const additionalFirst=additional[0],additionalCandidate=resolve(out,'additional-
 try{await copyFile(resolve(out,'additional-shells/review',additionalFirst),additionalCandidate);const rejectedAdditional=run(out,site);if(rejectedAdditional.status===0||!rejectedAdditional.stderr.includes('Review isolation leaked'))throw Error('Additional review isolation accepted');}finally{await writeFile(additionalCandidate,approvedAdditional);}
 for(const path of config.targets)if(!(await readFile(resolve(site,path))).equals(await expectedArticle(path)))throw Error('Rejected input modified the published candidate');
 for(const path of additional)if(!(await readFile(resolve(site,path))).equals(await expectedAdditional(path)))throw Error('Rejected input modified additional pages');
-const untouched=ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)).length;
+for(const path of memberArcades)if(!(await readFile(resolve(site,path))).equals(withMembers(path,await readFile(resolve(root,path)))))throw Error('Rejected input modified arcade page: '+path);
+const untouched=ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)&&!memberArcades.includes(p.path)).length;
 await writeFile(resolve(out,'publication-boundary-checks.json'),JSON.stringify({status:'passed',exactCandidateArticles:config.targets.length,additionalShellPages:additional.length,nonArticleUntouched:untouched,serviceNonShellBytesPreserved:true,reviewInjectionRejected:true,sourceOverwriteRejected:true,rejectionLeftOutputUnchanged:true},null,2));
 console.log(JSON.stringify({publicationBoundary:'passed',articles:config.targets.length,additionalPages:additional.length,untouchedPages:untouched,reviewInjectionRejected:true,additionalReviewInjectionRejected:true,sourceOverwriteRejected:true}));

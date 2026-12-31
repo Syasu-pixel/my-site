@@ -17,7 +17,9 @@
       return true;
     };
     try{
-      const {mountDaily}=await import('./daily-ui.mjs');
+      const {mountDaily}=document.querySelector('main.modelike')
+        ? await import('./modelike-read.mjs')
+        : await import('./daily-ui.mjs');
       if(!await revalidate()||!active())return;
       connection.hidden=true;
       disposeDaily=mountDaily(document.getElementById('affiliate-history'),client,active,revalidate);

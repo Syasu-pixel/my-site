@@ -188,7 +188,7 @@ function signPanel(){
  if(recovering)html=hint(t('退会申請から30日以内に、登録済みメールアドレスで本人確認してください。','Verify your registered email within 30 days of requesting closure.'));
  if(verifiedDemo)return html+'<h2>'+t('プロフィールを設定','Set up your profile')+'</h2><form id="join-form">'+profile('','helmet')+
  hint(t('進行状況はこのブラウザに残ります。','Game progress stays in this browser.'))+
- '<button type="button" class="primary wide" data-review disabled>'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>';
+ '<button type="button" class="primary wide" data-review disabled>'+t('設定してホームへ','Save and continue')+ic('next')+'</button></form>'+ownerSwitch();
  if(waiting||fromMail){
   return html+'<h2>'+t('確認コードを入力','Enter your code')+'</h2>'+(fromMail?'':trial?trial.inbox():hint(t('登録対象のアドレスに確認コードを送ります。メールのリンクをこのブラウザで開くか、10分以内に8桁を入力してください。','Eligible addresses receive a code. Open the email link in this browser or enter the eight digits within 10 minutes.')))+'<form id="pin-demo"><label for="samplePin">'+t('8桁のコード','8-digit code')+'</label><input id="samplePin" type="text" placeholder="00000000" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required><p role="status" class="help" id="pinNote">'+t('8桁のコードを確認し、下のボタンで進んでください。','Check the eight digits and use the button below to continue.')+'</p>'+
  '<label for="deviceKind">'+t('利用する端末','Device')+'</label><select id="deviceKind" style="width:100%;padding:10px;border-radius:10px;font:inherit;color:inherit;background:inherit"><option value="personal">'+t('個人用・最終利用から90日間','Personal · 90 days from last use')+'</option><option value="shared">'+t('共有端末・最長12時間','Shared · up to 12 hours')+'</option></select>'+
@@ -603,9 +603,9 @@ function settings(){
  row('book',t('会員規約とプライバシー','Membership terms & privacy'),t('会員情報の取り扱いとお問い合わせ','Your data and how to reach us'),t('/privacy-policy/#member-terms','/en/privacy-policy/#member-terms'))+
  btn('guide',glyph('help',18)+t('使い方を見直す','View the guide'),'more')+'</div>'+
  '<div class="desk-section"><div class="line"><h2>'+glyph('lock')+t('ログイン管理','Sign-in & devices')+'</h2><div class="row">'+btn('logout',t('ログアウト','Sign out'))+btn('logoutAll',t('全端末からログアウト','Sign out everywhere'))+'</div></div></div>'+
- '<details class="desk-section closure"><summary>'+t('退会について','Account closure')+'</summary>'+
+ (ownerAccount()?'':'<details class="desk-section closure"><summary>'+t('退会について','Account closure')+'</summary>'+
  hint(t('申請するとプロフィールが非表示になり、30日後に会員データの削除対象になります。ブラウザ内のゲーム記録は残ります。','Your profile will be hidden. Account data becomes eligible for deletion after 30 days. Game saves stay in this browser.'))+
- btn('close',t('退会を申請する','Request account closure'),'danger')+'</details></section>';
+ btn('close',t('退会を申請する','Request account closure'),'danger')+'</details>')+'</section>';
 }
 
 
@@ -828,13 +828,15 @@ function passArt(){
  return '<span aria-hidden="true" class="pass-image"><span class="art-crop"></span></span>'+
  '<svg class="trace" width="360" height="250" viewBox="0 0 360 250" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M15 36h83L135-1M37 52h72L161 0M74 68h41l45-45h45l24-24M165 85l32-32h40l54-54M325 162h-71l-47 47h-49l-41 41M286 138h-44l-52 52h-47l-60 60M240 119h-16l-53 53h-36l-77 77M174 149h-48L25 250"/><g fill="currentColor"><circle cx="15" cy="36" r="3"/><circle cx="37" cy="52" r="3"/><circle cx="74" cy="68" r="3"/><circle cx="165" cy="85" r="3"/><circle cx="174" cy="149" r="3"/><circle cx="158" cy="209" r="3"/></g></svg>';
 }
+const ownerAccount=()=>['personal','official'].includes(desk.view()?.kind);
+function ownerSwitch(){const kind=desk.view()?.kind;return ownerAccount()?btn('switchOwner',kind==='personal'?t('公式アカウントに切替','Switch to official account'):t('個人アカウントに切替','Switch to personal account'),'more'):''}
 function displayCard(editing){
  const show=editing?['catalog','book',t('図鑑から選ぶ','Choose badges')]:['numbers','medal',t('バッジを飾る','Arrange badges')];
  return '<section class="member-pass card">'+passArt()+
  '<div class="credential">'+glyph('bolt',20)+'<b>DENKI CONTROL</b><span>'+t('会員証','Member card')+'</span></div>'+
  '<div class="pass-person"><a href="#profile" class="profile-face" aria-label="'+t('アイコンを変更','Edit icon')+'">'+userAvatar()+'</a><div class="person-info"><div class="review-name"><strong>'+esc(a.name)+'</strong>'+inlinePins()+'</div>'+
  '<div class="pass-number"><span>'+t('会員番号','Member ID')+'</span><span class="member-number-text">'+esc(reviewMemberNumber(a.number))+'</span></div></div></div>'+
- '<div class="pass-actions"><a class="pass-edit" href="#profile">'+ic('edit',17)+t('プロフィール編集','Edit profile')+'</a><a class="pass-pins" href="#'+show[0]+'">'+glyph(show[1],18)+show[2]+'</a></div></section>';
+ '<div class="pass-actions"><a class="pass-edit" href="#profile">'+ic('edit',17)+t('プロフィール編集','Edit profile')+'</a><a class="pass-pins" href="#'+show[0]+'">'+glyph(show[1],18)+show[2]+'</a>'+ownerSwitch()+'</div></section>';
 }
 const availableMedals=()=>growth.badgeFamilies.filter(activeBadge);
 function medalCount(){
@@ -1050,6 +1052,7 @@ root.addEventListener('click',e=>{
      if(!close){recovering=false;flash(t('退会申請を取り消しました。','Account closure cancelled.'));}
    });
  }
+ if(op==='switchOwner'&&ownerAccount())return perform(async()=>{await desk.switchOwner();a=null;root.innerHTML='';resetFilters();sessionSignal?.postMessage('changed');await refresh('home')});
  if(!a)return;
  if(op==='ownerNotice'&&ownerTestAvailable&&updateIds().includes(id)&&a.software[id]?.notify){if(!confirm(t('登録済みの本人メールアドレスだけに更新通知の検査メールを1通送ります。','Send one test update email to the verified owner mailbox?')))return;return perform(async()=>{await desk.ownerSoftwareTest(id);await refresh();flash(t('送信を受け付けました。受信メールを確認してください。','Delivery accepted. Check the received message.'));});}
  if(op==='guide')return tour();

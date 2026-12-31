@@ -9,11 +9,13 @@ async function tokenKey(env){
 }
 export async function tokenFor(env,id){
  if(!/^[a-f0-9]{32}$/.test(id))throw Error('delivery id');
- return id+'.'+hex(await crypto.subtle.sign('HMAC',await tokenKey(env),enc.encode('software-optout-v1:'+id)));
+ const prefix=env.OWNER_SCOPE===true?'owner.':'';
+ return prefix+id+'.'+hex(await crypto.subtle.sign('HMAC',await tokenKey(env),enc.encode('software-optout-v1:'+prefix+id)));
 }
 export async function unsubscribe(env,token){
- const m=typeof token==='string'&&token.match(/^([a-f0-9]{32})\.([a-f0-9]{64})$/);
- if(!m||!await crypto.subtle.verify('HMAC',await tokenKey(env),Uint8Array.from(m[2].match(/../g),x=>parseInt(x,16)),enc.encode('software-optout-v1:'+m[1])))return false;
+ const owner=env.OWNER_SCOPE===true;
+ const m=typeof token==='string'&&token.match(owner?/^owner\.([a-f0-9]{32})\.([a-f0-9]{64})$/:/^([a-f0-9]{32})\.([a-f0-9]{64})$/);
+ if(!m||!await crypto.subtle.verify('HMAC',await tokenKey(env),Uint8Array.from(m[2].match(/../g),x=>parseInt(x,16)),enc.encode('software-optout-v1:'+(owner?'owner.':'')+m[1])))return false;
  const db=env.MEMBERS,row=await db.prepare('SELECT subject,product FROM dc_software_delivery WHERE id=? AND status IN(\'sent\',\'pending\',\'cancelled\')').bind(m[1]).first();
  if(!row||!Object.hasOwn(qualified,row.product))return false;
  // Product key is allowlisted, never injected into the JSON path or a query.
@@ -39,7 +41,12 @@ export async function message(env,row,lang,name){
 }
 export async function dispatchSoftware(env,now,transport=fetch){
  if(env.SOFTWARE_NOTICES_ENABLED!=='1'||env.SOFTWARE_MAIL_ENABLED!=='1')return {sent:0};
- const db=env.MEMBERS;
+ const db=env.MEMBERS,quota=env.SHARED_CATALOG_DB||db;
+ async function currentSnapshot(){
+  if(quota===db)return true;
+  const [a,b]=await Promise.all([db.prepare('SELECT stamp,digest FROM dc_software_snapshot WHERE id=1').first(),quota.prepare('SELECT stamp,digest FROM dc_software_snapshot WHERE id=1').first()]);
+  return !!a&&a.stamp===b?.stamp&&a.digest===b?.digest;
+ }
  let sent=0;
  // Provider idempotency keys are time-bounded; no retry beyond the 24h window.
  await db.prepare("UPDATE dc_software_delivery SET status='cancelled' WHERE status='pending' AND (created<=? OR attempts>=6)").bind(now-82800).run();
@@ -48,6 +55,7 @@ export async function dispatchSoftware(env,now,transport=fetch){
   SELECT id FROM dc_software_delivery WHERE status='pending' AND retry<=? AND attempts<6 ORDER BY created,id LIMIT 1)
   RETURNING *`).bind(now+1200,now).first();
   if(!row)break;
+  if(!await currentSnapshot())break;
   const current=await eligibleDelivery(db,row,now);
   if(!current){
    await db.prepare("UPDATE dc_software_delivery SET status='cancelled' WHERE id=? AND status='pending'").bind(row.id).run();continue;
@@ -55,10 +63,11 @@ export async function dispatchSoftware(env,now,transport=fetch){
   const to=await openAddress(env,current.box);
   const date=new Date(now*1000).toISOString().slice(0,10);
   const body=await message(env,row,current.lang,current.name);
-  if(!await reserveMessage(db,date,true)){
+  if(!await reserveMessage(quota,date,true)){
    await db.prepare("UPDATE dc_software_delivery SET retry=?,attempts=attempts-1 WHERE id=? AND status='pending'").bind(now+3600,row.id).run();break;
   }
   // Recheck the member's preference and release after quota reservation.
+  if(!await currentSnapshot())break;
   if(!await eligibleDelivery(db,row,now)){
    await db.prepare("UPDATE dc_software_delivery SET status='cancelled' WHERE id=? AND status='pending'").bind(row.id).run();continue;
   }
@@ -69,8 +78,8 @@ export async function dispatchSoftware(env,now,transport=fetch){
    if(!response.ok||!(await response.json()).id)continue;
    await db.batch([
     db.prepare("UPDATE dc_software_delivery SET status='sent' WHERE id=? AND status='pending'").bind(row.id),
-    db.prepare('UPDATE dc_meter SET sent=sent+1 WHERE day=?').bind(date)
-   ]);sent++;
+    ...(quota===db?[db.prepare('UPDATE dc_meter SET sent=sent+1 WHERE day=?').bind(date)]:[])
+   ]);if(quota!==db)await quota.prepare('UPDATE dc_meter SET sent=sent+1 WHERE day=?').bind(date).run();sent++;
   }catch{}
  }
  return {sent};

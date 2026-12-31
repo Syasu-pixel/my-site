@@ -22,11 +22,22 @@ jobs:
       - name: Authenticated API, prior safeguards and signed source audit (no external mail)
         working-directory: .github/workers/denkicontrol-members
         run: |
-          node --test admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs
+          node --test admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs
           node release/v39-build.mjs
           node --check release/entry-v39.generated.mjs
+      - name: Install isolated owner browser and D1 verification tools (no production access)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/owner-verification" --no-save --no-audit --no-fund miniflare@5.20261217.1 esbuild@0.25.12 playwright@1.55.0
+          ln -s "$RUNNER_TEMP/owner-verification/node_modules" node_modules
+          "$RUNNER_TEMP/owner-verification/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify exact owner candidate against local D1 and real Chromium
+        working-directory: .github/workers/denkicontrol-members
+        run: |
+          node --input-type=module -e "import {build} from 'esbuild'; await build({entryPoints:['release/entry-v39.generated.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'release/owner-worker.generated.mjs'})"
+          node --test release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs
       - name: Validate reviewed entrance state and administrator UI syntax
         run: |
           node --input-type=module -e "import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json'));if(Object.keys(s).length!==1||typeof s.entrances!=='boolean')throw Error('Invalid reviewed entrance state')"
           node --check admin/members.mjs
           node --check admin/member-support.mjs
+

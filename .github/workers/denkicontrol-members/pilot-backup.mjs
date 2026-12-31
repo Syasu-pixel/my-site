@@ -17,12 +17,13 @@ export async function readProgress(bytes,secret,active){
 }
 export async function weekly(env,now){
  if(env.MODE!=='invitation'||env.PILOT_BACKUP_ENABLED!=='1')return 'off';
+ const prefix=env.OWNER_SCOPE===true?'owner-progress-v1/':'progress-v1/';
  const db=env.MEMBERS,bucket=env.PRIVATE_PILOT_BACKUPS,secret=env.PILOT_BACKUP_KEY;
  if(!bucket||secret===env.MEMBER_KEY)throw Error('settings');
  const k=await key(secret);
  const old=await db.prepare('SELECT id FROM dc_backup WHERE stamp<=?').bind(now-91*day).all();
  for(const {id} of old.results){
-   if(!/^progress-v1\/[0-9]+\.bin$/.test(id))throw Error('key prefix');
+   if(!id.startsWith(prefix)||!/^\d+\.bin$/.test(id.slice(prefix.length)))throw Error('key prefix');
    await bucket.delete(id);await db.prepare('DELETE FROM dc_backup WHERE id=?').bind(id).run();
  }
  if(await db.prepare('SELECT id FROM dc_backup WHERE stamp>?').bind(now-7*day).first()){
@@ -30,8 +31,9 @@ export async function weekly(env,now){
    await latestRecovery(env,now);
    return 'fresh';
  }
- const id='progress-v1/'+Math.floor(now/(7*day))+'.bin';
- const join=" JOIN dc_account a USING(subject) JOIN dc_number n USING(subject) WHERE a.closed_at IS NULL AND n.kind='regular'";
+ const id=prefix+Math.floor(now/(7*day))+'.bin';
+ const kinds=env.OWNER_SCOPE===true?"('personal','official')":"('regular')";
+ const join=" JOIN dc_account a USING(subject) JOIN dc_number n USING(subject) WHERE a.closed_at IS NULL AND n.kind IN "+kinds;
  const full=env.MEMBER_PROGRESS==='1';
  const queries=[db.prepare("SELECT n.code,p.revision,json_remove(p.details,'$.photo','$.holds','$.normalized') details FROM dc_profile p"+join+" ORDER BY n.code")];
  if(full)queries.push(
@@ -60,7 +62,7 @@ export async function weekly(env,now){
 export async function recoveryPreview(env,bytes){
  if(env.MODE!=='invitation'||!env.PILOT_BACKUP_KEY||env.PILOT_BACKUP_KEY===env.MEMBER_KEY)throw Error('settings');
  const rows=await env.MEMBERS.prepare(`SELECT n.code FROM dc_number n JOIN dc_account a USING(subject)
-   JOIN dc_identity i USING(subject) WHERE n.kind='regular' AND a.state='active' AND a.closed_at IS NULL AND i.mail_key=n.mail_key`).all();
+   JOIN dc_identity i USING(subject) WHERE n.kind IN ${env.OWNER_SCOPE===true?"('personal','official')":"('regular')"} AND a.state='active' AND a.closed_at IS NULL AND i.mail_key=n.mail_key`).all();
  const archive=await readProgress(bytes,env.PILOT_BACKUP_KEY,new Set(rows.results.map(r=>r.code)));
  if(env.MEMBER_PROGRESS==='1'){
    if(!Array.isArray(archive.bests))throw Error('incomplete backup');
@@ -73,7 +75,7 @@ export async function recoveryPreview(env,bytes){
 export async function latestRecovery(env,now=Math.floor(Date.now()/1000)){
  if(env.MODE!=='invitation'||env.PILOT_BACKUP_ENABLED!=='1'||!Number.isSafeInteger(now))throw Error('disabled');
  const row=await env.MEMBERS.prepare('SELECT id,stamp,bytes FROM dc_backup ORDER BY stamp DESC LIMIT 1').first();
- if(!row||row.stamp>now||row.stamp<=now-91*86400||row.id!=='progress-v1/'+Math.floor(row.stamp/604800)+'.bin'||row.bytes>4000028)throw Error('archive unavailable');
+ if(!row||row.stamp>now||row.stamp<=now-91*86400||row.id!==(env.OWNER_SCOPE===true?'owner-progress-v1/':'progress-v1/')+Math.floor(row.stamp/604800)+'.bin'||row.bytes>4000028)throw Error('archive unavailable');
  const obj=await env.PRIVATE_PILOT_BACKUPS.get(row.id);
  if(!obj||obj.size!==row.bytes)throw Error('archive length');
  const copy=await recoveryPreview(env,await obj.arrayBuffer());

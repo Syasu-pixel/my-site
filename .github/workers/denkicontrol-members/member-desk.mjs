@@ -9,7 +9,7 @@ export function memberDesk(call,activeGameIds=null){
    const {scope,number,profile,revision,renamedAt,closedAt}=live;
    if(closedAt)return {screen:'closure',closedAt};
    check(!!scope&&!!number&&!!profile);
-   return {screen:profile.name?'home':'setup',number,revision,name:profile.name,
+   return {screen:profile.name?'home':'setup',number,kind:live.kind,revision,name:profile.name,
      notices:structuredClone(live.notices||[]),icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
      stars:[...profile.stars,...profile.favorites.filter(activeGame)],software:structuredClone(profile.software),
      display:[...profile.display],earned:[...profile.earned],tiers:structuredClone(profile.tiers||{}),badgeAt:structuredClone(profile.badgeAt||{})};
@@ -59,6 +59,11 @@ export function memberDesk(call,activeGameIds=null){
    live=null;++epoch;
    await call(all?'logout-all':'logout',{scope});
  }
+ async function switchOwner(){
+   const before=live;check(before&&['personal','official'].includes(before.kind));
+   const result=await call('switch',{scope:before.scope});
+   check(before===live&&result.switched===true);live=null;++epoch;
+ }
  async function closure(close){
    check(typeof close==='boolean'&&live?.scope&&!!live.closedAt!==close);
    const before=live;
@@ -84,7 +89,7 @@ export function memberDesk(call,activeGameIds=null){
    const result=await call(route,{...fields,scope:before.scope});
    check(live===before&&epoch===seq);return result;
  }
- return {recheck,closure,refresh,available,save,logout,download,badges,view:project,
+ return {recheck,closure,switchOwner,refresh,available,save,logout,download,badges,view:project,
   appearance:()=>memberResource('appearance'),
   saveAppearance:(revision,cover,background)=>memberResource('appearance-save',{revision,cover,background}),
   softwareCatalog:()=>memberResource('software-catalog'),

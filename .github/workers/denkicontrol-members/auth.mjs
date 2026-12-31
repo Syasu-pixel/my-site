@@ -35,6 +35,21 @@ export function email(value) {
   return result.length<=254?result:'';
 }
 const cookieName='__Host-dcMember', challengeName='__Host-dcChallenge';
+const ownerCookie='__Host-dcOwner';
+export async function ownerStoreFor(request,route,data,env){
+  if(env.RELEASE_VERSION!=='member-v1'||env.OWNER_SCOPE_ENABLED!=='1'||!env.OWNER_MEMBERS||env.OWNER_MEMBERS===env.MEMBERS)return false;
+  if(route==='/request')return email(data?.email)===email(env.OWNER_EMAIL);
+  if(route==='/verify'||route==='/prefill'){
+    // All addresses receive the SAME unprivileged challenge cookie. Never expose owner
+    // identity via response headers. Resolve its store by the random request HMAC.
+    const nonce=readCookie(request,challengeName);if(!nonce)return false;
+    const key=await crypto.subtle.importKey('raw',bytes.encode(env.MEMBER_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const requestKey=asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(['request',nonce]))));
+    if(await env.MEMBERS.prepare('SELECT 1 FROM dc_challenge WHERE request_key=?').bind(requestKey).first())return false;
+    return !!await env.OWNER_MEMBERS.prepare('SELECT 1 FROM dc_challenge WHERE request_key=?').bind(requestKey).first();
+  }
+  return !!readCookie(request,ownerCookie);
+}
 const lifetime=12*60*60, personalLifetime=90*86400;
 const cookie=(name,value,maxAge)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(maxAge===null?'':'; Max-Age='+maxAge);
 function readCookie(request,name) {
@@ -78,16 +93,20 @@ async function deliver(env,to,code,language,ticket,transport=fetch) {
 }
 export async function context(request,env,ctx,headers,rehearsal=null) {
   const pilot=env.MODE==='invitation';
+  const ownerScope=pilot&&env.OWNER_SCOPE===true;
+  const sessionCookie=ownerScope?ownerCookie:cookieName, requestCookie=challengeName;
   const release=pilot&&env.MEMBER_ORIGIN==='https://members.denkicontrol.com'&&env.RELEASE_VERSION==='member-v1';
   const publicJoin=release&&env.PUBLIC_SIGNUP==='1';
   const pilotTerms=release?env.RELEASE_VERSION:draftTerms;
-  const db=env.MEMBERS, now=Math.floor(Date.now()/1000);
+  const db=env.MEMBERS, quotaDB=ownerScope&&env.SHARED_CATALOG_DB?env.SHARED_CATALOG_DB:db, now=Math.floor(Date.now()/1000);
   const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql);
   if(rehearsal)check(pilot&&env.MEMBER_ORIGIN==='https://member.example.invalid'&&env.RESEND_API_KEY==='fake-only'&&typeof rehearsal.mail==='function',503,'closed');
   const key=await crypto.subtle.importKey('raw',bytes.encode(env.MEMBER_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const digest=async (...values)=>asHex(await crypto.subtle.sign('HMAC',key,bytes.encode(JSON.stringify(values))));
   const owner=email(env.OWNER_EMAIL);
   const ownerKey=await digest('mail',owner);
+  const officialKey=await digest('owner-mail','official',owner);
+  const validOwner=row=>!!row&&((row.code==='0000000000'&&row.kind==='personal'&&row.mail_key===ownerKey)||(row.code==='FFFFFFFFFF'&&row.kind==='official'&&row.mail_key===officialKey));
   let ownerCheck=null;
   if(release&&env.PUBLIC_SIGNUP==='0'&&typeof env.OWNER_CHECK_INVITE==='string'){
     try{
@@ -99,12 +118,12 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
   const closedCheckSQL="(SELECT opened FROM dc_gate WHERE id=1)=0 AND unixepoch()>=? AND unixepoch()<? AND NOT EXISTS(SELECT 1 FROM dc_owner_check_receipt WHERE id=?)";
   const checkParams=ownerCheck?[ownerCheck.start,ownerCheck.end,ownerCheck.id]:[];
   const ownerCheckIP=()=>{const ip=request.headers.get('CF-Connecting-IP');return !!ip&&ip!=='2a06:98c0:3600::103';};
-  const sessionKey=await digest('session',readCookie(request,cookieName));
-  function limit(bucket,seconds,max) {
-    return stmt(`INSERT INTO dc_limit(bucket,hits,expires) VALUES(?,1,?)
+  const sessionKey=await digest('session',readCookie(request,sessionCookie));
+  function limit(bucket,seconds,max,store=db) {
+    return store.prepare(`INSERT INTO dc_limit(bucket,hits,expires) VALUES(?,1,?)
       ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END,
       expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
-      WHERE expires<=? OR hits<? RETURNING hits`,bucket,now+seconds,now,now,now,max);
+      WHERE expires<=? OR hits<? RETURNING hits`).bind(bucket,now+seconds,now,now,now,max);
   }
   async function throttle(subject,action,seconds,max){
     const bucket=await digest('member-limit',subject,action,seconds);
@@ -122,7 +141,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
   }
   async function prefill(data) {
     shape(data,['ticket']);
-    const nonce=readCookie(request,challengeName);
+    const nonce=readCookie(request,requestCookie);
     check(nonce && typeof data.ticket==='string' && /^[a-f0-9]{72}$/.test(data.ticket),401,'code');
     const id=await digest('request',nonce);
     const packed=Uint8Array.from(data.ticket.match(/../g),s=>parseInt(s,16));
@@ -137,14 +156,14 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     const to=email(data.email);
     check(to,400,'address');
     check(['ja','en'].includes(data.lang));
-    const prior=readCookie(request,challengeName);
+    const prior=readCookie(request,requestCookie);
     const priorKey=prior?await digest('request',prior):null;
     const nonce=random(), requestKey=await digest('request',nonce);
     const network=await digest('ip',request.headers.get('CF-Connecting-IP')||'unknown');
-    headers.append('Set-Cookie',cookie(challengeName,nonce,600));
+    headers.append('Set-Cookie',cookie(requestCookie,nonce,600));
     // Keep mailbox eligibility and quota outcomes out of the response.
     ctx.waitUntil((async()=>{
-      if(!await limit('ip:'+network,900,12).first() || (!pilot&&to!==owner))return;
+      if(!await limit('ip:'+network,900,12,quotaDB).first() || (!pilot&&to!==owner))return;
       const mail=pilot?await digest('mail',to):ownerKey;
       let existing=null,invited=false;
       if(pilot){
@@ -152,7 +171,9 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         existing=await stmt("SELECT i.subject,a.closed_at FROM dc_identity i JOIN dc_account a USING(subject) WHERE i.mail_key=?",mail).first();
         if(recovery&&(!existing?.closed_at||existing.closed_at<=now-2592000))return;
         if(env.MEMBER_RECOVERY_REQUIRED==='1'&&!recovery&&existing?.closed_at)return;
-        if(to===owner)return;
+        if(ownerScope){
+          if(to!==owner||recovery||!existing||!await stmt("SELECT 1 FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.code='0000000000' AND n.kind='personal' AND i.mail_key=? AND a.closed_at IS NULL",ownerKey).first())return;
+        }else if(to===owner)return;
         if(!existing){
           const ordinary=(publicJoin||rehearsal||(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))&&(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened===1;
           if(!ordinary&&!recovery&&ownerCheck?.mail===mail&&ownerCheckIP())invited=!!await stmt('SELECT 1 WHERE '+closedCheckSQL,...checkParams).first();
@@ -164,10 +185,10 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       const [hour,day]=await db.batch([limit('hour:'+mail,3600,6),limit('day:'+mail,86400,20)]);
       if (!hour.results.length || !day.results.length) return;
       if(pilot&&!existing&&!await limit('signup:'+network,900,4).first())return;
-      if(!await limit('total',3600,120).first())return;
+      if(!await limit('total',3600,120,quotaDB).first())return;
       const date=new Date(now*1000).toISOString().slice(0,10);
       if(pilot){
-        const allowed=await reserveMessage(db,date,!!existing);
+        const allowed=await reserveMessage(quotaDB,date,!!existing);
         if(!allowed)return;
       }
       const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code,...(recovery?['recovery']:[]));
@@ -186,7 +207,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         console.error('member_delivery_failed');return;
       }
       if(pilot&&priorKey)await stmt('DELETE FROM dc_challenge WHERE request_key=? AND mail_key=?',priorKey,mail).run();
-      if(pilot)await stmt('UPDATE dc_meter SET sent=sent+1 WHERE day=?',date).run();
+      if(pilot)await quotaDB.prepare('UPDATE dc_meter SET sent=sent+1 WHERE day=?').bind(date).run();
     })().catch(()=>console.error('member_request_failed')));
     return {accepted:true};
   }
@@ -195,7 +216,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     shape(data,explicit?['code','device']:['code']);
     if(explicit)check(['personal','shared'].includes(data.device));
     const persistent=pilot&&data.device==='personal';
-    const nonce=readCookie(request,challengeName);
+    const nonce=readCookie(request,requestCookie);
     check(nonce && typeof data.code==='string' && /^[0-9]{8}$/.test(data.code),401,'code');
     const requestKey=await digest('request',nonce);
     let proof=await digest(pilot?pilotTerms:'pin',requestKey,data.code);
@@ -206,12 +227,13 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     if(pilot){
       const subject=random();
       const challenge=await stmt('SELECT mail_key,proof FROM dc_challenge WHERE request_key=?',requestKey).first();
+      if(ownerScope)check(challenge?.mail_key===ownerKey,401,'code');
       const recoveryProof=await digest(pilotTerms,requestKey,data.code,'recovery');
       const recovery=challenge?.proof===recoveryProof;
       if(recovery)proof=recoveryProof;
       const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
-      const mayJoin=(!recovery&&(publicJoin||rehearsal||listed.includes(challenge?.mail_key)))?1:0;
-      const invited=!recovery&&!!ownerCheck&&ownerCheck.mail===challenge?.mail_key&&ownerCheckIP();
+      const mayJoin=(!ownerScope&&!recovery&&(publicJoin||rehearsal||listed.includes(challenge?.mail_key)))?1:0;
+      const invited=!ownerScope&&!recovery&&!!ownerCheck&&ownerCheck.mail===challenge?.mail_key&&ownerCheckIP();
       const invitedClause=invited?' OR (c.mail_key=? AND c.expires-600>=? AND '+closedCheckSQL+')':'';
       const inviteParams=invited?[ownerCheck.mail,ownerCheck.start,...checkParams]:[];
       const rows=await db.batch([
@@ -224,17 +246,24 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
           SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
           WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) AND (?=0 OR a.closed_at IS NOT NULL) AND (?=0 OR a.closed_at IS NULL OR ?=1) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000,+recovery,+(env.MEMBER_RECOVERY_REQUIRED==='1'),+recovery),
+        ...(ownerScope?[stmt(`INSERT INTO dc_address(subject,box,lang)
+          SELECT o.subject,p.box,p.lang FROM dc_number o JOIN dc_identity oi USING(subject)
+          CROSS JOIN dc_number n JOIN dc_address p ON p.subject=n.subject JOIN dc_session ss ON ss.subject=n.subject
+          WHERE o.code='FFFFFFFFFF' AND o.kind='official' AND oi.mail_key=? AND n.code='0000000000'
+          AND n.kind='personal' AND ss.session_key=? AND ss.scope=?
+          ON CONFLICT(subject) DO UPDATE SET box=excluded.box,lang=excluded.lang`,officialKey,hash,scope)]:[]),
         stmt('DELETE FROM dc_session WHERE session_key=? AND EXISTS(SELECT 1 FROM dc_session WHERE session_key=?)',sessionKey,hash),
         stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim),
         ...(invited?[stmt('INSERT INTO dc_owner_check_receipt SELECT ?,unixepoch() WHERE EXISTS(SELECT 1 FROM dc_number WHERE subject=? AND mail_key=?)',ownerCheck.id,subject,ownerCheck.mail)]:[])
       ]);
       if(!rows[3].results.length){
-        await stmt("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1",now).run();
+        await quotaDB.prepare("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1").bind(now).run();
         check(false,401,'code');
       }
-      headers.append('Set-Cookie',cookie(challengeName,'',0));
-      headers.append('Set-Cookie',persistent?cookie(cookieName,token,personalLifetime):
-        cookie(cookieName,token,null));
+      headers.append('Set-Cookie',cookie(requestCookie,'',0));
+      headers.append('Set-Cookie',cookie(ownerScope?cookieName:ownerCookie,'',0));
+      headers.append('Set-Cookie',persistent?cookie(sessionCookie,token,personalLifetime):
+        cookie(sessionCookie,token,null));
       return {verified:true,newAccount:!!rows[1].results.length};
     }
     const result=await db.batch([
@@ -256,8 +285,8 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim)
     ]);
     check(result[2].results.length,401,'code');
-    headers.append('Set-Cookie',cookie(challengeName,'',0));
-    headers.append('Set-Cookie',cookie(cookieName,token,lifetime));
+    headers.append('Set-Cookie',cookie(requestCookie,'',0));
+    headers.append('Set-Cookie',cookie(sessionCookie,token,lifetime));
     return {verified:true};
   }
   async function renew(row){
@@ -266,14 +295,14 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       WHERE session_key=? AND scope=? AND subject=? AND persistent=1 AND expires>? AND expires<?
       AND EXISTS(SELECT 1 FROM dc_account WHERE subject=? AND closed_at IS NULL AND until_at<=?)
       RETURNING expires`,now+personalLifetime,sessionKey,row.scope,row.subject,now,now+personalLifetime,row.subject,now).first();
-    if(renewed)headers.append('Set-Cookie',cookie(cookieName,readCookie(request,cookieName),personalLifetime));
+    if(renewed)headers.append('Set-Cookie',cookie(sessionCookie,readCookie(request,sessionCookie),personalLifetime));
   }
   async function current() {
     if(pilot){
       const item=await stmt(`SELECT s.subject,s.scope,s.expires,s.signed_at,s.persistent,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
         FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
         WHERE session_key=? AND s.expires>? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?)`,sessionKey,now,now,now-2592000).first();
-      check(item,401,'login');
+      check(item&&(!ownerScope||validOwner(item)),401,'login');
       if(!item.closed_at&&now-item.last_active>86400)await stmt('UPDATE dc_account SET last_active=? WHERE subject=?',now,item.subject).run();
       return item;
     }
@@ -284,6 +313,22 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     return row;
   }
   async function switchOwner(row) {
+    if(ownerScope){
+      check(validOwner(row),403,'access');
+      const token=random(), target=row.kind==='personal'?'official':'personal';
+      const targetCode=target==='official'?'FFFFFFFFFF':'0000000000';
+      const targetMail=target==='official'?officialKey:ownerKey;
+      const changed=await stmt(`UPDATE dc_session SET session_key=?,scope=?,subject=(
+        SELECT n.subject FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject)
+        WHERE n.code=? AND n.kind=? AND i.mail_key=? AND a.closed_at IS NULL AND a.until_at<=?)
+        WHERE session_key=? AND scope=? AND expires>? AND EXISTS (
+        SELECT 1 FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject)
+        WHERE n.code=? AND n.kind=? AND i.mail_key=? AND a.closed_at IS NULL AND a.until_at<=?) RETURNING scope`,
+        await digest('session',token),random(),targetCode,target,targetMail,now,sessionKey,row.scope,now,targetCode,target,targetMail,now).first();
+      check(changed,403,'access');
+      headers.append('Set-Cookie',cookie(sessionCookie,token,row.persistent?row.expires-now:null));
+      return {switched:true};
+    }
     check(!pilot,403,'access');
     const token=random(), target=row.kind==='personal'?'official':'personal';
     const changed=await stmt(`UPDATE dc_session SET session_key=?,scope=?,subject=(
@@ -294,17 +339,18 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       WHERE n.kind=? AND i.mail_key=? AND a.state='reserved') RETURNING scope`,
       await digest('session',token),random(),target,row.mail_key,sessionKey,row.scope,now,target,row.mail_key).first();
     check(changed,403,'access');
-    headers.append('Set-Cookie',cookie(cookieName,token,row.expires-now));
+    headers.append('Set-Cookie',cookie(sessionCookie,token,row.expires-now));
     return {switched:true};
   }
   async function logout(row,everywhere) {
-    if (everywhere) await stmt('DELETE FROM dc_session WHERE subject IN (SELECT subject FROM dc_identity WHERE mail_key=?)',row.mail_key).run();
+    if(everywhere&&ownerScope)await stmt('DELETE FROM dc_session WHERE subject IN (SELECT subject FROM dc_identity WHERE mail_key IN (?,?))',ownerKey,officialKey).run();
+    else if (everywhere) await stmt('DELETE FROM dc_session WHERE subject IN (SELECT subject FROM dc_identity WHERE mail_key=?)',row.mail_key).run();
     else await stmt('DELETE FROM dc_session WHERE session_key=?',sessionKey).run();
-    headers.append('Set-Cookie',cookie(cookieName,'',0));
-    headers.append('Set-Cookie',cookie(challengeName,'',0));
+    headers.append('Set-Cookie',cookie(sessionCookie,'',0));
+    headers.append('Set-Cookie',cookie(requestCookie,'',0));
     return {signedOut:true};
   }
-  return {pilot,db,stmt,now,throttle,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
+  return {pilot,ownerScope,sharedDB:ownerScope?env.SHARED_CATALOG_DB:null,db,stmt,now,throttle,begin,prefill,verify,current,renew,switchOwner,logout,sessionKey};
 }
 export async function expire(db) {
   const now=Math.floor(Date.now()/1000);

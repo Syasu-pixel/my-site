@@ -64,9 +64,10 @@ function render(){
  $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.pending??data.queue?.length,'件');
  $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&(data.pending??data.queue?.length)?' '+(data.pending??data.queue.length):''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
  const save=card('保存・復旧',row('同期エラー',data.sync)+row('週次バックアップ',data.backup)+'<p>週次バックアップの保存期間は最大91日です。最終成功日時を確認してください。未接続は成功を意味しません。</p>');
+ const migrateOwner=live&&data.ownerMigrationAvailable===true?card('運営者アカウントの移行','<p>本人確認済みの個人0番・公式F番を専用保管先へ移し、既存一般会員と受付には変更を加えません。</p>'+button('本人確認済みの2枠を接続する','data-owner-migrate')):'';
  const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(writable()?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
  $('panel').innerHTML=[
- '<div class="pair">'+overview+billing()+quotas()+save+forecast()+'</div>',
+ '<div class="pair">'+overview+migrateOwner+billing()+quotas()+save+forecast()+'</div>',
  card('会員一覧','<p>新しい順に100人までを表示・検索します。</p><input type="search" id="filter" aria-label="会員検索" placeholder="表示名・会員番号で検索"><div id="people"></div>'),
  queue(),
  card('ゲーム別のクラウド保存',data.games.map(g=>row(esc(g.game),g.users+'人 ・ '+g.slots+'枠')).join('')||'<p>一般会員の保存記録はありません。</p>')+save,
@@ -85,9 +86,24 @@ function render(){
 }
 
 $('panel').oninput=estimate;
-$('board').onclick=e=>{
+$('board').onclick=async e=>{
  const b=e.target.closest('button');if(!b||!data)return;
  if(b.dataset.view!=null){view=Number(b.dataset.view);render();return}
+ if(live&&b.hasAttribute('data-owner-migrate')&&data.ownerMigrationAvailable===true){
+  if(!window.confirm('本人確認済みの0番・F番だけを接続しますか？ 一般会員の番号・データ・受付は変更しません。'))return;
+  const current=epoch;b.disabled=true;
+  try{
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session||session.user.id!==user||current!==epoch)throw Error('session');
+   const result=await fetch(api+'/owner-migrate',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+     headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({confirm:'preserve-verified-owners-v1'}),signal:AbortSignal.timeout(30000)});
+   if(!result.ok)throw Error('migration');
+   const receipt=await result.json();if(receipt.owners!==2)throw Error('receipt');
+   if(current!==epoch)return;
+   await refresh();$('notice').textContent='運営者2枠の移行を確認しました。通常のメールで本人確認してください。';
+  }catch{if(current===epoch){b.disabled=false;$('notice').textContent='運営者枠の移行を停止しました。対象データと本人確認の照合が必要です。'}}
+  return;
+ }
  if(!writable())return;
  const item=data.queue.find(x=>x.id===Number(b.dataset.case));
  const number=item?.number||b.dataset.person;
@@ -134,3 +150,4 @@ if(live&&window.supabase){
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 }
 refresh();
+

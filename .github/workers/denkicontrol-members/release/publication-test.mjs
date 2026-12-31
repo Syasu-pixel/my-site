@@ -187,6 +187,11 @@ test('footer language and uniqueness are required; only the inserted link is rev
  const desk=assets(),out=entrances('index.html',source,desk);
  assert.match(out,/class="dc-footer-member" href="https:\/\/members\.denkicontrol\.com\/mypage\/">マイページ/);
  assert.equal(recoverMemberFooters(out).match(/<footer\b[\s\S]*?<\/footer>/)[0],fixtureFooter('ja'));
+ const category=source.replace('class="dc-shared-footer"','class="footer dc-shared-footer"');
+ const categoryResult=entrances('categories/air-pneumatic.html',category,desk);
+ assert.match(categoryResult,/<footer class="footer dc-shared-footer">/);
+ assert.equal(recoverMemberFooters(categoryResult).match(/<footer\b[\s\S]*?<\/footer>/)[0],category.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
+ assert.throws(()=>entrances('categories/air-pneumatic.html',category.replace('footer dc-shared-footer','unknown-footer'),desk),/Unexpected footer/);
  assert.throws(()=>entrances('index.html',source.replace(fixtureFooter('ja'),fixtureFooter('en')),desk),/footer scope/);
  assert.throws(()=>entrances('index.html',source.replace('href="/profile/"','href="/en/profile/"'),desk),/Mismatched footer language/);
  assert.throws(()=>entrances('index.html',source+fixtureFooter('ja'),desk),/footer scope/);

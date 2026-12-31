@@ -40,6 +40,24 @@ def b02_admin_mapping_pair(pairs):
   raise ValueError('B02 mapping reversal does not restore the prior six-column mapping')
  return previous,current
 
+def reverse_modelike_navigation(page, source):
+ # Restore only the two Modelike anchors next to the existing affiliate links.
+ # Both the complete new and original page must match before the older checks.
+ hashes={
+  'admin/cases.html':('0d5d7245137aea19b1cdddb5f61de7fc610296096c4f3fc633b2f694a775a299', '9e50a796e588e8b7896850139998459e9cc4b8a5c7056ebf78823bbaa60b1aa9'),
+  'admin/index.html':('8527bb9462427c03cf761f5c74a848207f2a09954d1c17e7910a5695ef74e6f3', '2272d71d896ecaebfe46ad1b1b2aac410d77c037dc66d5896f6772467299ca77'),
+ }
+ if page not in hashes:return source
+ old,new=hashes[page]
+ marker='<a href="./modelike.html">モデライク</a>'.encode('utf-8')
+ adjacent='<a href="./affiliate.html">アフィリエイト</a>'.encode('utf-8')+marker
+ if hashlib.sha256(source).hexdigest()!=new or source.count(marker)!=2 or source.count(adjacent)!=2:
+  raise ValueError('Unexpected Modelike navigation: '+page)
+ restored=source.replace(marker,b'')
+ if hashlib.sha256(restored).hexdigest()!=old:
+  raise ValueError('Modelike navigation must restore the exact prior page: '+page)
+ return restored
+
 def reverse_software_audit_navigation(page, source):
  # #2270: two exact new navigation links. Restore previous reviewed bytes
  # before all existing historical proofs; do not change the inventory.
@@ -465,6 +483,7 @@ for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
  source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
  source_bytes=before_member_terms(page,source_bytes)
+ source_bytes=reverse_modelike_navigation(page,source_bytes)
  source_bytes=reverse_software_audit_navigation(page,source_bytes)
  if page=='admin/index.html':source_bytes=reverse_member_admin_navigation(source_bytes.decode('utf-8')).encode('utf-8')
  if page=='admin/cases.html':

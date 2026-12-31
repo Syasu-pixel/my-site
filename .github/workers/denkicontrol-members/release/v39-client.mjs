@@ -418,6 +418,36 @@ const coverOptions={
 const backgroundOptions={plain:t('標準（画像なし）','Default (no image)'),circuit:t('ブループリント','Blueprint'),graphite:t('ネイビー・メタル','Navy metal'),violet:t('バイオレット・メッシュ','Violet mesh'),bronze:t('ブロンズ・メタル','Bronze metal'),teal:t('ティール・グリッド','Teal grid')};
 let appearanceDraft=defaults(),appearanceGeneration=0;
 const ownImage=v=>typeof v==='string'&&v.length<=420000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(v);
+// Canvas encoders may emit color-profile APP2 segments. Keep only the
+// raster JPEG and essential JFIF/Adobe markers; the server's metadata checks
+// remain unchanged. This accepts only the locally encoded Canvas output.
+function cleanCanvasJpeg(value){
+ try{
+  const prefix='data:image/jpeg;base64,';
+  if(typeof value!=='string'||!value.startsWith(prefix)||value.length>12000000)return '';
+  const input=Uint8Array.from(atob(value.slice(prefix.length)),c=>c.charCodeAt(0));
+  if(input.length<20||input[0]!==255||input[1]!==216||input.at(-2)!==255||input.at(-1)!==217)return '';
+  const out=new Uint8Array(input.length);let used=2,p=2;out.set(input.subarray(0,2));
+  while(p+4<input.length){
+   const start=p;if(input[p++]!==255)return '';
+   while(input[p]===255)p++;
+   const marker=input[p++];
+   if(marker===218){
+    // Canvas emits a baseline scan. Preserve its complete compressed stream.
+    const len=(input[p]<<8)|input[p+1];if(len<2||p+len>input.length-2)return '';
+    out.set(input.subarray(start),used);used+=input.length-start;
+    let encoded='';for(let i=0;i<used;i+=8192)encoded+=String.fromCharCode(...out.subarray(i,Math.min(i+8192,used)));
+    return prefix+btoa(encoded);
+   }
+   if(marker===0||marker===216||marker===217||marker===1||(marker>=208&&marker<=215))return '';
+   const len=(input[p]<<8)|input[p+1];if(len<2||p+len>input.length-2)return '';
+   const end=p+len,discard=marker===254||(marker>=225&&marker<=239&&marker!==238);
+   if(!discard){out.set(input.subarray(start,end),used);used+=end-start}
+   p=end;
+  }
+ }catch{}
+ return '';
+}
 function cleanAppearance(v){
  const clean=defaults();
  for(const k of ['cover','background']){
@@ -502,8 +532,8 @@ async function importAppearance(k,file){
      if(op==='reset'||op==='rotate'){turn=op==='rotate'?(turn+1)%4:0;zoom.value=100;xs.value=ys.value=0;paint()}
      if(op==='use'){
        if(request!==appearanceGeneration||page!=='profile'||!a){modal.close();return}
-       let encoded=canvas.toDataURL('image/jpeg',.86);for(const q of [.78,.68,.58,.48]){if(ownImage(encoded))break;encoded=canvas.toDataURL('image/jpeg',q)}
-       if(!ownImage(encoded)&&k==='background'){const smaller=document.createElement('canvas');smaller.width=1200;smaller.height=800;const sc=smaller.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(canvas,0,0,1200,800);for(const q of [.78,.62,.48]){encoded=smaller.toDataURL('image/jpeg',q);if(ownImage(encoded))break}}
+       let encoded=cleanCanvasJpeg(canvas.toDataURL('image/jpeg',.86));for(const q of [.78,.68,.58,.48]){if(ownImage(encoded))break;encoded=cleanCanvasJpeg(canvas.toDataURL('image/jpeg',q))}
+       if(!ownImage(encoded)&&k==='background'){const smaller=document.createElement('canvas');smaller.width=1200;smaller.height=800;const sc=smaller.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(canvas,0,0,1200,800);for(const q of [.78,.62,.48]){encoded=cleanCanvasJpeg(smaller.toDataURL('image/jpeg',q));if(ownImage(encoded))break}}
        if(!ownImage(encoded)){flash(t('画像が大きすぎます。','The cropped image is too large.'));return}
        appearanceDraft[k]=encoded;refreshAppearanceDraft(k);modal.close();flash(t('切り抜きを選びました。「プロフィールを保存」で確定できます。','Crop selected. Save your profile to apply it.'));
      }

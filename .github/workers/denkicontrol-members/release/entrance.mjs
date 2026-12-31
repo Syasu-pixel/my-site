@@ -2,7 +2,6 @@
 import {origin} from './service.mjs';
 // Game detail indexes are reviewed public bilingual shells; never include their standalone play.html.
 export const gameDetailPages=Object.freeze([
- 'games/circuit-rush/index.html','games/denko-biyori/index.html','games/factory-tycoon/index.html',
  'games/midnight-factory/index.html','games/ponkotsu-robo/index.html','games/shiwake-line/index.html','games/volt-rush/index.html'
 ]);
 export const arcadePages=Object.freeze(['games/index.html','en/games/index.html',...gameDetailPages]);

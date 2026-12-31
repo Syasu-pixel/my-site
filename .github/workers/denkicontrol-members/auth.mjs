@@ -218,7 +218,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
           SELECT next,printf('%010X',next),'regular',?,c.mail_key,?
-          FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),15)+1 AS next FROM dc_number)
+          FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),0)+1 AS next FROM dc_number)
           WHERE c.consumed=? AND ((?=1 AND (SELECT opened FROM dc_gate WHERE id=1)=1)${invitedClause}) AND NOT EXISTS(SELECT 1 FROM dc_number WHERE mail_key=c.mail_key) RETURNING code`,subject,pilotTerms,claim,mayJoin,...inviteParams),
         stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
         stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)

@@ -53,3 +53,21 @@ test('replacement and delayed GC never remove current image',async()=>{
  assert.equal(items.size,1);assert.ok(items.has(current));
  assert.equal((await call('second','a','/appearance')).background,image);
 });
+
+test('canvas JPEG metadata removal preserves compressed pixels and permits private restoration',async()=>{
+ const source=readFileSync(new URL('./release/v39-client.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('function cleanCanvasJpeg(value){'),end=source.indexOf('function cleanAppearance(v){');
+ assert.ok(start>=0&&end>start);
+ const clean=new Function(source.slice(start,end)+'\nreturn cleanCanvasJpeg;')();
+ const raw=Buffer.from(image.split(',')[1],'base64');
+ const app2=Buffer.from([255,226,0,16,73,67,67,95,80,82,79,70,73,76,69,0,1,1]);
+ const withMetadata='data:image/jpeg;base64,'+Buffer.concat([raw.subarray(0,2),app2,raw.subarray(2)]).toString('base64');
+ const {call,items}=setup();
+ await assert.rejects(call('first','a','/appearance-save',{revision:0,cover:withMetadata,background:'plain'}));
+ assert.equal(items.size,0);
+ assert.equal(clean(withMetadata),image);
+ await call('first','a','/appearance-save',{revision:0,cover:clean(withMetadata),background:clean(withMetadata)});
+ assert.deepEqual(await call('second','a','/appearance'),{revision:1,cover:image,background:image});
+ assert.deepEqual(await call('other','b','/appearance'),{revision:0,cover:'panel',background:'plain'});
+ assert.equal(clean('data:image/jpeg;base64,/9j/'),'');
+});

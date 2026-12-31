@@ -73,3 +73,46 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  assert.equal(await b.locator('[data-act="switchOwner"]').count(),0);
  assert.match(await b.locator('.review-name').textContent(),/RegularQA/);
 });
+
+test('actual isolated Chromium owner-migration confirmation is in-page, cancel-safe and one-shot',async t=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox']});t.after(()=>browser.close());
+ const context=await browser.newContext({viewport:{width:390,height:850}}),posts=[];
+ let completed=false,fail=true,dialogs=0,release;
+ const adminHtml=file('../../../../admin/members.html'),adminModule=file('../../../../admin/members.mjs');
+ const snapshot=()=>({total:0,today:0,active:0,owners:completed?2:0,open:true,people:[],queue:[],games:[],log:[],daily:0,monthly:0,mb:0,backup:null,sync:0,failed:0,ownerMigrationAvailable:!completed});
+ const cors={'access-control-allow-origin':'https://denkicontrol.com','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
+ await context.route('**/*',async r=>{
+  const req=r.request(),u=new URL(req.url());
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.html')return r.fulfill({contentType:'text/html',body:adminHtml});
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.mjs')return r.fulfill({contentType:'application/javascript',body:adminModule});
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-support.mjs')return r.fulfill({contentType:'application/javascript',body:'export function mountMemberSupport(){}'});
+  if(u.origin==='https://cdn.jsdelivr.net'&&u.pathname.includes('@supabase/supabase-js'))return r.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'synthetic'},access_token:'synthetic-token'}}}),onAuthStateChange(){},signOut:async()=>{}}})}"});
+  if(u.origin==='https://members.denkicontrol.com'&&u.pathname.startsWith('/admin/members')){
+   if(req.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+   if(req.method()==='GET'&&u.pathname==='/admin/members')return r.fulfill({json:snapshot(),headers:cors});
+   if(req.method()==='POST'&&u.pathname==='/admin/members/owner-migrate'){
+    posts.push(req.postDataJSON());
+    if(fail)return r.fulfill({status:503,json:{error:'closed'},headers:cors});
+    await new Promise(resolve=>release=resolve);
+    completed=true;return r.fulfill({json:{owners:2,profiles:1,saves:0},headers:cors});
+   }
+  }
+  if(u.origin==='https://denkicontrol.com'&&u.pathname.endsWith('.css'))return r.fulfill({contentType:'text/css',body:''});
+  return r.abort();
+ });
+ const page=await context.newPage();page.on('dialog',async d=>{dialogs++;await d.dismiss()});
+ await page.goto('https://denkicontrol.com/admin/members.html');
+ const start=page.getByRole('button',{name:'本人確認済みの2枠を接続する'}),confirm=page.getByRole('button',{name:'本人2枠の移行を確定する'});
+ await start.waitFor();await start.click();await confirm.waitFor();assert.equal(posts.length,0);
+ await page.getByRole('button',{name:'戻る',exact:true}).click();await start.waitFor();assert.equal(posts.length,0);
+ await start.click();await page.getByRole('button',{name:'容量・料金'}).click();await page.getByRole('button',{name:'概要',exact:true}).click();await start.waitFor();assert.equal(await confirm.count(),0);
+ await start.click();await confirm.click();await page.getByText('運営者枠の移行を停止しました。対象データと本人確認の照合が必要です。').waitFor();
+ assert.equal(posts.length,1);assert.equal(await confirm.count(),0);
+ fail=false;await start.click();await confirm.click();await page.getByText('移行を実行中です。操作を重ねずにお待ちください。').waitFor();
+ assert.equal(await confirm.count(),0);assert.equal(await start.count(),0);
+ await page.waitForFunction(()=>document.querySelector('#panel').textContent.includes('移行を実行中'));
+ for(let attempt=0;attempt<20&&!release;attempt++)await new Promise(resolve=>setTimeout(resolve,50));
+ assert.equal(posts.length,2);assert.equal(typeof release,'function');release();
+ await page.getByText('運営者2枠の移行を確認しました。通常のメールで本人確認してください。').waitFor();
+ assert.deepEqual(posts,[{confirm:'preserve-verified-owners-v1'},{confirm:'preserve-verified-owners-v1'}]);assert.equal(dialogs,0);assert.equal(await start.count(),0);
+});

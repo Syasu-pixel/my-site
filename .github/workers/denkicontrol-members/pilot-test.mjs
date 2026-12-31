@@ -82,8 +82,8 @@ test('closed by default, approved address only, no account before verification',
  await decide('受付を停止');await a.call('verify',{code},401);
  assert.equal((await admin()).total,0);
  await decide('受付を再開');
- first=await login(a,mail);assert.equal(first.number,'0000000010');
- second=await login(b,other);assert.equal(second.number,'0000000011');
+ first=await login(a,mail);assert.equal(first.number,'0000000001');
+ second=await login(b,other);assert.equal(second.number,'0000000002');
  await a.call('switch',{scope:first.scope},403);
  assert.equal((await admin()).total,2);
 });

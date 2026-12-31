@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHmac} from 'node:crypto';
 import {database,fixture} from '../sqlite-test.mjs';import {service,origin,mirrorOwnerSnapshot} from './service.mjs';
 import {ownerStoreSchema} from './owner-store-schema.mjs';
-import {migrateOwners} from './owner-store-migrate.mjs';
+import {migrateOwners,ownerMigrationReadiness} from './owner-store-migrate.mjs';
 import {tokenFor,unsubscribe} from '../software-notices/dispatch.mjs';
 import {memberOperations} from '../admin-members.mjs';
 const legacyMail=env=>createHmac('sha256',env.MEMBER_KEY).update(JSON.stringify(['mail',env.OWNER_EMAIL])).digest('hex');
@@ -192,6 +192,7 @@ test('migration fails closed for wrong legacy owner digest, no holds, target or 
  t.after(()=>[legacy,target,primary].forEach(s=>s.db.close()));
  target.db.exec(ownerStoreSchema());primary.db.exec(file('../pilot/schema.sql'));
  for(const {subject} of legacy.db.prepare('SELECT subject FROM dc_number').all())legacy.db.prepare("INSERT INTO dc_identity VALUES(?,'unrelated-verified-digest',1)").run(subject);
+ assert.equal(await ownerMigrationReadiness(legacy,target,primary,fixture(primary)),'legacy-identity');
  await assert.rejects(migrateOwners(legacy,target,primary,fixture(primary)),/closed/);
  assert.equal(target.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
  assert.equal(primary.db.prepare('SELECT count(*) n FROM dc_hold').get().n,0);
@@ -219,6 +220,9 @@ test('one-shot migration requires enabled flag, actual existing operator role, e
  assert.equal((await call(correct)).status,403);
  role=true;
  assert.equal((await call({confirm:'wrong'})).status,400);
+ assert.equal(owner.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
+ assert.equal(await ownerMigrationReadiness(legacy,owner,primary,env),'ready');
+ assert.equal(primary.db.prepare('SELECT count(*) n FROM dc_hold').get().n,0);
  assert.equal(owner.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
  const receipt=await call(correct);assert.equal(receipt.status,200);assert.deepEqual(await receipt.json(),{owners:2,profiles:0,saves:0});
  assert.equal((await call(correct)).status,503);

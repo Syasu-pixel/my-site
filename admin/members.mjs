@@ -68,9 +68,11 @@ function render(){
   ownerBusy?'<p role="status">移行を実行中です。操作を重ねずにお待ちください。</p>':
   ownerIntent===epoch?'<div aria-label="本人2枠の移行確認"><p>本人確認済みの0番・F番だけを接続しますか？ 一般会員の番号・データ・受付は変更しません。</p><div class="choices">'+button('戻る','data-owner-cancel')+button('本人2枠の移行を確定する','data-owner-confirm')+'</div></div>':
   button('本人確認済みの2枠を接続する','data-owner-migrate'))):'';
+ const readinessLabels={binding:'接続先の分離',config:'本人認証設定', 'target-marker':'専用DB確認','primary-marker':'一般会員DB確認','legacy-query':'旧データ照会','legacy-identity':'旧本人認証の照合','primary-conflict':'一般会員との重複','target-empty':'専用DBの空状態','legacy-profile':'旧プロフィール形式','name-conflict':'表示名の重複','legacy-saves':'旧保存データ',ready:'事前照合合格'};
+ const readiness=live&&Object.hasOwn(readinessLabels,data.ownerMigrationStage)?card('本人枠の事前照合',row('事前照合',readinessLabels[data.ownerMigrationStage])+(data.ownerMigrationStage==='ready'?'<p>移行前の確認に合格。まだ書き込んでいません。</p>':'<p>この段階で停止しました。書き込みは行っていません。</p>')):'';
  const overview=card('受付と対応状況',row('新規受付',data.open?'受付中':'停止中')+row('運営者枠（一般会員に含めない）',data.owners)+row('認証失敗／日',data.failed)+'<div class="choices">'+link('審査を開く',2)+link('会員を検索',1)+(writable()?button(data.open?'受付を停止':'受付を再開','data-intake'):'')+'</div>');
  $('panel').innerHTML=[
- '<div class="pair">'+overview+migrateOwner+billing()+quotas()+save+forecast()+'</div>',
+ '<div class="pair">'+overview+readiness+migrateOwner+billing()+quotas()+save+forecast()+'</div>',
  card('会員一覧','<p>新しい順に100人までを表示・検索します。</p><input type="search" id="filter" aria-label="会員検索" placeholder="表示名・会員番号で検索"><div id="people"></div>'),
  queue(),
  card('ゲーム別のクラウド保存',data.games.map(g=>row(esc(g.game),g.users+'人 ・ '+g.slots+'枠')).join('')||'<p>一般会員の保存記録はありません。</p>')+save,

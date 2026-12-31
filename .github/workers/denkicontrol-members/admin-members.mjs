@@ -3,7 +3,7 @@ import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 import {operatorSupport} from './support/service.mjs';
 import {operatorAudit} from './software-notices/admin-audit.mjs';
-import {migrateOwners} from './release/owner-store-migrate.mjs';
+import {migrateOwners,ownerMigrationReadiness} from './release/owner-store-migrate.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
 export async function adminMembers(request,env,headers,readBody){
   // Server-side only, fixed diagnostic stage. No token, identity, request, SQL result,
@@ -185,17 +185,19 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     ops={scoreDesk:write&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
   }
   setStage('member-data-response');
-  let ownerCount=owners.results[0].amount,ownerMigrationAvailable=false;
+  let ownerCount=owners.results[0].amount,ownerMigrationAvailable=false,ownerMigrationStage=null;
   if(env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MEMBERS&&env.OWNER_MEMBERS!==db){
     try{
       const ownerReserved=Number((await env.OWNER_MEMBERS.prepare("SELECT count(*) amount FROM dc_number WHERE kind IN ('personal','official')").first())?.amount||0);
       ownerCount+=ownerReserved;
-      if(env.OWNER_MIGRATION_ENABLED==='1'&&env.OWNER_LEGACY&&ownerReserved===0)
-        ownerMigrationAvailable=!!await env.OWNER_MEMBERS.prepare("SELECT 1 FROM dc_owner_store_marker WHERE id=1 AND scope='owner-v1'").first();
+      if(env.OWNER_MIGRATION_ENABLED==='1'&&env.OWNER_LEGACY&&ownerReserved===0&&env.PILOT_OPERATOR_AUTH!=='staging'){
+        ownerMigrationStage=await ownerMigrationReadiness(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env);
+        ownerMigrationAvailable=ownerMigrationStage==='ready';
+      }
     }
     catch{ownerCount=null}
   }
-  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,people:people.results,games:games.results,
+  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,...(ownerMigrationStage?{ownerMigrationStage}:{}),people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
     ...ops},{headers});
 }

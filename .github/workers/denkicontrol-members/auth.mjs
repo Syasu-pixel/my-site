@@ -107,6 +107,30 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
   const ownerKey=await digest('mail',owner);
   const officialKey=await digest('owner-mail','official',owner);
   const validOwner=row=>!!row&&((row.code==='0000000000'&&row.kind==='personal'&&row.mail_key===ownerKey)||(row.code==='FFFFFFFFFF'&&row.kind==='official'&&row.mail_key===officialKey));
+  // One-time, explicitly enabled fresh owner enrollment; old owner data is never attached
+  // or read. The two identities are created only by the successful mailbox OTP transaction.
+  // This switch cannot affect the regular store or an already initialized owner store.
+  const freshUntil=Number(env.OWNER_FRESH_ENROLLMENT_UNTIL);
+  const freshOwnerEnabled=release&&ownerScope&&env.OWNER_SCOPE_ENABLED==='1'&&
+    env.OWNER_FRESH_ENROLLMENT==='1'&&env.OWNER_MIGRATION_ENABLED==='0'&&!env.OWNER_LEGACY&&
+    env.OWNER_MEMBERS===db&&env.SHARED_CATALOG_DB&&env.SHARED_CATALOG_DB!==db&&
+    /^[1-9]\d{9,10}$/.test(env.OWNER_FRESH_ENROLLMENT_UNTIL||'')&&Number.isSafeInteger(freshUntil)&&now<freshUntil&&freshUntil<=now+1800;
+  const freshOwnerEmptySQL="EXISTS(SELECT 1 FROM dc_owner_store_marker WHERE id=1 AND scope='owner-v1')"+
+    " AND (SELECT opened FROM dc_gate WHERE id=1)=0 AND NOT EXISTS(SELECT 1 FROM dc_number)"+
+    " AND NOT EXISTS(SELECT 1 FROM dc_account) AND NOT EXISTS(SELECT 1 FROM dc_identity)"+
+    " AND NOT EXISTS(SELECT 1 FROM dc_session) AND NOT EXISTS(SELECT 1 FROM dc_profile)"+
+    " AND NOT EXISTS(SELECT 1 FROM dc_save) AND NOT EXISTS(SELECT 1 FROM dc_address) AND NOT EXISTS(SELECT 1 FROM dc_hold) AND NOT EXISTS(SELECT 1 FROM dc_picture) AND NOT EXISTS(SELECT 1 FROM dc_review) AND NOT EXISTS(SELECT 1 FROM dc_owner_check_receipt WHERE id='owner-fresh-v1')";
+  async function freshOwnerEligible(){
+    if(!freshOwnerEnabled)return false;
+    try{
+      const primary=env.SHARED_CATALOG_DB;
+      if(await primary.prepare("SELECT 1 FROM sqlite_schema WHERE name='dc_owner_store_marker'").first()||
+        !await primary.prepare('SELECT 1 FROM dc_gate WHERE id=1').first()||
+        await primary.prepare("SELECT 1 FROM dc_number WHERE kind IN ('personal','official') OR mail_key IN (?,?) LIMIT 1").bind(ownerKey,officialKey).first()||
+        await primary.prepare("SELECT 1 FROM dc_identity WHERE mail_key IN (?,?) LIMIT 1").bind(ownerKey,officialKey).first())return false;
+      return !!await stmt('SELECT 1 WHERE '+freshOwnerEmptySQL).first();
+    }catch{return false}
+  }
   let ownerCheck=null;
   if(release&&env.PUBLIC_SIGNUP==='0'&&typeof env.OWNER_CHECK_INVITE==='string'){
     try{
@@ -165,16 +189,18 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     ctx.waitUntil((async()=>{
       if(!await limit('ip:'+network,900,12,quotaDB).first() || (!pilot&&to!==owner))return;
       const mail=pilot?await digest('mail',to):ownerKey;
-      let existing=null,invited=false;
+      let existing=null,invited=false,freshOwner=false;
       if(pilot){
         if(rehearsal&&!to.endsWith('.invalid'))return;
         existing=await stmt("SELECT i.subject,a.closed_at FROM dc_identity i JOIN dc_account a USING(subject) WHERE i.mail_key=?",mail).first();
         if(recovery&&(!existing?.closed_at||existing.closed_at<=now-2592000))return;
         if(env.MEMBER_RECOVERY_REQUIRED==='1'&&!recovery&&existing?.closed_at)return;
         if(ownerScope){
-          if(to!==owner||recovery||!existing||!await stmt("SELECT 1 FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.code='0000000000' AND n.kind='personal' AND i.mail_key=? AND a.closed_at IS NULL",ownerKey).first())return;
+          if(to!==owner||recovery)return;
+           freshOwner=!existing&&await freshOwnerEligible();
+           if(!freshOwner&&(!existing||!await stmt("SELECT 1 FROM dc_number n JOIN dc_identity i USING(subject) JOIN dc_account a USING(subject) WHERE n.code='0000000000' AND n.kind='personal' AND i.mail_key=? AND a.closed_at IS NULL",ownerKey).first()))return;
         }else if(to===owner)return;
-        if(!existing){
+        if(!existing&&!freshOwner){
           const ordinary=(publicJoin||rehearsal||(env.PILOT_INVITES||'').split(',').some(v=>email(v)===to))&&(await stmt('SELECT opened FROM dc_gate WHERE id=1').first())?.opened===1;
           if(!ordinary&&!recovery&&ownerCheck?.mail===mail&&ownerCheckIP())invited=!!await stmt('SELECT 1 WHERE '+closedCheckSQL,...checkParams).first();
           if(!ordinary&&!invited)return;
@@ -191,7 +217,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         const allowed=await reserveMessage(quotaDB,date,!!existing);
         if(!allowed)return;
       }
-      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code,...(recovery?['recovery']:[]));
+      const code=pin(), proof=await digest(pilot?pilotTerms:'pin',requestKey,code,...(recovery?['recovery']:freshOwner?['owner-fresh-enrollment-v1']:[]));
       if(invited){
         const issue=stmt('INSERT INTO dc_challenge(request_key,mail_key,proof,expires) SELECT ?,?,?,? WHERE '+closedCheckSQL+' RETURNING request_key',requestKey,mail,proof,now+600,...checkParams);
         const [issued]=await db.batch([issue,stmt('INSERT INTO dc_pending_address SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM dc_challenge WHERE request_key=?)',requestKey,await sealAddress(env,to),data.lang==='en'?'en':'ja',requestKey)]);
@@ -225,12 +251,27 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
     // The random claim exists only in the successful transaction. Concurrent/replayed
     // submissions cannot mint a second session, even if they have the same proof.
     if(pilot){
-      const subject=random();
+      const freshSubject=random(),subject=random();
       const challenge=await stmt('SELECT mail_key,proof FROM dc_challenge WHERE request_key=?',requestKey).first();
       if(ownerScope)check(challenge?.mail_key===ownerKey,401,'code');
       const recoveryProof=await digest(pilotTerms,requestKey,data.code,'recovery');
       const recovery=challenge?.proof===recoveryProof;
       if(recovery)proof=recoveryProof;
+      // A fresh-enrollment OTP is domain-separated from an ordinary login PIN;
+      // both the explicit, short-lived flag and the empty dedicated store must
+      // still be valid at redemption. Never accept an old/ordinary OTP here.
+      const freshProof=ownerScope?await digest(pilotTerms,requestKey,data.code,'owner-fresh-enrollment-v1'):null;
+      const fresh=ownerScope&&!recovery&&challenge?.proof===freshProof&&await freshOwnerEligible();
+      if(fresh)proof=freshProof;
+      const officialSubject=fresh?random():null;
+      const bootstrap=fresh?[
+        stmt(`WITH eligible AS MATERIALIZED (SELECT 1 WHERE ${freshOwnerEmptySQL} AND unixepoch()< ? AND EXISTS(SELECT 1 FROM dc_challenge WHERE consumed=? AND mail_key=? AND proof=?))
+          INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
+          SELECT 0,'0000000000','personal',?,?,? FROM eligible
+          UNION ALL SELECT 1099511627775,'FFFFFFFFFF','official',?,?,? FROM eligible`,freshUntil,claim,ownerKey,freshProof,freshSubject,ownerKey,pilotTerms,officialSubject,officialKey,pilotTerms),
+        stmt("INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject IN (?,?)",now,freshSubject,officialSubject),
+        stmt("INSERT INTO dc_owner_check_receipt(id,consumed_at) SELECT 'owner-fresh-v1',? WHERE (SELECT count(*) FROM dc_identity WHERE subject IN (?,?))=2 RETURNING id",now,freshSubject,officialSubject)
+      ]:[];
       const listed=await Promise.all((env.PILOT_INVITES||'').split(',').map(v=>email(v)).filter(Boolean).map(v=>digest('mail',v)));
       const mayJoin=(!ownerScope&&!recovery&&(publicJoin||rehearsal||listed.includes(challenge?.mail_key)))?1:0;
       const invited=!ownerScope&&!recovery&&!!ownerCheck&&ownerCheck.mail===challenge?.mail_key&&ownerCheckIP();
@@ -238,6 +279,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       const inviteParams=invited?[ownerCheck.mail,ownerCheck.start,...checkParams]:[];
       const rows=await db.batch([
         stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END WHERE request_key=? AND consumed IS NULL AND expires>? AND tries<5`,proof,claim,requestKey,now),
+        ...bootstrap,
         stmt(`INSERT INTO dc_number(ordinal,code,kind,subject,mail_key,terms)
           SELECT next,printf('%010X',next),'regular',?,c.mail_key,?
           FROM dc_challenge c CROSS JOIN (SELECT coalesce(max(ordinal),0)+1 AS next FROM dc_number)
@@ -245,7 +287,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         stmt('INSERT INTO dc_identity(subject,mail_key,verified_at) SELECT subject,mail_key,? FROM dc_number WHERE subject=?',now,subject),
         stmt(`INSERT INTO dc_session(session_key,scope,subject,signed_at,persistent,expires)
           SELECT ?,?,i.subject,?,?,? FROM dc_identity i JOIN dc_account a USING(subject) JOIN dc_challenge c ON c.mail_key=i.mail_key
-          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) AND (?=0 OR a.closed_at IS NOT NULL) AND (?=0 OR a.closed_at IS NULL OR ?=1) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000,+recovery,+(env.MEMBER_RECOVERY_REQUIRED==='1'),+recovery),
+          WHERE c.consumed=? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?) AND (?=0 OR a.closed_at IS NOT NULL) AND (?=0 OR a.closed_at IS NULL OR ?=1) AND (?=0 OR i.subject=?) RETURNING scope`,hash,scope,now,+persistent,now+(persistent?personalLifetime:lifetime),claim,now,now-2592000,+recovery,+(env.MEMBER_RECOVERY_REQUIRED==='1'),+recovery,+fresh,freshSubject),
         ...(ownerScope?[stmt(`INSERT INTO dc_address(subject,box,lang)
           SELECT o.subject,p.box,p.lang FROM dc_number o JOIN dc_identity oi USING(subject)
           CROSS JOIN dc_number n JOIN dc_address p ON p.subject=n.subject JOIN dc_session ss ON ss.subject=n.subject
@@ -256,7 +298,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
         stmt('DELETE FROM dc_challenge WHERE mail_key=(SELECT mail_key FROM dc_challenge WHERE consumed=?)',claim),
         ...(invited?[stmt('INSERT INTO dc_owner_check_receipt SELECT ?,unixepoch() WHERE EXISTS(SELECT 1 FROM dc_number WHERE subject=? AND mail_key=?)',ownerCheck.id,subject,ownerCheck.mail)]:[])
       ]);
-      if(!rows[3].results.length){
+      if(!rows[3+bootstrap.length].results.length){
         await quotaDB.prepare("INSERT INTO dc_meter(day,failed) VALUES(date(?,'unixepoch'),1) ON CONFLICT(day) DO UPDATE SET failed=failed+1").bind(now).run();
         check(false,401,'code');
       }
@@ -264,7 +306,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
       headers.append('Set-Cookie',cookie(ownerScope?cookieName:ownerCookie,'',0));
       headers.append('Set-Cookie',persistent?cookie(sessionCookie,token,personalLifetime):
         cookie(sessionCookie,token,null));
-      return {verified:true,newAccount:!!rows[1].results.length};
+      return {verified:true,newAccount:(fresh&&rows[3].results.length===1)||!!rows[1+bootstrap.length].results.length};
     }
     const result=await db.batch([
       stmt(`UPDATE dc_challenge SET tries=tries+1,consumed=CASE WHEN proof=? THEN ? ELSE NULL END

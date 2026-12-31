@@ -100,7 +100,7 @@ test('operator rehearsal requires a single verified non-reserved address and an 
  const verify=await post('verify',{code,device:'shared'});
  assert.equal(verify.status,200);
  assert.equal((await verify.json()).newAccount,true);
- assert.equal(db.db.prepare('SELECT ordinal FROM dc_number').get().ordinal,16);
+ assert.equal(db.db.prepare('SELECT ordinal FROM dc_number').get().ordinal,1);
  db.db.exec('UPDATE dc_gate SET opened=0');
  delete env.CHECK_ADDRESS;
  await request('other@example.invalid');

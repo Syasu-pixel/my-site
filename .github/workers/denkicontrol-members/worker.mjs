@@ -2,7 +2,7 @@ import {volt} from './pilot/volt.mjs';
 import {gameAction} from './pilot/game.mjs';
 import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
-import {context,check,shape,ready,expire} from './auth.mjs';
+import {context,check,shape,ready,expire,ownerStoreFor} from './auth.mjs';
 import {storage} from './storage.mjs';
 import {appearance} from './appearance-service.mjs';
 import {ownerSoftwareTest} from './software-notices/owner-acceptance.mjs';
@@ -39,6 +39,7 @@ async function api(c,route,data,env) {
     return route==='/switch'?c.switchOwner(row):c.logout(row,route==='/logout-all');
   }
   if(c.pilot){
+    if(c.ownerScope)check(route!=='/close'&&route!=='/restore',403,'access');
     const {stmt,now,sessionKey}=c;
     if(route==='/session-check'){
       shape(data,['scope']);
@@ -127,7 +128,7 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support'].includes(url.pathname)){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/owner-migrate'].includes(url.pathname)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
@@ -153,8 +154,9 @@ return {
         /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
       const route=url.pathname.substring('/member-api'.length);
       const data=await readBody(request,route==='/appearance-save'?850000:route==='/support-send'?4096:route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
-      const c=await context(request,env,ctx,headers,rehearsal);
-      const result=await api(c,route,data,env);
+      const scope=await ownerStoreFor(request,route,data,env)?{...env,OWNER_SCOPE:true,MEMBERS:env.OWNER_MEMBERS,SHARED_CATALOG_DB:env.MEMBERS,OWNER_CHECK_INVITE:undefined}:env;
+      const c=await context(request,scope,ctx,headers,rehearsal);
+      const result=await api(c,route,data,scope);
       if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish','/game/volt/start','/game/volt/finish'].includes(route)){
         await c.renew(c.authenticated);
       }

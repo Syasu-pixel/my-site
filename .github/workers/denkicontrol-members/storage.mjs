@@ -59,17 +59,20 @@ export async function storage(c,row,route,data) {
   // Owner pilot only: two accounts. Pin the observed peer revision inside
   // the write so simultaneous claims cannot both win, including legacy names.
   const peers=async()=>stmt("SELECT revision,json_extract(details,'$.name') AS name,json_extract(details,'$.holds') AS holds FROM dc_profile WHERE subject<>?",subject).all();
-  const taken=(name,others)=>!!name&&(reservedNames.has(canonicalName(name))||
-    /公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(canonicalName(name).replace(/[_・-]/g,''))||
+  const ownerOfficial=name=>c.ownerScope&&row.kind==='official'&&['電気コントロール','denkicontrol'].includes(canonicalName(name));
+  const taken=(name,others)=>!!name&&((!ownerOfficial(name)&&(reservedNames.has(canonicalName(name))||
+    /公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(canonicalName(name).replace(/[_・-]/g,''))))||
     others.some(x=>JSON.parse(x.holds||'[]').some(h=>h.until>now&&h.name===canonicalName(name)))||
     others.some(x=>x.name&&canonicalName(x.name)===canonicalName(name)));
   const busy=async name=>c.pilot? (taken(name,[])||!!(await stmt(`SELECT 1 FROM dc_profile WHERE json_extract(details,'$.normalized')=? AND subject<>?
       UNION ALL SELECT 1 FROM dc_hold WHERE name=? AND subject<>? AND until_at>? LIMIT 1`,canonicalName(name),subject,canonicalName(name),subject,now).first())):taken(name,(await peers()).results);
+  const sharedBusy=async name=>c.ownerScope&&(!c.sharedDB||!!await c.sharedDB.prepare(
+    "SELECT 1 FROM dc_profile WHERE json_extract(details,'$.normalized')=? UNION ALL SELECT 1 FROM dc_hold WHERE name=? AND subject<>? AND until_at>? LIMIT 1").bind(canonicalName(name),canonicalName(name),subject,now).first());
   if(route==='/name-check'){
     shape(data,['scope','name']);
     check(typeof data.name==='string'&&/^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(data.name.normalize('NFC')));
     if(c.pilot)await c.throttle(subject,'name',60,30);
-    return {available:!await busy(data.name)};
+    return {available:!await busy(data.name)&&!await sharedBusy(data.name)};
   }
   if(route==='/me' || route==='/profile') {
     const stored=await stmt('SELECT revision,renamed_at,details FROM dc_profile WHERE subject=?',subject).first();
@@ -98,7 +101,7 @@ export async function storage(c,row,route,data) {
     const other=c.pilot?[]:(await peers()).results;
     check(other.length<=1,409,'stale');
     if(fresh.name!==details.name) {
-      check(c.pilot?!!fresh.name&&!await busy(fresh.name):!taken(fresh.name,other),409,'duplicate');
+      check(c.pilot?!!fresh.name&&!await busy(fresh.name)&&!await sharedBusy(fresh.name):!taken(fresh.name,other),409,'duplicate');
       check(renamedAt===null || now-renamedAt>=259200,409,'cooldown');
       const before=canonicalName(details.name),after=canonicalName(fresh.name);
       if(before&&before!==after)holds.push({name:before,until:now+30*86400});
@@ -112,6 +115,16 @@ export async function storage(c,row,route,data) {
       }
       const norm=canonicalName(fresh.name);
       check(!!norm);
+      if(c.ownerScope){
+        check(c.sharedDB&&await stmt('SELECT 1 WHERE '+authorized,...guard).first(),403,'access');
+        // Reserve atomically against ordinary profiles and other holds. Keep the reservation on interruption;
+        // there is no cross-D1 atomic transaction. Same owner can safely retry.
+        const held=await c.sharedDB.prepare(`INSERT INTO dc_hold(name,subject,until_at)
+          SELECT ?,?,253402300799 WHERE NOT EXISTS(SELECT 1 FROM dc_profile WHERE json_extract(details,'$.normalized')=?)
+          ON CONFLICT(name) DO UPDATE SET subject=excluded.subject,until_at=excluded.until_at
+          WHERE dc_hold.subject=excluded.subject OR dc_hold.until_at<=? RETURNING subject`).bind(norm,subject,norm,now).first();
+        check(held?.subject===subject,409,'duplicate');
+      }
       let changed;try{changed=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)
         SELECT ?,?,?,? WHERE ${authorized} AND NOT EXISTS(SELECT 1 FROM dc_hold WHERE name=? AND subject<>? AND until_at>?)
         AND (?=0 OR EXISTS(SELECT 1 FROM dc_profile WHERE subject=?))
@@ -121,6 +134,9 @@ export async function storage(c,row,route,data) {
           if(String(error).includes('profile_name'))check(false,409,'duplicate');throw error;
         }
       check(changed,409,'stale');
+      if(c.ownerScope&&canonicalName(details.name)&&canonicalName(details.name)!==norm){
+        await c.sharedDB.prepare('UPDATE dc_hold SET until_at=? WHERE name=? AND subject=?').bind(now+2592000,canonicalName(details.name),subject).run();
+      }
       return {revision:changed.revision,renamedAt,profile:fresh};
     }
     const result=await stmt(`INSERT INTO dc_profile(subject,revision,renamed_at,details)

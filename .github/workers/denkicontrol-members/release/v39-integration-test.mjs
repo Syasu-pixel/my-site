@@ -56,6 +56,8 @@ test('V39 authenticated entry: 91 catalog, owner-only invite, cross-session prof
  const app2=await b.call('appearance',{scope:second.scope});assert.equal(app2.body.cover,'plc');assert.equal(app2.body.background,'circuit');
  const history=await b.call('support',{scope:second.scope,before:null});assert.equal(history.body.messages[0].body,'Synthetic support check');
  const records=JSON.parse(readFileSync(new URL('../software-notices/snapshot-test-fixture.json',import.meta.url),'utf8'));
+ // This is a synthetic signed replay, not a new vendor retrieval. Keep the mock OK sample within its test clock.
+ for(const r of Object.values(records))if(r.source_status==='ok')r.checked_at=new Date(now*1000).toISOString();
  const raw=JSON.stringify({stamp:now,records}),signature=createHmac('sha256',Buffer.from(env.SOFTWARE_AUDIT_KEY,'hex')).update(raw).digest('hex');
  await acceptSnapshot(env,raw,signature,now);
  assert.equal((await a.call('software-owner-test',{scope:first.scope,product:'softvt'})).status,409); // latest never mails

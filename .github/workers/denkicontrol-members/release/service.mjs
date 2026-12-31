@@ -1,7 +1,7 @@
 import {withDesk} from '../pilot/desk-worker.mjs';
 import {weekly} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
-import {email,ready} from '../auth.mjs';
+import {email,ready,expire} from '../auth.mjs';
 import {collectAppearance} from '../appearance-service.mjs';
 import {unsubscribeRoute} from '../software-notices/unsubscribe-route.mjs';
 import {enqueueSoftware} from '../software-notices/queue.mjs';
@@ -26,6 +26,23 @@ function configure(raw){
    secrets.some(s=>!/^[a-f0-9]{64}$/.test(s))||new Set(secrets).size!==3)throw Error('release configuration');
  return env;
 }
+export function ownerEnvironment(env){
+ if(env.OWNER_SCOPE_ENABLED!=='1'||!env.OWNER_MEMBERS||env.OWNER_MEMBERS===env.MEMBERS)return null;
+ return {...env,MEMBERS:env.OWNER_MEMBERS,OWNER_SCOPE:true,SHARED_CATALOG_DB:env.MEMBERS,
+  PUBLIC_SIGNUP:'0',PILOT_RETIRE_ENABLED:'0',OWNER_CHECK_INVITE:undefined,CHECK_ADDRESS:undefined,
+  SOFTWARE_OWNER_TEST_ENABLED:'0'};
+}
+export async function mirrorOwnerSnapshot(env){
+ const snapshot=await env.SHARED_CATALOG_DB.prepare('SELECT stamp,digest,payload FROM dc_software_snapshot WHERE id=1').first();
+ if(!snapshot)return false;
+ const before=await env.MEMBERS.prepare('SELECT stamp,digest FROM dc_software_snapshot WHERE id=1').first();
+ if(before&&before.stamp===snapshot.stamp&&before.digest!==snapshot.digest)throw Error('owner snapshot mismatch');
+ await env.MEMBERS.prepare(`INSERT INTO dc_software_snapshot VALUES(1,?,?,?)
+ ON CONFLICT(id) DO UPDATE SET stamp=excluded.stamp,digest=excluded.digest,payload=excluded.payload
+ WHERE dc_software_snapshot.stamp<excluded.stamp`).bind(snapshot.stamp,snapshot.digest,snapshot.payload).run();
+ const after=await env.MEMBERS.prepare('SELECT stamp,digest FROM dc_software_snapshot WHERE id=1').first();
+ return after?.stamp===snapshot.stamp&&after.digest===snapshot.digest;
+}
 export function service(assets){
  const site=withDesk(assets);
  return {
@@ -44,7 +61,7 @@ export function service(assets){
    }
    env.SIGNUP_PAUSED=!accepting;
   }
-  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1'))return new Response(null,{status:405});
+  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1')&&!(url.pathname==='/admin/members/owner-migrate'&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'))return new Response(null,{status:405});
   if(url.pathname==='/admin/members'&&request.method==='GET'){
    const result=await site.fetch(request,env,ctx);
    if(!result.ok)return result;
@@ -57,7 +74,10 @@ export function service(assets){
  async scheduled(event,raw){
   const env=configure(raw),now=Math.floor(Date.now()/1000),stamp=Math.floor(event.scheduledTime/1000);
   if(!Number.isSafeInteger(stamp)||stamp>now||now-stamp>3600)throw Error('invalid schedule');
-  if(event.cron===backupCron)return weekly(env,stamp);
+  if(event.cron===backupCron){
+    const result=await weekly(env,stamp),owners=ownerEnvironment(env);
+    if(owners)await weekly(owners,stamp);return result;
+  }
   if(event.cron===nativeAuditCron)return runNativeAudit(env,now);
   if(event.cron!==maintenanceCron)throw Error('unknown schedule');
   // No synthetic branch here. Maintenance cannot take a backup or shift its cadence.
@@ -67,6 +87,12 @@ export function service(assets){
   if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')throw Error('multiple audit producers');
   if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1')await importSoftwareAudit(env,now);
   if(env.SOFTWARE_NOTICES_ENABLED==='1'){await enqueueSoftware(env,now);await dispatchSoftware(env,now)}
+  const owners=ownerEnvironment(env);
+  if(owners){
+   await expire(owners.MEMBERS);
+   await collectAppearance(owners,now);
+   if(env.SOFTWARE_NOTICES_ENABLED==='1'&&await mirrorOwnerSnapshot(owners)){await enqueueSoftware(owners,now);await dispatchSoftware(owners,now)}
+  }
  }
  };
 }

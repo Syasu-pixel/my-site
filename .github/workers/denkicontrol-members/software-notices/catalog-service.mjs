@@ -6,7 +6,7 @@ import {openAddress} from '../release/notice.mjs';
 export async function softwareCatalog(c,row,data,env){
  shape(data,['scope']);
  check(env.MEMBER_SOFTWARE_CATALOG_ENABLED==='1',503,'closed');
- const s=await c.stmt('SELECT stamp,payload FROM dc_software_snapshot WHERE id=1').first();
+ const s=await (env.SHARED_CATALOG_DB?env.SHARED_CATALOG_DB.prepare('SELECT stamp,payload FROM dc_software_snapshot WHERE id=1'):c.stmt('SELECT stamp,payload FROM dc_software_snapshot WHERE id=1')).first();
  let live={};if(s&&Number.isInteger(s.stamp)&&s.stamp<=c.now+60){try{live=JSON.parse(s.payload)}catch{}}
  const records={};
  for(const [id,q] of Object.entries(qualified)){

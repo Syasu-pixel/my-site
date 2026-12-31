@@ -185,19 +185,31 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     ops={scoreDesk:write&&env.PILOT_EVIDENCE_ENABLED==='1'&&env.ADMIN_SCORE_ENABLED==='1',write,version,pending,open:!!opened,queue:queue.results,log:log.results,backup:backup.results[0]?.ts??null,...meter.results[0]};
   }
   setStage('member-data-response');
-  let ownerCount=owners.results[0].amount,ownerMigrationAvailable=false,ownerMigrationStage=null;
-  if(env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MEMBERS&&env.OWNER_MEMBERS!==db){
-    try{
-      const ownerReserved=Number((await env.OWNER_MEMBERS.prepare("SELECT count(*) amount FROM dc_number WHERE kind IN ('personal','official')").first())?.amount||0);
-      ownerCount+=ownerReserved;
-      if(env.OWNER_MIGRATION_ENABLED==='1'&&env.OWNER_LEGACY&&ownerReserved===0&&env.PILOT_OPERATOR_AUTH!=='staging'){
-        ownerMigrationStage=await ownerMigrationReadiness(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env);
-        ownerMigrationAvailable=ownerMigrationStage==='ready';
-      }
+  let ownerCount=owners.results[0].amount,ownerMigrationAvailable=false;
+  // The existing administrator-only read gate is already verified. Return a fixed
+  // diagnostic even when prerequisites are absent, without enabling migration.
+  // Never return the settings, binding names, identity, queries or error details.
+  const diagnose=env.PILOT_OPERATOR_AUTH!=='staging'&&env.MEMBER_ORIGIN==='https://members.denkicontrol.com';
+  let ownerMigrationStage=diagnose?'scope-disabled':null;
+  if(env.OWNER_SCOPE_ENABLED==='1'){
+    if(diagnose)ownerMigrationStage=!env.OWNER_MEMBERS?'target-unbound':env.OWNER_MEMBERS===db?'target-alias':'target-read';
+    if(env.OWNER_MEMBERS&&env.OWNER_MEMBERS!==db){
+      try {
+        const result=await env.OWNER_MEMBERS.prepare("SELECT count(*) amount FROM dc_number WHERE kind IN ('personal','official')").first();
+        const ownerReserved=result?.amount;
+        check(Number.isSafeInteger(ownerReserved)&&ownerReserved>=0,503,'closed');
+        ownerCount+=ownerReserved;
+        if(diagnose){
+          ownerMigrationStage=!pilot?'mode':ownerReserved!==0?'target-not-empty':!env.OWNER_LEGACY?'legacy-unbound':'binding';
+          if(pilot&&ownerReserved===0&&env.OWNER_LEGACY) {
+            ownerMigrationStage=await ownerMigrationReadiness(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env);
+            ownerMigrationAvailable=ownerMigrationStage==='ready'&&env.OWNER_MIGRATION_ENABLED==='1';
+          }
+        }
+      }catch{ownerCount=null;if(diagnose)ownerMigrationStage='target-read'}
     }
-    catch{ownerCount=null}
   }
-  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,...(ownerMigrationStage?{ownerMigrationStage}:{}),people:people.results,games:games.results,
+  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,...(diagnose?{ownerMigrationStage,ownerDiagnosticRevision:'owner-readiness-v4'}:{}),people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
     ...ops},{headers});
 }

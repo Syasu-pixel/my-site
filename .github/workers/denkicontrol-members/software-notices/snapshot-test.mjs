@@ -104,7 +104,10 @@ test('single owner acceptance rejects other account and latest; real transport r
  assert.deepEqual(calls[0].to,['owner@example.invalid']);
  const row=db.prepare('SELECT * FROM dc_software_owner_test').first(),token=await tokenFor(env,row.id);
  const url=env.MEMBER_ORIGIN+'/software-unsubscribe';
- assert.equal((await unsubscribeRoute(new Request(url+'?token='+token),env)).status,200);
+ const confirmation=await unsubscribeRoute(new Request(url+'?token='+token),env);
+ assert.equal(confirmation.status,200);
+ assert.equal(confirmation.headers.get('Referrer-Policy'),'strict-origin');
+ assert.equal((await unsubscribeRoute(new Request(url,{method:'POST',headers:{'Origin':'null','Content-Type':'application/x-www-form-urlencoded'},body:'token='+token}),env)).status,405);
  assert.equal(db.prepare('SELECT status FROM dc_software_owner_test').first().status,'sent');
  assert.equal((await unsubscribeRoute(new Request(url,{method:'POST',headers:{'Origin':'https://other.example.invalid','Content-Type':'application/x-www-form-urlencoded'},body:'token='+token}),env)).status,405);
  assert.equal((await unsubscribeRoute(new Request(url,{method:'POST',headers:{'Origin':env.MEMBER_ORIGIN,'Content-Type':'application/x-www-form-urlencoded'},body:'token='+token}),env)).status,200);

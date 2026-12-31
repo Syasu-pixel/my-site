@@ -41,7 +41,7 @@ export function entrances(path,html,desk,preview=false){
  const footerLanguages=[];
  const withFooter=updated.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/g,footer=>{
   const langMatches=[...footer.matchAll(/id="footer-accounts-(ja|en)"/g)];
-  if(langMatches.length!==1||footer.includes('class="dc-footer-member"')||!/^<footer\b[^>]*class="(?:site-footer(?: dc-shared-footer)?|dc-shared-footer)"/.test(footer))throw Error('Unexpected footer: '+path);
+  if(langMatches.length!==1||footer.includes('class="dc-footer-member"')||!/^<footer\b[^>]*class="(?:site-footer(?: dc-shared-footer)?|footer dc-shared-footer|dc-shared-footer)"/.test(footer))throw Error('Unexpected footer: '+path);
   const lang=langMatches[0][1];footerLanguages.push(lang);
   const profile=[...footer.matchAll(/<nav class="dc-footer-profile-link"[^>]*>[\s\S]*?<\/nav>/g)];
   if(profile.length!==1)throw Error('Missing single footer profile navigation: '+path);

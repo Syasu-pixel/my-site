@@ -53,11 +53,34 @@ test('real member attachments share Home and Support: private download, same-ID 
  await reply('「ソフト管理」で確認できます。');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,args:['--no-sandbox']});
  t.after(()=>browser.close());
+ // Independent browser control: same HTTPS origin and exact Worker CSP, but
+ // no member application or private state. Demonstrates disk-download support
+ // without replacing the mandatory real member save below.
+ const control=await browser.newContext({acceptDownloads:true,serviceWorkers:'block'});
+ try{
+  const security=await run(new Request(origin+'/mypage/'));const csp=security.headers.get('content-security-policy');assert.ok(csp?.includes("default-src 'none'"));
+  await control.route(/^https?:\/\//,async route=>{
+   const url=new URL(route.request().url());if(url.origin!==origin)return route.fulfill({status:404,body:''});
+   if(url.pathname==='/synthetic-blob-control')return route.fulfill({contentType:'text/html',headers:{'content-security-policy':csp},body:'<!doctype html><meta charset="utf-8"><title>Isolated save control</title><a id="control-save">Save synthetic control</a><script src="/synthetic-blob-control.mjs"></script>'});
+   if(url.pathname==='/synthetic-blob-control.mjs')return route.fulfill({contentType:'text/javascript',body:"const a=document.getElementById('control-save');a.href=URL.createObjectURL(new Blob(['Synthetic control'],{type:'application/octet-stream'}));a.download='control.txt';"});
+   return route.fulfill({status:404,body:''});
+  });
+  const cp=await control.newPage();await cp.bringToFront();await cp.goto(origin+'/synthetic-blob-control');
+  await cp.locator('#control-save[download="control.txt"]').waitFor();const event=cp.waitForEvent('download',{timeout:10000});await cp.locator('#control-save').click();const file=await event;assert.equal(file.suggestedFilename(),'control.txt');assert.equal(readFileSync(await file.path(),'utf8'),'Synthetic control');
+ }finally{await control.close();}
  let dropNextSend=false,failRoute='',failError='',failStatus=409,scopeAfter=false;const operations=[],downloadResponses=[];
  async function context(){
   const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});t.after(()=>c.close().catch(()=>{}));
-  await c.addInitScript(()=>{const real=URL.revokeObjectURL.bind(URL),create=URL.createObjectURL.bind(URL);window.syntheticRevokedUrls=[];window.syntheticCreatedUrls=[];URL.revokeObjectURL=url=>{window.syntheticRevokedUrls.push(url);return real(url);};URL.createObjectURL=blob=>{const url=create(blob);window.syntheticCreatedUrls.push({url,size:blob.size,type:blob.type});return url;};});
-  await c.route('**/*',async route=>{
+  await c.addInitScript(()=>{
+   const real=URL.revokeObjectURL.bind(URL),create=URL.createObjectURL.bind(URL);window.syntheticRevokedUrls=[];window.syntheticCreatedUrls=[];window.syntheticSaveEvents=[];window.syntheticSecurityViolations=[];window.syntheticRevokeTrace=[];
+   URL.revokeObjectURL=url=>{window.syntheticRevokedUrls.push(url);window.syntheticRevokeTrace.push({url,at:performance.now(),stack:String(new Error().stack).split('\n').slice(2,5).join(' | ')});return real(url);};
+   URL.createObjectURL=blob=>{const url=create(blob);window.syntheticCreatedUrls.push({url,size:blob.size,type:blob.type});return url;};
+   document.addEventListener('click',event=>{const link=event.target.closest?.('#support-download-ready a');if(!link)return;const entry={url:link.href,at:performance.now(),trusted:event.isTrusted,visibility:document.visibilityState,focused:document.hasFocus(),inert:!!document.querySelector('#desk')?.inert,preventedAtCapture:event.defaultPrevented};window.syntheticSaveEvents.push(entry);setTimeout(()=>{entry.preventedAfterDispatch=event.defaultPrevented;entry.connectedAfter=link.isConnected;entry.revokedAfter=window.syntheticRevokedUrls.includes(entry.url);},0);},true);
+   document.addEventListener('securitypolicyviolation',e=>{window.syntheticSecurityViolations.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition});});
+  });
+  // Intercept only network HTTP(S) requests. Blob URLs are browser-owned
+  // capabilities, not Worker routes. All external network requests are still denied.
+  await c.route(/^https?:\/\//,async route=>{
    const req=route.request();if(new URL(req.url()).origin!==origin)return route.fulfill({status:404,body:''});
    const headers=await req.allHeaders();headers['cf-connecting-ip']='192.0.2.31';
    const path=new URL(req.url()).pathname; if((failRoute===path)||(scopeAfter&&path==='/member-api/session-check')){failRoute='';scopeAfter=false;return route.fulfill({status:failStatus,contentType:'application/json',body:JSON.stringify({error:failError})});}
@@ -109,11 +132,18 @@ test('real member attachments share Home and Support: private download, same-ID 
  assert.equal(await p.locator('#support-send').isDisabled(),true);await p.locator('#support-file-retry').click();
  await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).waitFor();assert.deepEqual(operations[0],operations[1]);
  assert.equal(await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).count(),1);
+ await p.bringToFront();await p.waitForFunction(()=>document.visibilityState==='visible'&&document.hasFocus()&&!document.querySelector('#desk').inert,{},{timeout:10000});
  const link=p.locator('#support-messages [data-support-download]').first();await link.waitFor();
  const bytesResponse=p.waitForResponse(r=>new URL(r.url()).pathname==='/member-api/support-attachment-download');await link.click();const raw=await bytesResponse;assert.equal(raw.status(),200);assert.equal(raw.headers()['content-type'],'application/octet-stream');assert.equal(raw.headers()['content-length'],String(Buffer.byteLength('Synthetic attachment')));assert.equal(downloadResponses.length,1);assert.deepEqual(downloadResponses[0],Buffer.from('Synthetic attachment'));
  const ready=p.locator('#support-download-ready a[download="fixture.txt"]');await ready.waitFor({timeout:10000});const readyUrl=await ready.getAttribute('href');assert.match(readyUrl,/^blob:/);
  const actualBlob=await p.evaluate(url=>window.syntheticCreatedUrls.find(x=>x.url===url),readyUrl);assert.equal(actualBlob?.size,Buffer.byteLength('Synthetic attachment'));assert.equal(actualBlob?.type,'application/octet-stream');
- const dl=p.waitForEvent('download');await ready.click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),'fixture.txt');assert.equal(readFileSync(await downloaded.path(),'utf8'),'Synthetic attachment');
+ await p.waitForFunction(()=>document.visibilityState==='visible'&&document.hasFocus()&&!document.querySelector('#desk').inert,{},{timeout:10000});
+ let downloaded;
+ try{[downloaded]=await Promise.all([p.waitForEvent('download',{timeout:10000}),ready.click({timeout:10000})]);}catch(error){
+  const diagnostic=await p.evaluate(url=>({clicks:window.syntheticSaveEvents.filter(e=>e.url===url),revokes:window.syntheticRevokeTrace.filter(e=>e.url===url),violations:window.syntheticSecurityViolations,visibility:document.visibilityState,focused:document.hasFocus(),inert:!!document.querySelector('#desk')?.inert,href:document.querySelector('#support-download-ready a')?.getAttribute('href')}),readyUrl);
+  assert.fail('Actual member file save did not occur: '+error.message+'; synthetic diagnostic '+JSON.stringify(diagnostic));
+ }
+ assert.equal(downloaded.suggestedFilename(),'fixture.txt');assert.equal(readFileSync(await downloaded.path(),'utf8'),'Synthetic attachment');
  await ready.waitFor({state:'detached',timeout:5000});
  assert.equal(await p.locator('#support-messages img,#support-messages iframe').count(),0);
  await link.click();await ready.waitFor();const prepared=await ready.getAttribute('href');await p.locator('.side nav a[href="#software"]').click();await p.locator('.side nav a[href="#software"][aria-current="page"]').waitFor();assert.equal(await ready.count(),0);await p.locator('.side nav a[href="#support"]').click();await p.waitForURL('**/#support');await placement(p);assert.equal(await ready.count(),0);assert.equal(await p.evaluate(url=>window.syntheticRevokedUrls.includes(url),prepared),true);

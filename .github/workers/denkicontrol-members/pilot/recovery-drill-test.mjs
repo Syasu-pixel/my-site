@@ -12,7 +12,7 @@ test('restore from bucket to isolated SQLite keeps current edits and excludes cl
   const who='pilot'+n;
   sql.prepare("INSERT INTO dc_number VALUES(?,printf('%010X',?),'regular',?,?,'test')").run(n,n,who,who);
   sql.prepare('INSERT INTO dc_identity VALUES(?,?,1)').run(who,who);
-  sql.prepare('INSERT INTO dc_profile(subject,details) VALUES(?,?)').run(who,JSON.stringify({name:who,photo:'private',holds:[],normalized:who,icon:'helmet'}));
+  sql.prepare('INSERT INTO dc_profile(subject,details) VALUES(?,?)').run(who,JSON.stringify({name:who,photo:'private',holds:[],normalized:who,icon:'helmet',country:'IN',stars:['plc-basic'],favorites:['volt-rush'],earned:['shelf'],tiers:{shelf:1},badgeAt:{shelf:1799999000}}));
  }
  const env={MEMBERS:db,MODE:'invitation',PILOT_BACKUP_ENABLED:'1',PILOT_BACKUP_KEY:'a'.repeat(64),MEMBER_KEY:'b'.repeat(64),
  PRIVATE_PILOT_BACKUPS:{put:(k,v)=>objects.set(k,v),get:k=>{const v=objects.get(k);return v&&{size:v.length,arrayBuffer:()=>v.buffer}}}};
@@ -22,7 +22,7 @@ test('restore from bucket to isolated SQLite keeps current edits and excludes cl
  DELETE FROM dc_account WHERE subject='pilot18'`);
  const copy=await latestRecovery(env,now+1);
  assert.deepEqual(copy.profiles.map(p=>p.code),['0000000010']);
- assert.deepEqual(JSON.parse(copy.profiles[0].details),{name:'pilot16',icon:'helmet'});
+ assert.deepEqual(JSON.parse(copy.profiles[0].details),{name:'pilot16',icon:'helmet',country:'IN',stars:['plc-basic'],favorites:['volt-rush'],earned:['shelf'],tiers:{shelf:1},badgeAt:{shelf:1799999000}});
  assert.deepEqual(await drill(env,now+1),{stamp:now,verified:1});
  assert.equal(sql.prepare("SELECT details FROM dc_profile WHERE subject='pilot16'").get().details,'{"name":"edited"}');
  assert.equal((await drill(env,now+91*86400-1)).verified,1);

@@ -155,7 +155,7 @@ test('game player language round trip localizes optional member links without re
  for(const enabled of [false,true]){
   const ja=enabled?locale('ja'):{},en=enabled?locale('en'):{},current=enabled?locale('ja'):{};
   const source=map=>({querySelector(field){return fields.includes(field)?map[field]||null:{cloneNode(){return {}}}},querySelectorAll(){return []}});
-  const header={dataset:{lang:'ja'}},input={value:''},searchPanel={hidden:true},frames=[];
+  const header={dataset:{lang:'ja'}},input={value:''},searchPanel={hidden:true},frames=[],countryEvents=[];
   const help={open:false,addEventListener(){},showModal(){this.open=true},close(){this.open=false}};
   const frame={contentWindow:{dispatchEvent(){},postMessage(){}},focus(){}};
   const view={querySelector(field){
@@ -165,9 +165,10 @@ test('game player language round trip localizes optional member links without re
   },querySelectorAll(){return []},addEventListener(){}};
   const window={arcadeInit:{key:'fixture',auto:'ja',ja:source(ja),title:'Fixture',description:'Fixture',lang:'ja',selected:'ja'},addEventListener(){}};
   const document={title:'Fixture',documentElement:{lang:'ja'},body:{setAttribute(){},removeAttribute(){}},
+   dispatchEvent(event){countryEvents.push(event.type)},
    getElementById(id){return id==='en'?{content:source(en),dataset:{title:'Fixture EN',description:'Fixture EN'}}:view},
    createElement(name){assert.equal(name,'iframe');return frame},querySelector(){return {content:''}}};
-  runInNewContext(script,{window,document,location:{hash:'',origin:'https://fixture.invalid'},localStorage:{setItem(){},removeItem(){}},Event:class{}});
+  runInNewContext(script,{window,document,location:{hash:'',origin:'https://fixture.invalid'},localStorage:{setItem(){},removeItem(){}},Event:class{},CustomEvent:class{constructor(type){this.type=type}}});
   for(const lang of ['en','ja']){
    window.gamePref.select(lang);
    assert.equal(document.documentElement.lang,lang);
@@ -179,6 +180,7 @@ test('game player language round trip localizes optional member links without re
    }
    assert.equal(frames.length,1);assert.equal(frames[0],frame);
   }
+  assert.deepEqual(countryEvents,['dc:arcade-language-change','dc:arcade-language-change']);
  }
 });
 

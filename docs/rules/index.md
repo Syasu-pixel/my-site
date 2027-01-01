@@ -612,6 +612,25 @@
 | [scripts/country-header-route-test.mjs](../../scripts/country-header-route-test.mjs) | 任意の国・地域設定を変更・検証する場合。 実ページ対応表に基づく言語移動、未翻訳及び選択保持を検証する。 |
 | [scripts/country-header-preservation.mjs](../../scripts/country-header-preservation.mjs) | 任意の国・地域設定を変更・検証する場合。 国選択のみを取り除き既存共通ヘッダーの生成基準が保持されることを確認する。 |
 | [.github/workers/denkicontrol-members/release/v39-assets/desk.css](../../.github/workers/denkicontrol-members/release/v39-assets/desk.css) | 任意の国・地域設定を変更・検証する場合。 会員名設定・任意の国選択のレスポンシブ表示を保全する。 |
+| [.github/workers/denkicontrol-members/support/http-test.mjs](../../.github/workers/denkicontrol-members/support/http-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 会員・運営の実ルート、閲覧分離、返信、過去履歴及び100件超の件数を隔離検証。 |
+| [.github/workers/denkicontrol-members/release/support-legacy-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-legacy-browser-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 ホーム相談・専用相談タブの同一履歴、日英、送信・返信、会員分離を隔離検証。 |
+| [.github/workers/denkicontrol-members/release/support-admin-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-admin-browser-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 運営の専用質問一覧・検索・ページング・権限失効を隔離ブラウザで検証。 |
+| [admin/member-questions.mjs](../../admin/member-questions.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 運営専用質問画面の権限確認・初期化と破棄。 |
+| [admin/member-questions-nav.mjs](../../admin/member-questions-nav.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 既存管理認証と未返信件数への限定接続。 |
+| [scripts/test-admin-member-questions-client.mjs](../../scripts/test-admin-member-questions-client.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 認証期限・接続拒否・古い応答の無効化を隔離テスト。 |
+| [.github/admin-publication/member-questions.json](../../.github/admin-publication/member-questions.json) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 記事とは別の管理画面の公開物・依存モジュール台帳。 |
+| [scripts/check-admin-member-questions-publication.mjs](../../scripts/check-admin-member-questions-publication.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 管理画面のnoindex・依存モジュールのバイト一致・非公開台帳の除外を検査。 |
+| [scripts/test-admin-member-questions-publication.mjs](../../scripts/test-admin-member-questions-publication.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 管理画面の欠落・モジュール変更・索引混入の拒否検査。 |
+| [.github/workers/denkicontrol-members/release/support-main-scope-test.mjs](../../.github/workers/denkicontrol-members/release/support-main-scope-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/release/support-main-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-main-browser-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/release/support-attachment-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-attachment-browser-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/release/support-attachment-admin-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-attachment-admin-browser-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/release/support-files-ui-test.mjs](../../.github/workers/denkicontrol-members/release/support-files-ui-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/support/attachment.mjs](../../.github/workers/denkicontrol-members/support/attachment.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/support/attachment-http-test.mjs](../../.github/workers/denkicontrol-members/support/attachment-http-test.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/support/attachment-schema.sql](../../.github/workers/denkicontrol-members/support/attachment-schema.sql) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/release/v39-assets/support-files.mjs](../../.github/workers/denkicontrol-members/release/v39-assets/support-files.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [admin/support-files.mjs](../../admin/support-files.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
 
 ## 省略表記の参照先
 

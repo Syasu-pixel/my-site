@@ -54,10 +54,28 @@ const memberFragments = new Map([
 ]);
 // This checks the exact newly added paragraph inside the exact bilingual member fragment.
 // It is used ONLY when the pinned PR base still has the previous policy text.
+// Consultation-only disclosure: strip precisely the approved paragraph after proving the entire current fragment.
+export const supportPrivacyProof=Object.freeze({"privacy-policy/index.html":["ja","ec4acee893743f0e2352f84414ef8a70d8d5c4321945e98348449202aa5f2db0","1d8b9e61e8d45a045415db803ee09e2e798e5eaa6e79898b774cc3ffa6b0fc98","21714346ec76bd328fea7b968c487711389f61b710405a9d5f87e70b7abda1cd","f67d185e7403e0d21cd8d9d0dbb4add669bd73c4e1a2b14a4fd3767ac6fba617","<p>運営への相談は、相談した会員本人と権限のある運営者だけが閲覧でき、一般公開しません。選択した添付ファイルは送信操作までブラウザー内に留まります。送信時に写真（JPEG・PNG・WebP）、PDF、TXTを最大3件まで一時保存します。第三者の機密情報、本人の許可がない個人情報、認証コードやパスワードを添付しないでください。送信済みファイルは送信から30日で閲覧できなくなり、定期処理で削除します。削除に失敗した場合は再試行し、未送信・失敗した一時ファイルも定期的に整理します。添付の保存期限が終了しても相談本文は残ります。安全な運用のため、ファイル形式・サイズ・回数・容量の自動制限や迷惑投稿への送信制限を設けています。</p>"],"en/privacy-policy/index.html":["en","12a236dcdc0d8b5f23a459eac203736bb57d478b8e91f3cd10e2ece20a833ada","eedd8b96947d6a95476892eb48dc5b4954bf8f367c9b8df730421ffea7f1f8d2","d6ab0de8513b388d001c5b885ba140b174a58345fc44fe3c4ff1e5df1d3212f6","c8d23fc07e0f73181a6afe72b14fa02ed5eff30de4f13622fbd392f1d29aedea","<p>Private consultations are accessible only to the member concerned and authorized operators; they are not published. Selected attachment files stay in the browser until you choose to send. Sending temporarily stores up to three photos (JPEG, PNG or WebP), PDF or TXT files. Do not attach third-party confidential information, personal data without the person’s permission, verification codes or passwords. Sent files become inaccessible 30 days after sending and are deleted by scheduled processing. Failed deletions are retried, and temporary files from incomplete or failed sends are also cleaned up periodically. The consultation message text remains when its attachments expire. For safe operation, automatic file type, size, frequency and storage limits apply, and spam may result in restrictions on sending.</p>"]});
+function countryFragment(path){
+ const row=supportPrivacyProof[path], [lang,, ,priorHash,nextHash,paragraph]=row;
+ const current=readFileSync(new URL('../.github/workers/denkicontrol-members/release/'+lang+'.html',import.meta.url),'utf8');
+ assert.equal(sha(current),nextHash,'Unexpected consultation member fragment: '+path);
+ assert.equal(current.split(paragraph).length,2,'Missing or duplicated consultation paragraph: '+path);
+ const prior=current.replace(paragraph,'');
+ assert.equal(sha(prior),priorHash,'Consultation paragraph must restore the released country member fragment: '+path);
+ return {prior,current,paragraph};
+}
+export function beforeSupportPrivacy(path,html){
+ if(!supportPrivacyProof[path])return html;
+ const {prior,current}=countryFragment(path);
+ assert.equal(html.split(current).length,2,'Missing or duplicated exact consultation member fragment: '+path);
+ return html.replace(current,prior);
+}
+
 export function beforeCountryPrivacy(path,html){
  if(!memberFragments.has(path))return html;
  const [lang,oldHash,newHash,paragraph]=memberFragments.get(path);
- const sections=readFileSync(new URL('../.github/workers/denkicontrol-members/release/'+lang+'.html',import.meta.url),'utf8');
+ const sections=countryFragment(path).prior;
  assert.equal(sha(sections),newHash,'Unexpected updated member fragment: '+path);
  assert.equal(sections.split(paragraph).length,2,'Unexpected country paragraph: '+path);
  const previous=sections.replace(paragraph,'');
@@ -69,7 +87,9 @@ export function beforeMemberTerms(path,html){
  if(!memberFragments.has(path))return html;
  const [lang,hash,updatedHash,countryParagraph]=memberFragments.get(path);
  const url=new URL('../.github/workers/denkicontrol-members/release/'+lang+'.html',import.meta.url);
- const sections=readFileSync(url,'utf8');
+ const current=countryFragment(path);
+ const sections=current.prior;
+ html=beforeSupportPrivacy(path,html);
  assert.equal(sha(sections),updatedHash,'Unexpected updated membership text: '+path);
  assert.equal(sections.split(countryParagraph).length,2,'Missing or duplicate country privacy paragraph: '+path);
  assert.equal(sha(sections.replace(countryParagraph,'')),hash,'Country paragraph must restore the historical membership text: '+path);

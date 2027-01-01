@@ -116,17 +116,20 @@ test('actual isolated Chromium owner-migration confirmation is in-page, cancel-s
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox']});t.after(()=>browser.close());
  const context=await browser.newContext({viewport:{width:390,height:850}}),posts=[];
  let completed=false,fail=true,dialogs=0,release,readiness='legacy-identity',revision=null,enabled=false;
- const adminHtml=file('../../../../admin/members.html'),adminModule=file('../../../../admin/members.mjs');
+ const adminHtml=file('../../../../admin/members.html'),adminModule=file('../../../../admin/members.mjs'),questionsNav=file('../../../../admin/member-questions-nav.mjs'),supportFilesModule=file('../../../../admin/support-files.mjs');
  const snapshot=()=>({total:0,today:0,active:0,owners:completed?2:0,open:true,people:[],queue:[],games:[],log:[],daily:0,monthly:0,mb:0,backup:null,sync:0,failed:0,ownerDiagnosticRevision:revision,ownerMigrationAvailable:!completed&&enabled&&readiness==='ready',ownerMigrationStage:completed?'target-not-empty':readiness});
  const cors={'access-control-allow-origin':'https://denkicontrol.com','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
  await context.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url());
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.html')return r.fulfill({contentType:'text/html',body:adminHtml});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.mjs')return r.fulfill({contentType:'application/javascript',body:adminModule});
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-questions-nav.mjs')return r.fulfill({contentType:'application/javascript',body:questionsNav});
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/support-files.mjs')return r.fulfill({contentType:'application/javascript',body:supportFilesModule});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-support.mjs')return r.fulfill({contentType:'application/javascript',body:'export function mountMemberSupport(){}'});
-  if(u.origin==='https://cdn.jsdelivr.net'&&u.pathname.includes('@supabase/supabase-js'))return r.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'synthetic'},access_token:'synthetic-token'}}}),onAuthStateChange(){},signOut:async()=>{}}})}"});
+  if(u.origin==='https://cdn.jsdelivr.net'&&u.pathname.includes('@supabase/supabase-js'))return r.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'synthetic'},access_token:'synthetic-token',expires_at:Math.floor(Date.now()/1000)+600}}}),onAuthStateChange(){},signOut:async()=>{}}})}"});
   if(u.origin==='https://members.denkicontrol.com'&&u.pathname.startsWith('/admin/members')){
    if(req.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+   if(req.method()==='GET'&&u.pathname==='/admin/members/support'&&u.searchParams.get('summary')==='1')return r.fulfill({json:{pendingCount:0},headers:cors});
    if(req.method()==='GET'&&u.pathname==='/admin/members')return r.fulfill({json:snapshot(),headers:cors});
    if(req.method()==='POST'&&u.pathname==='/admin/members/owner-migrate'){
     posts.push(req.postDataJSON());

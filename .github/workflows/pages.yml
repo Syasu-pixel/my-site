@@ -141,6 +141,7 @@ jobs:
             --exclude '*.ai'
 
           node scripts/prepare-integrated-publication.mjs "${RUNNER_TEMP}/integration-build" _site
+          node scripts/check-admin-member-questions-publication.mjs _site
           python scripts/verify-publication-artifact.py snapshot _site "${RUNNER_TEMP}/integration-build"
 
           echo 'Before image optimization:'
@@ -251,7 +252,9 @@ jobs:
           fi
 
       - name: Verify final standalone publication
-        run: python scripts/verify-publication-artifact.py verify _site "${RUNNER_TEMP}/integration-build"
+        run: |
+          node scripts/check-admin-member-questions-publication.mjs _site "${RUNNER_TEMP}/integration-build/published-image-mapping.json"
+          python scripts/verify-publication-artifact.py verify _site "${RUNNER_TEMP}/integration-build"
 
       # Apply only after all full-page generation and integrity verification passed.
       # In PR runs this also exercises the exact same artifact removal as production.

@@ -1,8 +1,11 @@
 'use strict';
 const SUPABASE_URL='https://pavitnsnmoaiospswiys.supabase.co',SUPABASE_KEY='sb_publishable_J3Muz4RVr7sqDsSTen1LNA_y_mgKAyG';
 const shell=document.getElementById('commentShell'),statusLine=document.getElementById('commentLoginCheck');
-const goLogin=()=>{shell.hidden=true;location.replace('./login.html');};
-const showUnavailable=()=>{shell.hidden=true;statusLine.hidden=false;statusLine.textContent='ログインを確認できませんでした。時間をおいて開き直してください。';};
+const protectedContent=document.getElementById('commentProtectedContent'),logoutButton=document.getElementById('commentLogout');
+const conceal=()=>{protectedContent.hidden=true;logoutButton.disabled=true;statusLine.hidden=false;};
+const reveal=()=>{statusLine.hidden=true;protectedContent.hidden=false;logoutButton.disabled=false;};
+const goLogin=()=>{conceal();location.replace('./login.html');};
+const showUnavailable=()=>{conceal();statusLine.textContent='ログインを確認できませんでした。時間をおいて開き直してください。';};
 document.getElementById('commentTheme').addEventListener('click',()=>{
  const root=document.documentElement,v=root.dataset.dcTheme==='dark'?'light':'dark';
  root.dataset.dcTheme=v;try{localStorage.setItem('dc-theme',v);}catch{}
@@ -54,7 +57,7 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
   const {error}=await sb.auth.signOut();if(error)showUnavailable();else if(!invalidated){discard();goLogin();}
  });
  const intakeState=document.getElementById('commentIntakeState'),queueState=document.getElementById('commentQueueState');
- statusLine.hidden=true;shell.hidden=false;
+ reveal();
  const canaryButton=document.getElementById('commentCheckConnection'),canaryStatus=document.getElementById('commentCheckResult');
  if(canaryButton&&canaryStatus){
   let busy=false;
@@ -172,5 +175,5 @@ document.getElementById('commentTheme').addEventListener('click',()=>{
    })();
   }catch{if(!invalidated)status.textContent='コメント一覧はまだ利用できません。';}
  }
- if(!invalidated){statusLine.hidden=true;shell.hidden=false;}
+ if(!invalidated){reveal();}
 })().catch(showUnavailable);

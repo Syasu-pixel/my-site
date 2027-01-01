@@ -74,3 +74,21 @@ test('V39 authenticated entry: 91 catalog, owner-only invite, cross-session prof
  assert.equal((await b.call('me')).body.profile.software.softvt.notify,false);
  assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
 });
+
+test('authenticated account settings links use the main site membership terms in JP and EN',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const client=exactAssets['/mypage/linked.mjs'],start=client.indexOf('function settings(){'),end=client.indexOf('function browserSaves(){',start);
+ assert.ok(start>=0&&end>start);
+ const fixture={glyph:()=>'',ic:()=>'',displayCard:()=>'',btn:()=>'',hint:()=>'',ownerAccount:()=>false,policyBase:'https://denkicontrol.com/'};
+ for(const en of [false,true]){
+  const html=runInNewContext(client.slice(start,end)+';settings()',({...fixture,en,t:(ja,english)=>en?english:ja}));
+  const path=en?'en/privacy-policy/#member-terms':'privacy-policy/#member-terms';
+  assert.ok(html.includes('href="https://denkicontrol.com/'+path+'"'));
+  assert.doesNotMatch(html,/href="\/(?:en\/)?privacy-policy\//);
+ }
+ // Defensive rewrite still handles any relative, non-member links. Do not
+ // exempt an unserved member-host policy path from the main-site redirect.
+ const click=client.slice(client.indexOf("document.addEventListener('click',e=>{"),client.indexOf("window.addEventListener('focus',refreshName)"));
+ assert.ok(click.includes("link.href=policyBase.slice(0,-1)+u.pathname+u.search+u.hash"));
+ assert.doesNotMatch(click,/u\.origin===location\.origin&&\['\/privacy-policy\//);
+});

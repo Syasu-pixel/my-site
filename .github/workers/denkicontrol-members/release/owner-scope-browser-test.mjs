@@ -55,10 +55,24 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
   await page.locator('#samplePin').fill(latest.text.match(/\b[0-9]{8}\b/)[0]);await page.locator('#deviceKind').selectOption('shared');await page.locator('#pin-demo button').click();
   await page.locator('.member-number-text').waitFor();
  }
+ async function checkPolicy(page,lang){
+  const en=lang==='en',target='https://denkicontrol.com/'+(en?'en/':'')+'privacy-policy/#member-terms';
+  await page.getByRole('link',{name:en?'Account':'アカウント',exact:true}).click();
+  const terms=page.getByRole('link',{name:en?/Membership terms & privacy/:/会員規約とプライバシー/});
+  assert.equal(await terms.getAttribute('href'),target);
+  let requests=0;await page.route(/^https:\/\/denkicontrol\.com\/(?:en\/)?privacy-policy\/$/,route=>{
+   requests++;return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><h2 id="member-terms">Local policy target</h2>'});
+  });
+  await Promise.all([page.waitForURL(target),terms.click()]);
+  assert.equal(await page.locator('#member-terms').textContent(),'Local policy target');assert.equal(requests,1);
+  await page.goto(base+(en?'/en':'')+'/mypage/#home');
+  await page.locator('.member-number-text').waitFor();
+ }
  const a=await newPage(1365);
  await login(a,'ja',env.OWNER_EMAIL);
  assert.equal(await a.locator('.member-number-text').textContent(),'0000000000');
  assert.match(await a.locator('.review-name').textContent(),/PersonalQA/);
+ await checkPolicy(a,'ja');
  assert.equal(await a.locator('.owner-switch .owner-choice').count(),2);
  assert.match(await a.locator('.owner-switch .current').textContent(),/0.*個人.*利用中/);
  await a.getByRole('button',{name:'運営アカウントへ切替'}).click();
@@ -92,6 +106,7 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  assert.equal(await b.locator('.member-number-text').textContent(),'0000000001');
  assert.equal(await b.locator('[data-act="switchOwner"]').count(),0);
  assert.match(await b.locator('.review-name').textContent(),/RegularQA/);
+ await checkPolicy(b,'en');
  await b.getByRole('link',{name:'Badges',exact:true}).click();
  const founder=b.locator('#commemorative-badges .review-medal-tile');await founder.waitFor();assert.match(await founder.textContent(),/Earned/);await founder.getByRole('button',{name:'Add to card'}).click();await founder.getByRole('button',{name:'Remove from card'}).waitFor();
  assert.equal(await b.locator('.owner-switch').count(),0);

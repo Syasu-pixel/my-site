@@ -597,6 +597,29 @@
 | [.github/workflows/member-v39-acceptance.yml](../../.github/workflows/member-v39-acceptance.yml) | 会員サービスV39の公開候補を変更する場合。 認証・保存・通知・監査・相談の隔離回帰試験と入口閉鎖を検証する。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
+| [.github/workers/denkicontrol-members/favorites-bridge.mjs](../../.github/workers/denkicontrol-members/favorites-bridge.mjs) | お気に入りの会員連携を変更・検証する場合。 公開側から専用認証・CSRF・排他制御に限定して会員お気に入りを読み書きする。 |
+| [.github/workers/denkicontrol-members/favorites-bridge-test.mjs](../../.github/workers/denkicontrol-members/favorites-bridge-test.mjs) | お気に入りの会員連携を変更・検証する場合。 隔離環境の権限、重複、同時更新と会員別保存を検証する。 |
+| [.github/workers/denkicontrol-members/country-bridge.mjs](../../.github/workers/denkicontrol-members/country-bridge.mjs) | 任意の国・地域設定を変更・検証する場合。 国のみの明示的同期、再認証、会員別保存の専用入口。 |
+| [.github/workers/denkicontrol-members/country-bridge-test.mjs](../../.github/workers/denkicontrol-members/country-bridge-test.mjs) | 任意の国・地域設定を変更・検証する場合。 隔離環境の権限、再認証、保存競合及びお気に入りとの分離を検証する。 |
+| [.github/workers/denkicontrol-members/release/v39-assets/country-preference.mjs](../../.github/workers/denkicontrol-members/release/v39-assets/country-preference.mjs) | 任意の国・地域設定を変更・検証する場合。 共通の国コード許可リストと表示名。 |
+| [.github/workers/denkicontrol-members/release/country-preference-test.mjs](../../.github/workers/denkicontrol-members/release/country-preference-test.mjs) | 任意の国・地域設定を変更・検証する場合。 既存プロフィール、旧クライアント、別会員及び任意選択を検証する。 |
+| [.github/workers/denkicontrol-members/release/country-browser-test.mjs](../../.github/workers/denkicontrol-members/release/country-browser-test.mjs) | 任意の国・地域設定を変更・検証する場合。 隔離ブラウザで会員設定と明示的な国同期を確認する。 |
+| [.github/workers/denkicontrol-members/release/favorites-public-browser-test.mjs](../../.github/workers/denkicontrol-members/release/favorites-public-browser-test.mjs) | お気に入りの会員連携を変更・検証する場合。 隔離ブラウザで日英記事、ゲーム一覧、未ログイン案内及び同一サイトCookieを確認する。 |
+| [.github/workers/denkicontrol-members/pilot/recovery-drill.mjs](../../.github/workers/denkicontrol-members/pilot/recovery-drill.mjs) | 会員データの隔離復元を変更・検証する場合。 国・地域及び獲得済みバッジを含む暗号化控えの隔離復元を検証する。 |
+| [.github/workers/denkicontrol-members/pilot/recovery-drill-test.mjs](../../.github/workers/denkicontrol-members/pilot/recovery-drill-test.mjs) | 会員データの隔離復元を変更・検証する場合。 退会除外、控えの欠損及び保存済み設定を隔離検証する。 |
+| [scripts/member-favorites-presentation.mjs](../../scripts/member-favorites-presentation.mjs) | 公開記事及びゲーム一覧のお気に入りを変更・検証する場合。 公開サイトの掲載範囲と会員サービスへの導線を生成時に限定する。 |
+| [scripts/member-favorites-presentation-test.mjs](../../scripts/member-favorites-presentation-test.mjs) | 公開記事及びゲーム一覧のお気に入りを変更・検証する場合。 公開一覧、正規URL、タイトル、ゲームカードと掲載除外範囲を検証する。 |
+| [scripts/member-favorites-client-test.mjs](../../scripts/member-favorites-client-test.mjs) | 公開記事及びゲーム一覧のお気に入りを変更・検証する場合。 画面状態と明示的な操作及びアカウント切替時の再確認を検証する。 |
+| [assets/js/member-favorites.js](../../assets/js/member-favorites.js) | 公開記事及びゲーム一覧のお気に入りを変更・検証する場合。 専用APIを利用する表示・操作処理。 |
+| [assets/css/member-favorites.css](../../assets/css/member-favorites.css) | 公開記事及びゲーム一覧のお気に入りを変更・検証する場合。 独立したレスポンシブ表示。 |
+| [assets/js/member-country-sync.mjs](../../assets/js/member-country-sync.mjs) | 任意の国・地域設定を変更・検証する場合。 明示操作のみに限定する国同期クライアント契約。 |
+| [scripts/member-country-sync-test.mjs](../../scripts/member-country-sync-test.mjs) | 任意の国・地域設定を変更・検証する場合。 未ログイン時のブラウザ設定保持、再認証及び明示選択を検証する。 |
+| [assets/js/country-purchase-market.mjs](../../assets/js/country-purchase-market.mjs) | 任意の国・地域設定を変更・検証する場合。 選択済み国から検証済みの購入先を解決する。タグや不明なSKUを自動生成しない。 |
+| [scripts/country-purchase-market-test.mjs](../../scripts/country-purchase-market-test.mjs) | 任意の国・地域設定を変更・検証する場合。 国別購入先のホスト、未対応及び未選択を検証する。 |
+| [scripts/country-header-integration-test.mjs](../../scripts/country-header-integration-test.mjs) | 任意の国・地域設定を変更・検証する場合。 公開ヘッダーの明示的な会員設定読取と適用を検証する。 |
+| [scripts/country-header-route-test.mjs](../../scripts/country-header-route-test.mjs) | 任意の国・地域設定を変更・検証する場合。 実ページ対応表に基づく言語移動、未翻訳及び選択保持を検証する。 |
+| [scripts/country-header-preservation.mjs](../../scripts/country-header-preservation.mjs) | 任意の国・地域設定を変更・検証する場合。 国選択のみを取り除き既存共通ヘッダーの生成基準が保持されることを確認する。 |
+| [.github/workers/denkicontrol-members/release/v39-assets/desk.css](../../.github/workers/denkicontrol-members/release/v39-assets/desk.css) | 任意の国・地域設定を変更・検証する場合。 会員名設定・任意の国選択のレスポンシブ表示を保全する。 |
 
 ## 省略表記の参照先
 

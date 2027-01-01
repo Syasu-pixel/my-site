@@ -1248,3 +1248,33 @@ html[data-dc-theme=dark] #desk .owner-switch .owner-choice{background:#15283e;bo
 html[data-dc-theme=dark] #desk .owner-switch .owner-choice.current{background:#1c5090;border-color:#6ba9f0;color:white}
 html[data-dc-theme=dark] #desk .owner-switch .owner-slot{background:#314e70;color:#eaf5ff}
 @media(max-width:480px){#desk .owner-switch{gap:6px}#desk .owner-switch .owner-choice{flex:1 1 120px;padding:5px 8px;white-space:nowrap}}
+
+/* Optional account region on both the real onboarding and profile forms. */
+#desk :is(#join-form,#settings-form) .country-select-wrap {
+ position:relative;display:block;width:100%;max-width:430px;min-width:0;
+}
+#desk :is(#join-form,#settings-form) #country-preference {
+ display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ min-height:45px;appearance:none;padding:10px 40px 10px 14px;
+ border:1px solid color-mix(in srgb,var(--sub) 45%,var(--line));
+ border-radius:10px;background:var(--paper);color:var(--ink);color-scheme:light;
+ font:inherit;font-size:16px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+ cursor:pointer;
+}
+html[data-dc-theme=dark] #desk :is(#join-form,#settings-form) #country-preference {color-scheme:dark}
+#desk :is(#join-form,#settings-form) #country-preference option {color:var(--ink);background:var(--paper)}
+#desk :is(#join-form,#settings-form) #country-preference:focus {
+ border-color:var(--accent);box-shadow:0 0 0 3px var(--soft);
+}
+#desk :is(#join-form,#settings-form) #country-preference:focus-visible {
+ outline:3px solid #348aff;outline-offset:3px;
+}
+#desk :is(#join-form,#settings-form) .country-select-wrap::after {
+ content:'';position:absolute;top:50%;inset-inline-end:17px;width:8px;height:8px;
+ border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);
+ pointer-events:none;
+}
+@media(forced-colors:active){
+ #desk :is(#join-form,#settings-form) #country-preference {appearance:auto;padding-inline-end:14px}
+ #desk :is(#join-form,#settings-form) .country-select-wrap::after {display:none}
+}

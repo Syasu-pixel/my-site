@@ -86,10 +86,30 @@ for(const [names,count,priorHash] of [[inventory.map(p=>p.path),315,'b4d08a3b833
 for(const p of inventory.filter(p=>!targets.includes(p.path)))assert((await readFile(resolve(site,p.path))).equals(await readFile(resolve(root,p.path))),'Non-article page changed before overlay: '+p.path);
 import {prepareEntrances} from '../.github/workers/denkicontrol-members/release/publication.mjs';
 const memberEntrances=prepareEntrances(pending,site,root,undefined,[...targets,...additionalPaths]);
+import {prepareMemberFavorites} from './member-favorites-presentation.mjs';
+const memberFavorites=prepareMemberFavorites(pending,sitemap,memberEntrances.length>0);
+const memberFavoriteAssets=[];
+if(memberFavorites.length)for(const path of ['assets/js/member-favorites.js','assets/css/member-favorites.css']){
+ const source=await readFile(resolve(root,path)),output=await readFile(resolve(site,path));
+ assert(source.equals(output),'Missing/changed member favorite asset: '+path);
+ memberFavoriteAssets.push({path,sha256:sha(output)});
+}
+// Country navigation and explicit account synchronization are public shared assets.
+// Keep them byte-identical to the selected source and fail before the first HTML write.
+const countryAssets=[];
+for(const path of ['assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs']){
+ const source=await readFile(resolve(root,path));
+ let output;
+ try{output=await readFile(resolve(site,path));}catch{throw Error('Missing/changed country asset: '+path);}
+ assert(source.equals(output),'Missing/changed country asset: '+path);
+ countryAssets.push({path,sha256:sha(output)});
+}
 for(const {path,bytes} of pending){await mkdir(dirname(resolve(site,path)),{recursive:true});await writeFile(resolve(site,path),bytes);assert((await readFile(resolve(site,path))).equals(bytes),'Publication copy differs from candidate');}
 assert((await readFile(resolve(site,'assets/js/article-feedback.js'))).equals(await readFile(resolve(root,'assets/js/article-feedback.js'))),'Original vote script changed');
 const report={sourceCommit:process.env.GITHUB_SHA||null,articles:targets.length,additionalShellPages:additionalPaths,englishArticleProfileLinks:englishArticleRoutes.size,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:inventory.filter(p=>!targets.includes(p.path)&&!additionalPaths.includes(p.path)&&!memberEntrances.includes(p.path)).length,reviewIsolationPublished:false,stage:'before-existing-image-optimization',pages:pending.filter(p=>p.path.endsWith('.html')).map(p=>({path:p.path,sha256:sha(p.bytes),sourceComponent:memberEntrances.includes(p.path)&&!targets.includes(p.path)&&!additionalPaths.includes(p.path)?'arcade':additionalPaths.includes(p.path)?'additional-shells':'article-components'})),assets:assets.map(path=>({path,sha256:sha(pending.find(p=>p.path===path).bytes)}))};
 if(memberEntrances.length)report.memberEntrances=memberEntrances;
+if(memberFavorites.length){report.memberFavorites=memberFavorites;report.memberFavoriteAssets=memberFavoriteAssets;}
+report.countryAssets=countryAssets;
 await writeFile(resolve(build,'publication-checks.json'),JSON.stringify(report,null,2));
 await copyFile(resolve(build,'publication-checks.json'),resolve(site,'site-build-manifest.json'));
 console.log(JSON.stringify({articles:report.articles,additionalShellPages:additionalPaths.length,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:report.nonArticlePagesPreserved,reviewIsolationPublished:false}));

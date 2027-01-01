@@ -32,7 +32,7 @@
         if (originals[i].hasAttribute(attr)) node.setAttribute(attr, originals[i].getAttribute(attr));
       }
     });
-    const copy = '.dc-brand span, .dc-consult strong, .arc-nav span, .dc-icon-button span, .dc-search-label, .dc-submit, .search-box-empty, .dc-contact span:first-child, .dc-language, .game-bar, .game-help';
+    const copy = '.dc-brand span, .dc-consult strong, .arc-nav span, .dc-icon-button span, .dc-search-label, .dc-submit, .search-box-empty, .dc-contact span:first-child, .dc-language, .dc-country-settings, .game-bar, .game-help';
     const translated = source.querySelectorAll(copy);
     view.querySelectorAll(copy).forEach((node,i) => node.replaceChildren(...translated[i].cloneNode(true).childNodes));
     // The optional My Page overlay retains the existing live shell and game frame.
@@ -48,6 +48,7 @@
     view.querySelector('footer').replaceWith(source.querySelector('footer').cloneNode(true));
     view.querySelector('.search-box-input').value = '';
     view.querySelector('.search-box-panel').hidden = true;
+    document.dispatchEvent(new CustomEvent('dc:arcade-language-change'));
   }
   function select(choice) {
     if (!['ja','en','auto'].includes(choice)) return;

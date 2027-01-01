@@ -66,6 +66,14 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  assert.match(await a.locator('.owner-switch .current').textContent(),/F.*運営.*利用中/);
  assert.equal(await a.locator('.member-number-text').textContent(),'FFFFFFFFFF');
  assert.match(await a.locator('.review-name').textContent(),/OfficialQA/);
+ await a.getByRole('link',{name:'バッジ図鑑',exact:true}).click();
+ const tiles=a.locator('.review-medal-tile');await tiles.first().waitFor();
+ assert.equal(await tiles.count(),6);
+ assert.equal(await a.getByRole('button',{name:'会員証に飾る',exact:true}).count(),6);
+ assert.equal(await a.locator('.badge-tier.reached').count(),9);
+ const officialRush=tiles.filter({hasText:'電工サバイバー'});await officialRush.getByRole('button',{name:'会員証に飾る'}).click();
+ await officialRush.getByRole('button',{name:'会員証から外す'}).waitFor();
+ await a.reload();await officialRush.getByRole('button',{name:'会員証から外す'}).waitFor();
  await a.setViewportSize({width:390,height:850});
  await a.goto(base+'/en/mypage/#home');await a.getByRole('button',{name:'Switch to Personal account'}).waitFor();
  assert.equal(await a.locator('.owner-switch').count(),1);
@@ -75,6 +83,11 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  await a.getByRole('button',{name:'Switch to Personal account'}).click();await a.getByRole('button',{name:'Switch to Official account'}).waitFor();
  assert.equal(await a.locator('.member-number-text').textContent(),'0000000000');
  assert.match(await a.locator('.review-name').textContent(),/PersonalQA/);
+ await a.getByRole('link',{name:'Badges',exact:true}).click();
+ const ownerFounder=a.locator('#commemorative-badges .review-medal-tile');await ownerFounder.waitFor();
+ assert.match(await ownerFounder.textContent(),/separate from the first 15 regular members/);
+ assert.equal(await a.getByRole('button',{name:'Add to card',exact:true}).count(),1);
+ await ownerFounder.getByRole('button',{name:'Add to card'}).click();await ownerFounder.getByRole('button',{name:'Remove from card'}).waitFor();
  const b=await newPage(390);await login(b,'en',mail);
  assert.equal(await b.locator('.member-number-text').textContent(),'0000000001');
  assert.equal(await b.locator('[data-act="switchOwner"]').count(),0);

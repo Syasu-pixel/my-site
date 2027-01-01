@@ -176,3 +176,19 @@ test('new signups stop at the monthly reserve while returning members can still 
  advance(61);const returning=client();await returning.request(mail);assert.equal(sent.length,2);
  assert.equal((await returning.verify()).newAccount,false);
 });
+
+
+test('real request and verify routes: new members 1–15 earn Founder, 16 does not, no production mail',async t=>{
+ const {client,open,sent,advance,db,env}=setup(t);env.MEMBER_BADGE_GROWTH_ENABLED='1';open(true);
+ for(let i=1;i<=16;i++){
+  const c=client('192.0.2.'+(i+10)),email='founder'+i+'@service.invalid';await c.request(email);
+  assert.equal(sent.at(-1).to,email);assert.equal((await c.verify()).newAccount,true);
+  const m=await c.call('me');assert.equal(m.number,i.toString(16).toUpperCase().padStart(10,'0'));
+  assert.equal(m.profile.earned.includes('founder'),i<=15);assert.equal(m.profile.earned.includes('rush'),false);
+  if(i===1||i===15){const {name,icon,photo,stars,favorites,software}=m.profile;await c.call('profile',{scope:m.scope,revision:m.revision,profile:{name:'Founder'+i,icon,photo,stars,favorites,software,display:['founder']}});
+   assert.deepEqual((await c.call('me')).profile.display,['founder']);}
+  await c.call('logout',{scope:m.scope});advance(901);
+ }
+ assert.equal(db.prepare("SELECT count(*) n FROM dc_number WHERE kind='regular'").get().n,16);assert.equal(sent.length,16);
+ const first=client('192.0.2.99');await first.request('founder1@service.invalid');assert.equal((await first.verify()).newAccount,false);const m=await first.call('me');assert.deepEqual(m.profile.display,['founder']);assert.equal(m.profile.earned.includes('founder'),true);
+});

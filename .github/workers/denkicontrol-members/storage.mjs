@@ -1,5 +1,5 @@
 import {articles,games,products,badges} from './catalog.mjs';
-import {growBadges,grantFoundingMember} from './growth-badges.mjs';
+import {growBadges,grantMemberBadges} from './growth-badges.mjs';
 import {qualified} from './software-notices/qualified-data.mjs';
 import {parseVersion} from './software-notices/version-compare.mjs';
 import {check,shape} from './auth.mjs';
@@ -80,7 +80,7 @@ export async function storage(c,row,route,data) {
     // Founding entitlement is permanent even before an existing profile is edited. It is
     // sourced from the authenticated immutable registration record, never client state.
     // Normal profile saves persist the same earned array and stable registration timestamp.
-    const details=c.pilot&&c.badgeGrowth?grantFoundingMember(saved,row,now):saved;
+    const details=c.pilot&&c.badgeGrowth?grantMemberBadges(saved,row,now,c.ownerScope):saved;
     // Exclude reservation history from the API and from user-editable fields.
     const holds=(details.holds||[]).filter(h=>h.until>now);
     delete details.holds; delete details.normalized;

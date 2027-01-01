@@ -4,7 +4,7 @@ import {expireEvidence} from './evidence.mjs';
 import {weekly} from './pilot-backup.mjs';
 import {context,check,shape,ready,expire,ownerStoreFor} from './auth.mjs';
 import {storage} from './storage.mjs';
-import {grantFoundingMember} from './growth-badges.mjs';
+import {grantMemberBadges} from './growth-badges.mjs';
 import {appearance} from './appearance-service.mjs';
 import {ownerSoftwareTest} from './software-notices/owner-acceptance.mjs';
 import {memberSupport} from './support/service.mjs';
@@ -83,7 +83,7 @@ async function api(c,route,data,env) {
       check(member,403,'access');
       const fields=['name','icon','photo','stars','favorites','software','display','earned','tiers','badgeAt'];
       const savedProfile=member.details?JSON.parse(member.details):null;
-      const profile=savedProfile&&c.badgeGrowth?grantFoundingMember(savedProfile,row,now):savedProfile;
+      const profile=savedProfile&&c.badgeGrowth?grantMemberBadges(savedProfile,row,now,c.ownerScope):savedProfile;
       return {format:'dc-member-v1',exportedAt:new Date(now*1000).toISOString(),number:member.code,
         profile:profile&&Object.fromEntries(fields.map(key=>[key,profile[key]]))};
     }

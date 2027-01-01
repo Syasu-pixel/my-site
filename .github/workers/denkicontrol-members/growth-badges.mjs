@@ -10,6 +10,19 @@ export function grantFoundingMember(profile,member,now){
  const earned=[...(profile.earned||[])];if(earned.includes('founder'))return profile;
  return {...profile,earned:[...earned,'founder'],badgeAt:{...(profile.badgeAt||{}),founder:member.verified_at}};
 }
+// Owner entitlements are separate from the ordinary first-15 registration ledger.
+export function grantMemberBadges(profile,member,now,ownerScope=false){
+ if(!ownerScope)return grantFoundingMember(profile,member,now);
+ if(!Number.isSafeInteger(member?.verified_at)||member.verified_at<1||member.verified_at>now)return profile;
+ const personal=member.kind==='personal'&&member.code==='0000000000';
+ const official=member.kind==='official'&&member.code==='FFFFFFFFFF';
+ if(!personal&&!official)return profile;
+ const earned=new Set(profile.earned||[]),badgeAt={...(profile.badgeAt||{})};
+ const ids=official?[...growthFamilies]:['founder'];
+ for(const id of ids){if(!earned.has(id))badgeAt[id]=member.verified_at;earned.add(id)}
+ const tiers=official?{...profile.tiers,shelf:3,watcher:3,debut:3}:profile.tiers;
+ return {...profile,earned:[...earned],badgeAt,...(tiers?{tiers}:{})};
+}
 export function growBadges(previous,profile,now,approvedCommentCount=null){
  const earned=new Set(previous.earned||[]);
  const old=previous.tiers||{},at={...(previous.badgeAt||{})};

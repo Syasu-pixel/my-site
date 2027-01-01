@@ -787,8 +787,10 @@ function badgeImage(id,size,tier){
  const label=item[3]+(growth.thresholds[id]?' · '+t('段階','Tier')+' '+level:'');
  return '<img class="review-medal tier-'+level+'" src="/mypage/pins/'+source+'.webp?v=14" alt="'+esc(label)+'" title="'+esc(label)+'" width="'+size+'" height="'+size+'">';
 }
-const activeBadge=id=>['shelf','watcher','debut','master','founder'].includes(id);
-const earnedBadge=id=>!!a?.earned?.includes(id)&&id!=='rush';
+const officialBadges=()=>desk.view()?.kind==='official';
+const activeBadge=id=>['shelf','watcher','debut','master','founder'].includes(id)||(officialBadges()&&id==='rush');
+const earnedBadge=id=>!!a?.earned?.includes(id)&&(id!=='rush'||officialBadges());
+const badgeDescription=id=>officialBadges()?t('運営特別付与（一般会員の獲得条件とは別）','Special operator grant (separate from member achievements)'):id==='founder'&&desk.view()?.kind==='personal'?t('運営者の個人記念枠（一般会員の先着15名とは別）','Personal owner commemorative grant (separate from the first 15 regular members)'):medalCatalog[id][4];
 const shownBadges=()=>growth.canonicalPins(a.display).filter(earnedBadge).slice(0,3);
 const reviewMemberNumber=n=>String(n);
 // Pure rendering helpers, scoped to signed-in My Page.
@@ -870,7 +872,7 @@ function stageDisplay(id){
  const count=growthCounts()[id],rank=reviewTiers[id]||0,unit=id==='watcher'?t('本',' software'):t('件','');
  const labels=[t('初級','Bronze'),t('中級','Silver'),t('上級','Gold')];
  const next=stages[rank];
- const progress=id==='debut'?t('公開コメントの実績連携は準備中です。','Published comment achievements are coming soon.'):(next?t('現在 '+count+unit+' · 次の段階まであと'+Math.max(0,next-count)+unit,count+' so far · '+Math.max(0,next-count)+' to next tier'):t('最上級に到達','Highest tier reached'));
+ const progress=officialBadges()?badgeDescription(id):id==='debut'?t('公開コメントの実績連携は準備中です。','Published comment achievements are coming soon.'):(next?t('現在 '+count+unit+' · 次の段階まであと'+Math.max(0,next-count)+unit,count+' so far · '+Math.max(0,next-count)+' to next tier'):t('最上級に到達','Highest tier reached'));
  return '<div class="badge-tiers"><div class="badge-tier-grid">'+stages.map((n,i)=>'<div class="badge-tier '+(rank>=i+1?'reached':'unreached')+'">'+badgeImage(id,48,i+1)+'<strong>'+labels[i]+'</strong><small>'+n+unit+'</small>'+(rank===i+1?'<span class="tier-current">'+t('現在','Current')+'</span>':'')+'</div>').join('')+'</div><p class="tier-progress">'+esc(progress)+'</p></div>';
 }
 function badgeCatalog(){
@@ -878,11 +880,11 @@ function badgeCatalog(){
    const item=medalCatalog[id],shown=shownBadges().includes(id),owned=earnedBadge(id);
    return '<article class="review-medal-tile '+(shown?'on-pass':'')+'"><div class="tile-top">'+tag(stateMark(id),owned?'ok':'')+
    (shown?'<span class="worn">'+ic('check',15)+t('表示中','On card')+'</span>':'')+'</div>'+
-   (growth.thresholds[id]?'<h3>'+item[3]+'</h3>'+stageDisplay(id):artButton(id,82,false)+'<h3>'+item[3]+'</h3><p>'+(id==='founder'?item[4]:activeBadge(id)?item[4]:t('獲得条件は準備中です。','Earning details are coming soon.'))+'</p>')+
+   (growth.thresholds[id]?'<h3>'+item[3]+'</h3>'+stageDisplay(id):artButton(id,82,false)+'<h3>'+item[3]+'</h3><p>'+(id==='founder'||activeBadge(id)?badgeDescription(id):t('獲得条件は準備中です。','Earning details are coming soon.'))+'</p>')+
    (owned?btn('pin:'+id,shown?t('会員証から外す','Remove from card'):t('会員証に飾る','Add to card'),(shown?'secondary':'primary')+' mini'):'')+'</article>';
  };
  const cards=(id,label,ids)=>'<section class="card gallery badge-family" id="'+id+'"><div class="line heading"><h2>'+glyph('medal',23)+label+'</h2></div><div class="review-medal-grid">'+ids.map(tile).join('')+'</div></section>';
- return displayCard(false)+cards('growth-badges',t('成長バッジ','Growth badges'),growth.levels)+cards('special-badges',t('達成・準備中','Achievements & upcoming'),['master','rush'])+cards('commemorative-badges',t('記念バッジ','Commemorative badges'),['founder']);
+ return displayCard(false)+cards('growth-badges',t('成長バッジ','Growth badges'),growth.levels)+cards('special-badges',t(officialBadges()?'達成バッジ':'達成・準備中',officialBadges()?'Achievements':'Achievements & upcoming'),['master','rush'])+cards('commemorative-badges',t('記念バッジ','Commemorative badges'),['founder']);
 }
 function memberCard(editing){
  const selected=shownBadges();
@@ -901,7 +903,7 @@ function inspectBadge(id){
  dialog.className='review-medal-dialog';
  dialog.setAttribute('aria-labelledby','review-badge-title');
  dialog.innerHTML='<h2 id="review-badge-title">'+medalCatalog[id][3]+'</h2>'+tag(stateMark(id),earnedBadge(id)?'ok':'')+badgeImage(id,120)+
- (growth.thresholds[id]?stageDisplay(id):'<p>'+(activeBadge(id)||id==='founder'?medalCatalog[id][4]:t('現在は獲得条件を準備中です。','Not available to earn yet.'))+'</p>')+'<p>'+t('名前横の実寸','Actual size next to name')+'</p>'+
+ (growth.thresholds[id]?stageDisplay(id):'<p>'+(activeBadge(id)||id==='founder'?badgeDescription(id):t('現在は獲得条件を準備中です。','Not available to earn yet.'))+'</p>')+'<p>'+t('名前横の実寸','Actual size next to name')+'</p>'+
  '<div class="review-name"><b>'+esc(a.name)+'</b>'+badgeImage(id,26)+'</div><form method="dialog"><button type="submit" class="secondary">'+t('閉じる','Close')+'</button></form>';
  // Close through JavaScript because the isolated host prohibits submitting forms.
  dialog.querySelector('button').addEventListener('click',e=>{e.preventDefault();dialog.close()});

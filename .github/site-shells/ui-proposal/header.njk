@@ -31,5 +31,29 @@
 {% if columnDiagramMotion | default(false) %}    <div class="motion-settings"><label><input type="checkbox" id="ac-less-motion"> 図の動きを抑える</label></div>
 {% endif %}    <div class="dc-language"><p>{{ languageLabel }}</p><div class="dc-current"><strong lang="{{ lang }}">{{ currentLanguage }}</strong><span>{{ currentLabel }}</span></div>
     {% if counterpart %}<a class="dc-alternative" href="{{ counterpart }}" lang="{{ otherLang }}" hreflang="{{ otherLang }}"><span>{{ otherLanguage }}</span><span aria-hidden="true">→</span></a>{% endif %}</div>
+    <div class="dc-market">
+      <label for="dc-market-select">{% if lang == 'ja' %}購入先の国・地域{% else %}Shopping country{% endif %}</label>
+      <select id="dc-market-select" aria-describedby="dc-market-help">
+        <option value="GLOBAL">{% if lang == 'ja' %}未選択・その他{% else %}Not selected / Other{% endif %}</option>
+        <option value="JP">{% if lang == 'ja' %}日本{% else %}Japan{% endif %}</option>
+        <option value="US">{% if lang == 'ja' %}アメリカ{% else %}United States{% endif %}</option>
+        <option value="IN">{% if lang == 'ja' %}インド{% else %}India{% endif %}</option>
+        <option value="CA">{% if lang == 'ja' %}カナダ{% else %}Canada{% endif %}</option>
+        <option value="GB">{% if lang == 'ja' %}イギリス{% else %}United Kingdom{% endif %}</option>
+        <option value="DE">{% if lang == 'ja' %}ドイツ{% else %}Germany{% endif %}</option>
+        <option value="FR">{% if lang == 'ja' %}フランス{% else %}France{% endif %}</option>
+        <option value="IT">{% if lang == 'ja' %}イタリア{% else %}Italy{% endif %}</option>
+        <option value="ES">{% if lang == 'ja' %}スペイン{% else %}Spain{% endif %}</option>
+        <option value="AU">{% if lang == 'ja' %}オーストラリア{% else %}Australia{% endif %}</option>
+        <option value="MX">{% if lang == 'ja' %}メキシコ{% else %}Mexico{% endif %}</option>
+        <option value="BR">{% if lang == 'ja' %}ブラジル{% else %}Brazil{% endif %}</option>
+        <option value="NL">{% if lang == 'ja' %}オランダ{% else %}Netherlands{% endif %}</option>
+        <option value="SG">{% if lang == 'ja' %}シンガポール{% else %}Singapore{% endif %}</option>
+        <option value="SA">{% if lang == 'ja' %}サウジアラビア{% else %}Saudi Arabia{% endif %}</option>
+        <option value="PL">{% if lang == 'ja' %}ポーランド{% else %}Poland{% endif %}</option>
+        <option value="SE">{% if lang == 'ja' %}スウェーデン{% else %}Sweden{% endif %}</option>
+      </select>
+      <p id="dc-market-help">{% if lang == 'ja' %}記事の言語とは別に設定できます。このブラウザに保存します。{% else %}Independent of article language. Saved in this browser.{% endif %}</p>
+    </div>
   </nav>
 </header>

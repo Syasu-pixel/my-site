@@ -63,6 +63,8 @@ export function service(assets){
   if(url.origin!==origin||url.pathname.startsWith('/ops/'))return new Response(null,{status:404});
   let env;
   try{env=configure(raw)}catch{return new Response(null,{status:503})}
+  // Fixed embedded preset assets only, not a public member-image route.
+  if(url.pathname==='/admin/members/appearance-image')env.ADMIN_APPEARANCE_PRESET_ASSETS=assets;
   if(url.pathname==='/software-unsubscribe')return unsubscribeRoute(request,env);
   if(request.method==='GET'&&/^\/(?:en\/)?(?:mypage|account-check)\/$/.test(url.pathname)){
    // This is a public status only. Issuance and redemption still recheck both gates.

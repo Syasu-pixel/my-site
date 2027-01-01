@@ -1,6 +1,7 @@
 import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
+import {operatorAppearance,appearanceReadReady} from './admin-appearance.mjs';
 import {operatorSupport} from './support/service.mjs';
 import {operatorAudit} from './software-notices/admin-audit.mjs';
 import {migrateOwners,ownerMigrationReadiness} from './release/owner-store-migrate.mjs';
@@ -34,13 +35,14 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   check(request.headers.get('Origin')===site||(staging&&!request.headers.has('Origin')),403,'access');
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
+  const appearanceRoute=['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname);
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
   const supportWrite=pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1';
   const ownerMigration=pilot&&!staging&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'&&new URL(request.url).pathname==='/admin/members/owner-migrate';
-  headers.set('Access-Control-Allow-Methods',(write||supportWrite||ownerMigration)?'GET, POST':'GET');
-  headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
+  headers.set('Access-Control-Allow-Methods',!appearanceRoute&&(write||supportWrite||ownerMigration)?'GET, POST':'GET');
+  headers.set('Access-Control-Allow-Headers',appearanceRoute?'Authorization, X-DC-Appearance':'Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  check(request.method==='GET'||((write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
+  check(request.method==='GET'||(!appearanceRoute&&(write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
   setStage('read-gate');
   check(env.ADMIN_READ_ENABLED==='1',503,'closed');
   setStage('user-id-config');
@@ -88,11 +90,26 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     check(data&&Object.keys(data).length===1&&data.confirm==='preserve-verified-owners-v1',400,'invalid');
     return Response.json(await migrateOwners(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env),{headers});
   }
+  if(['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname)){check(pilot,403,'access');return operatorAppearance(request,env,headers,u.id,now)}
   if(new URL(request.url).pathname==='/admin/members/software-audit'){check(pilot,403,'access');return operatorAudit(request,env,headers)}
   if(new URL(request.url).pathname==='/admin/members/support'){
     check(pilot,403,'access');
-    const ownerDB=env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MEMBERS&&env.OWNER_MEMBERS!==db?env.OWNER_MEMBERS:null;
-    if(!ownerDB)return operatorSupport(request,env,headers,readBody);
+    headers.set('Cache-Control','private, no-store');
+    headers.set('Vary','Origin, Authorization');
+    // Support aggregates ordinary and owner stores; never fall back to a partial
+    // or double-counted result. Separate bindings must prove their database domains.
+    const ownerDB=env.OWNER_MEMBERS;
+    check(env.OWNER_SCOPE_ENABLED==='1'&&ownerDB&&ownerDB!==db,503,'closed');
+    const marker=await ownerDB.prepare("SELECT 1 ok FROM dc_owner_store_marker WHERE id=1 AND scope='owner-v1'").first();
+    const primaryMarker=await db.prepare("SELECT 1 ok FROM sqlite_schema WHERE name='dc_owner_store_marker'").first();
+    const ownerInvalid=await ownerDB.prepare("SELECT 1 bad FROM dc_number WHERE NOT ((kind='personal' AND code='0000000000' AND ordinal=0) OR (kind='official' AND code='FFFFFFFFFF' AND ordinal=1099511627775)) LIMIT 1").first();
+    const primaryInvalid=await db.prepare("SELECT 1 bad FROM dc_number WHERE kind NOT IN ('regular','founder') OR code IN ('0000000000','FFFFFFFFFF') LIMIT 1").first();
+    check(marker?.ok===1&&!primaryMarker&&!ownerInvalid&&!primaryInvalid,503,'closed');
+    // A missing/failed support table in either store must prevent summary, reads and writes.
+    await ownerDB.prepare('SELECT 1 ok FROM dc_support_thread LIMIT 1').first();
+    await db.prepare('SELECT 1 ok FROM dc_support_thread LIMIT 1').first();
+    await ownerDB.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
+    await db.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
     const own=n=>n==='0000000000'||n==='FFFFFFFFFF';
     const ownerEnv={...env,MEMBERS:ownerDB};
     if(request.method==='GET'){
@@ -100,7 +117,15 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       if(params.has('number'))return operatorSupport(request,own(params.get('number'))?ownerEnv:env,headers,readBody);
       const [regular,owner]=await Promise.all([operatorSupport(request,env,headers,readBody),operatorSupport(request,ownerEnv,headers,readBody)]);
       const [r,o]=await Promise.all([regular.json(),owner.json()]);
-      return Response.json({threads:[...r.threads,...o.threads].sort((a,b)=>b.unread-a.unread||b.changed-a.changed).slice(0,100),canWrite:r.canWrite&&o.canWrite},{headers});
+      const pendingCount=r.pendingCount+o.pendingCount;
+      check(Number.isSafeInteger(pendingCount)&&pendingCount>=0,503,'closed');
+      if(params.get('summary')==='1')return Response.json({pendingCount},{headers});
+      // Each DB supplies up to 100 rows and its own indication of an extra row.
+      // Global next must follow the merged last row, never a single-DB cursor.
+      const merged=[...r.threads,...o.threads].sort((a,b)=>(params.has('view')?0:b.awaitingReply-a.awaitingReply)||b.changed-a.changed||(a.code<b.code?-1:a.code>b.code?1:0));
+      check(new Set(merged.map(t=>t.code)).size===merged.length,503,'closed');
+      const threads=merged.slice(0,100),hasMore=merged.length>100||r.hasMore===true||o.hasMore===true,last=threads.at(-1);
+      return Response.json({threads,pendingCount,canWrite:r.canWrite&&o.canWrite,hasMore,next:params.has('view')&&hasMore&&last?{changed:last.changed,code:last.code}:null},{headers});
     }
     const data=await readBody(request,4096);
     return operatorSupport(request,own(data?.number)?ownerEnv:env,headers,async()=>data);
@@ -209,7 +234,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       }catch{ownerCount=null;if(diagnose)ownerMigrationStage='target-read'}
     }
   }
-  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,...(diagnose?{ownerMigrationStage,ownerDiagnosticRevision:'owner-readiness-v4'}:{}),people:people.results,games:games.results,
+  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,appearanceReadAvailable:pilot&&await appearanceReadReady(env),...(diagnose?{ownerMigrationStage,ownerDiagnosticRevision:'owner-readiness-v4'}:{}),people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
     ...ops},{headers});
 }

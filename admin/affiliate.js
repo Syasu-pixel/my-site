@@ -94,6 +94,7 @@
     const id=generation;
     if(valid(id))setTimeout(()=>verify(id),0);
   }
+  import('./member-questions-nav.mjs').then(m=>m.mountMemberQuestionsNav(client)).catch(()=>{});
   client.auth.onAuthStateChange((event,session)=>{
     if(closed)return;
     if(event==='SIGNED_OUT'||(owner&&session?.user?.id!==owner))return login();

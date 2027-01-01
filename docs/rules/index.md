@@ -597,6 +597,20 @@
 | [.github/workflows/member-v39-acceptance.yml](../../.github/workflows/member-v39-acceptance.yml) | 会員サービスV39の公開候補を変更する場合。 認証・保存・通知・監査・相談の隔離回帰試験と入口閉鎖を検証する。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
+| [.github/workers/denkicontrol-members/support/http-test.mjs](../../.github/workers/denkicontrol-members/support/http-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 会員・運営の実ルート、閲覧分離、返信、過去履歴及び100件超の件数を隔離検証。 |
+| [.github/workers/denkicontrol-members/release/support-legacy-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-legacy-browser-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 既存ホーム相談画面を変えずに、日英・送信・返信・会員分離・停止時表示を隔離検証。 |
+| [.github/workers/denkicontrol-members/release/support-admin-browser-test.mjs](../../.github/workers/denkicontrol-members/release/support-admin-browser-test.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 運営の専用質問一覧・検索・ページング・権限失効を隔離ブラウザで検証。 |
+| [admin/member-questions.mjs](../../admin/member-questions.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 運営専用質問画面の権限確認・初期化と破棄。 |
+| [admin/member-questions-nav.mjs](../../admin/member-questions-nav.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 既存管理認証と未返信件数への限定接続。 |
+| [scripts/test-admin-member-questions-client.mjs](../../scripts/test-admin-member-questions-client.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 認証期限・接続拒否・古い応答の無効化を隔離テスト。 |
+| [.github/admin-publication/member-questions.json](../../.github/admin-publication/member-questions.json) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 記事とは別の管理画面の公開物・依存モジュール台帳。 |
+| [scripts/check-admin-member-questions-publication.mjs](../../scripts/check-admin-member-questions-publication.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 管理画面のnoindex・依存モジュールのバイト一致・非公開台帳の除外を検査。 |
+| [scripts/test-admin-member-questions-publication.mjs](../../scripts/test-admin-member-questions-publication.mjs) | 会員からの質問・相談及び運営画面の連携変更を検証する場合。 管理画面の欠落・モジュール変更・索引混入の拒否検査。 |
+| [.github/workers/denkicontrol-members/admin-appearance.mjs](../../.github/workers/denkicontrol-members/admin-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限確認済みの運営者だけが現在の外観を閲覧する、最小限の画像取得処理。 |
+| [.github/workers/denkicontrol-members/admin-appearance-test.mjs](../../.github/workers/denkicontrol-members/admin-appearance-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限・会員分離・失効・画像検証・読取専用を隔離検証する。 |
+| [.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs](../../.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 実際の管理画面で会員名と外観閲覧・画面幅・画像の破棄を隔離検証する。 |
+| [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
+| [.github/workers/denkicontrol-members/release/admin-combined-test.mjs](../../.github/workers/denkicontrol-members/release/admin-combined-test.mjs) | 会員の国・お気に入り・運営者外観確認及び相談を統合する場合。 実際の合成会員の登録・保存・0/F分離・管理者の専用経路と拒否を独立検証する。 |
 
 ## 省略表記の参照先
 

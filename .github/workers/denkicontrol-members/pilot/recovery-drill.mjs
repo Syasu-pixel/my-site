@@ -1,6 +1,12 @@
 // Offline drill only. Construct an independent, disposable target with no login or save tables.
 import {DatabaseSync} from 'node:sqlite';
 import {latestRecovery} from '../pilot-backup.mjs';
+import {validCountry} from '../release/v39-assets/country-preference.mjs';
+import {growthFamilies} from '../growth-badges.mjs';
+import {badges} from '../catalog.mjs';
+const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const validTiers=v=>plain(v)&&Object.entries(v).every(([k,n])=>['shelf','watcher','debut'].includes(k)&&Number.isInteger(n)&&n>=0&&n<=3);
+const validBadgeAt=v=>plain(v)&&Object.entries(v).every(([k,n])=>(growthFamilies.has(k)||Object.hasOwn(badges,k))&&Number.isSafeInteger(n)&&n>=0);
 export async function drill(env,now){
  const {profiles,stamp}=await latestRecovery(env,now);
  const target=new DatabaseSync(':memory:');
@@ -11,7 +17,10 @@ export async function drill(env,now){
   for(const {code,revision,details} of profiles){
    const data=JSON.parse(details);
    if(!/^[0-9A-F]{10}$/.test(code)||!data||Array.isArray(data)||typeof data.name!=='string'||
-    Object.keys(data).some(k=>!['name','icon','stars','favorites','software','display','earned'].includes(k)))throw Error('unexpected profile');
+    Object.keys(data).some(k=>!['name','icon','stars','favorites','software','display','earned','country','tiers','badgeAt'].includes(k))||
+    (Object.hasOwn(data,'country')&&!validCountry(data.country))||
+    (Object.hasOwn(data,'tiers')&&!validTiers(data.tiers))||
+    (Object.hasOwn(data,'badgeAt')&&!validBadgeAt(data.badgeAt)))throw Error('unexpected profile');
    insert.run(code,revision,details);
   }
   target.exec('COMMIT');

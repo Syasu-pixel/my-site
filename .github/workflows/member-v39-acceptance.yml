@@ -4,6 +4,15 @@ on:
     paths:
       - '.github/workers/denkicontrol-members/**'
       - 'admin/member-support.mjs'
+      - 'assets/js/member-favorites.js'
+      - 'assets/css/member-favorites.css'
+      - 'assets/js/member-country-sync.mjs'
+      - 'scripts/member-favorites*.mjs'
+      - 'scripts/member-country-sync-test.mjs'
+      - 'assets/js/country-purchase-market.mjs'
+      - 'scripts/country-*.mjs'
+      - '.github/site-shells/ui-proposal/header.*'
+      - 'scripts/prepare-integrated-publication.mjs'
       - 'admin/software-audit.mjs'
       - 'admin/members.mjs'
       - 'admin/members.css'
@@ -23,7 +32,10 @@ jobs:
       - name: Authenticated API, prior safeguards and signed source audit (no external mail)
         working-directory: .github/workers/denkicontrol-members
         run: |
-          node --test admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs release/schedule-safety-test.mjs release/allowance-test.mjs retirement-test.mjs software-notices/extra-audit-test.mjs software-notices/jwcad-test.mjs software-notices/librecad-full-test.mjs software-notices/bricscad-windows-test.mjs software-notices/roster-expansion-test.mjs software-notices/dashboard-expansion-test.mjs
+          node --test admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs release/schedule-safety-test.mjs release/allowance-test.mjs retirement-test.mjs software-notices/extra-audit-test.mjs software-notices/jwcad-test.mjs software-notices/librecad-full-test.mjs software-notices/bricscad-windows-test.mjs software-notices/roster-expansion-test.mjs software-notices/dashboard-expansion-test.mjs favorites-bridge-test.mjs country-bridge-test.mjs release/country-preference-test.mjs pilot/recovery-drill-test.mjs ../../../scripts/member-favorites-presentation-test.mjs ../../../scripts/member-favorites-client-test.mjs ../../../scripts/member-country-sync-test.mjs
+          node ../../../scripts/country-header-route-test.mjs
+          node ../../../scripts/country-header-integration-test.mjs
+          node ../../../scripts/country-purchase-market-test.mjs
           node release/v39-build.mjs
           node --check release/entry-v39.generated.mjs
       - name: Install isolated owner browser and D1 verification tools (no production access)
@@ -35,11 +47,13 @@ jobs:
         working-directory: .github/workers/denkicontrol-members
         run: |
           node --input-type=module -e "import {build} from 'esbuild'; await build({entryPoints:['release/entry-v39.generated.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'release/owner-worker.generated.mjs'})"
-          node --test release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs
+          node --test release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs release/favorites-public-browser-test.mjs release/country-browser-test.mjs
       - name: Validate reviewed entrance state and administrator UI syntax
         run: |
           node --input-type=module -e "import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json'));if(Object.keys(s).length!==1||typeof s.entrances!=='boolean')throw Error('Invalid reviewed entrance state')"
           node --check admin/members.mjs
           node --check admin/member-support.mjs
           node --check admin/software-audit.mjs
+          node --check assets/js/member-favorites.js
+          node --check assets/js/member-country-sync.mjs
 

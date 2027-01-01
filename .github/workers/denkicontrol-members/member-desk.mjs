@@ -10,7 +10,7 @@ export function memberDesk(call,activeGameIds=null){
    if(closedAt)return {screen:'closure',closedAt};
    check(!!scope&&!!number&&!!profile);
    return {screen:profile.name?'home':'setup',number,kind:live.kind,revision,name:profile.name,
-     notices:structuredClone(live.notices||[]),icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
+     country:profile.country??'GLOBAL',notices:structuredClone(live.notices||[]),icon:profile.icon,hasPhoto:!!profile.photo,photoRGBA:profile.photo,nameChangedAt:(renamedAt??0)*1000,
      stars:[...profile.stars,...profile.favorites.filter(activeGame)],software:structuredClone(profile.software),
      display:[...profile.display],earned:[...profile.earned],tiers:structuredClone(profile.tiers||{}),badgeAt:structuredClone(profile.badgeAt||{})};
  }
@@ -29,7 +29,7 @@ export function memberDesk(call,activeGameIds=null){
  async function save(changes){
    check(live?.profile&&!live.closedAt);
    const before=live,seq=epoch;
-   const fields=Object.fromEntries(['name','icon','photo','stars','favorites','software','display'].filter(k=>Object.hasOwn(before.profile,k)).map(k=>[k,before.profile[k]]));
+   const fields=Object.fromEntries(['name','icon','photo','stars','favorites','software','display','country'].filter(k=>Object.hasOwn(before.profile,k)).map(k=>[k,before.profile[k]]));
    const next=structuredClone(fields);
    for(const [k,value] of Object.entries(changes)){
      if(k==='stars'){
@@ -38,7 +38,7 @@ export function memberDesk(call,activeGameIds=null){
        next.stars=value.filter(id=>Object.hasOwn(titles,id));
        next.favorites=[...before.profile.favorites.filter(id=>!activeGame(id)),...value.filter(activeGame)];
      }else{
-       check(['name','icon','photo','software','display'].includes(k));
+       check(['name','icon','photo','software','display','country'].includes(k));
        next[k]=structuredClone(value);
      }
    }

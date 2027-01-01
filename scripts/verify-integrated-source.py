@@ -463,13 +463,18 @@ def restore_torque_navigation(page,source):
 # privacy page against its independent historical inventory and comment proof.
 def before_member_terms(page, source):
  expected={
-  'privacy-policy/index.html':('ja','5ac7fde9b0ba270eb3c0de56faa00547ba807e3e6e12c51c4b52fd8f2d0bc322'),
-  'en/privacy-policy/index.html':('en','3d231ffb68d02a51c8a51137eaeab25656b099d6bf3da76941543d50d4b6c368')
+  'privacy-policy/index.html':('ja', '5ac7fde9b0ba270eb3c0de56faa00547ba807e3e6e12c51c4b52fd8f2d0bc322', 'ec4acee893743f0e2352f84414ef8a70d8d5c4321945e98348449202aa5f2db0', 'aa518b096eddffe28e32f4915025517ea81dc4546ccab43d5eb35130742c6c3c', '21714346ec76bd328fea7b968c487711389f61b710405a9d5f87e70b7abda1cd', '<p>国・地域の設定は任意です。サイトの初期表示言語と購入先の地域設定に利用し、公開プロフィールには表示しません。ブラウザーで選択した設定は端末内に保存し、マイページで選択した場合や明示的にアカウントへ保存した場合は会員設定として保存します。国・地域は後から変更または未選択に戻すことができます。退会時の削除とバックアップ保存期間は下記のとおりです。</p>'),
+  'en/privacy-policy/index.html':('en', '3d231ffb68d02a51c8a51137eaeab25656b099d6bf3da76941543d50d4b6c368', '12a236dcdc0d8b5f23a459eac203736bb57d478b8e91f3cd10e2ece20a833ada', '05ec466c743c568f245d72bfbb4c1f344051650248b497e57a82c4f13230751e', 'd6ab0de8513b388d001c5b885ba140b174a58345fc44fe3c4ff1e5df1d3212f6', '<p>Country or region is an optional preference. We use it to choose the initial display language and regional shopping destinations; it is not shown on public profiles. A browser selection is stored in that browser. A choice made in My Page or explicitly saved to the account is stored as an account setting. You can change the country or region later or return it to an unselected setting. Account closure and backup retention are described below.</p>')
  }
  if page not in expected:return source
- language,proof=expected[page]
- if hashlib.sha256(source).hexdigest()!=proof:raise ValueError('Unexpected membership policy: '+page)
+ language,proof,newproof,fragment_proof,new_fragment_proof,country_paragraph=expected[page]
+ if hashlib.sha256(source).hexdigest()!=newproof:raise ValueError('Unexpected updated membership policy: '+page)
+ paragraph=country_paragraph.encode('utf-8')
+ if source.count(paragraph)!=1:raise ValueError('Missing or duplicate country paragraph: '+page)
+ historical_source=source.replace(paragraph,b'',1)
+ if hashlib.sha256(historical_source).hexdigest()!=proof:raise ValueError('Country paragraph must restore the historical policy: '+page)
  sections=(ROOT/'.github/workers/denkicontrol-members/release'/(language+'.html')).read_bytes()
+ if hashlib.sha256(sections).hexdigest()!=new_fragment_proof or sections.count(paragraph)!=1 or hashlib.sha256(sections.replace(paragraph,b'',1)).hexdigest()!=fragment_proof:raise ValueError('Unexpected country policy fragment: '+page)
  headings=re.findall(rb'id="(member-[a-z]+)"><h2>([^<]+)</h2>',sections)
  if len(headings)!=4:raise ValueError('Membership headings missing: '+page)
  links=b''.join(b'<li><a href="#'+key+b'">'+label+b'</a></li>' for key,label in headings)

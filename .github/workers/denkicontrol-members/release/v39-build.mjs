@@ -13,6 +13,9 @@ export function v39Assets(){
  const old=a['/mypage/data.js'];const games=old.match(/,\s*"games": \[\s*[\s\S]*?\n  \]\n};/);
  if(!games||!old.includes('deskData.games.push('))throw Error('unexpected historical game data');
  a['/mypage/data.js']=old.replace(games[0],', \"games\": []\n};').replace(/\ndeskData\.games\.push\([^\n]*\);\n?/, '\n');
+ // One newly published canonical article, absent from the pinned layout data.
+ if(a['/mypage/data.js'].includes('"torque-screwdriver-comparison"'))throw Error('duplicate torque article');
+ a['/mypage/data.js']+='\ndeskData.articles.push(["torque-screwdriver-comparison","制御盤・端子台向けトルクドライバーの選び方｜4機種比較","制御盤・端子台向けトルクドライバーの選び方｜4機種比較 (JA)","/assets/images/torque-screwdriver-comparison/torque-ogp.png",false]);\n';
  if(/hushed-ridge-8788\.chatgpt\.site|denko-biyori|factory-tycoon|circuit-rush/.test(a['/mypage/data.js']))throw Error('retired game metadata in candidate');
  const dir=fileURLToPath(new URL('./v39-assets/',import.meta.url));
  function walk(relative=''){

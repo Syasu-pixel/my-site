@@ -1,4 +1,5 @@
-import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
+import {decorateFavorites,sitemapArticlePaths} from './member-favorites-presentation.mjs';
+import {readFile,writeFile,copyFile,mkdir,unlink} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {root} from './build-site-shells.mjs';
@@ -11,8 +12,9 @@ const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/add
 const enabled=JSON.parse(await readFile(resolve(root,'.github/workers/denkicontrol-members/release/site-state.json'),'utf8')).entrances===true;
 const memberArcades=enabled?arcadePages:[];
 const desk=enabled?memberAssets():null;
-const withMembers=(path,html)=>Buffer.from(enabled?entrances(path,html.toString('utf8'),desk):html);
-for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js'])){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
+const favoritePaths=new Set(sitemapArticlePaths(await readFile(resolve(root,'sitemap.xml'),'utf8')));
+const withMembers=(path,html)=>Buffer.from(enabled?decorateFavorites(path,entrances(path,html.toString('utf8'),desk),favoritePaths):html);
+for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js','assets/js/member-favorites.js','assets/css/member-favorites.css','assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs'])){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
 const run=(build,destination)=>spawnSync(process.execPath,['scripts/prepare-integrated-publication.mjs',build,destination],{cwd:root,encoding:'utf8'});
 const good=run(out,site);if(good.status!==0)throw Error(good.stderr);
 const config=JSON.parse(await readFile(resolve(root,'.github/article-components/integration.json'),'utf8'));
@@ -68,6 +70,22 @@ try{await copyFile(resolve(out,'additional-shells/review',additionalFirst),addit
 for(const path of config.targets)if(!(await readFile(resolve(site,path))).equals(await expectedArticle(path)))throw Error('Rejected input modified the published candidate');
 for(const path of additional)if(!(await readFile(resolve(site,path))).equals(await expectedAdditional(path)))throw Error('Rejected input modified additional pages');
 for(const path of memberArcades)if(!(await readFile(resolve(site,path))).equals(withMembers(path,await readFile(resolve(root,path)))))throw Error('Rejected input modified arcade page: '+path);
+// Validate both missing and changed regional assets before publishing any HTML.
+// Re-seed the ordinary source input because the good fixture already received the overlays.
+const countryAssets=['assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs'];
+const cleanSite=out+'-country-asset-fixture';
+for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js','assets/js/member-favorites.js','assets/css/member-favorites.css',...countryAssets])){await mkdir(dirname(resolve(cleanSite,path)),{recursive:true});await copyFile(resolve(root,path),resolve(cleanSite,path));}
+const originalTop=await readFile(resolve(cleanSite,'index.html'));
+for(const path of countryAssets){
+ const file=resolve(cleanSite,path),original=await readFile(file);
+ try{
+  await unlink(file);
+  const missing=run(out,cleanSite);if(missing.status===0||!missing.stderr.includes('Missing/changed country asset: '+path))throw Error('Missing country asset accepted: '+path);
+  await writeFile(file,Buffer.concat([original,Buffer.from('/* unexpected change */')]));
+  const changed=run(out,cleanSite);if(changed.status===0||!changed.stderr.includes('Missing/changed country asset: '+path))throw Error('Changed country asset accepted: '+path);
+  if(!(await readFile(resolve(cleanSite,'index.html'))).equals(originalTop))throw Error('Rejected country asset modified source top');
+ }finally{await writeFile(file,original);}
+}
 const untouched=ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)&&!memberArcades.includes(p.path)).length;
-await writeFile(resolve(out,'publication-boundary-checks.json'),JSON.stringify({status:'passed',exactCandidateArticles:config.targets.length,additionalShellPages:additional.length,nonArticleUntouched:untouched,serviceNonShellBytesPreserved:true,reviewInjectionRejected:true,sourceOverwriteRejected:true,rejectionLeftOutputUnchanged:true},null,2));
-console.log(JSON.stringify({publicationBoundary:'passed',articles:config.targets.length,additionalPages:additional.length,untouchedPages:untouched,reviewInjectionRejected:true,additionalReviewInjectionRejected:true,sourceOverwriteRejected:true}));
+await writeFile(resolve(out,'publication-boundary-checks.json'),JSON.stringify({status:'passed',exactCandidateArticles:config.targets.length,additionalShellPages:additional.length,nonArticleUntouched:untouched,serviceNonShellBytesPreserved:true,reviewInjectionRejected:true,sourceOverwriteRejected:true,rejectionLeftOutputUnchanged:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true},null,2));
+console.log(JSON.stringify({publicationBoundary:'passed',articles:config.targets.length,additionalPages:additional.length,untouchedPages:untouched,reviewInjectionRejected:true,additionalReviewInjectionRejected:true,sourceOverwriteRejected:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true}));

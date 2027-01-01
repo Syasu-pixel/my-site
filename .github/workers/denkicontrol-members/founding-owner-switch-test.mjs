@@ -5,7 +5,7 @@ import {createHmac} from 'node:crypto';
 import {database,fixture} from './sqlite-test.mjs';
 import {context} from './auth.mjs';
 import {storage} from './storage.mjs';
-import {grantFoundingMember,growBadges} from './growth-badges.mjs';
+import {grantFoundingMember,grantMemberBadges,growBadges} from './growth-badges.mjs';
 import {articles} from './catalog.mjs';
 const schema=readFileSync(new URL('./pilot/schema.sql',import.meta.url),'utf8');
 const now=Math.floor(Date.now()/1000),verified=now-600;
@@ -32,12 +32,23 @@ test('real registration ledger and signed session: exactly first 15, even before
  store.db.prepare('UPDATE dc_account SET closed_at=? WHERE subject=?').run(now-30*86400,users[0].sub);store.db.prepare('DELETE FROM dc_account WHERE subject=?').run(users[0].sub);assert.equal(store.db.prepare('SELECT subject FROM dc_number WHERE ordinal=1').get().subject,'retired:0000000001');const newUser=insert(store,18);assert.equal((await (await bind(store,newUser)).me()).profile.earned.includes('founder'),false);
  }finally{store.db.close()}
 });
-test('owner slots do not receive founder; only official can claim reserved label 運営',async()=>{
+test('owner grants are independent from the first 15; only official can claim reserved label 運営',async()=>{
  const regular=setup(),owners=setup(true);try{
- const personal=insert(owners,0,'personal',hash('mail','owner@example.invalid')),official=insert(owners,1099511627775,'official',hash('owner-mail','official','owner@example.invalid'));const owner=await bind(owners,official,regular,'__Host-dcOwner');const personalSession=await bind(owners,personal,regular,'__Host-dcOwner');assert.equal((await owner.me()).profile.earned.includes('founder'),false);assert.equal((await personalSession.me()).profile.earned.includes('founder'),false);
+ const personal=insert(owners,0,'personal',hash('mail','owner@example.invalid')),official=insert(owners,1099511627775,'official',hash('owner-mail','official','owner@example.invalid'));const owner=await bind(owners,official,regular,'__Host-dcOwner');const personalSession=await bind(owners,personal,regular,'__Host-dcOwner');const officialBefore=await owner.me(),personalBefore=await personalSession.me();
+ assert.deepEqual(new Set(officialBefore.profile.earned),new Set(['shelf','watcher','debut','master','rush','founder']));
+ assert.deepEqual(officialBefore.profile.tiers,{shelf:3,watcher:3,debut:3});
+ assert.deepEqual(personalBefore.profile.earned,['founder']);
+ assert.deepEqual(officialBefore.profile.display,[]);assert.deepEqual(personalBefore.profile.display,[]);
+ assert.equal(regular.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
  assert.deepEqual(await storage(owner.c,owner.row,'/name-check',{scope:owner.row.scope,name:'運営'}),{available:true});assert.deepEqual(await storage(personalSession.c,personalSession.row,'/name-check',{scope:personalSession.row.scope,name:'運営'}),{available:false});
  const reg=insert(regular,1),ordinary=await bind(regular,reg);assert.deepEqual(await storage(ordinary.c,ordinary.row,'/name-check',{scope:ordinary.row.scope,name:'運営'}),{available:false});
- const m=await owner.me(),saved=await owner.save(m,editable(m,{name:'運営'}));assert.equal(saved.profile.name,'運営');assert.equal((await personalSession.me()).profile.name,'');assert.equal((await ordinary.me()).profile.name,'');
+ const m=await owner.me(),saved=await owner.save(m,editable(m,{name:'運営',display:['rush','debut','founder']}));assert.equal(saved.profile.name,'運営');assert.deepEqual(saved.profile.display,['rush','debut','founder']);assert.deepEqual(saved.profile.tiers,{shelf:3,watcher:3,debut:3});assert.equal(saved.profile.earned.length,6);assert.equal((await personalSession.me()).profile.name,'');assert.equal((await ordinary.me()).profile.name,'');
+ const p=await personalSession.me();
+ await assert.rejects(personalSession.save(p,editable(p,{name:'PersonalQA',display:['rush']})),/badges/);
+ await personalSession.save(p,editable(p,{name:'PersonalQA',display:['founder']}));
+ assert.deepEqual((await personalSession.me()).profile.display,['founder']);
+ assert.deepEqual((await ordinary.me()).profile.earned,['founder']);
+ assert.deepEqual((await owner.me()).profile.display,['rush','debut','founder']);
  }finally{regular.db.close();owners.db.close()}
 });
 test('founder evidence rejects invalid and future sources; old awards never revoked',()=>{
@@ -55,4 +66,13 @@ test('existing real owner switch API rotates session both ways and never mixes p
  const toP=await swap(toF.next);assert.equal(toP.old,'official');const asP=await bind(owners,{auth:toP.next},shared,'__Host-dcOwner');assert.equal((await asP.me()).profile.name,'PersonalUser');assert.equal(asP.row.kind,'personal');await assert.rejects(bind(owners,{auth:toF.next},shared,'__Host-dcOwner'),/login/);
  assert.equal(shared.db.prepare('SELECT count(*) n FROM dc_number').get().n,0);
  }finally{shared.db.close();owners.db.close()}
+});
+
+test('owner special grants require the exact authenticated owner scope, role, number and verification',()=>{
+ const blank={earned:[],badgeAt:{},tiers:{}};
+ const official={code:'FFFFFFFFFF',kind:'official',verified_at:verified},personal={code:'0000000000',kind:'personal',verified_at:verified};
+ for(const row of [official,personal])assert.strictEqual(grantMemberBadges(blank,row,now,false),blank);
+ for(const row of [{...official,code:'000000000F'},{...official,verified_at:now+1},{...official,verified_at:null},{...personal,kind:'official'},{...personal,code:'FFFFFFFFFF'},{kind:'regular',code:'0000000001',verified_at:verified}])assert.strictEqual(grantMemberBadges(blank,row,now,true),blank);
+ const result=grantMemberBadges(blank,official,now,true);assert.equal(result.earned.length,6);assert.deepEqual(result.tiers,{shelf:3,watcher:3,debut:3});
+ assert.deepEqual(grantMemberBadges(result,official,now+5,true),result);assert.deepEqual(blank,{earned:[],badgeAt:{},tiers:{}});
 });

@@ -96,10 +96,19 @@ for(const path of ['assets/js/country-purchase-market.mjs','assets/js/member-cou
  assert(source.equals(output),'Missing/changed country asset: '+path);
  countryAssets.push({path,sha256:sha(output)});
 }
+import {prepareMemberFavorites} from './member-favorites-presentation.mjs';
+const memberFavorites=prepareMemberFavorites(pending,sitemap,memberEntrances.length>0);
+const memberFavoriteAssets=[];
+if(memberFavorites.length)for(const path of ['assets/js/member-favorites.js','assets/css/member-favorites.css']){
+ const source=await readFile(resolve(root,path)),output=await readFile(resolve(site,path));
+ assert(source.equals(output),'Missing/changed member favorite asset: '+path);
+ memberFavoriteAssets.push({path,sha256:sha(output)});
+}
 for(const {path,bytes} of pending){await mkdir(dirname(resolve(site,path)),{recursive:true});await writeFile(resolve(site,path),bytes);assert((await readFile(resolve(site,path))).equals(bytes),'Publication copy differs from candidate');}
 assert((await readFile(resolve(site,'assets/js/article-feedback.js'))).equals(await readFile(resolve(root,'assets/js/article-feedback.js'))),'Original vote script changed');
 const report={sourceCommit:process.env.GITHUB_SHA||null,articles:targets.length,additionalShellPages:additionalPaths,englishArticleProfileLinks:englishArticleRoutes.size,serviceNonShellBytesPreserved:true,nonArticlePagesPreserved:inventory.filter(p=>!targets.includes(p.path)&&!additionalPaths.includes(p.path)&&!memberEntrances.includes(p.path)).length,reviewIsolationPublished:false,stage:'before-existing-image-optimization',pages:pending.filter(p=>p.path.endsWith('.html')).map(p=>({path:p.path,sha256:sha(p.bytes),sourceComponent:memberEntrances.includes(p.path)&&!targets.includes(p.path)&&!additionalPaths.includes(p.path)?'arcade':additionalPaths.includes(p.path)?'additional-shells':'article-components'})),assets:assets.map(path=>({path,sha256:sha(pending.find(p=>p.path===path).bytes)}))};
 if(memberEntrances.length)report.memberEntrances=memberEntrances;
+if(memberFavorites.length){report.memberFavorites=memberFavorites;report.memberFavoriteAssets=memberFavoriteAssets;}
 report.countryAssets=countryAssets;
 await writeFile(resolve(build,'publication-checks.json'),JSON.stringify(report,null,2));
 await copyFile(resolve(build,'publication-checks.json'),resolve(site,'site-build-manifest.json'));

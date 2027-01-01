@@ -12,6 +12,7 @@ import {memberAttachment,attachmentHeaders} from './support/attachment.mjs';
 import {softwareCatalog} from './software-notices/catalog-service.mjs';
 import {adminMembers} from './admin-members.mjs';
 import {render} from './page.mjs';
+import {favoriteRoute,favoriteCors,favoriteBridge} from './favorites-bridge.mjs';
 import {countryRoute,countryCors,countryBridge} from './country-bridge.mjs';
 
 async function readBody(request,max) {
@@ -133,6 +134,16 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
+      if(url.pathname===favoriteRoute&&!url.search&&env.RELEASE_VERSION==='member-v1'){
+        check(env.MEMBER_FAVORITE_BRIDGE_ENABLED==='1',404,'missing');
+        if(favoriteCors(request,headers))return new Response(null,{status:204,headers});
+        const data=await readBody(request,1024);
+        const scope=await ownerStoreFor(request,'/favorites-bridge',data,env)?{...env,OWNER_SCOPE:true,MEMBERS:env.OWNER_MEMBERS,SHARED_CATALOG_DB:env.MEMBERS,OWNER_CHECK_INVITE:undefined}:env;
+        const c=await context(request,scope,ctx,headers,rehearsal),row=await c.current();
+        const result=await favoriteBridge(c,row,data,env);
+        if(data.op==='set'&&result.state==='ready')await c.renew(row);
+        return Response.json(result,{headers});
+      }
       if(url.pathname===countryRoute&&!url.search&&env.RELEASE_VERSION==='member-v1'){
         check(env.MEMBER_COUNTRY_BRIDGE_ENABLED==='1',404,'missing');
         if(countryCors(request,headers))return new Response(null,{status:204,headers});

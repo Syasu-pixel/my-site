@@ -31,8 +31,9 @@ jobs:
       - name: Authenticated API, prior safeguards and signed source audit (no external mail)
         working-directory: .github/workers/denkicontrol-members
         run: |
-          node --test admin-diagnostic-test.mjs admin-members-test.mjs admin-appearance-test.mjs release/admin-combined-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs support/http-test.mjs release/schedule-safety-test.mjs release/allowance-test.mjs retirement-test.mjs software-notices/extra-audit-test.mjs software-notices/jwcad-test.mjs software-notices/librecad-full-test.mjs software-notices/bricscad-windows-test.mjs software-notices/roster-expansion-test.mjs software-notices/dashboard-expansion-test.mjs ../../../scripts/test-admin-member-questions-client.mjs ../../../scripts/test-admin-member-questions-publication.mjs
+          node --test release/support-main-scope-test.mjs release/support-files-ui-test.mjs support/attachment-http-test.mjs admin-diagnostic-test.mjs admin-members-test.mjs admin-appearance-test.mjs release/admin-combined-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs support/http-test.mjs release/schedule-safety-test.mjs release/allowance-test.mjs retirement-test.mjs software-notices/extra-audit-test.mjs software-notices/jwcad-test.mjs software-notices/librecad-full-test.mjs software-notices/bricscad-windows-test.mjs software-notices/roster-expansion-test.mjs software-notices/dashboard-expansion-test.mjs ../../../scripts/test-admin-member-questions-client.mjs ../../../scripts/test-admin-member-questions-publication.mjs
           node --test ../../../tests/integration-column-comments.test.mjs
+          node --test --test-name-pattern='Legacy fixture hydration before Chromium' release/support-legacy-browser-test.mjs
           node release/v39-build.mjs
           node --check release/entry-v39.generated.mjs
       - name: Install isolated owner browser and D1 verification tools (no production access)
@@ -45,12 +46,15 @@ jobs:
         run: |
           node --input-type=module -e "import {build} from 'esbuild'; await build({entryPoints:['release/entry-v39.generated.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'release/owner-worker.generated.mjs'})"
           DC_COMBINED_EXACT=1 node --test release/admin-combined-test.mjs
-          node --test release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs release/support-legacy-browser-test.mjs release/support-admin-browser-test.mjs release/admin-appearance-browser-test.mjs
+          node --test release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs release/support-legacy-browser-test.mjs release/support-main-browser-test.mjs release/support-attachment-browser-test.mjs release/support-attachment-admin-browser-test.mjs release/support-admin-browser-test.mjs release/admin-appearance-browser-test.mjs
       - name: Validate reviewed entrance state and administrator UI syntax
         run: |
           node --input-type=module -e "import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json'));if(Object.keys(s).length!==1||typeof s.entrances!=='boolean')throw Error('Invalid reviewed entrance state')"
           node --check admin/members.mjs
           node --check admin/member-support.mjs
+          node --check admin/support-files.mjs
+          node --check .github/workers/denkicontrol-members/release/v39-assets/support-files.mjs
+          cmp admin/support-files.mjs .github/workers/denkicontrol-members/release/v39-assets/support-files.mjs
           node --check admin/member-appearance.mjs
           node --check admin/member-questions.mjs
           node --check admin/member-questions-nav.mjs

@@ -21,7 +21,7 @@ test('isolated real admin members page: operator name click, current images, no 
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox']});t.after(()=>browser.close());
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  await ctx.addInitScript(({operator,token})=>{let session={user:{id:operator},access_token:token,expires_at:Math.floor(Date.now()/1000)+600};const listeners=[];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session}}),onAuthStateChange:fn=>listeners.push(fn),signOut:async()=>{session=null;listeners.forEach(fn=>fn('SIGNED_OUT',null))}}})};window.syntheticSignOut=()=>{session=null;listeners.forEach(fn=>fn('SIGNED_OUT',null))}},{operator,token});
- const paths={'/admin/members.html':['members.html','text/html'],'/admin/member-questions.html':['member-questions.html','text/html'],'/admin/member-questions.mjs':['member-questions.mjs','text/javascript'],'/admin/members.mjs':['members.mjs','text/javascript'],'/admin/member-appearance.mjs':['member-appearance.mjs','text/javascript'],'/admin/member-support.mjs':['member-support.mjs','text/javascript'],'/admin/member-questions-nav.mjs':['member-questions-nav.mjs','text/javascript'],'/admin/members.css':['members.css','text/css'],'/admin/admin-shell.css':['admin-shell.css','text/css']};
+ const paths={'/admin/members.html':['members.html','text/html'],'/admin/member-questions.html':['member-questions.html','text/html'],'/admin/member-questions.mjs':['member-questions.mjs','text/javascript'],'/admin/members.mjs':['members.mjs','text/javascript'],'/admin/member-appearance.mjs':['member-appearance.mjs','text/javascript'],'/admin/member-support.mjs':['member-support.mjs','text/javascript'],'/admin/member-questions-nav.mjs':['member-questions-nav.mjs','text/javascript'],'/admin/support-files.mjs':['support-files.mjs','text/javascript'],'/admin/members.css':['members.css','text/css'],'/admin/admin-shell.css':['admin-shell.css','text/css']};
  let media=0;const requests=[],errors=[];
  await ctx.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());requests.push([req.method(),u.origin,u.pathname]);
@@ -30,7 +30,10 @@ test('isolated real admin members page: operator name click, current images, no 
   if(u.origin===pub&&u.pathname==='/assets/images/common/site-logo-dcl.png')return route.fulfill({status:200,contentType:'image/png',body:file('../../../../assets/images/common/site-logo-dcl.png')});
   if(u.origin===member){
    if(req.method()==='GET'&&u.pathname.endsWith('/appearance-image'))media++;
-   const response=await worker.fetch(new Request(req.url(),{method:req.method(),headers:await req.allHeaders()}),env,{});
+   // Only the two authenticated attachment reads use POST. Keep the original
+   // prohibition against mutation, but execute actual JSON read bodies.
+   if(req.method()==='POST'){assert.equal(u.pathname,'/admin/members/support-attachment');const json=req.postDataJSON();assert.ok(json.action==='status'||json.action==='list');assert.ok(json.action==='status'?Object.keys(json).length===1:json.payload?.scope===null&&Array.isArray(json.payload.ids));}
+   const response=await worker.fetch(new Request(req.url(),{method:req.method(),headers:await req.allHeaders(),...(req.method()==='POST'?{body:req.postDataBuffer()}: {})}),env,{});
    return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
   }
   return route.fulfill({status:404,body:''});
@@ -55,5 +58,5 @@ test('isolated real admin members page: operator name click, current images, no 
  await p.goto(pub+'/admin/members.html');await p.getByRole('button',{name:'会員一覧',exact:true}).click();
  allowed=false;
  await p.getByRole('button',{name:'QA-first の外観を確認'}).click();await p.waitForFunction(()=>document.getElementById('board').hidden&&!document.getElementById('appearance-review').open);assert.equal(await dlg.locator('img,canvas').count(),0);
- assert.ok(requests.every(([method])=>['GET','OPTIONS'].includes(method)));assert.deepEqual(errors,[]);
+ assert.ok(requests.every(([method,origin,path])=>['GET','OPTIONS'].includes(method)||method==='POST'&&origin===member&&path==='/admin/members/support-attachment'));assert.deepEqual(errors,[]);
 });

@@ -83,10 +83,10 @@ export function memberDesk(call,activeGameIds=null){
      live=null;++epoch;throw error;
    }
  }
- async function memberResource(route,fields={}){
+ async function memberResource(route,fields={},options={}){
    check(live?.profile&&!live.closedAt);
    const before=live,seq=epoch;
-   const result=await call(route,{...fields,scope:before.scope});
+   const result=await call(route,{...fields,scope:before.scope},options);
    check(live===before&&epoch===seq);return result;
  }
  return {recheck,closure,switchOwner,refresh,available,save,logout,download,badges,view:project,
@@ -96,5 +96,9 @@ export function memberDesk(call,activeGameIds=null){
   ownerSoftwareTest:product=>memberResource('software-owner-test',{product}),
   support:(before=null)=>memberResource('support',{before}),
   sendSupport:body=>memberResource('support-send',{body}),
-  readSupport:id=>memberResource('support-read',{id})};
+  readSupport:id=>memberResource('support-read',{id}),
+  supportAttachmentList:ids=>memberResource('support-attachment-list',{ids}),
+  supportAttachmentUpload:(record,signal)=>memberResource('support-attachment-upload',{}, {raw:record.file, headers:{'Content-Type':'application/octet-stream','X-DC-Attachment-Id':record.id,'X-DC-Attachment-Name':encodeURIComponent(record.file.name),'X-DC-Attachment-Mime':record.mime},signal}),
+  supportAttachmentSend:operation=>memberResource('support-attachment-send',operation),
+  supportAttachmentDownload:id=>memberResource('support-attachment-download',{id},{binary:true})};
 }

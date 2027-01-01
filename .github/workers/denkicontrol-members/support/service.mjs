@@ -44,10 +44,10 @@ export async function memberSupport(c,row,route,data,env){
  const result=await db.batch([
   stmt(`INSERT INTO dc_support_thread(subject,changed) SELECT ?,? WHERE ${guard} ON CONFLICT(subject) DO NOTHING`,subject,now,...args),
   stmt(`INSERT INTO dc_support_message(subject,sender,body,created)
-   SELECT ?,'member',?,? WHERE ${guard} AND EXISTS(SELECT 1 FROM dc_support_thread WHERE subject=? AND blocked=0) RETURNING id`,subject,text,now,...args,subject),
-  stmt(`UPDATE dc_support_thread SET status='open',revision=revision+1,changed=? WHERE subject=? AND blocked=0 AND ${guard}`,now,subject,...args)
+   SELECT ?,'member',?,? WHERE ${guard} AND EXISTS(SELECT 1 FROM dc_support_thread WHERE subject=? AND blocked=0) AND (SELECT count(*) FROM dc_support_message WHERE subject=? AND sender='member' AND body=? AND created>CAST(strftime('%s','now') AS INTEGER)-600)<2 AND (SELECT count(*) FROM dc_support_message WHERE subject=? AND sender='member' AND created>CAST(strftime('%s','now') AS INTEGER)-60)<3 AND (SELECT count(*) FROM dc_support_message WHERE subject=? AND sender='member' AND created>CAST(strftime('%s','now') AS INTEGER)-86400)<20 AND (SELECT count(*) FROM dc_support_message WHERE sender='member' AND created>CAST(strftime('%s','now') AS INTEGER)-86400)<? RETURNING id`,subject,text,now,...args,subject,subject,text,subject,subject,c.ownerScope===true?100:1000),
+  stmt(`UPDATE dc_support_thread SET status='open',revision=revision+1,changed=? WHERE subject=? AND blocked=0 AND ${guard} AND changes()=1`,now,subject,...args)
  ]);
- check(result[1].results.length===1,403,'blocked');
+ if(!result[1].results.length){check(await stmt('SELECT 1 WHERE '+guard,...args).first(),403,'access');check(!(await stmt('SELECT blocked FROM dc_support_thread WHERE subject=?',subject).first())?.blocked,403,'blocked');check(false,429,'limited')}
  return history(db,subject,undefined,args);
 }
 // Only after adminMembers has validated live administrator identity and role.

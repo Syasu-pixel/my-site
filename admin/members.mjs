@@ -98,7 +98,7 @@ function render(){
   if(raw.length===65536)canvas.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(raw,c=>c.charCodeAt(0)),128,128),0,0);
  }
  if($('filter')){$('filter').oninput=list;list()}
- if(view===6){const mount=$('member-support-body'),current=epoch;if(sandbox){mount.textContent='確認版では実際の相談データを使用しません。'}else if(questionsApi){supportDispose=mountMemberSupport(mount,async(query,body)=>{if(current!==epoch||view!==6)throw Error('session');const value=await questionsApi.run(query,body);if(current!==epoch||view!==6||!mount.isConnected)throw Error('session');return value},()=>current===epoch&&view===6&&mount.isConnected,{onCount:n=>questionsNav?.set(n)});}}
+ if(view===6){const mount=$('member-support-body'),current=epoch;if(sandbox){mount.textContent='確認版では実際の相談データを使用しません。'}else if(questionsApi){supportDispose=mountMemberSupport(mount,async(query,body)=>{if(current!==epoch||view!==6)throw Error('session');const value=await questionsApi.run(query,body);if(current!==epoch||view!==6||!mount.isConnected)throw Error('session');return value},()=>current===epoch&&view===6&&mount.isConnected,{onCount:n=>questionsNav?.set(n),attachmentStatus:()=>questionsApi.attachmentStatus(),attachment:(number,action,payload)=>questionsApi.attachment(number,action,payload),attachmentUpload:(number,record,signal)=>questionsApi.attachmentUpload(number,record,signal)});}}
  estimate();
 }
 

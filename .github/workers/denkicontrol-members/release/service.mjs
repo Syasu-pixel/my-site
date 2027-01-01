@@ -3,6 +3,7 @@ import {weekly} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
 import {email,ready,expire} from '../auth.mjs';
 import {collectAppearance} from '../appearance-service.mjs';
+import {collectSupportTemp} from '../support/attachment.mjs';
 import {unsubscribeRoute} from '../software-notices/unsubscribe-route.mjs';
 import {enqueueSoftware} from '../software-notices/queue.mjs';
 import {dispatchSoftware} from '../software-notices/dispatch.mjs';
@@ -75,7 +76,7 @@ export function service(assets){
    }
    env.SIGNUP_PAUSED=!accepting;
   }
-  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1')&&!(url.pathname==='/admin/members/owner-migrate'&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'))return new Response(null,{status:405});
+  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1')&&!(['/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(url.pathname)&&env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1')&&!(url.pathname==='/admin/members/owner-migrate'&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'))return new Response(null,{status:405});
   if(url.pathname==='/admin/members'&&request.method==='GET'){
    const result=await site.fetch(request,env,ctx);
    if(!result.ok)return result;
@@ -108,6 +109,7 @@ export function service(assets){
   await step('member housekeeping',()=>site.scheduled(event,{...env,PILOT_BACKUP_ENABLED:'0',PILOT_RETIRE_ENABLED:retire}));
   if(env.MEMBER_CLOSURE_MAIL_ENABLED==='1')await step('closure mail',()=>dispatch(env,now));
   await step('member image cleanup',()=>collectAppearance(env,now));
+  await step('support temp cleanup',async()=>{const result=await collectSupportTemp(env,now,false);if(result.failures||result.persistent)throw Error('cleanup incomplete')});
   if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')failed.push('multiple audit producers');
   else {
    if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1')await step('software import',()=>importSoftwareAudit(env,now));
@@ -120,6 +122,7 @@ export function service(assets){
   if(owners){
    await step('owner housekeeping',()=>expire(owners.MEMBERS));
    await step('owner image cleanup',()=>collectAppearance(owners,now));
+   await step('owner support temp cleanup',async()=>{const result=await collectSupportTemp(owners,now,true);if(result.failures||result.persistent)throw Error('cleanup incomplete')});
    if(env.SOFTWARE_NOTICES_ENABLED==='1'&&!(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')){
     if(await step('owner snapshot',()=>mirrorOwnerSnapshot(owners))){
      await step('owner software queue',()=>enqueueSoftware(owners,now));

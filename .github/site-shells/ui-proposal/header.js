@@ -25,4 +25,19 @@
   for(const pair of pairs)pair.button.addEventListener('click',()=>{const open=pair.panel.hidden;pairs.forEach(p=>close(p));if(open){pair.panel.hidden=false;pair.button.setAttribute('aria-expanded','true');if(pair.name==='search')setTimeout(()=>{if(!pair.panel.hidden)document.getElementById('site-search-input').focus();},0);}});
   document.addEventListener('click',event=>{if(!header.contains(event.target))pairs.forEach(p=>close(p));});
   header.addEventListener('keydown',event=>{if(event.key==='Escape'){const open=pairs.find(p=>!p.panel.hidden);if(open){event.preventDefault();close(open,true);}}});
+
+  // Shopping market is independent from language, with no inferred country or navigation.
+  const marketSelect=header.querySelector('#dc-market-select');
+  if(marketSelect){
+    const key='dc-purchase-market-v1',allowed=new Set(Array.from(marketSelect.options,option=>option.value));
+    const normalize=value=>allowed.has(value)?value:'GLOBAL';
+    const get=()=>{try{return normalize(localStorage.getItem(key))}catch{return 'GLOBAL'}};
+    const set=(value,persist=false)=>{
+      const country=normalize(value);marketSelect.value=country;
+      if(persist)try{localStorage.setItem(key,country)}catch{}
+      document.dispatchEvent(new CustomEvent('dc:purchase-market-change',{detail:{country}}));
+    };
+    set(get());marketSelect.addEventListener('change',()=>set(marketSelect.value,true));
+    window.addEventListener('storage',event=>{if(event.key===key||event.key===null)set(get())});
+  }
 })();

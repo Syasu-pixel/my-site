@@ -1,6 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {beforeShoppingMarket} from './shopping-market-reversible.mjs';
 
 // The two <main> elements in games/index.html are the only catalogue inputs.
 // Refresh only marked common slots: node scripts/arcade-page.mjs BUILD/additional-shells --write
@@ -21,7 +22,9 @@ function one(source,regex){
 }
 for(const lang of ['ja','en']){
   const en=lang==='en',other=en?'ja':'en';
-  const home=await readFile(resolve(build,'candidate',en?'en/index.html':'index.html'),'utf8');
+  // Game catalogue and play pages have no purchasing context; preserve their accepted shells.
+  const homePath=en?'en/index.html':'index.html';
+  const home=beforeShoppingMarket(homePath,await readFile(resolve(build,'candidate',homePath),'utf8')); 
   let header=one(home,/<header\b[^>]*>[\s\S]*?<\/header>/g);
   const init=one(header,/<script data-dc-theme-init>[\s\S]*?<\/script>/g);
   if(!en){

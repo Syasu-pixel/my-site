@@ -6,7 +6,7 @@ export const gameDetailPages=Object.freeze([
 ]);
 export const arcadePages=Object.freeze(['games/index.html','en/games/index.html',...gameDetailPages]);
 const targets=new Set(['index.html','en/index.html',...arcadePages,'privacy-policy/index.html','en/privacy-policy/index.html']);
-const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html']);
+const legacyWithoutConsult=new Set(['en/articles/area-sensor-basic.html','en/articles/got-touch-panel-basic.html','en/articles/gxw3-add-sub-instruction-basic.html','en/articles/gxw3-mul-div-instruction-basic.html','en/articles/load-cell-basic.html','en/articles/solenoid-valve-troubleshooting-basic.html','en/articles/crimping-tools.html']);
 export const isSharedEntrancePath=path=>targets.has(path)||/^(?:(?:en\/)?(?:articles|categories|columns|services)\/[a-z0-9-]+\.html|(?:en\/)?(?:profile|contact|columns)\/index\.html)$/.test(path);
 const footerLink=(lang,preview=false)=>' <span class="dc-footer-member-separator" aria-hidden="true">|</span> <a class="dc-footer-member" href="'+(preview?'':origin)+(lang==='en'?'/en/mypage/':'/mypage/')+'">'+(lang==='en'?'My Page':'マイページ')+'</a>';
 export function recoverMemberFooters(html,preview=false){

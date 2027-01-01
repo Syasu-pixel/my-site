@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {parseBricscadWindows,pairBricscadWindows} from './external/bricscad-windows.mjs';
+const en=fs.readFileSync(new URL('./bricscad-en_US-compact.html',import.meta.url),'utf8'),ja=fs.readFileSync(new URL('./bricscad-ja_JP-compact.html',import.meta.url),'utf8'),day='2027-01-01';
+const build=(lang,rows)=>'<title>BricsCAD (Windows) '+(lang==='en_US'?'Release Notes':'リリースノート')+'</title><nav>'+rows.map(([v,d])=>'<a href="#v'+v.replaceAll('.','-')+'">'+v+'</a>').join('')+'</nav>'+rows.map(([v,d])=>'<section class="release"><a id="v'+v.replaceAll('.','-')+'"> </a><hgroup><p class="date"><span>'+d.slice(8)+'.'+d.slice(5,7)+'</span><span>'+d.slice(0,4)+'</span></p> <h1>'+(lang==='en_US'?'Version ':'バージョン V')+v+' </h1></hgroup></section>').join('');
+test('compact headers from actual two localized source bodies agree',()=>assert.deepEqual(pairBricscadWindows(en,ja,day),{version:'27.1.07',date:'2026-12-08'}));
+test('reject wrong language or OS',()=>{assert.throws(()=>parseBricscadWindows(en,'ja_JP',day));assert.throws(()=>parseBricscadWindows(en.replace('BricsCAD (Windows)','BricsCAD (Linux)'),'en_US',day));});
+test('new stable release is numeric and date-bearing',()=>{const r=[['27.2.01','2027-01-01'],['27.1.07','2026-12-08']];assert.deepEqual(pairBricscadWindows(build('en_US',r),build('ja_JP',r),day),{version:'27.2.01',date:day});});
+test('mismatched localized release is withheld',()=>assert.throws(()=>pairBricscadWindows(build('en_US',[['27.2.01',day]]),ja,day),/language-release-differ/));
+test('reversed version order is withheld',()=>assert.throws(()=>parseBricscadWindows(build('en_US',[['27.1.07','2026-12-08'],['27.2.01','2026-11-01']]),'en_US',day),/invalid-release-order/));
+test('invalid and future date rejected',()=>{for(const x of ['2026-02-30','2027-01-02'])assert.throws(()=>parseBricscadWindows(build('en_US',[['27.1.07',x]]),'en_US',day));});
+test('nav / article identity disagreement rejected',()=>assert.throws(()=>parseBricscadWindows(en.replace('>27.1.07</a>','>99.1.07</a>'),'en_US',day)));
+test('duplicate or bad structure never yields latest',()=>assert.throws(()=>parseBricscadWindows(en.replace('<section class="release">','<section class="release"><section class="release">'),'en_US',day)));

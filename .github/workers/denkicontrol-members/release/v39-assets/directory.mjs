@@ -3196,6 +3196,43 @@ export const directory=[
     "manual": "https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_20/comprehensive-information/cpu-function-manuals/s7-plcsim-advanced/introduction/s7-plcsim-advanced-documentation-guide"
   },
   {
+    "id": "ftdw",
+    "name": "FactoryTalk Design Workbench",
+    "maker": "ロックウェル・オートメーション",
+    "makerEn": "Rockwell Automation",
+    "category": "PLC・制御",
+    "categoryEn": "PLC & control",
+    "tags": "FactoryTalk Design Workbench Allen-Bradley PLC Micro800 design",
+    "product": "https://www.rockwellautomation.com/ja-jp/products/software/factorytalk/designsuite/design-workbench.html",
+    "download": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070",
+    "manual": "https://www.rockwellautomation.com/en-us/docs/factorytalk-design-workbench/2-00-00/ftdw-help-ditamap.html",
+    "release": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070",
+    "localized": {
+      "ja": {
+        "product": "https://www.rockwellautomation.com/ja-jp/products/software/factorytalk/designsuite/design-workbench.html",
+        "download": "https://www.rockwellautomation.com/ja-jp/support/product/product-downloads.html",
+        "manual": "https://www.rockwellautomation.com/ja-jp/support/documentation/technical/factorytalk-software/design.html"
+      },
+      "en": {
+        "product": "https://www.rockwellautomation.com/en-us/products/software/factorytalk/designsuite/design-workbench.html",
+        "download": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070",
+        "manual": "https://www.rockwellautomation.com/en-us/docs/factorytalk-design-workbench/2-00-00/ftdw-help-ditamap.html",
+        "release": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070"
+      }
+    },
+    "localizedKinds": {
+      "ja": {
+        "download": "portal",
+        "manual": "portal"
+      },
+      "en": {
+        "download": "portal",
+        "manual": "help",
+        "release": "portal"
+      }
+    }
+  },
+  {
     "id": "logix",
     "name": "Studio 5000 Logix Designer",
     "maker": "ロックウェル・オートメーション",
@@ -3204,8 +3241,33 @@ export const directory=[
     "categoryEn": "PLC & control",
     "tags": "Allen-Bradley RSLogix 5000 ControlLogix CompactLogix ラダー スタジオ5000 ladder",
     "product": "https://www.rockwellautomation.com/ja-jp/products/software/factorytalk/designsuite/studio-5000/studio-5000-logix-designer.html",
-    "download": "https://compatibility.rockwellautomation.com/Pages/home.aspx",
-    "manual": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/studio-5000-logix-designer.html"
+    "download": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346",
+    "manual": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/studio-5000-logix-designer.html",
+    "release": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346",
+    "localized": {
+      "ja": {
+        "product": "https://www.rockwellautomation.com/ja-jp/products/software/factorytalk/designsuite/studio-5000/studio-5000-logix-designer.html",
+        "download": "https://www.rockwellautomation.com/ja-jp/support/product/product-downloads.html",
+        "manual": "https://www.rockwellautomation.com/ja-jp/docs/studio-5000-logix-designer/39-00/contents-ditamap/studio-5000-logix-designer.html"
+      },
+      "en": {
+        "product": "https://www.rockwellautomation.com/en-us/products/software/factorytalk/designsuite/studio-5000/studio-5000-logix-designer.html",
+        "download": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346",
+        "manual": "https://www.rockwellautomation.com/en-us/docs/studio-5000-logix-designer/39-00/contents-ditamap/studio-5000-logix-designer.html",
+        "release": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346"
+      }
+    },
+    "localizedKinds": {
+      "ja": {
+        "download": "portal",
+        "manual": "help"
+      },
+      "en": {
+        "download": "portal",
+        "manual": "help"
+      }
+    },
+    "release_kind": "portal"
   },
   {
     "id": "ccw",
@@ -3766,5 +3828,42 @@ export const directory=[
         "manual": "https://www.keyence.com/support/user/controls/hmi/manual/vt5/"
       }
     }
+  },
+{
+  "id": "bricscad",
+  "name": "BricsCAD (Windows)",
+  "maker": "Octave / Bricsys",
+  "makerEn": "Octave / Bricsys",
+  "category": "CAD・製図",
+  "categoryEn": "CAD & drafting",
+  "tags": "DWG 2D 3D CAD BricsCAD Lite Pro Mechanical BIM Ultimate",
+  "product": "https://bricscad.octave.com/ja",
+  "download": "https://bricscad.octave.com/ja/bricscad-download",
+  "manual": "https://help.bricsys.com/ja-jp/document/knowledge-base/where-can-i-find-offline-help-for-current-and-previous-bricscad-versions",
+  "release": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=ja_JP&pl=win",
+  "localized": {
+    "ja": {
+      "product": "https://bricscad.octave.com/ja",
+      "download": "https://bricscad.octave.com/ja/bricscad-download",
+      "manual": "https://help.bricsys.com/ja-jp/document/knowledge-base/where-can-i-find-offline-help-for-current-and-previous-bricscad-versions",
+      "release": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=ja_JP&pl=win"
+    },
+    "en": {
+      "product": "https://bricscad.octave.com/",
+      "download": "https://bricscad.octave.com/en/bricscad-download",
+      "manual": "https://help.bricsys.com/en-us/document/knowledge-base/where-can-i-find-offline-help-for-current-and-previous-bricscad-versions",
+      "release": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win"
+    }
+  },
+  "localizedKinds": {
+    "ja": {
+      "download": "portal",
+      "manual": "portal"
+    },
+    "en": {
+      "download": "portal",
+      "manual": "portal"
+    }
   }
+}
 ];

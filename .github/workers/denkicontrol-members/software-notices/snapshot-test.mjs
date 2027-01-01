@@ -5,8 +5,9 @@ import {database} from '../sqlite-test.mjs';
 import {qualified} from './qualified-data.mjs';
 import {acceptSnapshot,needsUpdate,releaseKey} from './snapshot.mjs';
 import {enqueueSoftware,eligibleDelivery} from './queue.mjs';
-const now=Date.parse('2026-12-30T12:55:00Z')/1000, secret='a'.repeat(64);
+const now=Date.parse('2026-12-31T18:00:00Z')/1000, secret='a'.repeat(64);
 const fixture=JSON.parse(readFileSync(new URL('snapshot-test-fixture.json',import.meta.url),'utf8'));
+for(const r of Object.values(fixture))if(r.source_status==='ok')r.checked_at=new Date((now-120)*1000).toISOString();
 async function sign(raw){
  const k=await crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),x=>parseInt(x,16)),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return Buffer.from(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(raw))).toString('hex');
@@ -18,8 +19,8 @@ function setup(){
 }
 const make=()=>({stamp:now,records:structuredClone(fixture)});
 async function ingest(env,data){const raw=JSON.stringify(data);return acceptSnapshot(env,raw,await sign(raw),now)}
-test('91 exactly, authentic snapshot, same digest idempotent; forged, partial, stale and changed-source rejected',async()=>{
- const env=setup(),d=make();assert.equal(Object.keys(qualified).length,91);
+test('94 exactly, authentic snapshot, same digest idempotent; forged, partial, stale and changed-source rejected',async()=>{
+ const env=setup(),d=make();assert.equal(Object.keys(qualified).length,94);
  assert.equal((await ingest(env,d)).repeated,false);assert.equal((await ingest(env,d)).repeated,true);
  await assert.rejects(acceptSnapshot(env,JSON.stringify(d),'0'.repeat(64),now));
  for(const modify of [x=>delete x.records.gx3,x=>x.stamp-=86401,x=>x.records.gx3.source='https://example.invalid/',x=>x.records.gx3.version='999.999Z']){
@@ -121,7 +122,7 @@ test('only signed private audit package can be imported; disabled import makes n
  env.SOFTWARE_AUDIT_BUCKET={get:async key=>{calls++;assert.equal(key,'software-audit/latest-signed.json');return {size:value.length,arrayBuffer:async()=>value}}};
  assert.deepEqual(await importSoftwareAudit(env,now),{enabled:false});assert.equal(calls,0);
  env.SOFTWARE_AUDIT_IMPORT_ENABLED='1';
- assert.deepEqual(await importSoftwareAudit(env,now),{enabled:true,stamp:now,repeated:false,products:91});
+ assert.deepEqual(await importSoftwareAudit(env,now),{enabled:true,stamp:now,repeated:false,products:94});
  assert.equal((await importSoftwareAudit(env,now)).repeated,true);
  env.SOFTWARE_AUDIT_BUCKET={get:async()=>({size:500000,arrayBuffer:async()=>{throw Error('must not read oversized')}})};
  await assert.rejects(importSoftwareAudit(env,now));
@@ -140,7 +141,7 @@ test('authenticated catalog carries prior versions but never claims fresh withou
  const {softwareCatalog}=await import('./catalog-service.mjs'),env=setup();
  env.MEMBER_SOFTWARE_CATALOG_ENABLED='1';const db=env.MEMBERS,c={now,stmt:(sql,...args)=>db.prepare(sql).bind(...args)};
  const before=await softwareCatalog(c,{scope:'s'},{scope:'s'},env);
- assert.equal(Object.keys(before.records).length,91);assert.equal(before.records.softvt.version,'2.36');assert.equal(before.records.softvt.source_status,'error');assert.equal(before.records.gx3.source_status,'blocked');
+ assert.equal(Object.keys(before.records).length,94);assert.equal(before.records.softvt.version,'2.36');assert.equal(before.records.softvt.source_status,'error');assert.equal(before.records.gx3.source_status,'blocked');
  await ingest(env,make());
  const fresh=await softwareCatalog(c,{scope:'s'},{scope:'s'},env);assert.equal(fresh.records.softvt.source_status,'ok');
  const stale=await softwareCatalog({...c,now:now+86401},{scope:'s'},{scope:'s'},env);assert.equal(stale.records.softvt.source_status,'error');

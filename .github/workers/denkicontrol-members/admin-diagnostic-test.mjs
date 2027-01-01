@@ -66,7 +66,7 @@ test('production software audit route: existing operator authorization, read-onl
   assert.equal(result.headers.get('access-control-allow-origin'),host);assert.match(result.headers.get('cache-control'),/private, no-store/);
   const data=await result.json();assert.deepEqual(Object.keys(data).sort(),['activeFresh','mode','nativeRules','records','snapshotAt']);
   assert.equal(data.nativeRules,nativeIds.length);assert.equal(data.records.length,Object.keys(priorCatalog).length);
-  for(const row of data.records)assert.deepEqual(Object.keys(row).sort(),['automated','id','last_attempt','last_success','live','source','status','version']);
+  for(const row of data.records)assert.deepEqual(Object.keys(row).sort(),['automated','id','last_attempt','last_success','live','source','status','version',...(['ftdw','logix','bricscad'].includes(row.id)?['catalogName','catalogMaker']:[])].sort());
   return data;
  };
  let data=await read();assert.equal(data.mode,'disabled');assert.equal(data.activeFresh,0);assert.equal(data.snapshotAt,null);

@@ -3,6 +3,27 @@ const live=location.origin==='https://denkicontrol.com';
 const $=s=>document.querySelector(s),labels={ok:'正常',blocked:'再確認待ち',exception:'取得異常',unqualified:'未対応'};
 const fmt=v=>v?new Date(v).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+// Additive roster from authenticated Worker only; preserved historical records are not live evidence.
+function mergeExpansionRows(existing,actual,now=Date.now()){
+ const approved={
+  ftdw:{name:'FactoryTalk Design Workbench',maker:'ロックウェル・オートメーション',source:'https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070',version:/^[1-9]\d?\.\d{2}\.\d{2}$/},
+  logix:{name:'Studio 5000 Logix Designer',maker:'ロックウェル・オートメーション',source:'https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346',version:/^\d{2}\.\d{2}\.\d{2}$/},
+  bricscad:{name:'BricsCAD (Windows)',maker:'Octave / Bricsys',source:'https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win',version:/^\d{1,3}\.\d{1,3}\.\d{1,3}$/}
+ };
+ const output=existing.slice(),indices=new Map(output.map((x,i)=>[x.id,i]));
+ for(const a of actual.records){
+  if(!Object.hasOwn(approved,a.id))continue;
+  const q=approved[a.id],last=Date.parse(a.last_success),attempt=Date.parse(a.last_attempt);
+  if(a.catalogName!==q.name||a.catalogMaker!==q.maker||a.source!==q.source||typeof a.version!=='string'||!q.version.test(a.version)||!Number.isFinite(last)||last>now+60000||!['ok','blocked','error'].includes(a.status))continue;
+  const i=indices.get(a.id),prior=i===undefined?null:output[i];
+  if(prior?.source&&prior.source!==q.source)continue;
+  if(prior&&Number.isFinite(Date.parse(prior.last_success))&&Date.parse(prior.last_success)>last)continue;
+  const live=actual.mode!=='disabled'&&a.automated===true&&a.live===true&&a.status==='ok'&&now-last<=86400000;
+  const entry={...(prior||{}),id:a.id,name:q.name,maker:q.maker,source:q.source,version:a.version,last_success:a.last_success,last_checked:Number.isFinite(attempt)&&attempt>=last&&attempt<=now+60000?a.last_attempt:a.last_success,status:live?'ok':'blocked',reason:live?'会員サーバーの最新取得・版判定に合格。':'登録候補：公式確認済みの前値。定期監査の実取得は未確認。'};
+  if(i===undefined){indices.set(a.id,output.length);output.push(entry)}else output[i]=entry;
+ }
+ return output;
+}
 function render(captured){
   $('#stats').replaceChildren();$('#audit-maker').replaceChildren(el('option','全メーカー'));$('#audit-maker').firstChild.value='';
   const counters=[['全製品',rows.length],['正常',rows.filter(x=>x.status==='ok').length],['再確認待ち・異常',rows.filter(x=>['blocked','exception'].includes(x.status)).length],['未対応',rows.filter(x=>x.status==='unqualified').length]];
@@ -58,6 +79,7 @@ async function refresh(){
          return {...x,version:a.version||x.version,last_success:a.last_success,last_checked:a.last_attempt||a.last_success,status:a.live===true&&a.status==='ok'?'ok':a.status==='blocked'?'blocked':'exception',reason:a.live===true?'会員サーバーの最新取得・版判定に合格。':'会員サーバーの取得未確認。前回確認値を保持。'};
        });
      }
+     rows=mergeExpansionRows(rows,actual);
    }catch{if(token!==epoch)return}
    render(displayStamp);$('#logout').hidden=false;
    $('#audit-time').textContent='記録最終日時：'+fmt(displayStamp)+'（日本時間）｜ '+liveNote;

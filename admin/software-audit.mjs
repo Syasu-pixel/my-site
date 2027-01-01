@@ -1,3 +1,4 @@
+import {mountMemberQuestionsNav} from './member-questions-nav.mjs';
 let rows=[],sb,user,epoch=0;
 const live=location.origin==='https://denkicontrol.com';
 const $=s=>document.querySelector(s),labels={ok:'正常',blocked:'再確認待ち',exception:'取得異常',unqualified:'未対応'};
@@ -90,6 +91,7 @@ $('#refresh').onclick=refresh;
 if(live&&window.supabase){
  const SUPABASE_URL='https://pavitnsnmoaiospswiys.supabase.co',SUPABASE_KEY='sb_publishable_J3Muz4RVr7sqDsSTen1LNA_y_mgKAyG';
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ mountMemberQuestionsNav(sb);
  sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(user&&s?.user?.id!==user)){clear();location.replace('./login.html')}});
  $('#logout').onclick=async()=>{clear();await sb.auth.signOut();location.replace('./login.html')};
  window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});

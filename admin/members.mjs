@@ -1,3 +1,4 @@
+import {memberQuestionsClient,mountMemberQuestionsNav} from './member-questions-nav.mjs';
 import {mountMemberSupport} from './member-support.mjs';
 const $=id=>document.getElementById(id);
 const writable=()=>sandbox;
@@ -5,7 +6,7 @@ const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hos
 const live=location.origin==='https://denkicontrol.com';
 const api='https://members.denkicontrol.com/admin/members';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let sb, data, view=0, epoch=0, user, intent, ownerIntent=null, ownerBusy=false;
+let sb, data, view=0, epoch=0, user, intent, ownerIntent=null, ownerBusy=false,questionsApi=null,questionsNav=null,supportDispose=null;
 const tabs=['概要','会員一覧','画像・通報','ゲーム・保存','容量・料金','対応履歴','会員との相談'];
 const sample={
  total:4, today:1, active:2,owners:2, open:false,
@@ -15,7 +16,8 @@ const sample={
  log:[],daily:48,monthly:980,mb:18,backup:'週次コピー成功（見本）',sync:1,failed:2
 };
 $('theme').onclick=()=>{const root=document.documentElement;root.dataset.dcTheme=root.dataset.dcTheme==='dark'?'light':'dark';try{localStorage.setItem('dc-theme',root.dataset.dcTheme)}catch{}};
-function clear(){epoch++;data=null;intent=null;ownerIntent=null;$('confirm').close();$('board').hidden=true;for(const id of ['stats','panel','views'])$(id).replaceChildren()}
+function clearSupport(){supportDispose?.();supportDispose=null}
+function clear(){clearSupport();epoch++;data=null;intent=null;ownerIntent=null;$('confirm').close();$('board').hidden=true;for(const id of ['stats','panel','views'])$(id).replaceChildren()}
 const unavailable='未接続';
 const stat=(label,n,unit='人')=>'<div><small>'+label+'</small><b>'+(n==null?'—':esc(n)+unit)+'</b></div>';
 const row=(label,value)=>'<div class="item line"><span>'+label+'</span><strong>'+esc(value??unavailable)+'</strong></div>';
@@ -60,6 +62,7 @@ function queue(){
  return card('画像審査・通報',data.queue==null?'<p>受付元が未接続です。自動審査と通報の接続後に表示します。</p>':data.queue.map(x=>'<div class="item"><div class="person"><span class="avatar">'+(x.photo?'<canvas width="128" height="128" aria-label="審査対象の画像" data-photo="'+Number(x.id)+'"></canvas>':esc(x.icon||'!'))+'</span><div><b>'+esc(x.type)+' ・ '+esc(x.number)+'</b><p>'+esc(x.note)+'</p></div></div><div class="choices">'+(!writable()?[]:x.type==='画像'?['承認','差し戻し']:['警告','7日間停止','30日間停止','問題なし']).map(a=>button(a,'data-case="'+Number(x.id)+'"')).join('')+'</div></div>').join('')||'<p class="ok">確認待ちはありません。</p>');
 }
 function render(){
+ const hadSupport=!!supportDispose;clearSupport();if(hadSupport&&view!==6&&live)void questionsNav?.refresh();
  $('board').hidden=false;
  $('stats').innerHTML=stat('一般会員',data.total)+stat('本日の新規登録',data.today)+stat('有効なセッションのある会員',data.active)+stat('確認待ち',data.pending??data.queue?.length,'件');
  $('views').innerHTML=tabs.map((t,i)=>button(t+(i===2&&(data.pending??data.queue?.length)?' '+(data.pending??data.queue.length):''),'data-view="'+i+'" aria-pressed="'+(view===i)+'"')).join('');
@@ -87,7 +90,7 @@ function render(){
   if(raw.length===65536)canvas.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(raw,c=>c.charCodeAt(0)),128,128),0,0);
  }
  if($('filter')){$('filter').oninput=list;list()}
- if(view===6){const mount=$('member-support-body'),current=epoch;if(sandbox){mount.textContent='確認版では実際の相談データを使用しません。'}else mountMemberSupport(mount,async(query,body)=>{const {data:{session}}=await sb.auth.getSession();if(!session||session.user.id!==user||current!==epoch||view!==6)throw Error('session');const headers={Authorization:'Bearer '+session.access_token};if(body)headers['Content-Type']='application/json';const r=await fetch(api+'/support'+query,{method:body?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('support');return r.json()},()=>current===epoch&&view===6);}
+ if(view===6){const mount=$('member-support-body'),current=epoch;if(sandbox){mount.textContent='確認版では実際の相談データを使用しません。'}else if(questionsApi){supportDispose=mountMemberSupport(mount,async(query,body)=>{if(current!==epoch||view!==6)throw Error('session');const value=await questionsApi.run(query,body);if(current!==epoch||view!==6||!mount.isConnected)throw Error('session');return value},()=>current===epoch&&view===6&&mount.isConnected,{onCount:n=>questionsNav?.set(n),attachmentStatus:()=>questionsApi.attachmentStatus(),attachment:(number,action,payload)=>questionsApi.attachment(number,action,payload),attachmentUpload:(number,record,signal)=>questionsApi.attachmentUpload(number,record,signal)});}}
  estimate();
 }
 
@@ -143,7 +146,7 @@ async function refresh(){
   if(!live||!sb)throw Error();
   const {data:{session}}=await sb.auth.getSession();
   if(current!==epoch)return;
-  if(!session){location.replace('./login.html');return}
+  if(!session||!Number.isFinite(session.expires_at)||session.expires_at*1000<=Date.now()){location.replace('./login.html');return}
   user=session.user.id;
   const res=await fetch(api,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw Error();
@@ -155,10 +158,13 @@ $('refresh').onclick=refresh;
 if(live&&window.supabase){
  const SUPABASE_URL='https://pavitnsnmoaiospswiys.supabase.co',SUPABASE_KEY='sb_publishable_J3Muz4RVr7sqDsSTen1LNA_y_mgKAyG';
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||user&&s?.user?.id!==user){clear();location.replace('./login.html')}});
+ questionsApi=memberQuestionsClient(sb);questionsApi.onInvalidation(()=>{clear();$('notice').textContent='管理者の権限またはログインの再確認が必要です。'});
+ questionsNav=mountMemberQuestionsNav(sb,{transport:questionsApi});
+ sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||!s||user&&s?.user?.id!==user){clear();location.replace('./login.html')}else if(['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event)){clear();setTimeout(()=>void refresh(),0)}});
  $('logout').onclick=async()=>{clear();await sb.auth.signOut();location.replace('./login.html')};
  window.addEventListener('pagehide',clear);
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else void refresh()});
 }
 refresh();
 

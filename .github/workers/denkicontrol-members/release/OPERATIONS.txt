@@ -36,3 +36,10 @@ V39 本番候補の追加条件（既存本番を更新する場合）
 ・V39のゲームお気に入りは MEMBER_GAME_CATALOG_V39=1 で公開中4作品に限定し、終了済みのゲームは画面・新規登録対象に含めない。旧ゲームのサーバー保存データや既存お気に入りの履歴を勝手に削除しない。配信するdata.jsから旧ゲーム情報・別サイトのプレビューリンクを外す。
 
 V39のお気に入りOGPサムネイルは favorite-thumbs-pack のJSONに元のファイル名とWebPのBase64を保存する。生成時に形式・重複を検査し、同名の読み取り専用アセットとして配信する。
+
+
+非公開相談添付だけの有効化（既存Cronが空の場合も共通メンテナンスを無断追加しない）
+・前提：両D1の既存support/schema.sqlと分離状態を読み取り確認し、独立バックアップ/復元確認後に ../support/attachment-schema.sql を未適用の各ストアへ一度だけ適用（別途本番承認）。専用非公開R2をMEMBER_SUPPORT_TEMP_BUCKETへ接続。既存画像バケット・バックアップバケットを再利用しない。
+・添付GC専用Cronは UTC `3,13,23,33,43,53 * * * *` の完全一致だけ（Cloudflare公式 https://developers.cloudflare.com/workers/configuration/cron-triggers/ と https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/）。MEMBER_SUPPORT_TEMP_CLEANUP_ENABLED=1 かつ2つの分離ストアと専用バケットを要求。添付GCのみ、既存の通知・監査・退会・画像GC・セッション整理・バックアップは実行しない。既存 maintenanceCron・backupCron・nativeAuditCron は変更せず、新設・有効化しない。Cron追加は別途承認、既存設定全体を置換するWrangler例は本番に適用しない。
+・両スコープで実専用tickを成功させ、last_checked、failure/retry/persistent、残数と実R2照合を確認。ステージングと新規コミットは同じストアの30分以内の検証済みGC結果（failure/retrying/persistentが0、全状態が妥当）＋cleanup flagが必要。停止・欠落・失敗・古い結果では添付受付だけ閉じる。期限内ファイルの一覧/取得と本文のみの送信、既に確定した同じ送信の照会は維持。新規受付可能の状態を人工的にDBへ書かない。期限切れファイルは閲覧不可、削除失敗は永続的に再試行。相談ブロック監査ログの整理は添付GC経路へ含めない。
+・添付有効化：MEMBER_SUPPORT_ENABLED、ADMIN_READ_ENABLED、ADMIN_SUPPORT_WRITE_ENABLEDは現行操作範囲と照合し、MEMBER_SUPPORT_ATTACHMENTS_ENABLEDはD1/R2/専用Cronの実動確認後に別承認。容量・Free枠の実CPU/リクエスト使用量を測り、制限を超える場合は添付受付を停止、勝手な有料化なし。本文相談・国選択等の既存機能は維持。

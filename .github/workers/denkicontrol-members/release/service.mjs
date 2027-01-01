@@ -3,13 +3,14 @@ import {weekly} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
 import {email,ready,expire} from '../auth.mjs';
 import {collectAppearance} from '../appearance-service.mjs';
+import {collectSupportTemp} from '../support/attachment.mjs';
 import {unsubscribeRoute} from '../software-notices/unsubscribe-route.mjs';
 import {enqueueSoftware} from '../software-notices/queue.mjs';
 import {dispatchSoftware} from '../software-notices/dispatch.mjs';
 import {importSoftwareAudit} from '../software-notices/audit-import.mjs';
 import {runNativeAudit} from '../software-notices/native-audit.mjs';
 export const origin='https://members.denkicontrol.com';
-export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *',nativeAuditCron='5,15,25,35,45,55 * * * *';
+export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *',nativeAuditCron='5,15,25,35,45,55 * * * *',attachmentCleanupCron='3,13,23,33,43,53 * * * *';
 function configure(raw){
  const env={...raw,MODE:'invitation',MEMBER_ORIGIN:origin,PILOT_ORIGIN:origin,PILOT_DESK_ENABLED:'1',
   PILOT_INVITES:'',PILOT_OPERATOR_AUTH:'',PILOT_GAME_ENABLED:'0',PILOT_BACKUP_ENABLED:'1',MEMBER_PROGRESS:'1',
@@ -73,7 +74,7 @@ export function service(assets){
    }
    env.SIGNUP_PAUSED=!accepting;
   }
-  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1')&&!(url.pathname==='/admin/members/owner-migrate'&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'))return new Response(null,{status:405});
+  if(url.pathname.startsWith('/admin/')&&request.method==='POST'&&!(url.pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1')&&!(['/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(url.pathname)&&env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1')&&!(url.pathname==='/admin/members/owner-migrate'&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'))return new Response(null,{status:405});
   if(url.pathname==='/admin/members'&&request.method==='GET'){
    const result=await site.fetch(request,env,ctx);
    if(!result.ok)return result;
@@ -93,6 +94,18 @@ export function service(assets){
     if(owners)try{await weekly(owners,stamp)}catch{failed.push('owner backup')}
     if(failed.length)throw Error('backup incomplete: '+failed.join(', '));
     return result;
+  }
+  if(event.cron===attachmentCleanupCron){
+   if(env.MEMBER_SUPPORT_TEMP_CLEANUP_ENABLED!=='1')return;
+   const owners=ownerEnvironment(env);
+   if(!owners||!env.MEMBER_SUPPORT_TEMP_BUCKET)throw Error('attachment cleanup configuration');
+   const failed=[];
+   for(const [scope,target,owner] of [['member',env,false],['owner',owners,true]]){
+    try{const result=await collectSupportTemp(target,now,owner);if(result.failures||result.persistent)throw Error('cleanup incomplete')}
+    catch{failed.push(scope);}
+   }
+   if(failed.length)throw Error('attachment cleanup incomplete: '+failed.join(', '));
+   return;
   }
   if(event.cron===nativeAuditCron)return runNativeAudit(env,now);
   if(event.cron!==maintenanceCron)throw Error('unknown schedule');

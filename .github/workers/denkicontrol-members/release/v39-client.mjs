@@ -2,6 +2,7 @@
 const trial=null;
 const policyBase='https://denkicontrol.com/';
 import {memberDesk} from '/member-desk.mjs';
+import {mountAttachmentPicker,chooseFiles,attachmentRows,operation,receipt,attemptUpload,fileError,sizeLabel,offerDownload,revokeDownloads} from './support-files.mjs';
 import * as growth from './badge-growth.mjs';
 import {parseVersion,compareQualifiedVersions} from './version-compare.mjs';
 import {countries,countryOrDefault,validCountry} from './country-preference.mjs';
@@ -562,28 +563,173 @@ function saveAppearance(){
 function themeSwitch(){
  return '<div role="group" aria-label="'+t('カラーバリエーション','Color variants')+'" class="look-switch">'+Object.entries(themes).map(([key,label])=>btn('look:'+key,'<i></i>'+label,'look','data-look-option="'+key+'" aria-pressed="'+(look===key)+'"')).join('')+'</div>';
 }
-let supportView=null;
+// One private conversation in the signed-in main content. Never stored in browser storage.
+let supportView=null,supportDraft='',supportResult='',supportUncertain=false,supportReview=false;
+let supportFiles=[],supportFilesEnabled=false,supportFilesIntake=false,supportFileRows=new Map(),supportFileOperation=null,supportFileController=null,supportFileDialog=null,supportDownloadCleanup=null,supportPicker=null;const supportDownloadUrls=new Set();
+function clearSupportDownload(){supportDownloadCleanup?.();supportDownloadCleanup=null;revokeDownloads(supportDownloadUrls);}
+function clearSupportState(){supportView=null;supportDraft='';supportResult='';supportUncertain=false;supportReview=false;supportFiles=[];supportFilesEnabled=false;supportFilesIntake=false;supportFileRows.clear();supportFileOperation=null;supportFileController?.abort();supportFileController=null;supportFileDialog?.remove();supportFileDialog=null;clearSupportDownload();}
+function invalidateSupport(){clearSupportState();clear();}
+async function confirmSupportScope(account){try{for(let i=0;i<3;i++){if(a!==account)return false;needsCheck=false;await desk.recheck();if(a!==account)return false;if(!needsCheck)return true;}throw Error('changed');}catch{if(a===account)invalidateSupport();return false;}}
+function supportScopeFailure(e){if(['login','changed','access'].includes(e.message)){invalidateSupport();return true;}return false;}
+const supportTitle=t('運営に相談','Contact the operator');
 function supportBubbles(view){
  const rows=view?.messages||[];
- return rows.length?rows.map(m=>'<div class="support-bubble '+(m.sender==='member'?'member':'operator')+'"><b>'+t(m.sender==='member'?'自分':'運営',m.sender==='member'?'You':'Operator')+'</b><p>'+esc(m.body)+'</p><small>'+esc(new Date(m.created*1000).toLocaleString(en?'en-US':'ja-JP'))+'</small></div>').join(''):hint(t('相談内容を入力して送信できます。','Send a question or suggestion.'));
+ return rows.length?rows.map(m=>'<div class="support-message '+(m.sender==='member'?'own':'operator')+'"><span class="support-meta"><b>'+t(m.sender==='member'?'自分':'運営',m.sender==='member'?'You':'Operator')+'</b> · '+esc(new Date(m.created*1000).toLocaleString(en?'en-US':'ja-JP'))+'</span><p class="support-bubble">'+esc(m.body)+'</p>'+supportFilesHTML(m.id)+'</div>').join(''):hint(t('まだメッセージはありません。','No messages yet.'));
 }
 function supportCard(){
- if(!supportView)return '<section class="desk-section support-card">'+wrap('note',t('運営への相談','Message the operator'))+hint(t('相談窓口に接続できません。再読み込みしてください。','Support is unavailable. Reload to retry.'))+'</section>';
- return '<section class="desk-section support-card" id="member-support">'+wrap('note',t('運営への相談','Message the operator'),'<span class="support-private">'+t('1対1・非公開','Private 1-to-1')+'</span>')+
- '<p class="help">'+t('ご質問・ご要望を運営へ直接送れます。','Send a question or suggestion directly to the operator.')+'</p><div class="support-thread" id="support-messages" role="log" aria-live="polite">'+supportBubbles(supportView)+'</div><p class="help" id="support-state"></p><form id="support-form"><label for="support-input">'+t('メッセージ','Message')+'</label><textarea id="support-input" rows="3" maxlength="800"></textarea><div class="support-actions"><small id="support-count">0 / 800</small><button type="submit" class="primary" id="support-send">'+t('メッセージを送る','Send message')+'</button></div></form><p id="support-result" role="status" class="help"></p></section>';
+ return '<section class="desk-section support-card" id="member-support" aria-labelledby="support-heading"><div class="support-heading"><h2 id="support-heading">'+glyph('note',18)+supportTitle+'</h2><span class="support-private">'+t('1対1・非公開','Private 1-to-1')+'</span></div>'+
+ '<p class="support-privacy">'+t('あなたと運営だけが見られます。確認コードやパスワードは送らないでください。','Only you and the operator can see this. Never send sign-in codes or passwords.')+'</p>'+
+ '<div class="support-toolbar"><span id="support-state" role="status"></span><button type="button" id="support-older" class="secondary" hidden>'+t('以前のメッセージ','Older messages')+'</button><button type="button" id="support-refresh" class="secondary">'+t('最新の返信を確認','Check replies')+'</button></div>'+
+ '<div class="support-thread" id="support-messages" role="log" aria-label="'+t('やり取り','Conversation')+'" aria-live="polite" tabindex="0"></div><div id="support-download-ready" aria-live="polite"></div>'+
+ '<form id="support-form"><label for="support-input">'+t('メッセージ','Message')+'</label><textarea id="support-input" rows="3" maxlength="800" aria-describedby="support-count" placeholder="'+t('質問・相談内容','Your question...')+'">'+esc(supportDraft)+'</textarea><div class="support-files-controls"><p class="support-picker-title">'+t('添付ファイル（任意）','Attachments (optional)')+'</p><div id="support-picker"></div><small>'+t('JPEG・PNG・WebP・PDF・TXT、最大3件・写真/PDF各5 MiB、TXT各512 KiB。添付は30日で保存期限終了、本文は残ります。','JPEG, PNG, WebP, PDF or TXT; up to 3 files, photos/PDF 5 MiB each, TXT 512 KiB each. Attachments expire after 30 days; messages remain.')+'</small><div id="support-selected"></div><p id="support-file-status" role="status"></p></div><div class="support-actions"><small id="support-count">'+supportDraft.length+' / 800</small><button type="submit" class="primary" id="support-send" disabled>'+t('送信','Send')+'</button></div></form><p id="support-result" role="status" class="help">'+esc(supportResult)+'</p><div id="support-review" hidden><p>'+t('送信済みか確定できません。同じ文面が履歴にあっても別端末からの送信と区別できません。再送すると重複する可能性があります。','Delivery is uncertain. Identical text in the history could be from another device. Sending again may duplicate it.')+'</p><button type="button" id="support-retry" class="secondary">'+t('重複の可能性を承知して再入力','Allow retry despite duplicate risk')+'</button><button type="button" id="support-discard" class="secondary">'+t('入力内容を破棄','Discard draft')+'</button></div></section>';
 }
-function syncSupport(){
- const slot=$('#support-messages');if(!slot||!a||page!=='home'||!supportView)return;
- const thread=supportView.thread;
- slot.innerHTML=supportBubbles(supportView);slot.scrollTop=slot.scrollHeight;
- $('#support-state').textContent=thread.blocked?t('現在、新しいメッセージは受け付けていません。','New messages are temporarily disabled.'):t('送信制限：1分に3件、1日に20件まで。','Limit: 3 messages per minute, 20 per day.');
- $('#support-input').disabled=!!thread.blocked;$('#support-send').disabled=!!thread.blocked;
+function supportButtons(){
+ const input=$('#support-input'),send=$('#support-send');
+ if(!input||!send)return;
+ input.disabled=!a||!supportView||!!supportView.thread.blocked||supportUncertain;
+ const review=$('#support-review');if(review)review.hidden=!(supportUncertain&&supportReview);
+ if(supportFileOperation)input.disabled=true;
+ supportPicker?.setDisabled(input.disabled||!supportFilesIntake);supportPicker?.setCount(supportFiles.length);
+ send.disabled=input.disabled||supportUncertain||(!supportFilesIntake&&supportFiles.length>0)||!input.value.trim()||input.value.length>800;
+}
+function supportFeedback(text){supportResult=text;const result=$('#support-result');if(result)result.textContent=text;}
+function syncSupport(keepScroll=false){
+ const slot=$('#support-messages');if(!slot||!a)return;
+ const thread=supportView?.thread, status=$('#support-state');
+ const oldHeight=slot.scrollHeight,oldTop=slot.scrollTop;
+ slot.innerHTML=supportView?supportBubbles(supportView):hint(t('やり取りを取得できません。最新の返信を確認してください。','Conversation unavailable. Check replies to retry.'));
+ slot.scrollTop=keepScroll?Math.max(0,oldTop+slot.scrollHeight-oldHeight):slot.scrollHeight;
+ const older=$('#support-older');if(older)older.hidden=!(supportView?.more&&supportView.messages.length);
+ status.textContent=!thread?t('未取得','Not loaded'):thread.blocked?t('新規受付停止中','Messages paused'):thread.status==='resolved'?t('対応済み','Resolved'):supportView.messages.at(-1)?.sender==='member'?t('返信待ち','Awaiting reply'):supportView.messages.length?t('運営から返信あり','Operator replied'):t('受付中','Open');
+ const input=$('#support-input');if(input&&input.value!==supportDraft)input.value=supportDraft;
+ $('#support-count').textContent=supportDraft.length+' / 800';$('#support-result').textContent=supportResult;
+ supportButtons();renderSupportFiles();
+}
+function refreshSupport(){
+ if(!a||!$('#member-support'))return;
+ const account=a;
+ return perform(async()=>{
+  supportFeedback(t('読み込み中…','Loading…'));
+  try{
+   const fresh=await desk.support();if(!await confirmSupportScope(account))return;
+   if(a!==account)return;
+   supportView=fresh;supportReview=supportUncertain;supportFeedback(supportUncertain?t('履歴を更新しました。送信済みか確定できないため、再試行か破棄を選択してください。','History refreshed. Delivery is uncertain; choose whether to retry or discard.'):t('最新のやり取りを表示しています。','Showing the latest messages.'));if(!await loadSupportFiles(account,fresh.messages,true))return;syncSupport();
+  }catch(e){
+   if(a!==account)return;if(supportScopeFailure(e)||!await confirmSupportScope(account))return;
+   supportView=null;supportReview=false;supportFeedback(t('取得できませんでした。再度お試しください。','Could not load messages. Try again.'));syncSupport();
+  }
+ });
+}
+function olderSupport(){
+ if(!a||!$('#member-support')||!supportView?.more||!supportView.messages.length)return;
+ const account=a,before=supportView.messages[0].id;
+ return perform(async()=>{
+  supportFeedback(t('読み込み中…','Loading…'));
+  try{
+   const older=await desk.support(before);if(!await confirmSupportScope(account))return;
+   if(a!==account||!supportView||supportView.messages[0]?.id!==before)return;
+   if(!Array.isArray(older.messages)||older.messages.some(m=>!Number.isSafeInteger(m.id)||m.id>=before))throw Error('history');
+   supportView={...supportView,thread:older.thread,messages:[...older.messages,...supportView.messages],more:older.more===true};
+   if(!await loadSupportFiles(account,older.messages,false))return;supportFeedback(t('以前のやり取りを表示しました。','Older messages loaded.'));syncSupport(true);
+  }catch(e){
+   if(a!==account)return;if(supportScopeFailure(e)||!await confirmSupportScope(account))return;
+   supportView=null;supportReview=false;supportFeedback(t('取得できませんでした。再度お試しください。','Could not load older messages. Try again.'));syncSupport();
+  }
+ });
 }
 function sendSupport(){
- const input=$('#support-input'),out=$('#support-result');
- if(!input||!out||!a||page!=='home')return;
- const value=input.value.trim();if(!value||value.length>800)return;
- return perform(async()=>{supportView=await desk.sendSupport(value);input.value='';$('#support-count').textContent='0 / 800';syncSupport();out.textContent=t('送信しました。','Sent.');});
+ const input=$('#support-input');
+ if(!input||!a||!supportView||supportView.thread.blocked||supportUncertain)return;
+ const value=input.value.trim(),account=a;if(!value||value.length>800)return;
+ supportDraft=input.value;
+ if(supportFiles.length)return sendSupportWithFiles();
+ return perform(async()=>{
+  supportFeedback(t('送信中…','Sending…'));
+  try{
+   const sent=await desk.sendSupport(value);if(!await confirmSupportScope(account))return;
+   if(a!==account)return;
+   supportView=sent;supportDraft='';supportUncertain=false;supportReview=false;if(!await loadSupportFiles(account,sent.messages,true))return;supportFeedback(t('送信しました。返信はここで確認できます。','Sent. Check here for replies.'));syncSupport();
+  }catch(e){
+   if(a!==account)return;
+   if(supportScopeFailure(e)||!await confirmSupportScope(account))return;
+   // A response may have been lost after commit. Do not allow a blind duplicate.
+   supportUncertain=true;supportReview=false;supportFeedback(t('送信を確認できませんでした。最新の返信を確認し、送信済みか確かめてください。','Could not confirm sending. Check the latest messages before sending again.'));syncSupport();
+  }
+ });
+}
+function supportFilesHTML(messageId){
+ const rows=supportFileRows.get(messageId)||[];
+ return rows.map(item=>item.expired===1?'<small class="support-file-row">'+t('添付の保存期限が終了','Attachment expired')+'</small>':'<button type="button" class="secondary support-file-row" data-support-download="'+item.id+'">'+esc(item.filename)+' · '+sizeLabel(item.bytes)+' · '+t('保存','Download')+'</button>').join('');
+}
+async function loadSupportFiles(account,messages,reset){
+ clearSupportDownload();if(reset)supportFileRows.clear();
+ const ids=messages.map(m=>m.id);supportFilesEnabled=false;supportFilesIntake=false;let intake=true;
+ try{
+  for(let i=0;i<Math.max(ids.length,1);i+=50){
+   const group=ids.slice(i,i+50),data=await desk.supportAttachmentList(group);
+   if(!await confirmSupportScope(account))return false;
+   intake=intake&&data.intakeReady===true;const rows=attachmentRows(data,group);for(const id of group)supportFileRows.set(id,rows.filter(x=>x.message_id===id));
+  }
+  supportFilesEnabled=true;supportFilesIntake=intake;return true;
+ }catch(e){if(a!==account||supportScopeFailure(e)||!await confirmSupportScope(account))return false;
+  supportFileRows.clear();return true; // text-only history remains usable; no stale file links.
+ }
+}
+function renderSupportFiles(){
+ const box=$('#support-selected'),status=$('#support-file-status');if(!box||!status)return;
+ box.innerHTML=supportFiles.map((record,i)=>'<div class="support-file-row"><span>'+esc(record.file.name)+' · '+sizeLabel(record.file.size)+'</span><button type="button" class="secondary" aria-label="'+esc(t('外す：','Remove: ')+record.file.name)+'" data-support-remove="'+i+'" '+(supportFileOperation?'disabled':'')+'>'+t('外す','Remove')+'</button></div>').join('');
+ if(supportFileOperation)box.innerHTML+='<button type="button" class="secondary" id="support-file-retry">'+t('同じ送信を確認・再試行','Retry the same submission')+'</button><button type="button" class="secondary" id="support-file-discard">'+t('保留中の入力を破棄','Discard pending draft')+'</button>';
+ status.textContent=!supportFilesEnabled?t('添付機能は未接続です。本文のみ利用できます。','Attachments unavailable. Text-only messages remain available.'):!supportFilesIntake?t('自動削除の確認が取れないため新規添付は停止中です。本文のみ送信する場合は選択した添付を外してください。期限内の添付は保存できます。','New attachments are paused pending cleanup verification. Remove selected files to send text only. Existing unexpired attachments remain downloadable.'):'';
+ for(const b of box.querySelectorAll('[data-support-remove]'))b.onclick=()=>{if(!supportFileOperation){supportFiles.splice(Number(b.dataset.supportRemove),1);renderSupportFiles();supportButtons();}};
+ const retry=$('#support-file-retry');if(retry)retry.onclick=()=>sendSupportWithFiles(true);
+ const discard=$('#support-file-discard');if(discard)discard.onclick=()=>{if(!window.confirm(t('送信済みの場合もあります。保留中の入力を破棄しますか？','It may have been sent. Discard the pending draft?')))return;supportFileOperation=null;supportFiles=[];supportDraft='';supportFeedback(t('保留中の入力を破棄しました。','Pending draft discarded.'));syncSupport();};
+ for(const b of document.querySelectorAll('#support-messages [data-support-download]'))b.onclick=()=>downloadSupportFile(b.dataset.supportDownload);
+}
+function downloadSupportFile(id){
+ if(!a||!supportFilesEnabled)return;
+ const account=a,record=[...supportFileRows.values()].flat().find(x=>x.id===id&&x.expired===0);
+ if(!record)return;
+ return perform(async()=>{clearSupportDownload();try{
+  const blob=await desk.supportAttachmentDownload(id);if(!await confirmSupportScope(account))return;
+  const slot=$('#support-download-ready');if(!slot||a!==account||!['home','support'].includes(page))return;
+  supportDownloadCleanup=offerDownload(blob,record,supportDownloadUrls,slot,t('保存する：','Save file: ')+record.filename,()=>a===account&&!busy&&!needsCheck&&slot.isConnected&&document.visibilityState==='visible'&&['home','support'].includes(page));
+ }catch(e){if(a!==account||supportScopeFailure(e)||!await confirmSupportScope(account))return;supportFeedback(fileError(e.message,t));}});
+}
+function sendSupportWithFiles(retry=false){
+ if(!a||!supportView||supportView.thread.blocked||!supportFilesEnabled||(!retry&&!supportFilesIntake)||(!supportFiles.length&&!supportFileOperation))return;
+ const account=a;if(supportFileOperation&&!retry)return;
+ const saved=supportFileOperation;
+ const files=supportFiles.slice();
+ return perform(async()=>{
+  const controller=new AbortController();supportFileController=controller;
+  let committing=!!saved,dialog=null;
+  try{
+   if(!saved){
+    dialog=document.createElement('dialog');supportFileDialog=dialog;dialog.className='support-upload-dialog';
+    const label=document.createElement('p');label.textContent=t('添付ファイルを送信準備中…','Preparing attachments…');
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent=t('中止','Cancel');cancel.onclick=()=>controller.abort();dialog.addEventListener('cancel',e=>{e.preventDefault();controller.abort();});
+    dialog.append(label,cancel);document.body.append(dialog);dialog.showModal();
+    await attemptUpload((record,signal)=>desk.supportAttachmentUpload(record,signal),files,controller.signal,()=>a===account);
+    if(!await confirmSupportScope(account))return;
+    if(controller.signal.aborted)throw Error('cancelled');
+    // From this point a commit may have happened: retry the identical immutable operation only.
+    supportFileOperation=operation(supportDraft,files);
+    committing=true;dialog.remove();supportFileDialog=null;dialog=null;
+   }
+   supportFeedback(t('メッセージを送信中…','Sending message…'));
+   receipt(await desk.supportAttachmentSend(supportFileOperation));
+   if(!await confirmSupportScope(account))return;
+   supportFileOperation=null;supportFiles=[];supportDraft='';supportFeedback(t('送信しました。返信はここで確認できます。','Sent. Check here for replies.'));
+   const fresh=await desk.support();if(!await confirmSupportScope(account))return;
+   supportView=fresh;if(!await loadSupportFiles(account,fresh.messages,true))return;syncSupport();
+  }catch(e){
+   if(a!==account||supportScopeFailure(e)||!await confirmSupportScope(account))return;
+   if(e.message==='cleanup')supportFilesIntake=false;
+   if(committing&&supportFileOperation)supportFeedback(t('送信結果が不明です。同じ送信の再試行だけが可能です。','Delivery is uncertain. Retry only the identical submission.')+' '+fileError(e.message,t));
+   else supportFeedback(fileError(controller.signal.aborted?'cancelled':e.message,t));
+   syncSupport();
+  }finally{dialog?.remove();if(supportFileController===controller)supportFileController=null;if(supportFileDialog===dialog)supportFileDialog=null;}
+ });
 }
 function home(){
  const all=t('すべて見る','View all');
@@ -594,7 +740,7 @@ function home(){
  '</section><div class="desk-pair"><section class="desk-section">'+wrap('star',t('お気に入り記事','Favorite articles'),link('favorites',all))+
  (articlesView||empty(t('お気に入りはまだありません。','No favorites yet.')))+btn('find',ic('add',17)+t('記事を探す','Find articles'),'more')+
  '</section><section class="desk-section">'+wrap('games',t('お気に入りゲーム','Favorite games'),link('games',t('全ゲーム','All games')))+(gamesView||empty(t('星を付けたゲームがここに並びます。','Star a game to add it here.')))+
- '</section></div>'+showcase()+supportCard()+'</div>';
+ '</section></div>'+showcase()+'</div>'+supportCard();
 }
 import {favoriteThumbs} from './favorite-thumbs.mjs';
 const thumbs=favoriteThumbs[en?'en':'ja'];
@@ -669,9 +815,11 @@ const pages={
  home:['home',t('ホーム','Home')], software:['soft',t('ソフト管理','Software')],
  favorites:['star',t('お気に入り','Favorites')],comments:['note',t('自分のコメント','My comments')],
  games:['games',t('ゲーム','Games')],settings:['user',t('アカウント管理','Account')],alerts:['bell',t('お知らせ','Notifications')], numbers:['trophy',t('会員番号とバッジ','Member IDs & badges')], catalog:['trophy',t('バッジ図鑑','Badge collection')],
-profile:['user',t('プロフィール','Profile')]};
-async function call(route,body={}){
- const res=await fetch('/member-api/'+route,{method:'POST',headers:{'X-DC-Account':'1','Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+profile:['user',t('プロフィール','Profile')],support:['note',t('相談','Support')]};
+async function call(route,body={},options={}){
+ const raw=options.raw;
+ const res=await fetch('/member-api/'+route,{method:'POST',headers:{'X-DC-Account':'1','Content-Type':'application/json',...options.headers,...(raw?{'X-DC-Scope':body.scope}:{})},body:raw||JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error',signal:options.signal});
+ if(res.ok&&options.binary)return res.blob();
  const json=await res.json();
  if(!res.ok)throw Error(json.error);
  return json;
@@ -689,7 +837,7 @@ const errors={
 };
 let closingAt=0;
 function clear(){
- appearanceSaved=defaults();appearanceRevision=0;appearanceReady=false;supportView=null;setCatalog({});reviewTiers={shelf:0,watcher:0,debut:0};recovering=false;resetFilters();
+ appearanceSaved=defaults();appearanceRevision=0;appearanceReady=false;clearSupportState();setCatalog({});reviewTiers={shelf:0,watcher:0,debut:0};recovering=false;resetFilters();
  lastAddress='';resendAfter=0;
  fromMail=false;waiting=false;
  closingAt=0;
@@ -699,7 +847,7 @@ function clear(){
 const sessionSignal=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('dc-members-session'):null;
 let needsCheck=false;
 function recheck(){
- if(!a&&!verifiedDemo&&!closingAt)return;
+ clearSupportDownload();if(!a&&!verifiedDemo&&!closingAt)return;
  if(busy){needsCheck=true;return}
  return perform(async()=>{
    root.hidden=true;
@@ -711,6 +859,8 @@ function recheck(){
 }
 if(sessionSignal)sessionSignal.onmessage=recheck;
 window.addEventListener('focus',recheck);
+window.addEventListener('pagehide',clearSupportDownload);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearSupportDownload();});
 async function perform(fn){
  if(busy)return;
  busy=true;root.inert=true;
@@ -737,7 +887,7 @@ async function pixels(src){
 async function refresh(dest){
  const view=await desk.refresh();
  // Erase any prior account's UI state before hydrating the authenticated account.
- a=null;appearanceSaved=defaults();appearanceRevision=0;appearanceReady=false;supportView=null;setCatalog({});
+ a=null;appearanceSaved=defaults();appearanceRevision=0;appearanceReady=false;clearSupportState();setCatalog({});
  closingAt=view.screen==='closure'?view.closedAt:0;
  if(closingAt){verifiedDemo=false;previewCode='';draw();return}
  fromMail=false;waiting=false;lastAddress='';address='';verifiedDemo=view.screen==='setup';previewCode='';
@@ -746,7 +896,9 @@ async function refresh(dest){
   const resources=await Promise.allSettled([desk.softwareCatalog(),desk.appearance(),desk.support()]);
   if(resources[0].status==='fulfilled')setCatalog(resources[0].value.records,resources[0].value.ownerTestAvailable);
   if(resources[1].status==='fulfilled'){const v=resources[1].value;appearanceSaved=cleanAppearance(v);appearanceRevision=v.revision;appearanceReady=true;}
-  if(resources[2].status==='fulfilled')supportView=resources[2].value;
+  if(resources[2].status==='rejected'&&supportScopeFailure(resources[2].reason))return;
+  if(!await confirmSupportScope(a))return;
+  if(resources[2].status==='fulfilled'){supportView=resources[2].value;if(!await loadSupportFiles(a,supportView.messages,true))return;}
  }
  if(dest)history.replaceState(null,'',location.pathname+'#'+dest);
  editId='';draw();
@@ -817,7 +969,7 @@ function menuRail(){
  const links=[
  ['home','home',t('ホーム','Home')],['catalog','medal',t('バッジ図鑑','Badges')],
  ['favorites','star',t('お気に入り','Favorites')],['software','soft',t('ソフト管理','Software')],
- ['games','games',t('ゲーム','Games')],['settings','gear',t('アカウント','Account')]
+ ['games','games',t('ゲーム','Games')],['settings','gear',t('アカウント','Account')],['support','note',t('相談','Support')]
  ];
  return '<aside class="card side"><nav aria-label="'+title+'">'+links.map(([key,icon,label])=>
  '<a href="#'+key+'"'+(here===key?' aria-current="page"':'')+'>'+glyph(icon,21)+'<span>'+label+'</span>'+(key==='software'&&updates?'<span class="software-update-count" aria-label="'+t(updates+'件の更新あり',updates+' updates available')+'">'+updates+'</span>':'')+'</a>').join('')+
@@ -973,18 +1125,20 @@ function updateResend(){
  if(seconds)countdown=setTimeout(updateResend,1000);
 }
 function draw(){
- tourEnd?.();
+ supportPicker=null;clearSupportDownload();tourEnd?.();
  ++pending;++cropVersion;++appearanceGeneration;checked='';
  const active=!!a, name=active?esc(a.name):'';
  if(active)updateGrowth();
- const content={home,favorites,settings,profile:changeProfile,games:browserSaves,software,numbers:()=>memberCard(true),catalog:badgeCatalog};
- const hash=location.hash.slice(1);
+ const content={home,favorites,settings,profile:changeProfile,games:browserSaves,software,numbers:()=>memberCard(true),catalog:badgeCatalog,support:supportCard};
+ let hash=location.hash.slice(1);
  page=active?(has(content,hash)?hash:'home'):'join';
  photoDraft=page==='profile'?a.photo:'';appearanceDraft=storedAppearance();renderAppearance(appearanceDraft);
  const nav=active?menuRail():'';if(active)chooseLook(look);else delete root.dataset.look;
  const top=(active&&!closingAt)?memberHeading():'<div class="topline"><b>'+title+'</b><div class="row">'+tag(trial?t('端末内の接続テスト','Local integration test'):t('マイアカウント','My account'),'preview')+'<a href="'+((waiting||fromMail)?t('/en/account-check/#code','/account-check/#code'):t('/en/mypage/','/mypage/')+'#'+page)+'">'+t('English','日本語')+'</a></div></div>';
  root.innerHTML=top+(closingAt?pendingClosure():active?'<div class="layout">'+nav+'<div class="content">'+content[page]()+'</div></div>':signup());
- window.dcUpdateAccountMenu?.();refreshPhoto();validate();updateResend();syncSupport();
+ window.dcUpdateAccountMenu?.();refreshPhoto();validate();updateResend();
+ if(active&&$('#support-picker'))supportPicker=mountAttachmentPicker($('#support-picker'),{tr:t,enabled:()=>!!a&&!!supportView&&!supportView.thread.blocked&&!supportUncertain&&!supportFileOperation&&supportFilesIntake&&!busy,onSelect:(files,options)=>{try{supportFiles=chooseFiles(supportFiles,files,options);supportFeedback('');}catch(err){supportFeedback(fileError(err.message,t));}renderSupportFiles();supportButtons();}});
+ syncSupport();if(active&&$('#member-support')){$('#support-refresh').onclick=refreshSupport;$('#support-older').onclick=olderSupport;$('#support-discard').onclick=()=>{if(!supportUncertain||!supportReview)return;supportDraft='';supportUncertain=false;supportReview=false;supportFeedback(t('入力内容を破棄しました。','Draft discarded.'));syncSupport();};$('#support-retry').onclick=()=>{if(!supportUncertain||!supportReview)return;supportUncertain=false;supportReview=false;supportFeedback(t('重複の可能性があります。内容を確認し、送信は手動で行ってください。','Duplicate risk remains. Review the draft and send manually if needed.'));syncSupport();$('#support-input').focus();};}
 }
 window.dcPreviewAccount={active:()=>!!a||verifiedDemo||!!closingAt,logout:(all=false)=>perform(async()=>{try{await desk.logout(all===true)}catch(err){
    if(err.message!=='login'){
@@ -1015,7 +1169,7 @@ root.addEventListener('submit',e=>{
 });
 root.addEventListener('keydown',e=>{if(e.target.id==='nickname'&&e.key==='Enter'&&!e.isComposing)e.preventDefault()});
 root.addEventListener('input',e=>{
- if(e.target.id==='support-input')$('#support-count').textContent=Array.from(e.target.value).length+' / 800';
+ if(e.target.id==='support-input'){supportDraft=e.target.value;$('#support-count').textContent=supportDraft.length+' / 800';supportButtons();}
  if(e.target.id==='samplePin'&&!e.isComposing){
    const digits=e.target.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,8);
    if(digits!==e.target.value)e.target.value=digits;

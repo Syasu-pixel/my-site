@@ -2,6 +2,7 @@ import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 import {operatorSupport} from './support/service.mjs';
+import {operatorAttachment,operatorAttachmentStatus,attachmentHeaders} from './support/attachment.mjs';
 import {operatorAudit} from './software-notices/admin-audit.mjs';
 import {migrateOwners,ownerMigrationReadiness} from './release/owner-store-migrate.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
@@ -35,10 +36,12 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
-  const supportWrite=pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1';
+  const uploadRoute=new URL(request.url).pathname==='/admin/members/support-attachment-upload';
+  const attachmentRoute=pilot&&!staging&&(['/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname))&&env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1';
+  const supportWrite=attachmentRoute||(pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1');
   const ownerMigration=pilot&&!staging&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'&&new URL(request.url).pathname==='/admin/members/owner-migrate';
   headers.set('Access-Control-Allow-Methods',(write||supportWrite||ownerMigration)?'GET, POST':'GET');
-  headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');
+  headers.set('Access-Control-Allow-Headers',uploadRoute?'Authorization, Content-Type, X-DC-Attachment-Id, X-DC-Attachment-Name, X-DC-Attachment-Mime, X-DC-Attachment-Number':'Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   check(request.method==='GET'||((write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
   setStage('read-gate');
@@ -58,6 +61,7 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
     }catch{}
     check(issuer==='https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1',401,'login');
   }
+  const verifyOperator=async()=>{
   setStage('identity-fetch');
   const response=await fetch(identity,{headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   check(response.ok,403,'access');
@@ -73,11 +77,14 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   });
   setStage('role-response');
   check(role.ok&&(await role.json())===true,403,'access');
+  return u;
+  };
+  const u=await verifyOperator();
   setStage('member-data');
-  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage);
+  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage,attachmentRoute?async()=>{await verifyOperator()}:null);
 }
 // Only called after the caller has checked its own operator session.
-export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{}){
+export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{},reauthorize=null){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
@@ -89,18 +96,54 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     return Response.json(await migrateOwners(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env),{headers});
   }
   if(new URL(request.url).pathname==='/admin/members/software-audit'){check(pilot,403,'access');return operatorAudit(request,env,headers)}
-  if(new URL(request.url).pathname==='/admin/members/support'){
+  if(['/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname)){
     check(pilot,403,'access');
-    const ownerDB=env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MEMBERS&&env.OWNER_MEMBERS!==db?env.OWNER_MEMBERS:null;
-    if(!ownerDB)return operatorSupport(request,env,headers,readBody);
+    headers.set('Cache-Control','private, no-store');
+    headers.set('Vary','Origin, Authorization');
+    // Support aggregates ordinary and owner stores; never fall back to a partial
+    // or double-counted result. Separate bindings must prove their database domains.
+    const ownerDB=env.OWNER_MEMBERS;
+    check(env.OWNER_SCOPE_ENABLED==='1'&&ownerDB&&ownerDB!==db,503,'closed');
+    const marker=await ownerDB.prepare("SELECT 1 ok FROM dc_owner_store_marker WHERE id=1 AND scope='owner-v1'").first();
+    const primaryMarker=await db.prepare("SELECT 1 ok FROM sqlite_schema WHERE name='dc_owner_store_marker'").first();
+    const ownerInvalid=await ownerDB.prepare("SELECT 1 bad FROM dc_number WHERE NOT ((kind='personal' AND code='0000000000' AND ordinal=0) OR (kind='official' AND code='FFFFFFFFFF' AND ordinal=1099511627775)) LIMIT 1").first();
+    const primaryInvalid=await db.prepare("SELECT 1 bad FROM dc_number WHERE kind NOT IN ('regular','founder') OR code IN ('0000000000','FFFFFFFFFF') LIMIT 1").first();
+    check(marker?.ok===1&&!primaryMarker&&!ownerInvalid&&!primaryInvalid,503,'closed');
+    // A missing/failed support table in either store must prevent summary, reads and writes.
+    await ownerDB.prepare('SELECT 1 ok FROM dc_support_thread LIMIT 1').first();
+    await db.prepare('SELECT 1 ok FROM dc_support_thread LIMIT 1').first();
+    await ownerDB.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
+    await db.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
     const own=n=>n==='0000000000'||n==='FFFFFFFFFF';
-    const ownerEnv={...env,MEMBERS:ownerDB};
+    const ownerEnv={...env,MEMBERS:ownerDB,OWNER_SCOPE:true,SHARED_CATALOG_DB:db};
+    if(new URL(request.url).pathname==='/admin/members/support-attachment-upload'){
+      check(request.method==='POST'&&!new URL(request.url).search&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1',403,'access');
+      const data={number:request.headers.get('X-DC-Attachment-Number'),action:'upload',payload:attachmentHeaders(request,true)};
+      const result=await operatorAttachment(request,own(data.number)?ownerEnv:env,headers,data,reauthorize);return Response.json(result,{headers});
+    }
+    if(new URL(request.url).pathname==='/admin/members/support-attachment'){
+      check(request.method==='POST'&&!new URL(request.url).search&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');
+      const data=await readBody(request,8192);
+      check(data?.action!=='upload',403,'access');
+      if(data&&Object.keys(data).length===1&&data.action==='status'){check(typeof reauthorize==='function',403,'access');const status=await operatorAttachmentStatus(env);await reauthorize();return Response.json(status,{headers});}
+      headers.set('Access-Control-Expose-Headers','Content-Disposition');
+      const result=await operatorAttachment(request,own(data?.number)?ownerEnv:env,headers,data,reauthorize);
+      return result instanceof Response?result:Response.json(result,{headers});
+    }
     if(request.method==='GET'){
       const params=new URL(request.url).searchParams;
       if(params.has('number'))return operatorSupport(request,own(params.get('number'))?ownerEnv:env,headers,readBody);
       const [regular,owner]=await Promise.all([operatorSupport(request,env,headers,readBody),operatorSupport(request,ownerEnv,headers,readBody)]);
       const [r,o]=await Promise.all([regular.json(),owner.json()]);
-      return Response.json({threads:[...r.threads,...o.threads].sort((a,b)=>b.unread-a.unread||b.changed-a.changed).slice(0,100),canWrite:r.canWrite&&o.canWrite},{headers});
+      const pendingCount=r.pendingCount+o.pendingCount;
+      check(Number.isSafeInteger(pendingCount)&&pendingCount>=0,503,'closed');
+      if(params.get('summary')==='1')return Response.json({pendingCount},{headers});
+      // Each DB supplies up to 100 rows and its own indication of an extra row.
+      // Global next must follow the merged last row, never a single-DB cursor.
+      const merged=[...r.threads,...o.threads].sort((a,b)=>(params.has('view')?0:b.awaitingReply-a.awaitingReply)||b.changed-a.changed||(a.code<b.code?-1:a.code>b.code?1:0));
+      check(new Set(merged.map(t=>t.code)).size===merged.length,503,'closed');
+      const threads=merged.slice(0,100),hasMore=merged.length>100||r.hasMore===true||o.hasMore===true,last=threads.at(-1);
+      return Response.json({threads,pendingCount,canWrite:r.canWrite&&o.canWrite,hasMore,next:params.has('view')&&hasMore&&last?{changed:last.changed,code:last.code}:null},{headers});
     }
     const data=await readBody(request,4096);
     return operatorSupport(request,own(data?.number)?ownerEnv:env,headers,async()=>data);

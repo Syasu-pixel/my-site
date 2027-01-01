@@ -7,6 +7,7 @@ import {database,fixture} from '../sqlite-test.mjs';
 import {v39Assets} from './v39-build.mjs';
 import {origin,service} from './service.mjs';
 import {operatorSupport} from '../support/service.mjs';
+import {memberDesk} from '../member-desk.mjs';
 test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, separation and disabled route',async t=>{
  const now=Math.floor(Date.now()/1000),db=database(':memory:',false);
  t.after(()=>db.db.close());
@@ -19,7 +20,7 @@ test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, sep
   db.prepare('INSERT INTO dc_identity VALUES(?,?,?)').bind(subject,subject,now).run();
   const hash=createHmac('sha256',Buffer.from(env.MEMBER_KEY,'utf8')).update(JSON.stringify(['session',tks[i]])).digest('hex');
   db.prepare('INSERT INTO dc_session VALUES(?,?,?,?,?,?)').bind(hash,'scope-'+i,subject,now,0,now+600).run();
-  db.prepare('INSERT INTO dc_profile VALUES(?,0,NULL,?)').bind(subject,JSON.stringify({name:'Fixture '+i,icon:'bolt',normalized:'fixture '+i,photo:'',favorites:[],display:[],software:{}})).run();
+  db.prepare('INSERT INTO dc_profile VALUES(?,0,NULL,?)').bind(subject,JSON.stringify({name:'Fixture '+i,icon:'bolt',normalized:'fixture '+i,photo:'',stars:[],favorites:[],display:[],software:{},earned:[]})).run();
   return {subject,code};
  }
  const [one,two]=[seed(0),seed(1)];
@@ -30,6 +31,18 @@ test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, sep
  const reply=async (revision,body)=>operatorSupport(new Request(origin+'/admin/members/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:one.code,revision,action:'reply',body})}),env,new Headers(),r=>r.json());
  await reply(1,'「ソフト管理」で登録済みの機種と更新日を確認できます。');
  const site=service(v39Assets());
+ // Prove the fixture's real profile hydration and consultation contract before starting
+ // Chromium; otherwise a malformed seeded profile only looks like a selector timeout.
+ for(const i of [0,1]){
+  const call=async(route,fields={})=>{
+   const pending=[],res=await site.fetch(new Request(origin+'/member-api/'+route,{method:'POST',headers:{Origin:origin,'X-DC-Account':'1','Content-Type':'application/json',Cookie:'__Host-dcMember='+tks[i]},body:JSON.stringify(fields)}),env,{waitUntil:p=>pending.push(p)});
+   await Promise.all(pending);assert.equal(res.status,200,route);return res.json();
+  };
+  const desk=memberDesk(call),view=await desk.refresh();
+  assert.equal(view.screen,'home');assert.equal(view.name,'Fixture '+i);assert.deepEqual(view.stars,[]);assert.deepEqual(view.earned,[]);
+  const support=await desk.support();assert.equal(support.thread.blocked,0);assert.equal(support.messages[0].sender,'member');
+  assert.equal(support.messages[0].body,i===0?'登録したソフトの更新通知はどこで確認できますか？':'Account two must not appear in account one.');
+ }
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,args:['--no-sandbox']});
  t.after(()=>browser.close());
  async function context(i){

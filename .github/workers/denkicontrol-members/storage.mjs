@@ -1,5 +1,5 @@
 import {articles,games,products,badges} from './catalog.mjs';
-import {growBadges} from './growth-badges.mjs';
+import {growBadges,grantFoundingMember} from './growth-badges.mjs';
 import {qualified} from './software-notices/qualified-data.mjs';
 import {parseVersion} from './software-notices/version-compare.mjs';
 import {check,shape} from './auth.mjs';
@@ -59,7 +59,7 @@ export async function storage(c,row,route,data) {
   // Owner pilot only: two accounts. Pin the observed peer revision inside
   // the write so simultaneous claims cannot both win, including legacy names.
   const peers=async()=>stmt("SELECT revision,json_extract(details,'$.name') AS name,json_extract(details,'$.holds') AS holds FROM dc_profile WHERE subject<>?",subject).all();
-  const ownerOfficial=name=>c.ownerScope&&row.kind==='official'&&['電気コントロール','denkicontrol'].includes(canonicalName(name));
+  const ownerOfficial=name=>c.ownerScope&&row.kind==='official'&&['電気コントロール','denkicontrol','運営'].includes(canonicalName(name));
   const taken=(name,others)=>!!name&&((!ownerOfficial(name)&&(reservedNames.has(canonicalName(name))||
     /公式|運営|管理者|電気コントロール|denkicontrol|^admin$|^support$|^official$/.test(canonicalName(name).replace(/[_・-]/g,''))))||
     others.some(x=>JSON.parse(x.holds||'[]').some(h=>h.until>now&&h.name===canonicalName(name)))||
@@ -76,7 +76,11 @@ export async function storage(c,row,route,data) {
   }
   if(route==='/me' || route==='/profile') {
     const stored=await stmt('SELECT revision,renamed_at,details FROM dc_profile WHERE subject=?',subject).first();
-    const details=stored?JSON.parse(stored.details):defaultProfile(), revision=stored?.revision??0;
+    const saved=stored?JSON.parse(stored.details):defaultProfile(), revision=stored?.revision??0;
+    // Founding entitlement is permanent even before an existing profile is edited. It is
+    // sourced from the authenticated immutable registration record, never client state.
+    // Normal profile saves persist the same earned array and stable registration timestamp.
+    const details=c.pilot&&c.badgeGrowth?grantFoundingMember(saved,row,now):saved;
     // Exclude reservation history from the API and from user-editable fields.
     const holds=(details.holds||[]).filter(h=>h.until>now);
     delete details.holds; delete details.normalized;

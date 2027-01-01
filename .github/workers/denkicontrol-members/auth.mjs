@@ -341,7 +341,7 @@ export async function context(request,env,ctx,headers,rehearsal=null) {
   }
   async function current() {
     if(pilot){
-      const item=await stmt(`SELECT s.subject,s.scope,s.expires,s.signed_at,s.persistent,n.code,n.kind,i.mail_key,a.closed_at,a.last_active
+      const item=await stmt(`SELECT s.subject,s.scope,s.expires,s.signed_at,s.persistent,n.code,n.kind,i.mail_key,i.verified_at,a.closed_at,a.last_active
         FROM dc_session s JOIN dc_identity i USING(subject) JOIN dc_number n USING(subject) JOIN dc_account a USING(subject)
         WHERE session_key=? AND s.expires>? AND a.until_at<=? AND (a.closed_at IS NULL OR a.closed_at>?)`,sessionKey,now,now,now-2592000).first();
       check(item&&(!ownerScope||validOwner(item)),401,'login');

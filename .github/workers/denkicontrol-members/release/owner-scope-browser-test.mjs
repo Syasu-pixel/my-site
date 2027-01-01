@@ -16,7 +16,7 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  for(const p of ['../pilot/leaderboard.sql','notifications.sql','../appearance-schema.sql','../software-notices/schema.sql','../support/schema.sql'])primary.db.exec(file(p));
  primary.db.exec("CREATE TABLE dc_owner_check_receipt(id TEXT PRIMARY KEY,consumed_at INTEGER NOT NULL) STRICT; UPDATE dc_gate SET opened=1;");
  owner.db.exec(ownerStoreSchema());
- const env={...fixture(primary),RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),PRIVATE_PILOT_BACKUPS:{},PUBLIC_SIGNUP:'1',OWNER_SCOPE_ENABLED:'1',OWNER_MEMBERS:owner,MEMBER_SOFTWARE_CATALOG_ENABLED:'1',MEMBER_SUPPORT_ENABLED:'1'};
+ const env={...fixture(primary),RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),PRIVATE_PILOT_BACKUPS:{},PUBLIC_SIGNUP:'1',OWNER_SCOPE_ENABLED:'1',OWNER_MEMBERS:owner,MEMBER_SOFTWARE_CATALOG_ENABLED:'1',MEMBER_BADGE_GROWTH_ENABLED:'1',MEMBER_SUPPORT_ENABLED:'1'};
  for(const {subject,kind} of legacy.db.prepare('SELECT subject,kind FROM dc_number').all()){
   legacy.db.prepare('INSERT INTO dc_identity VALUES(?,?,1)').run(subject,createHmac('sha256',env.MEMBER_KEY).update(JSON.stringify(['mail',env.OWNER_EMAIL])).digest('hex'));
   legacy.db.prepare('INSERT INTO dc_profile(subject,details) VALUES(?,?)').run(subject,JSON.stringify({name:kind==='personal'?'PersonalQA':'OfficialQA',icon:'helmet',photo:'',stars:[],favorites:[],software:{},display:[],earned:[]}));
@@ -59,19 +59,29 @@ test('actual isolated Chromium JP/EN owner switch UI, no data mixing, regular me
  await login(a,'ja',env.OWNER_EMAIL);
  assert.equal(await a.locator('.member-number-text').textContent(),'0000000000');
  assert.match(await a.locator('.review-name').textContent(),/PersonalQA/);
- await a.getByRole('button',{name:'公式アカウントに切替'}).click();
- await a.getByRole('button',{name:'個人アカウントに切替'}).waitFor();
+ assert.equal(await a.locator('.owner-switch .owner-choice').count(),2);
+ assert.match(await a.locator('.owner-switch .current').textContent(),/0.*個人.*利用中/);
+ await a.getByRole('button',{name:'運営アカウントへ切替'}).click();
+ await a.getByRole('button',{name:'個人アカウントへ切替'}).waitFor();
+ assert.match(await a.locator('.owner-switch .current').textContent(),/F.*運営.*利用中/);
  assert.equal(await a.locator('.member-number-text').textContent(),'FFFFFFFFFF');
  assert.match(await a.locator('.review-name').textContent(),/OfficialQA/);
- await a.goto(base+'/en/mypage/#home');await a.getByRole('button',{name:'Switch to personal account'}).waitFor();
+ await a.setViewportSize({width:390,height:850});
+ await a.goto(base+'/en/mypage/#home');await a.getByRole('button',{name:'Switch to Personal account'}).waitFor();
+ assert.equal(await a.locator('.owner-switch').count(),1);
+ assert.ok(await a.locator('.owner-switch button').evaluate(el=>el.getBoundingClientRect().height>=44&&el.getBoundingClientRect().right<=innerWidth));
+ assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.equal(await a.locator('.member-number-text').textContent(),'FFFFFFFFFF');
- await a.getByRole('button',{name:'Switch to personal account'}).click();await a.getByRole('button',{name:'Switch to official account'}).waitFor();
+ await a.getByRole('button',{name:'Switch to Personal account'}).click();await a.getByRole('button',{name:'Switch to Official account'}).waitFor();
  assert.equal(await a.locator('.member-number-text').textContent(),'0000000000');
  assert.match(await a.locator('.review-name').textContent(),/PersonalQA/);
  const b=await newPage(390);await login(b,'en',mail);
  assert.equal(await b.locator('.member-number-text').textContent(),'0000000001');
  assert.equal(await b.locator('[data-act="switchOwner"]').count(),0);
  assert.match(await b.locator('.review-name').textContent(),/RegularQA/);
+ await b.getByRole('link',{name:'Badges',exact:true}).click();
+ const founder=b.locator('#commemorative-badges .review-medal-tile');await founder.waitFor();assert.match(await founder.textContent(),/Earned/);await founder.getByRole('button',{name:'Add to card'}).click();await founder.getByRole('button',{name:'Remove from card'}).waitFor();
+ assert.equal(await b.locator('.owner-switch').count(),0);
 });
 
 test('actual isolated Chromium owner-migration confirmation is in-page, cancel-safe and one-shot',async t=>{

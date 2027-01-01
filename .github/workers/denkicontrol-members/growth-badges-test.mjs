@@ -12,3 +12,7 @@ test('all levels stay earned after favorites/software drop, legacy preserved, no
  const actual=growBadges(reduced,{stars:[],software:{},display:['debut']},400,30);
  assert.equal(actual.tiers.debut,3);
 });
+
+// The existing CI entry point runs the same authenticated ledger and rendering checks.
+import "./founding-owner-switch-test.mjs";
+import "./owner-switch-render-test.mjs";

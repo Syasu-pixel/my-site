@@ -787,7 +787,7 @@ function badgeImage(id,size,tier){
  const label=item[3]+(growth.thresholds[id]?' · '+t('段階','Tier')+' '+level:'');
  return '<img class="review-medal tier-'+level+'" src="/mypage/pins/'+source+'.webp?v=14" alt="'+esc(label)+'" title="'+esc(label)+'" width="'+size+'" height="'+size+'">';
 }
-const activeBadge=id=>['shelf','watcher','debut','master'].includes(id);
+const activeBadge=id=>['shelf','watcher','debut','master','founder'].includes(id);
 const earnedBadge=id=>!!a?.earned?.includes(id)&&id!=='rush';
 const shownBadges=()=>growth.canonicalPins(a.display).filter(earnedBadge).slice(0,3);
 const reviewMemberNumber=n=>String(n);
@@ -817,7 +817,7 @@ function menuRail(){
 function memberHeading(){
  const label=page==='home'?t('マイページ','My Page'):page==='numbers'?t('バッジを飾る','Arrange badges'):pages[page][1];
  return '<div class="topline member-title"><h1>'+label+'</h1>'+(page==='home'||page==='settings'?themeSwitch():'')+'<div class="row">'+
- '<a class="lang-choice" href="'+t('/en/mypage/','/mypage/')+'#'+page+'">'+glyph('globe',16)+t('English','日本語')+'</a></div></div>';
+ '<a class="lang-choice" href="'+t('/en/mypage/','/mypage/')+'#'+page+'">'+glyph('globe',16)+t('English','日本語')+'</a></div></div>'+ownerSwitch();
 }
 function inlinePins(){
  const ids=shownBadges();
@@ -829,14 +829,21 @@ function passArt(){
  '<svg class="trace" width="360" height="250" viewBox="0 0 360 250" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M15 36h83L135-1M37 52h72L161 0M74 68h41l45-45h45l24-24M165 85l32-32h40l54-54M325 162h-71l-47 47h-49l-41 41M286 138h-44l-52 52h-47l-60 60M240 119h-16l-53 53h-36l-77 77M174 149h-48L25 250"/><g fill="currentColor"><circle cx="15" cy="36" r="3"/><circle cx="37" cy="52" r="3"/><circle cx="74" cy="68" r="3"/><circle cx="165" cy="85" r="3"/><circle cx="174" cy="149" r="3"/><circle cx="158" cy="209" r="3"/></g></svg>';
 }
 const ownerAccount=()=>['personal','official'].includes(desk.view()?.kind);
-function ownerSwitch(){const kind=desk.view()?.kind;return ownerAccount()?btn('switchOwner',kind==='personal'?t('公式アカウントに切替','Switch to official account'):t('個人アカウントに切替','Switch to personal account'),'more'):''}
+function ownerSwitch(){
+ const kind=desk.view()?.kind;if(!ownerAccount())return '';
+ const roles=[['official',t('運営','Official'),'F'],['personal',t('個人','Personal'),'0']];
+ return '<div class="owner-switch" role="group" aria-label="'+t('運営者アカウント切替','Owner account switch')+'">'+roles.map(([id,label,number])=>{
+  const body='<span class="owner-slot">'+number+'</span><span>'+label+'</span>';
+  return id===kind?'<span class="owner-choice current" aria-current="true">'+body+'<small>'+t('利用中','Active')+'</small></span>':btn('switchOwner',body,'owner-choice', 'aria-label="'+esc(t(label+'アカウントへ切替','Switch to '+label+' account'))+'"');
+ }).join('')+'</div>';
+}
 function displayCard(editing){
  const show=editing?['catalog','book',t('図鑑から選ぶ','Choose badges')]:['numbers','medal',t('バッジを飾る','Arrange badges')];
  return '<section class="member-pass card">'+passArt()+
  '<div class="credential">'+glyph('bolt',20)+'<b>DENKI CONTROL</b><span>'+t('会員証','Member card')+'</span></div>'+
  '<div class="pass-person"><a href="#profile" class="profile-face" aria-label="'+t('アイコンを変更','Edit icon')+'">'+userAvatar()+'</a><div class="person-info"><div class="review-name"><strong>'+esc(a.name)+'</strong>'+inlinePins()+'</div>'+
  '<div class="pass-number"><span>'+t('会員番号','Member ID')+'</span><span class="member-number-text">'+esc(reviewMemberNumber(a.number))+'</span></div></div></div>'+
- '<div class="pass-actions"><a class="pass-edit" href="#profile">'+ic('edit',17)+t('プロフィール編集','Edit profile')+'</a><a class="pass-pins" href="#'+show[0]+'">'+glyph(show[1],18)+show[2]+'</a>'+ownerSwitch()+'</div></section>';
+ '<div class="pass-actions"><a class="pass-edit" href="#profile">'+ic('edit',17)+t('プロフィール編集','Edit profile')+'</a><a class="pass-pins" href="#'+show[0]+'">'+glyph(show[1],18)+show[2]+'</a></div></section>';
 }
 const availableMedals=()=>growth.badgeFamilies.filter(activeBadge);
 function medalCount(){
@@ -844,7 +851,7 @@ function medalCount(){
  return '<span class="earned-count"><span>'+n+' / '+all.length+'</span> '+t('獲得','earned')+'</span>';
 }
 function stateMark(id){
- if(id==='founder')return t('先着限定','Limited commemoration');
+ if(id==='founder')return earnedBadge(id)?t('獲得済み','Earned'):t('先着15名限定','First 15 only');
  return earnedBadge(id)?(growth.thresholds[id]?t('段階','Tier')+' '+reviewTiers[id]+'/3':t('獲得済み','Earned')):activeBadge(id)?t('未獲得','Locked'):t('準備中','Coming soon');
 }
 function artButton(id,size,summary){

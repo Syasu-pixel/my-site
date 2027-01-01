@@ -100,7 +100,9 @@ import {prepareMemberFavorites} from './member-favorites-presentation.mjs';
 const memberFavorites=prepareMemberFavorites(pending,sitemap,memberEntrances.length>0);
 const memberFavoriteAssets=[];
 if(memberFavorites.length)for(const path of ['assets/js/member-favorites.js','assets/css/member-favorites.css']){
- const source=await readFile(resolve(root,path)),output=await readFile(resolve(site,path));
+ const source=await readFile(resolve(root,path));
+ let output;
+ try{output=await readFile(resolve(site,path));}catch{throw Error('Missing/changed member favorite asset: '+path);}
  assert(source.equals(output),'Missing/changed member favorite asset: '+path);
  memberFavoriteAssets.push({path,sha256:sha(output)});
 }

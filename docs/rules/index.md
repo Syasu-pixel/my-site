@@ -631,6 +631,10 @@
 | [.github/workers/denkicontrol-members/support/attachment-schema.sql](../../.github/workers/denkicontrol-members/support/attachment-schema.sql) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
 | [.github/workers/denkicontrol-members/release/v39-assets/support-files.mjs](../../.github/workers/denkicontrol-members/release/v39-assets/support-files.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
 | [admin/support-files.mjs](../../admin/support-files.mjs) | 会員と運営の非公開相談・添付を変更・検証する場合。 添付選択、権限分離、期限・容量制限、ダウンロード及び失効の隔離検証・実装。 |
+| [.github/workers/denkicontrol-members/admin-appearance.mjs](../../.github/workers/denkicontrol-members/admin-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限確認済みの運営者だけが現在の外観を閲覧する、最小限の画像取得処理。 |
+| [.github/workers/denkicontrol-members/admin-appearance-test.mjs](../../.github/workers/denkicontrol-members/admin-appearance-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限・会員分離・失効・画像検証・読取専用を隔離検証する。 |
+| [.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs](../../.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 実際の管理画面で会員名と外観閲覧・画面幅・画像の破棄を隔離検証する。 |
+| [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
 
 ## 省略表記の参照先
 

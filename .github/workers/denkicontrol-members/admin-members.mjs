@@ -1,6 +1,7 @@
 import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
+import {operatorAppearance,appearanceReadReady} from './admin-appearance.mjs';
 import {operatorSupport} from './support/service.mjs';
 import {operatorAttachment,operatorAttachmentStatus,attachmentHeaders} from './support/attachment.mjs';
 import {operatorAudit} from './software-notices/admin-audit.mjs';
@@ -36,14 +37,16 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   headers.set('Access-Control-Allow-Origin',site);
   headers.set('Vary','Origin');
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
+  const appearanceRoute=['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname);
+  if(appearanceRoute)headers.set('Vary','Origin, Authorization');
   const uploadRoute=new URL(request.url).pathname==='/admin/members/support-attachment-upload';
   const attachmentRoute=pilot&&!staging&&(['/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname))&&env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1';
   const supportWrite=attachmentRoute||(pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1');
   const ownerMigration=pilot&&!staging&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'&&new URL(request.url).pathname==='/admin/members/owner-migrate';
-  headers.set('Access-Control-Allow-Methods',(write||supportWrite||ownerMigration)?'GET, POST':'GET');
-  headers.set('Access-Control-Allow-Headers',uploadRoute?'Authorization, Content-Type, X-DC-Attachment-Id, X-DC-Attachment-Name, X-DC-Attachment-Mime, X-DC-Attachment-Number':'Authorization, Content-Type');
+  headers.set('Access-Control-Allow-Methods',(!appearanceRoute&&(write||supportWrite||ownerMigration))?'GET, POST':'GET');
+  headers.set('Access-Control-Allow-Headers',appearanceRoute?'Authorization, X-DC-Appearance':uploadRoute?'Authorization, Content-Type, X-DC-Attachment-Id, X-DC-Attachment-Name, X-DC-Attachment-Mime, X-DC-Attachment-Number':'Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  check(request.method==='GET'||((write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
+  check(request.method==='GET'||(!appearanceRoute&&(write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
   setStage('read-gate');
   check(env.ADMIN_READ_ENABLED==='1',503,'closed');
   setStage('user-id-config');
@@ -81,13 +84,14 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   };
   const u=await verifyOperator();
   setStage('member-data');
-  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage,attachmentRoute?async()=>{await verifyOperator()}:null);
+  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage,(attachmentRoute||appearanceRoute)?async()=>{await verifyOperator()}:null);
 }
 // Only called after the caller has checked its own operator session.
 export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{},reauthorize=null){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
+  if(['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname)){check(pilot&&typeof reauthorize==='function',403,'access');return operatorAppearance(request,env,headers,u.id,now,reauthorize)}
   if(new URL(request.url).pathname==='/admin/members/owner-migrate'){
     check(pilot&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'&&env.OWNER_MEMBERS&&env.OWNER_LEGACY&&
        request.method==='POST'&&!new URL(request.url).search&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');
@@ -252,7 +256,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
       }catch{ownerCount=null;if(diagnose)ownerMigrationStage='target-read'}
     }
   }
-  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,...(diagnose?{ownerMigrationStage,ownerDiagnosticRevision:'owner-readiness-v4'}:{}),people:people.results,games:games.results,
+  return Response.json({...counts.results[0],owners:ownerCount,ownerMigrationAvailable,appearanceReadAvailable:pilot&&await appearanceReadReady(env),...(diagnose?{ownerMigrationStage,ownerDiagnosticRevision:'owner-readiness-v4'}:{}),people:people.results,games:games.results,
     mb:Number.isSafeInteger(bytes)&&bytes>0?Math.ceil(bytes/1000)/1000:null,
     ...ops},{headers});
 }

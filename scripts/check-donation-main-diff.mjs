@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {beforeCountryAdditional} from './country-header-preservation.mjs';
-import {checkReviewedNavigationDelta,normalizeReviewedHomeShare,beforeMemberTerms,beforeCountryPrivacy,beforeSupportPrivacy,supportPrivacyProof} from './check-reviewed-navigation-delta.mjs';
+import {checkReviewedNavigationDelta,normalizeReviewedHomeShare,beforeMemberTerms,beforeCountryPrivacy,beforeSupportPrivacy,supportPrivacyProof,beforeAppearancePrivacy,appearancePrivacyProof} from './check-reviewed-navigation-delta.mjs';
 
 // Strictly compare production-style generated additional pages with each pinned side’s versioned builder.
 // This does NOT replace screenshot / browser interaction reviews.
@@ -509,6 +509,13 @@ for(const path of headPaths){
   const before=prior.includes('data-arcade')?reviewedShell(path,prior):prior;
   const priorPolicy=await file(baseRoot,path);
   let proposedPolicy=await file(headRoot,path);
+  const appearancePolicy=appearancePrivacyProof[path];
+  if(appearancePolicy&&sha256(priorPolicy)===appearancePolicy[1]&&proposedPolicy!==priorPolicy){
+    assert.equal(sha256(proposedPolicy),appearancePolicy[2],'Unexpected admin-detail privacy policy bytes: '+path);
+    proposedPolicy=beforeAppearancePrivacy(path,proposedPolicy);
+    assert.equal(proposedPolicy,priorPolicy,'Admin-detail privacy inverse differs from released consultation policy: '+path);
+    proposed=beforeAppearancePrivacy(path,proposed);
+  }
   const supportPolicy=supportPrivacyProof[path];
   if(supportPolicy&&sha256(priorPolicy)===supportPolicy[1]&&proposedPolicy!==priorPolicy){
     assert.equal(sha256(proposedPolicy),supportPolicy[2],'Unexpected consultation privacy policy bytes: '+path);

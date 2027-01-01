@@ -5,7 +5,7 @@ const backgroundPresets=new Set(['plain','circuit','graphite','violet','bronze',
 const defaults={cover:{preset:'panel'},background:{preset:'plain'}};
 const keyPattern=/^member-appearance\/[0-9a-f]{32}\.jpg$/;
 const guard="EXISTS(SELECT 1 FROM dc_session s JOIN dc_account a USING(subject) WHERE s.session_key=? AND s.scope=? AND s.subject=? AND s.expires>? AND a.closed_at IS NULL AND a.until_at<=?)";
-function decodeImage(value){
+export function decodeImage(value){
  check(typeof value==='string'&&value.length<=420000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value),400,'image');
  const raw=Uint8Array.from(atob(value.slice(23)),x=>x.charCodeAt(0));
  check(raw.length<=315000&&raw.length>20&&raw[0]===255&&raw[1]===216&&raw.at(-2)===255&&raw.at(-1)===217,400,'image');

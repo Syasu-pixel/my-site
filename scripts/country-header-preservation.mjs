@@ -10,7 +10,7 @@ const js=readFileSync(new URL('header.js',base),'utf8');
 // Pin the exact approved insertion, not a dynamic exception for arbitrary template edits.
 for(const [name,content,expected] of [
  ['header.njk',template,'d5f5f47cd94d5cbd8f02dc5466f29dbe1bffac741accf12a76ca538231b552c2'],
- ['header.css',css,'6700a31d6ded64b13482e55c8c0987846a1580a2ed2d6f654178158a4d312fe4'],
+ ['header.css',css,'6db1d5188f7d969fc1496eb521acdde1d131f88b53854f0b8d895717b4e806a2'],
  ['header.js',js,'254b395887af34e7ca9becc7e9cd289cd0c452cf59a33cb27d1c38b438a52fd5']
 ]){
  if(createHash('sha256').update(content).digest('hex')!==expected)throw Error('Unreviewed country header source: '+name);

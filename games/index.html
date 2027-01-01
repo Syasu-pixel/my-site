@@ -602,6 +602,13 @@ html[data-dc-theme=dark] .dc-shell .arc-nav:is([aria-current],:hover){background
 
 /* Country selection lives in the existing menu only. No fixed-bar changes. */
 .dc-shell .dc-menu-drawer{max-height:calc(100vh - var(--dc-shell-height,75px) - 18px);max-height:calc(100dvh - var(--dc-shell-height,75px) - 18px);overflow-y:auto}
+/* Compact articles reserve the floating contents control and any existing fixed
+   bottom controls. Keep every menu item reachable by scrolling the drawer itself. */
+html.dc-toc-compact .dc-shell .dc-menu-drawer{
+  max-height:calc(100vh - max(90px,var(--dc-shell-height,90px)) - var(--dc-toc-bottom,20px) - 64px - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - max(90px,var(--dc-shell-height,90px)) - var(--dc-toc-bottom,20px) - 64px - env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overscroll-behavior-y:contain
+}
 .dc-shell .dc-country-settings{display:grid;gap:8px;padding:12px 0 2px;border-top:1px solid currentColor;min-width:0}
 .dc-shell .dc-country-settings label{font-size:13px;font-weight:700}
 .dc-shell #dc-country-select{width:100%;max-width:100%;min-height:44px;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;padding:8px 10px;font:inherit;color:inherit;background:transparent}

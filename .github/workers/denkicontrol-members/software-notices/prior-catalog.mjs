@@ -727,5 +727,8 @@ export const priorCatalog={
     "checked_at": "2026-12-30T12:06:37.595875+00:00",
     "adapter": "keyence_cards",
     "source_status": "error"
-  }
+  },
+  "ftdw": {"version": "2.00.00", "released_on": "2026-12", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070", "checked_at": "2026-12-31T12:54:51.635215+00:00", "adapter": "rockwell_pcdc_ftdw", "source_status": "error"},
+  "logix": {"version": "39.00.01", "released_on": "2026-12", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346", "checked_at": "2026-12-31T07:31:57.468787+00:00", "adapter": "rockwell_pcdc_logix", "source_status": "error"},
+  "bricscad": {"version": "27.1.07", "released_on": "2026-12-08", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "checked_at": "2026-12-31T17:54:07Z", "adapter": "bricscad_windows", "source_status": "error"}
 };

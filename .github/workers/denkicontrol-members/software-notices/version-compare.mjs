@@ -2,6 +2,15 @@
 export function parseVersion(value,adapter){
  if(typeof value!=='string')return null;
  let v=value.normalize('NFKC').trim().toUpperCase();
+ if(adapter==='bricscad_windows'){
+  return /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v)?v.split('.').map(Number):null;
+ }
+ if(adapter==='rockwell_pcdc_ftdw'){
+  return /^[1-9]\d?\.\d{2}\.\d{2}$/.test(v)?v.split('.').map(Number):null;
+ }
+ if(adapter==='rockwell_pcdc_logix'){
+  return /^\d{2}\.\d{2}\.\d{2}$/.test(v)?v.split('.').map(Number):null;
+ }
  if(adapter==='eplan_year_updates'){
   const m=v.match(/^2027(?: UPDATE\s*(\d{1,2}))?$/);return m?[2027,Number(m[1]||0)]:null;
  }

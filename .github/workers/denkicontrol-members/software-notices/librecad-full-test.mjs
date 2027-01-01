@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {parseLibre} from './native-audit.mjs';
+const f=JSON.parse(readFileSync(new URL('librecad-full-fixture.json',import.meta.url),'utf8'));const parse=x=>parseLibre(JSON.stringify(x.latest),JSON.stringify(x.list));
+test('actual full official list includes historical unprefixed tags, stable selection succeeds',()=>{assert.deepEqual(parse(f),['2.2.1.7','2026-12-25']);});
+test('no silent alternate stable or wrong repo',()=>{let x=structuredClone(f);x.list.push({...x.latest,tag_name:'2.2.1.7',html_url:'https://github.com/LibreCAD/LibreCAD/releases/tag/2.2.1.7'});assert.throws(()=>parse(x));x=structuredClone(f);x.list.find(r=>r.tag_name==='2.2.0').html_url='https://github.com/other/repo/releases/tag/2.2.0';assert.throws(()=>parse(x));x=structuredClone(f);x.latest.prerelease=true;assert.throws(()=>parse(x));});

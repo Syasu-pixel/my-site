@@ -454,5 +454,8 @@ export const qualified={
     "name": "Soft-VT",
     "source": "https://www.keyence.co.jp/support/user/controls/hmi/software/update/",
     "adapter": "keyence_cards"
-  }
+  },
+  "ftdw": {"name": "FactoryTalk Design Workbench", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070", "adapter": "rockwell_pcdc_ftdw"},
+  "logix": {"name": "Studio 5000 Logix Designer", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346", "adapter": "rockwell_pcdc_logix"},
+  "bricscad": {"name": "BricsCAD (Windows)", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "adapter": "bricscad_windows"}
 };

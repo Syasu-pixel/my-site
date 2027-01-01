@@ -36,7 +36,7 @@ function setup(t){
  return {env,db,mail,client,login,files,now};
 }
 
-test('V39 authenticated entry: 91 catalog, owner-only invite, cross-session profile/appearance/support, update-only email and opt-out',async t=>{
+test('V39 authenticated entry: 94 catalog, owner-only invite, cross-session profile/appearance/support, update-only email and opt-out',async t=>{
  const {env,db,mail,client,login,now}=setup(t);
  const a=client(),b=client();
  const html=await a.request('/mypage/',null,'GET');assert.equal(html.status,200);assert.ok(html.body.includes('data-signup="paused"'));assert.ok(!html.body.includes('架空の会員情報'));
@@ -45,14 +45,14 @@ test('V39 authenticated entry: 91 catalog, owner-only invite, cross-session prof
  const svg=await a.request('/mypage/appearance/background-circuit.svg',null,'GET');assert.equal(svg.type,'image/svg+xml; charset=utf-8');
  assert.equal((await a.call('software-catalog',{scope:'fake'})).status,401);
  const first=await login(a);assert.equal(db.db.prepare('SELECT opened FROM dc_gate').get().opened,0);
- const catalog=await a.call('software-catalog',{scope:first.scope});assert.equal(catalog.status,200);assert.equal(Object.keys(catalog.body.records).length,91);assert.equal(catalog.body.records.softvt.source_status,'error');
- const p={name:'TestUser',icon:'chip',photo:'',stars:['plc-basic','input-output-basic','self-hold-circuit'],favorites:['volt-rush'],software:{softvt:{ver:'2.36',notify:true,checkedOn:'2026-12-30'}},display:[]};
+ const catalog=await a.call('software-catalog',{scope:first.scope});assert.equal(catalog.status,200);assert.equal(Object.keys(catalog.body.records).length,94);assert.equal(catalog.body.records.softvt.source_status,'error');for(const id of ['ftdw','logix','bricscad'])assert.equal(catalog.body.records[id].source_status,'error');
+ const p={name:'TestUser',icon:'chip',photo:'',stars:['plc-basic','input-output-basic','self-hold-circuit'],favorites:['volt-rush'],software:{softvt:{ver:'2.36',notify:true,checkedOn:'2026-12-30'},ftdw:{ver:'2.00.00',notify:true},logix:{ver:'39.00.01',notify:true},bricscad:{ver:'27.1.07',notify:true}},display:[]};
  assert.equal((await a.call('profile',{scope:first.scope,revision:first.revision,profile:{...p,favorites:['factory-tycoon']}})).status,400);
  assert.equal((await a.call('profile',{scope:first.scope,revision:first.revision,profile:p})).status,200);
  const ap=await a.call('appearance',{scope:first.scope});assert.equal(ap.status,200);
  assert.equal((await a.call('appearance-save',{scope:first.scope,revision:ap.body.revision,cover:'plc',background:'circuit'})).status,200);
  assert.equal((await a.call('support-send',{scope:first.scope,body:'Synthetic support check'})).status,200);
- const second=await login(b);assert.equal(second.profile.name,'TestUser');assert.equal(second.profile.software.softvt.ver,'2.36');assert.equal(second.profile.tiers.shelf,1);
+ const second=await login(b);assert.equal(second.profile.name,'TestUser');assert.equal(second.profile.software.softvt.ver,'2.36');for(const id of ['ftdw','logix','bricscad'])assert.deepEqual(second.profile.software[id],p.software[id]);assert.equal(second.profile.tiers.shelf,1);
  const app2=await b.call('appearance',{scope:second.scope});assert.equal(app2.body.cover,'plc');assert.equal(app2.body.background,'circuit');
  const history=await b.call('support',{scope:second.scope,before:null});assert.equal(history.body.messages[0].body,'Synthetic support check');
  const records=JSON.parse(readFileSync(new URL('../software-notices/snapshot-test-fixture.json',import.meta.url),'utf8'));
@@ -62,7 +62,7 @@ test('V39 authenticated entry: 91 catalog, owner-only invite, cross-session prof
  await acceptSnapshot(env,raw,signature,now);
  assert.equal((await a.call('software-owner-test',{scope:first.scope,product:'softvt'})).status,409); // latest never mails
  const before=await a.call('me');
- const profile={...p,software:{softvt:{ver:'2.35',notify:true}}};
+ const profile={...p,software:{...p.software,softvt:{ver:'2.35',notify:true}}};
  assert.equal((await a.call('profile',{scope:first.scope,revision:before.body.revision,profile})).status,200);
  const n=mail.length;
  assert.equal((await a.call('software-owner-test',{scope:first.scope,product:'softvt'})).status,200);

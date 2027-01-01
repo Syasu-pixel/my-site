@@ -54,6 +54,10 @@ export function offerDownload(blob,record,urls,container,label,available){
  let timer,used=false,live=true;
  function revoke(){if(!live)return;live=false;clearTimeout(timer);anchor.remove();URL.revokeObjectURL(url);urls.delete(url);}
  anchor.addEventListener('click',event=>{
+  // This is the locally generated, authenticated Blob capability only.
+  // Keep the site's ordinary-link rewrite/allowlist from rewriting its URL.
+  // As for the existing software PDF, do not change the global link policy.
+  event.stopPropagation();
   if(!live||used||!available()||Date.now()>=record.expires*1000){event.preventDefault();if(!used)revoke();return;}
   used=true;clearTimeout(timer);timer=setTimeout(revoke,1000);
  });

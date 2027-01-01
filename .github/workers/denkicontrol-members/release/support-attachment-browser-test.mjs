@@ -144,6 +144,7 @@ test('real member attachments share Home and Support: private download, same-ID 
   assert.fail('Actual member file save did not occur: '+error.message+'; synthetic diagnostic '+JSON.stringify(diagnostic));
  }
  assert.equal(downloaded.suggestedFilename(),'fixture.txt');assert.equal(readFileSync(await downloaded.path(),'utf8'),'Synthetic attachment');
+ assert.equal(p.url(),origin+'/mypage/#support');await p.waitForFunction(url=>window.syntheticSaveEvents.some(e=>e.url===url&&e.trusted===true&&e.preventedAfterDispatch===false),readyUrl,{timeout:5000});
  await ready.waitFor({state:'detached',timeout:5000});
  assert.equal(await p.locator('#support-messages img,#support-messages iframe').count(),0);
  await link.click();await ready.waitFor();const prepared=await ready.getAttribute('href');await p.locator('.side nav a[href="#software"]').click();await p.locator('.side nav a[href="#software"][aria-current="page"]').waitFor();assert.equal(await ready.count(),0);await p.locator('.side nav a[href="#support"]').click();await p.waitForURL('**/#support');await placement(p);assert.equal(await ready.count(),0);assert.equal(await p.evaluate(url=>window.syntheticRevokedUrls.includes(url),prepared),true);
@@ -156,5 +157,6 @@ test('real member attachments share Home and Support: private download, same-ID 
  await p.locator('#support-files').setInputFiles({name:'pending.txt',mimeType:'text/plain',buffer:Buffer.from('private draft')});await p.locator('#support-input').fill('private draft');failRoute='/member-api/support';failError='changed';failStatus=409;
  await p.locator('#support-refresh').click();await p.locator('#mail').waitFor();assert.equal(await p.locator('#member-support').count(),0);
  const q=await(await context()).newPage();await login(q,1,'en');await q.locator('#support-files:enabled').waitFor();assert.equal(await q.getByText('Attachment receipt fixture',{exact:true}).count(),0);assert.equal(await q.locator('#support-selected').getByText(/pending.txt/).count(),0);
+ await q.locator('.side nav a[href="#settings"]').click();await q.locator('[data-act="logout"]').click();await q.locator('.dc-signout-dialog').getByRole('button',{name:'Sign out',exact:true}).click();await q.locator('#mail').waitFor();await login(q,1,'en');await placement(q);assert.equal(await q.getByText('Attachment receipt fixture',{exact:true}).count(),0);assert.equal(await q.locator('#support-download-ready a').count(),0);
  env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED='0';await q.locator('#support-refresh').click();await q.getByText('Attachments unavailable. Text-only messages remain available.',{exact:true}).waitFor();assert.equal(await q.locator('#support-files').isDisabled(),true);await q.locator('#support-input').fill('Text-only after attachment disabled');await q.locator('#support-send').click();await q.getByText('Text-only after attachment disabled',{exact:true}).waitFor();
 });

@@ -61,8 +61,13 @@ test('explicit save link has no synthetic click, refuses stale scope, and revoke
  const urls=new Set(),data=new Blob(['fixture']),record={filename:'fixture.txt',bytes:7,expired:0,expires:Math.floor(Date.now()/1000)+60};
  let cleanup=offerDownload(data,record,urls,slots,'Save file',()=>active);
  const first=anchor.href;assert.equal(anchor.download,'fixture.txt');assert.ok(urls.has(first));assert.equal(await resolveObjectURL(first).text(),'fixture');assert.equal(slots.child,anchor);
- active=false;let prevented=false;listener({preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(urls.size,0);assert.equal(resolveObjectURL(first),undefined);assert.equal(slots.child,null);cleanup();
- active=true;cleanup=offerDownload(data,record,urls,slots,'Save file',()=>active);const second=anchor.href;listener({preventDefault(){throw Error('authorized click must proceed')}});prevented=false;listener({preventDefault(){prevented=true}});assert.equal(prevented,true);await new Promise(r=>setTimeout(r,1100));assert.equal(urls.size,0);assert.equal(resolveObjectURL(second),undefined);cleanup();
+ active=false;let prevented=false,stopped=false;listener({preventDefault(){prevented=true},stopPropagation(){stopped=true}});assert.equal(prevented,true);assert.equal(stopped,true);assert.equal(urls.size,0);assert.equal(resolveObjectURL(first),undefined);assert.equal(slots.child,null);cleanup();
+ active=true;cleanup=offerDownload(data,record,urls,slots,'Save file',()=>active);const second=anchor.href;stopped=false;listener({preventDefault(){throw Error('authorized click must proceed')},stopPropagation(){stopped=true}});assert.equal(stopped,true);
+ // Mirrors the existing member document link router's same-origin rewrite:
+ // a generated blob has that origin but its path is not a mypage path.
+ // A normal propagation would rewrite the capability, so it must not bubble.
+ if(!stopped){const u=new URL(anchor.href);anchor.href='https://denkicontrol.com'+u.pathname+u.search+u.hash;}
+ assert.equal(anchor.href,second);prevented=false;stopped=false;listener({preventDefault(){prevented=true},stopPropagation(){stopped=true}});assert.equal(prevented,true);assert.equal(stopped,true);await new Promise(r=>setTimeout(r,1100));assert.equal(urls.size,0);assert.equal(resolveObjectURL(second),undefined);cleanup();
  cleanup=offerDownload(data,record,urls,slots,'Save file',()=>true);const third=anchor.href;cleanup();assert.equal(resolveObjectURL(third),undefined);assert.equal(slots.child,null);
  assert.throws(()=>offerDownload(data,{...record,expires:0},urls,slots,'Expired',()=>true),/expired/);assert.equal(urls.size,0);
 });

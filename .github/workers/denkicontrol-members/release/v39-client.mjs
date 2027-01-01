@@ -4,6 +4,7 @@ const policyBase='https://denkicontrol.com/';
 import {memberDesk} from '/member-desk.mjs';
 import * as growth from './badge-growth.mjs';
 import {parseVersion,compareQualifiedVersions} from './version-compare.mjs';
+import {countries,countryOrDefault,validCountry} from './country-preference.mjs';
 const en = document.documentElement.lang === 'en';
 const t = (ja,english) => en ? english : ja;
 const root = document.getElementById('desk');
@@ -169,12 +170,16 @@ async function cropPhoto(file){
  paint();modal.showModal();
 }
 
+function countryField(value){
+ const selected=countryOrDefault(value);
+ return '<label for="country-preference">'+t('国・地域（任意）','Country or region (optional)')+'</label><div class="country-select-wrap"><select id="country-preference" aria-describedby="country-help">'+countries.map(([code,ja,english])=>'<option value="'+code+'" '+(selected===code?'selected':'')+'>'+esc(t(ja,english))+'</option>').join('')+'</select></div><p id="country-help" class="help">'+t('サイト共通メニューで、この国・地域を言語と購入先の設定に使えます。公開プロフィールには表示されません。後から変更できます。','Use this country or region in the site menu for language and shopping preferences. Not shown on your public profile. You can change it later.')+'</p>';
+}
 function profile(name,icon){
  return '<label for="nickname">'+t('みんなに見える名前','Public display name')+'</label><div class="field">'+ic('user')+
  '<input id="nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="32" placeholder="'+t('例　電工ひろ','e.g. DenkiFan')+'" value="'+esc(name)+'" aria-describedby="name-result rule cooldown" enterkeyhint="done" '+(page==='profile'&&lockedName()?'readonly':'')+'><span id="name-mark" aria-hidden="true"></span></div><div id="name-result" role="status" aria-live="polite"></div>'+
  '<p id="rule" class="help">'+t('2〜16文字。本名・連絡先・学校名は入力しないでください。登録だけでコメントや成績が公開されることはありません。','Use a nickname of 2–16 characters. Omit your real name, school and contact details. Registering does not post comments or scores.')+'</p>'+
  '<p id="cooldown" role="status">'+(page==='profile'?nameHelp():t('登録直後も名前を変更できます。変更後は3日間（72時間）、次の変更ができません。','You can rename immediately after signup. Then wait 72 hours (3 days) between changes.'))+'</p>'+
- '<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
+ countryField(a?.country)+'<fieldset><legend>'+t('アイコンを選ぶ','Choose an icon')+'</legend><div class="avatars">'+Object.entries(avatars).map(([id,label])=>'<label title="'+label+'"><input type="radio" name="icon" aria-label="'+label+'" value="'+id+'" '+(id===icon?'checked':'')+'>'+avatar(id)+'</label>').join('')+'</div>'+photoControls()+'</fieldset>';
 }
 function showSteps(){
  const step=verifiedDemo?2:(waiting||fromMail)?1:0;
@@ -597,7 +602,7 @@ function settings(){
  const row=(icon,text,details,target)=>'<a class="setting" href="'+target+'"><span>'+glyph(icon,21)+'</span><span><b>'+text+'</b><small>'+details+'</small></span>'+ic('go',18)+'</a>';
  return displayCard(false)+'<section class="workbook account-panel"><div class="desk-section">'+
  '<h2>'+t('会員情報と設定','Membership & settings')+'</h2>'+
- row('user',t('プロフィール','Profile'),t('表示名とアイコンを変更','Change your name and icon'),'#profile')+
+ row('user',t('プロフィール','Profile'),t('表示名・アイコン・国や地域を変更','Change your name, icon and country or region'),'#profile')+
  row('medal',t('会員証とバッジ','Member card & badges'),t('名前の横に飾るバッジを3個まで選択・並べ替え','Choose and arrange up to three badges'),'#numbers')+
  row('soft',t('ソフト管理','Software'),t('登録バージョン・更新確認日・一覧のPDF出力','Versions, update checks and PDF export'),'#software')+
  row('book',t('会員規約とプライバシー','Membership terms & privacy'),t('会員情報の取り扱いとお問い合わせ','Your data and how to reach us'),policyBase+(en?'en/':'')+'privacy-policy/#member-terms')+
@@ -620,7 +625,8 @@ function browserSaves(){
 function reviewProfile(form){
  if(!checkDisplay())return;
  const create=form.id==='join-form',input=$('#nickname'),name=input.value.trim().normalize('NFC');
- const icon=$('input[name="icon"]:checked').value,photo=photoDraft;
+ const icon=$('input[name="icon"]:checked').value,photo=photoDraft,country=$('#country-preference')?.value;
+ if(!validCountry(country))return;
  const rename=!create&&name!==a.name;
  if(create?!verifiedDemo:!a?.active)return;
  if(rename&&lockedName()){flash(nameHelp());return}
@@ -628,20 +634,21 @@ function reviewProfile(form){
  const d=document.createElement('dialog');d.id='review-dialog';d.setAttribute('aria-labelledby','review-title');
  const picture=photo?'<span class="avatar portrait"><img width="72" height="72" alt="" src="'+esc(photo)+'"></span>':avatar(icon);
  const title=create?t('この内容で進めていいですか？','Is everything correct?'):rename?t('表示名を変更しますか？','Change your display name?'):t('プロフィールを保存しますか？','Save your profile?');
- const note=create?t('表示名とプロフィール画像はあとから変更できます。初回の名前変更はすぐにできます。','You can edit your name and picture later. Your first name change is available immediately.'):
+ const note=create?t('表示名、国・地域、プロフィール画像はあとから変更できます。初回の名前変更はすぐにできます。','You can edit your name, country or region, and picture later. Your first name change is available immediately.'):
  rename?t('元の名前は30日間、あなただけが再利用できます。変更した時点から3日間（72時間）は、表示名を変更できません。プロフィール画像はいつでも変更できます。','Your old name is held for you for 30 days. After this change, you’ll need to wait 72 hours (3 days) to rename again. You can change your picture anytime.'):
  t('画像の変更は、表示名の変更期限に影響しません。','Changing your picture won’t affect the name change timer.');
  d.innerHTML='<h2 id="review-title">'+title+'</h2><div class="review-id">'+picture+'<div><small>'+t('みんなに見える名前','Public display name')+'</small><strong>'+esc(name)+'</strong></div></div><p>'+note+'</p>'+
- '<div class="review-actions"><button type="button" class="secondary" autofocus>'+t('修正する','Edit')+'</button><button type="button" class="primary">'+(create?t('この内容で進む','Continue'):rename?t('変更する','Confirm change'):t('保存する','Save'))+'</button></div>';
+ '<p>'+t('国・地域：','Country or region: ')+esc(t(...countries.find(x=>x[0]===country).slice(1)))+'</p><div class="review-actions"><button type="button" class="secondary" autofocus>'+t('修正する','Edit')+'</button><button type="button" class="primary">'+(create?t('この内容で進む','Continue'):rename?t('変更する','Confirm change'):t('保存する','Save'))+'</button></div>';
  root.append(d);
  d.addEventListener('close',()=>d.remove(),{once:true});
  d.querySelector('.secondary').onclick=()=>d.close();
  d.querySelector('.primary').onclick=()=>{
-   if(!form.isConnected||input.value.trim().normalize('NFC')!==name||!checkDisplay()||photoDraft!==photo||$('input[name="icon"]:checked').value!==icon){d.close();return}
+   if(!form.isConnected||input.value.trim().normalize('NFC')!==name||!checkDisplay()||photoDraft!==photo||$('#country-preference')?.value!==country||$('input[name="icon"]:checked').value!==icon){d.close();return}
    if(rename&&lockedName()){d.close();flash(nameHelp());return}
    d.close();d.remove();
    perform(async()=>{
      const changes={name,icon};
+     if(country!==countryOrDefault(a?.country))changes.country=country;
      if(photo!==(a?.photo||''))changes.photo=photo?await pixels(photo):'';
      const draft=!create?cleanAppearance(appearanceDraft):null;
      await desk.save(changes);

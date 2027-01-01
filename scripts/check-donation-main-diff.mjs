@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {checkReviewedNavigationDelta,normalizeReviewedHomeShare,beforeMemberTerms} from './check-reviewed-navigation-delta.mjs';
+import {beforeCountryAdditional} from './country-header-preservation.mjs';
+import {checkReviewedNavigationDelta,normalizeReviewedHomeShare,beforeMemberTerms,beforeCountryPrivacy} from './check-reviewed-navigation-delta.mjs';
 
 // Strictly compare production-style generated additional pages with each pinned side’s versioned builder.
 // This does NOT replace screenshot / browser interaction reviews.
@@ -15,6 +16,17 @@ const baseManifest=JSON.parse(await file(baseRoot,'.github/site-shells/additiona
 const headManifest=JSON.parse(await file(headRoot,'.github/site-shells/additional/manifest.json'));
 const basePaths=baseManifest.pages.map(x=>x.path);
 const headPaths=headManifest.pages.map(x=>x.path);
+// Exact one-time country release: require every generated additional page to
+// reverse to the prior page through the scoped country inverse. Existing shell
+// contracts still run, so unrelated markup, CSS or JavaScript cannot pass.
+const countryTemplate=async root=>{try{return await file(root,'.github/site-shells/ui-proposal/header.njk')}catch(error){if(error.code==='ENOENT')return '';throw error;}};
+const marker='<div class="dc-country-settings">';
+const countryIntroduced=!(await countryTemplate(baseRoot)).includes(marker)&&(await countryTemplate(headRoot)).includes(marker);
+const countryPrivacyProof=Object.freeze({
+ 'privacy-policy/index.html':['5ac7fde9b0ba270eb3c0de56faa00547ba807e3e6e12c51c4b52fd8f2d0bc322','ec4acee893743f0e2352f84414ef8a70d8d5c4321945e98348449202aa5f2db0'],
+ 'en/privacy-policy/index.html':['3d231ffb68d02a51c8a51137eaeab25656b099d6bf3da76941543d50d4b6c368','12a236dcdc0d8b5f23a459eac203736bb57d478b8e91f3cd10e2ece20a833ada']
+});
+
 const operatorPath='en/profile/index.html', japon='profile/index.html';
 const columnPaths=['columns/index.html','columns/electricity-from-power-plant.html','columns/japan-50hz-60hz-history.html','columns/bird-on-power-line.html','columns/phone-charger-ac-dc.html','columns/watt-and-kwh.html','columns/power-outage-at-home.html'];
 const addingColumns=columnPaths.every(p=>!basePaths.includes(p)&&headPaths.includes(p));
@@ -488,6 +500,17 @@ for(const path of headPaths){
   const prior=await file(resolve(baseOut,'candidate'),path);
   const before=prior.includes('data-arcade')?reviewedShell(path,prior):prior;
   let proposed=await file(resolve(headOut,'candidate'),path);
+  if(countryIntroduced)proposed=beforeCountryAdditional(path,proposed);
+  const priorPolicy=await file(baseRoot,path);
+  let proposedPolicy=await file(headRoot,path);
+  const countryPolicy=countryPrivacyProof[path];
+  if(countryPolicy&&sha256(priorPolicy)===countryPolicy[0]&&proposedPolicy!==priorPolicy){
+    assert.equal(sha256(proposedPolicy),countryPolicy[1],'Unexpected country privacy policy bytes: '+path);
+    proposedPolicy=beforeCountryPrivacy(path,proposedPolicy);
+    assert.equal(proposedPolicy,priorPolicy,'Country privacy inverse differs from baseline: '+path);
+    proposed=beforeCountryPrivacy(path,proposed);
+  }
+
   // Only this exact B09 -> B10 pair: five new columns; the rest of each home stays byte-identical.
   if(addingB10 && (path==='index.html'||path==='en/index.html')){
     await verifyColumnAssets(headRoot);
@@ -550,8 +573,8 @@ for(const path of headPaths){
   }
   // Preserve original comparison for pre-arcade snapshots. Never permit removal.
   const after=prior.includes('data-arcade')||proposed.includes('data-arcade')?reviewedShell(path,proposed):proposed;
-  const beforeSource=await file(baseRoot,path);
-  const afterSource=await file(headRoot,path);
+  const beforeSource=priorPolicy;
+  const afterSource=proposedPolicy;
   const home=path==='index.html'||path==='en/index.html';
   const category=path.startsWith('categories/')||path.startsWith('en/categories/');
   if(home){assert.equal(after.split(homeCss).length,2,'Expected one home donation CSS block: '+path);homes++;}

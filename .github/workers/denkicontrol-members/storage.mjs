@@ -3,6 +3,7 @@ import {growBadges,grantMemberBadges} from './growth-badges.mjs';
 import {qualified} from './software-notices/qualified-data.mjs';
 import {parseVersion} from './software-notices/version-compare.mjs';
 import {check,shape} from './auth.mjs';
+import {validCountry,countryOrDefault} from './release/v39-assets/country-preference.mjs';
 const canonicalName=value=>value.normalize('NFKC').toLowerCase();
 const reservedNames=new Set(['admin','support','denkiControl'.toLowerCase(),'電気コントロール','公式']);
 const articleKeys=new Set(articles);
@@ -13,7 +14,12 @@ function list(keys,valid,max) {
     keys.every(k=>typeof k==='string' && valid(k)));
 }
 function validate(next,previous,expanded=false,growth=false,now=0,activeGameFavorites=false) {
-  shape(next,['name','icon','photo','stars','favorites','software','display']);
+  const keys=['name','icon','photo','stars','favorites','software','display'];
+  // Backward-compatible clients may omit country; an explicit GLOBAL clears it.
+  const provided=next&&typeof next==='object'&&Object.hasOwn(next,'country');
+  shape(next,provided?[...keys,'country']:keys);
+  check(!provided||validCountry(next.country));
+  if(provided||Object.hasOwn(previous,'country'))next.country=provided?next.country:countryOrDefault(previous.country);
   check(typeof next.name==='string' && (next.name===previous.name ||
     /^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(next.name.normalize('NFC'))));
   next.name=next.name.normalize('NFC');

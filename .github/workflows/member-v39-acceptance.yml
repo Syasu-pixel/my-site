@@ -12,6 +12,8 @@ on:
       - 'admin/software-audit.mjs'
       - 'admin/members.mjs'
       - 'admin/members.css'
+      - 'admin/comments.html'
+      - 'admin/comments-entry.js'
       - '.github/workflows/member-v39-acceptance.yml'
   workflow_dispatch:
 permissions:
@@ -55,3 +57,7 @@ jobs:
           cmp admin/support-files.mjs .github/workers/denkicontrol-members/release/v39-assets/support-files.mjs
           node --check admin/software-audit.mjs
 
+
+      - name: Comment management shell geometry and synthetic authorization (real Chromium, no provider calls)
+        working-directory: .github/workers/denkicontrol-members
+        run: node --test release/admin-comments-shell-browser-test.mjs

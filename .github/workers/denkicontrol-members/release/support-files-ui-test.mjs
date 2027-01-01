@@ -103,3 +103,28 @@ test('attachment picker uses a more specific scoped touch rule than the compact 
  assert.match(css,/#desk #member-support \.support-picker-button\{[^}]*min-height:44px[^}]*box-sizing:border-box[^}]*min-width:0/);
  assert.match(css,/@media\(max-width:768px\),\(pointer:coarse\)\{[\s\S]*#desk #member-support \.support-picker-actions\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,112px\),1fr\)\)/);
 });
+
+test('operator picker cannot reactivate native controls when only reads are enabled',async()=>{
+ const vm=await import('node:vm');
+ const source=readFileSync(new URL('../../../../admin/member-support.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('const mountPicker=()=>{'),end=source.indexOf('\n',start);
+ assert.ok(start>=0&&end>start);
+ const code=source.slice(start,end)+'\nmountPicker();';
+ const cases=[
+  {fileEnabled:true,fileIntake:false,canWrite:true,pending:null,active:true,disabled:true},
+  {fileEnabled:true,fileIntake:true,canWrite:true,pending:null,active:true,disabled:false},
+  {fileEnabled:false,fileIntake:false,canWrite:true,pending:null,active:true,disabled:true},
+  {fileEnabled:false,fileIntake:true,canWrite:true,pending:null,active:true,disabled:true},
+  {fileEnabled:true,fileIntake:true,canWrite:false,pending:null,active:true,disabled:true},
+  {fileEnabled:true,fileIntake:true,canWrite:true,pending:{},active:true,disabled:true},
+  {fileEnabled:true,fileIntake:true,canWrite:true,pending:null,active:false,disabled:true}
+ ];
+ for(const state of cases){
+  let initialAllowed,finalDisabled;
+  const ctx={...state,tr:(ja,en)=>en,picker:{},files:[],busy:false,alive:()=>state.active,mountAttachmentPicker(_node,options){
+   initialAllowed=options.enabled();return {setDisabled(disabled){finalDisabled=disabled;},setCount(){}};
+  }};
+  vm.createContext(ctx);vm.runInContext(code,ctx);
+  assert.equal(initialAllowed,!state.disabled);assert.equal(finalDisabled,state.disabled,'Explicit rendering must not override the current intake/access gate');
+ }
+});

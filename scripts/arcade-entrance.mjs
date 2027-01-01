@@ -1,5 +1,6 @@
 // Approved game-center entrance only. Keep the original candidate digests intact.
 import assert from 'node:assert/strict';
+import {beforeShoppingMarket} from './shopping-market-reversible.mjs';
 import {createHash} from 'node:crypto';
 const digest = text => createHash('sha256').update(text).digest('hex');
 const cards = {
@@ -30,6 +31,7 @@ export function addDoor(html,en) {
   return html.slice(0,i)+cards[en?'en':'ja']+html.slice(i);
 }
 export function reviewedShell(path,html) {
+  html=beforeShoppingMarket(path,html,{required:false});
   const lang=path.startsWith('en/')?'en':'ja', home=path==='index.html'||path==='en/index.html';
   const styles=html.match(/\/\* Denki Control Arcade: header and home entry only\. \*\/[\s\S]*?(?=<\/style>)/g);
   assert.equal(styles?.length,1,'Arcade style count: '+path);

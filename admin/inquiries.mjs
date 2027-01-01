@@ -1,3 +1,4 @@
+import {mountMemberQuestionsNav} from './member-questions-nav.mjs';
 const API='https://gxworks2-support-api.syasuta0819.workers.dev/admin/inquiries';
 const SITE='https://denkicontrol.com';
 const ID=/^WEB-\d{8}-[A-F0-9]{8}$/;
@@ -166,8 +167,10 @@ export function mountInquiryAdmin(client,{fetcher=fetch}={}){
  });
  return refresh(true);
 }
-if(typeof location!=='undefined'&&location.origin===SITE&&/^\/admin\/(?:index\.html|inquiries\.html|comments\.html|articles\.html|cases\.html|health\.html|search\.html)?$/.test(location.pathname)&&window.supabase?.createClient) {
+if(typeof location!=='undefined'&&location.origin===SITE&&/^\/admin\/(?:index|inquiries|comments|articles|cases|health|search)?(?:\.html)?$/.test(location.pathname)&&location.pathname!=='/admin/.html'&&window.supabase?.createClient) {
  const client=typeof sb!=='undefined'&&sb?.auth?sb:window.supabase.createClient('https://pavitnsnmoaiospswiys.supabase.co','sb_publishable_J3Muz4RVr7sqDsSTen1LNA_y_mgKAyG',{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
  if(document.querySelector('[data-inquiry-inbox]'))window.dcCommentPending?.bind?.(client);
- void mountInquiryAdmin(client);
+ // Preserve existing inquiry behavior; pretty-URL aliases additionally get only the questions nav.
+ if(/^\/admin\/(?:index\.html|inquiries\.html|comments\.html|articles\.html|cases\.html|health\.html|search\.html)?$/.test(location.pathname))void mountInquiryAdmin(client);
+ mountMemberQuestionsNav(client);
 }

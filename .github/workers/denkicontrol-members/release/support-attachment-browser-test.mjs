@@ -53,10 +53,10 @@ test('real member attachments share Home and Support: private download, same-ID 
  await reply('「ソフト管理」で確認できます。');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,args:['--no-sandbox']});
  t.after(()=>browser.close());
- let dropNextSend=false,failRoute='',failError='',failStatus=409,scopeAfter=false;const operations=[];
+ let dropNextSend=false,failRoute='',failError='',failStatus=409,scopeAfter=false;const operations=[],downloadResponses=[];
  async function context(){
   const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});t.after(()=>c.close().catch(()=>{}));
-  await c.addInitScript(()=>{const real=URL.revokeObjectURL.bind(URL);window.syntheticRevokedUrls=[];URL.revokeObjectURL=url=>{window.syntheticRevokedUrls.push(url);return real(url);};});
+  await c.addInitScript(()=>{const real=URL.revokeObjectURL.bind(URL),create=URL.createObjectURL.bind(URL);window.syntheticRevokedUrls=[];window.syntheticCreatedUrls=[];URL.revokeObjectURL=url=>{window.syntheticRevokedUrls.push(url);return real(url);};URL.createObjectURL=blob=>{const url=create(blob);window.syntheticCreatedUrls.push({url,size:blob.size,type:blob.type});return url;};});
   await c.route('**/*',async route=>{
    const req=route.request();if(new URL(req.url()).origin!==origin)return route.fulfill({status:404,body:''});
    const headers=await req.allHeaders();headers['cf-connecting-ip']='192.0.2.31';
@@ -65,7 +65,18 @@ test('real member attachments share Home and Support: private download, same-ID 
    if(path==='/member-api/support-attachment-send')operations.push(JSON.parse(req.postData()));
    if(dropNextSend&&path==='/member-api/support-attachment-send'){dropNextSend=false;assert.equal(response.status,200);return route.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'})}
    const h=Object.fromEntries(response.headers);delete h['set-cookie'];const ck=response.headers.getSetCookie();if(ck.length)h['set-cookie']=ck.join('\n');
-   await route.fulfill({status:response.status,headers:h,body:Buffer.from(await response.arrayBuffer())});
+   const payload=Buffer.from(await response.arrayBuffer());
+   if(path==='/member-api/support-attachment-download'&&response.ok){
+    // Verify the exact authenticated Worker response before the mock bridge,
+    // then give Chromium an unambiguous byte length. CDP response.body() can
+    // omit intercepted binary content; the actual browser Blob and saved file
+    // are verified independently below, so an empty browser payload still fails.
+    assert.equal(response.status,200);assert.equal(h['content-type'],'application/octet-stream');
+    assert.match(h['content-disposition'],/filename\*=UTF-8''fixture\.txt/);
+    assert.deepEqual(payload,Buffer.from('Synthetic attachment'));downloadResponses.push(payload);
+    delete h['transfer-encoding'];h['content-length']=String(payload.byteLength);
+   }
+   await route.fulfill({status:response.status,headers:h,body:payload});
   });return c;
  }
  async function login(page,i,lang){
@@ -99,8 +110,9 @@ test('real member attachments share Home and Support: private download, same-ID 
  await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).waitFor();assert.deepEqual(operations[0],operations[1]);
  assert.equal(await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).count(),1);
  const link=p.locator('#support-messages [data-support-download]').first();await link.waitFor();
- const bytesResponse=p.waitForResponse(r=>new URL(r.url()).pathname==='/member-api/support-attachment-download');await link.click();const raw=await bytesResponse;assert.equal(raw.status(),200);assert.equal((await raw.body()).toString(),'Synthetic attachment');
- const ready=p.locator('#support-download-ready a[download="fixture.txt"]');await ready.waitFor();assert.match(await ready.getAttribute('href'),/^blob:/);
+ const bytesResponse=p.waitForResponse(r=>new URL(r.url()).pathname==='/member-api/support-attachment-download');await link.click();const raw=await bytesResponse;assert.equal(raw.status(),200);assert.equal(raw.headers()['content-type'],'application/octet-stream');assert.equal(raw.headers()['content-length'],String(Buffer.byteLength('Synthetic attachment')));assert.equal(downloadResponses.length,1);assert.deepEqual(downloadResponses[0],Buffer.from('Synthetic attachment'));
+ const ready=p.locator('#support-download-ready a[download="fixture.txt"]');await ready.waitFor({timeout:10000});const readyUrl=await ready.getAttribute('href');assert.match(readyUrl,/^blob:/);
+ const actualBlob=await p.evaluate(url=>window.syntheticCreatedUrls.find(x=>x.url===url),readyUrl);assert.equal(actualBlob?.size,Buffer.byteLength('Synthetic attachment'));assert.equal(actualBlob?.type,'application/octet-stream');
  const dl=p.waitForEvent('download');await ready.click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),'fixture.txt');assert.equal(readFileSync(await downloaded.path(),'utf8'),'Synthetic attachment');
  await ready.waitFor({state:'detached',timeout:5000});
  assert.equal(await p.locator('#support-messages img,#support-messages iframe').count(),0);

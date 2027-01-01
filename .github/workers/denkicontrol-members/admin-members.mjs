@@ -3,6 +3,7 @@ import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
 import {operatorAppearance,appearanceReadReady} from './admin-appearance.mjs';
 import {operatorSupport} from './support/service.mjs';
+import {operatorAttachment,operatorAttachmentStatus,attachmentHeaders} from './support/attachment.mjs';
 import {operatorAudit} from './software-notices/admin-audit.mjs';
 import {migrateOwners,ownerMigrationReadiness} from './release/owner-store-migrate.mjs';
 // No member cookie, client-supplied role, or preview hostname grants admin access.
@@ -37,10 +38,12 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   headers.set('Vary','Origin');
   const appearanceRoute=['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname);
   const pilot=env.MODE==='invitation',write=pilot&&env.ADMIN_WRITE_ENABLED==='1';
-  const supportWrite=pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1';
+  const uploadRoute=new URL(request.url).pathname==='/admin/members/support-attachment-upload';
+  const attachmentRoute=pilot&&!staging&&(['/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname))&&env.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1';
+  const supportWrite=attachmentRoute||(pilot&&new URL(request.url).pathname==='/admin/members/support'&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1');
   const ownerMigration=pilot&&!staging&&env.OWNER_SCOPE_ENABLED==='1'&&env.OWNER_MIGRATION_ENABLED==='1'&&new URL(request.url).pathname==='/admin/members/owner-migrate';
   headers.set('Access-Control-Allow-Methods',!appearanceRoute&&(write||supportWrite||ownerMigration)?'GET, POST':'GET');
-  headers.set('Access-Control-Allow-Headers',appearanceRoute?'Authorization, X-DC-Appearance':'Authorization, Content-Type');
+  headers.set('Access-Control-Allow-Headers',appearanceRoute?'Authorization, X-DC-Appearance':uploadRoute?'Authorization, Content-Type, X-DC-Attachment-Id, X-DC-Attachment-Name, X-DC-Attachment-Mime, X-DC-Attachment-Number':'Authorization, Content-Type');
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   check(request.method==='GET'||(!appearanceRoute&&(write||supportWrite||ownerMigration)&&request.method==='POST'),405,'method');
   setStage('read-gate');
@@ -60,6 +63,7 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
     }catch{}
     check(issuer==='https://dtqwnhmpieruiufbodnz.supabase.co/auth/v1',401,'login');
   }
+  const verifyOperator=async()=>{
   setStage('identity-fetch');
   const response=await fetch(identity,{headers:{apikey:env.ADMIN_PUBLISHABLE_KEY,Authorization:auth},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   check(response.ok,403,'access');
@@ -75,11 +79,14 @@ async function readAdminMembers(request,env,headers,readBody,setStage){
   });
   setStage('role-response');
   check(role.ok&&(await role.json())===true,403,'access');
+  return u;
+  };
+  const u=await verifyOperator();
   setStage('member-data');
-  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage);
+  return await memberOperations(request,env,headers,readBody,u,pilot,write,setStage,attachmentRoute?async()=>{await verifyOperator()}:null);
 }
 // Only called after the caller has checked its own operator session.
-export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{}){
+export async function memberOperations(request,env,headers,readBody,u,pilot,write,setStage=(_stage)=>{},reauthorize=null){
   const now=Math.floor(Date.now()/1000);
   const day=Math.floor((now+32400)/86400)*86400-32400;
   const db=env.MEMBERS;
@@ -92,7 +99,7 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
   }
   if(['/admin/members/appearance','/admin/members/appearance-image'].includes(new URL(request.url).pathname)){check(pilot,403,'access');return operatorAppearance(request,env,headers,u.id,now)}
   if(new URL(request.url).pathname==='/admin/members/software-audit'){check(pilot,403,'access');return operatorAudit(request,env,headers)}
-  if(new URL(request.url).pathname==='/admin/members/support'){
+  if(['/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname)){
     check(pilot,403,'access');
     headers.set('Cache-Control','private, no-store');
     headers.set('Vary','Origin, Authorization');
@@ -111,7 +118,21 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     await ownerDB.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
     await db.prepare('SELECT 1 ok FROM dc_support_message LIMIT 1').first();
     const own=n=>n==='0000000000'||n==='FFFFFFFFFF';
-    const ownerEnv={...env,MEMBERS:ownerDB};
+    const ownerEnv={...env,MEMBERS:ownerDB,OWNER_SCOPE:true,SHARED_CATALOG_DB:db};
+    if(new URL(request.url).pathname==='/admin/members/support-attachment-upload'){
+      check(request.method==='POST'&&!new URL(request.url).search&&env.ADMIN_SUPPORT_WRITE_ENABLED==='1',403,'access');
+      const data={number:request.headers.get('X-DC-Attachment-Number'),action:'upload',payload:attachmentHeaders(request,true)};
+      const result=await operatorAttachment(request,own(data.number)?ownerEnv:env,headers,data,reauthorize);return Response.json(result,{headers});
+    }
+    if(new URL(request.url).pathname==='/admin/members/support-attachment'){
+      check(request.method==='POST'&&!new URL(request.url).search&&/^application\/json$/i.test(request.headers.get('Content-Type')||''),403,'access');
+      const data=await readBody(request,8192);
+      check(data?.action!=='upload',403,'access');
+      if(data&&Object.keys(data).length===1&&data.action==='status'){check(typeof reauthorize==='function',403,'access');const status=await operatorAttachmentStatus(env);await reauthorize();return Response.json(status,{headers});}
+      headers.set('Access-Control-Expose-Headers','Content-Disposition');
+      const result=await operatorAttachment(request,own(data?.number)?ownerEnv:env,headers,data,reauthorize);
+      return result instanceof Response?result:Response.json(result,{headers});
+    }
     if(request.method==='GET'){
       const params=new URL(request.url).searchParams;
       if(params.has('number'))return operatorSupport(request,own(params.get('number'))?ownerEnv:env,headers,readBody);

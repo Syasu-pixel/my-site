@@ -1,0 +1,53 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {validateFile,chooseFiles,attachmentRows,attemptUpload,operation,receipt,fileHeaders,MAX_BYTES,MAX_TEXT_BYTES,validateCleanupStatus} from './v39-assets/support-files.mjs';
+import {memberDesk} from '../member-desk.mjs';
+const f=(name,type,size)=>new File([new Uint8Array(size)],name,{type});
+test('client rejects oversized, type mismatch, unsafe name, fourth item, empty file; TXT limit exact',()=>{
+ assert.equal(validateFile(f('photo.jpg','image/jpeg',MAX_BYTES)).file.size,MAX_BYTES);
+ assert.equal(validateFile(f('read.txt','text/plain',MAX_TEXT_BYTES)).file.size,MAX_TEXT_BYTES);
+ for(const file of [f('read.txt','text/plain',MAX_TEXT_BYTES+1),f('large.pdf','application/pdf',MAX_BYTES+1),f('fake.jpg','application/pdf',3),f('script.html','text/html',3),f('bad\\x.pdf','application/pdf',3),f('empty.pdf','application/pdf',0)])assert.throws(()=>validateFile(file));
+ const three=chooseFiles([],[f('a.jpg','image/jpeg',3),f('b.txt','',3),f('c.webp','image/webp',3)]);assert.equal(three.length,3);assert.throws(()=>chooseFiles(three,[f('d.pdf','application/pdf',3)]));
+});
+test('raw file identity remains stable between partial upload recovery and immutable message retry',async()=>{
+ const records=chooseFiles([],[f('a.jpg','image/jpeg',3),f('b.pdf','application/pdf',3)]),calls=[];
+ await assert.rejects(attemptUpload(async record=>{calls.push(record.id);if(calls.length===2)throw Error('unavailable');return {id:record.id,ready:true}},records,new AbortController().signal,()=>true));
+ assert.equal(records[0].ready,true);assert.equal(records[1].ready,false);
+ await attemptUpload(async record=>{calls.push(record.id);return {id:record.id,ready:true}},records,new AbortController().signal,()=>true);
+ assert.deepEqual(calls,[records[0].id,records[1].id,records[1].id]);
+ const op=operation('same body',records,4);assert.equal(op.body,'same body');assert.equal(op.revision,4);assert.deepEqual(op.files,records.map(x=>x.id));assert.equal(receipt({ok:true,messageId:5,replayed:true}).messageId,5);
+ const c=new AbortController();c.abort();await assert.rejects(attemptUpload(()=>{throw Error('must not call')},records,c.signal,()=>true),/cancelled/);
+ const headers=fileHeaders(records[0]);assert.equal(headers['Content-Type'],'application/octet-stream');assert.equal(headers['X-DC-Attachment-Id'],records[0].id);
+});
+test('attachment metadata rejects cross-message IDs and malformed expired descriptors',()=>{
+ const base={id:'1'.repeat(32),message_id:3,filename:'a.pdf',mime:'application/pdf',bytes:3,expires:123,expired:0};
+ assert.deepEqual(attachmentRows({attachments:[base]},[3]),[base]);assert.throws(()=>attachmentRows({attachments:[base]},[4]));
+ assert.throws(()=>attachmentRows({attachments:[{...base,expired:1}]},[3]));
+ assert.equal(attachmentRows({attachments:[{...base,expired:1,filename:null,mime:null,bytes:null}]},[3])[0].expired,1);
+ assert.deepEqual(attachmentRows({attachments:[]},[]),[]);
+});
+test('actual member adapter sends raw bytes with bound live scope and identical retry payload',async()=>{
+ const calls=[],desk=memberDesk(async(route,data,opts)=>{calls.push({route,data,opts});if(route==='me')return {scope:'fixture-scope',number:'0000000001',profile:{name:'Test',icon:'bolt',photo:'',stars:[],favorites:[],software:{},display:[],earned:[]}};if(route.endsWith('upload'))return {id:opts.headers['X-DC-Attachment-Id'],ready:true};if(route.endsWith('send'))return {ok:true,messageId:1,replayed:false};if(route.endsWith('download'))return new Blob(['test']);return {attachments:[]}});
+ await desk.refresh();const rec=validateFile(f('file.pdf','application/pdf',4)),op=operation('body',[rec]);
+ await desk.supportAttachmentUpload(rec,new AbortController().signal);await desk.supportAttachmentSend(op);await desk.supportAttachmentSend(op);await desk.supportAttachmentList([1]);assert.equal((await desk.supportAttachmentDownload(rec.id)).size,4);
+ const upload=calls[1];assert.equal(upload.route,'support-attachment-upload');assert.equal(upload.data.scope,'fixture-scope');assert.strictEqual(upload.opts.raw,rec.file);assert.equal(upload.opts.headers['X-DC-Attachment-Name'],'file.pdf');assert.deepEqual(calls[2].data,calls[3].data);assert.equal(calls.at(-1).opts.binary,true);
+});
+
+test('operator cleanup status preserves unknown, verifies numeric aggregates, rejects duplicate stores',()=>{
+ const make=scope=>({scope,checked:null,failures:null,due:null,retrying:null,persistentFailures:null,orphanDue:null,objects:0,bytes:0,cap:5000});
+ const regular=make('regular'),owner=make('owner');const r=validateCleanupStatus({cleanupEnabled:false,stores:[regular,owner]});assert.equal(r.stores[0].due,null);assert.equal(r.stores[0].bytes,0);
+ assert.throws(()=>validateCleanupStatus({cleanupEnabled:true,stores:[regular,regular]}));assert.throws(()=>validateCleanupStatus({cleanupEnabled:true,stores:[{...regular,due:-1},owner]}));assert.throws(()=>validateCleanupStatus({cleanupEnabled:true,stores:[{...regular,orphanDue:undefined},owner]}));
+});
+
+// Run the exact production aggregate fetch function in isolation. Conversation selection
+// advances sequence independently; only dashboard refresh/reset advances cleanupGeneration.
+test('cleanup response survives selecting a conversation; reset and later refresh reject stale status',async()=>{
+ const vm=await import('node:vm'),fs=await import('node:fs');
+ const source=fs.readFileSync(new URL('../../../../admin/member-support.mjs',import.meta.url),'utf8');
+ const fetchBody=source.slice(source.indexOf('async function refreshCleanup(){'),source.indexOf(' function showList(){'));
+ const resetBody=source.slice(source.indexOf('function reset(){'),source.indexOf(' async function open(number){'));
+ const outputs=[],pending=[];let active=true;const ctx={cleanupGeneration:0,sequence:0,alive:()=>active,showCleanup:x=>outputs.push(x),validateCleanupStatus:x=>x,attachmentStatus:()=>new Promise(r=>pending.push(r)),dropConversation(){},items:[],canWrite:true,next:null,hasMore:false,onCount(){}};
+ vm.createContext(ctx);vm.runInContext(fetchBody+'\n'+resetBody+'\n globalThis.start=refreshCleanup;globalThis.resetUi=reset;',ctx);
+ const first=ctx.start();ctx.sequence++;pending.shift()({due:7});await first;assert.deepEqual(outputs.at(-1),{due:7});
+ const older=ctx.start(),newer=ctx.start();pending.shift()({due:99});await older;pending.shift()({due:2});await newer;assert.deepEqual(outputs.at(-1),{due:2});
+ const logout=ctx.start();ctx.resetUi();active=false;pending.shift()({due:99});await logout;assert.equal(outputs.at(-1),null);
+});

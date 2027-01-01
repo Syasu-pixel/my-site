@@ -2,13 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHmac} from 'node:crypto';
-import {chromium} from 'playwright';
 import {database,fixture} from '../sqlite-test.mjs';
 import {v39Assets} from './v39-build.mjs';
 import {origin,service} from './service.mjs';
 import {operatorSupport} from '../support/service.mjs';
 import {memberDesk} from '../member-desk.mjs';
-test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, separation and disabled route',async t=>{
+async function legacyFixture(t){
  const now=Math.floor(Date.now()/1000),db=database(':memory:',false);
  t.after(()=>db.db.close());
  for(const p of ['../pilot/schema.sql','../pilot/leaderboard.sql','notifications.sql','../appearance-schema.sql','../software-notices/schema.sql','../support/schema.sql'])db.db.exec(readFileSync(new URL(p,import.meta.url),'utf8'));
@@ -43,6 +42,12 @@ test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, sep
   const support=await desk.support();assert.equal(support.thread.blocked,0);assert.equal(support.messages[0].sender,'member');
   assert.equal(support.messages[0].body,i===0?'登録したソフトの更新通知はどこで確認できますか？':'Account two must not appear in account one.');
  }
+ return {site,env,tks,reply};
+}
+test('Legacy fixture hydration before Chromium',async t=>{await legacyFixture(t)});
+test('Reviewed JA/EN Home and Support consultation: send, reply after reload, separation and disabled route',async t=>{
+ const {site,env,tks,reply}=await legacyFixture(t);
+ const {chromium}=await import('playwright');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,args:['--no-sandbox']});
  t.after(()=>browser.close());
  async function context(i){
@@ -60,31 +65,31 @@ test('Legacy JA/EN home consultation UI unchanged: send, reply after reload, sep
  }
  const c=await context(0),a=await c.newPage();const errors=[];a.on('pageerror',e=>errors.push(e.message));
  await a.goto(origin+'/mypage/#home');await a.locator('#support-input:enabled').waitFor({timeout:10000});
- assert.equal(await a.locator('a[href="#support"]').count(),0);assert.equal(await a.locator('#support-older,#support-refresh').count(),0);
+ assert.equal(await a.locator('a[href="#support"]').count(),1);assert.equal(await a.locator('#support-older,#support-refresh').count(),2);
  assert.match(await a.locator('#support-messages').innerText(),/更新通知.*[\s\S]*登録済み/);
  assert.equal(await a.locator('#support-messages').getByText('Account two must not appear in account one.').count(),0);
  assert.equal(await a.locator('#support-form').count(),1);
  const msg='<img onerror=alert(1)> A & B';
  await a.locator('#support-input').fill(msg);await a.locator('#support-send').click();
- await a.getByText('送信しました。',{exact:true}).waitFor();
+ await a.getByText('送信しました。返信はここで確認できます。',{exact:true}).waitFor();
  assert.equal(await a.locator('#support-messages img').count(),0);
  assert.equal(await a.locator('#support-messages').getByText(msg,{exact:true}).count(),1);
  await reply(3,'確認用の追加返信');await a.reload();await a.getByText('確認用の追加返信',{exact:true}).waitFor();
  for(const language of ['ja','en']){
   await a.goto(origin+(language==='en'?'/en':'')+'/mypage/#home');await a.locator('#support-input').waitFor();
-  await a.getByRole('heading',{name:language==='en'?'Message the operator':'運営への相談',exact:true}).waitFor();
-  assert.equal(await a.locator('a[href="#support"]').count(),0);
+  await a.getByRole('heading',{name:language==='en'?'Contact the operator':'運営に相談',exact:true}).waitFor();
+  assert.equal(await a.locator('a[href="#support"]').count(),1);
   for(const width of [320,390,768,1366])for(const theme of ['light','dark']){
    await a.setViewportSize({width,height:820});await a.emulateMedia({colorScheme:theme});
    const info=await a.locator('#support-send').evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.right,r.height,innerWidth,document.documentElement.scrollWidth]});
-   assert.ok(info[0]>=0&&info[1]<=width+1&&info[2]>=36&&info[4]<=width+1,JSON.stringify([language,width,theme,info]));
+   assert.ok(info[0]>=0&&info[1]<=width+1&&info[2]>=44&&info[4]<=width+1,JSON.stringify([language,width,theme,info]));
   }
  }
  const b=await(await context(1)).newPage();await b.goto(origin+'/en/mypage/#home');await b.getByText('Account two must not appear in account one.',{exact:true}).waitFor();
  assert.equal(await b.locator('#support-messages').getByText(msg,{exact:true}).count(),0);
  const sessionless=await(await context(null)).newPage();await sessionless.goto(origin+'/mypage/#home');await sessionless.locator('#mail').waitFor();
  assert.equal(await sessionless.locator('#support-form').count(),0);
- env.MEMBER_SUPPORT_ENABLED='0';await a.reload();await a.getByText('Support is unavailable. Reload to retry.',{exact:true}).waitFor();
- assert.equal(await a.locator('#support-send').count(),0);assert.equal(await a.locator('#support-messages').getByText(msg,{exact:true}).count(),0);
+ env.MEMBER_SUPPORT_ENABLED='0';await a.reload();await a.getByText('Conversation unavailable. Check replies to retry.',{exact:true}).waitFor();
+ assert.equal(await a.locator('#support-send').isDisabled(),true);assert.equal(await a.locator('#support-messages').getByText(msg,{exact:true}).count(),0);
  assert.deepEqual(errors,[]);
 });

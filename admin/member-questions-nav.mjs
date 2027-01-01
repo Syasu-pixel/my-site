@@ -1,3 +1,4 @@
+import {fileHeaders} from './support-files.mjs';
 // Shared navigation for existing authenticated admin clients. No storage, polling or provider fallback.
 const site='https://denkicontrol.com';
 const endpoint='https://members.denkicontrol.com/admin/members/support';
@@ -10,7 +11,7 @@ export function memberQuestionsClient(client,fetcher=fetch){
  const watchers=new Set();
  function invalidate(){generation++;identity=null;live=false;clearTimeout(timer);for(const c of pending)c.abort();pending.clear();for(const cb of watchers)cb();}
  function onInvalidation(cb){watchers.add(cb);return ()=>watchers.delete(cb);}
- async function run(q='',body=null){
+ async function run(q='',body=null,options={}){
   const start=generation;
   const {data:{session}}=await client.auth.getSession();
   if(generation!==start||!session?.user?.id||typeof session.access_token!=='string'||!Number.isFinite(session.expires_at)||session.expires_at*1000<=Date.now())throw Error('unauthorized');
@@ -19,17 +20,18 @@ export function memberQuestionsClient(client,fetcher=fetch){
   clearTimeout(timer);timer=setTimeout(invalidate,Math.min(2147483647,Math.max(0,deadline-Date.now())));
   const c=new AbortController();pending.add(c);
   try{
-   const r=await fetcher(endpoint+q,{method:body?'POST':'GET',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',
-      headers:{Authorization:'Bearer '+session.access_token,...(body?{'Content-Type':'application/json'}:{})},
-      ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(10000)])});
-   if(r.status===401||r.status===403){invalidate();throw Error('unauthorized');}
-   if(!r.ok)throw Error('unavailable');
-   const data=await r.json();
+   const r=await fetcher((options.attachment?endpoint+'-attachment'+(options.raw?'-upload':''):endpoint)+q,{method:body||options.raw?'POST':'GET',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',
+      headers:{Authorization:'Bearer '+session.access_token,...(body?{'Content-Type':'application/json'}:{}),...options.headers},
+      ...(options.raw?{body:options.raw}:body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(options.raw?60000:12000),...(options.signal?[options.signal]:[])])});
+   if(r.status===401||r.status===403){if(options.attachment&&r.status===403){const err=await r.json().catch(()=>null);if(err?.error==='blocked'&&generation===start&&identity===session.user.id&&Date.now()<deadline&&live)throw Error('blocked');}invalidate();throw Error('unauthorized');}
+   if(!r.ok){if(!options.attachment)throw Error('unavailable');const result=await r.json().catch(()=>null);throw Error(result?.error||'unavailable');}
+   const data=options.binary?await r.blob():await r.json();
    if(generation!==start||identity!==session.user.id||Date.now()>=deadline||!live)throw Error('unauthorized');
    return data;
   }finally{pending.delete(c);}
  }
- return {run,invalidate,onInvalidation};
+ return {run,invalidate,onInvalidation,attachmentStatus:()=>run('',{action:'status'},{attachment:true}),attachment:(number,action,payload={})=>run('',{number,action,payload:{scope:null,...payload}},{attachment:true,binary:action==='download'}),
+  attachmentUpload:(number,record,signal)=>run('',null,{attachment:true,raw:record.file,headers:{...fileHeaders(record),'X-DC-Attachment-Number':number},signal})};
 }
 function paintBadge(slots,number){
  for(const {badge,anchor} of slots){

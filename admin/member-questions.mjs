@@ -29,7 +29,7 @@ async function open(){
   const summary=await api.run('?summary=1');
   if(seq!==version||!Number.isSafeInteger(summary.pendingCount)||summary.pendingCount<0)return;
   $('memberQuestionStatus').textContent='';$('logout').hidden=false;
-  mounted=mountMemberSupport($('operatorBox'),(query,body)=>api.run(query,body),()=>seq===version,{english,onCount:n=>nav?.set(n)});
+  mounted=mountMemberSupport($('operatorBox'),(query,body)=>api.run(query,body),()=>seq===version,{english,onCount:n=>nav?.set(n),attachmentStatus:()=>api.attachmentStatus(),attachment:(number,action,payload)=>api.attachment(number,action,payload),attachmentUpload:(number,record,signal)=>api.attachmentUpload(number,record,signal)});
  }catch{if(seq===version)unavailable();}
 }
 if(location.origin==='https://denkicontrol.com'&&window.supabase?.createClient){

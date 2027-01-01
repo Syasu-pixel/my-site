@@ -8,6 +8,7 @@ import {grantMemberBadges} from './growth-badges.mjs';
 import {appearance} from './appearance-service.mjs';
 import {ownerSoftwareTest} from './software-notices/owner-acceptance.mjs';
 import {memberSupport} from './support/service.mjs';
+import {memberAttachment,attachmentHeaders} from './support/attachment.mjs';
 import {softwareCatalog} from './software-notices/catalog-service.mjs';
 import {adminMembers} from './admin-members.mjs';
 import {render} from './page.mjs';
@@ -25,7 +26,7 @@ async function readBody(request,max) {
   }
   try {return JSON.parse(text+decoder.decode());} catch {check(false);}
 }
-async function api(c,route,data,env) {
+async function api(c,route,data,env,headers) {
   if(route==='/request') return c.begin(data);
   if(route==='/prefill') return c.prefill(data);
   if(route==='/verify') return c.verify(data);
@@ -61,6 +62,7 @@ async function api(c,route,data,env) {
       check(route==='/me',403,'access');
       return {scope:row.scope,closedAt:row.closed_at};
     }
+    if(route.startsWith('/support-attachment-'))return memberAttachment(c,row,route,data,env,headers);
     if(['/support','/support-send','/support-read'].includes(route))return memberSupport(c,row,route,data,env);
     if(route==='/software-catalog')return softwareCatalog(c,row,data,env);
     if(route==='/software-owner-test')return ownerSoftwareTest(c,row,data,env);
@@ -130,7 +132,7 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/owner-migrate','/admin/members/appearance','/admin/members/appearance-image'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload','/admin/members/owner-migrate','/admin/members/appearance','/admin/members/appearance-image'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
@@ -150,19 +152,29 @@ return {
       }
       check(url.pathname.startsWith('/member-api/') && !url.search,404,'missing');
       check(request.method==='POST',405,'method');
+      const route=url.pathname.substring('/member-api'.length);
+      const binaryUpload=route==='/support-attachment-upload';
       check(request.headers.get('Origin')===env.MEMBER_ORIGIN &&
         ['same-origin',null].includes(request.headers.get('Sec-Fetch-Site')) &&
         request.headers.get('X-DC-Account')==='1' &&
-        /^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||''),403,'access');
-      const route=url.pathname.substring('/member-api'.length);
-      const data=await readBody(request,route==='/appearance-save'?850000:route==='/support-send'?4096:route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
+        (binaryUpload?request.headers.get('Content-Type')==='application/octet-stream':/^application\/json(;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')||'')),403,'access');
+      // Do not parse a multi-megabyte body before verifying the member cookie.
+      if(route==='/support-attachment-upload'){
+        const scope=await ownerStoreFor(request,route,null,env)?{...env,OWNER_SCOPE:true,MEMBERS:env.OWNER_MEMBERS,SHARED_CATALOG_DB:env.MEMBERS,OWNER_CHECK_INVITE:undefined}:env;
+        check(scope.MEMBER_SUPPORT_ATTACHMENTS_ENABLED==='1'&&scope.MEMBER_SUPPORT_TEMP_BUCKET,503,'closed');
+        const c=await context(request,scope,ctx,headers,rehearsal);await c.current();
+        const data=attachmentHeaders(request);
+        const result=await api(c,route,data,scope,headers);
+        return result instanceof Response?result:Response.json(result,{headers});
+      }
+      const data=await readBody(request,route==='/appearance-save'?850000:route.startsWith('/support-attachment-')?8192:route==='/support-send'?4096:route==='/game/volt/finish'?109000:route==='/game/finish'?34000:['/save','/profile'].includes(route)?150000:1024);
       const scope=await ownerStoreFor(request,route,data,env)?{...env,OWNER_SCOPE:true,MEMBERS:env.OWNER_MEMBERS,SHARED_CATALOG_DB:env.MEMBERS,OWNER_CHECK_INVITE:undefined}:env;
       const c=await context(request,scope,ctx,headers,rehearsal);
-      const result=await api(c,route,data,scope);
+      const result=await api(c,route,data,scope,headers);
       if(c.pilot&&c.authenticated&&['/me','/profile','/name-check','/report','/export','/game/start','/game/finish','/game/volt/start','/game/volt/finish'].includes(route)){
         await c.renew(c.authenticated);
       }
-      return Response.json(result,{headers});
+      return result instanceof Response?result:Response.json(result,{headers});
     } catch(error) {
       const safe=Number.isInteger(error.status) && ['invalid','login','changed','size','method','access','missing',
         'closed','limited','code','address','stale','cooldown','duplicate','audit','no-update','already-tested','mail-limit','mail','blocked','image'].includes(error.message);

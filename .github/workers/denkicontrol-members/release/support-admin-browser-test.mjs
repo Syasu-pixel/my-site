@@ -20,7 +20,7 @@ test('dedicated questions page real operator paging/search, 101+, visibility/ses
   // Synthetic fixture event, never in production source.
   window.syntheticSignOut=()=>{current=null;for(const fn of watchers)fn('SIGNED_OUT',null)};
  },{operator,token});
- const routes={'/admin/member-questions.html':['member-questions.html','text/html'],'/admin/member-questions.mjs':['member-questions.mjs','text/javascript'],'/admin/member-questions-nav.mjs':['member-questions-nav.mjs','text/javascript'],'/admin/member-support.mjs':['member-support.mjs','text/javascript'],'/admin/admin-shell.css':['admin-shell.css','text/css'],'/admin/members.css':['members.css','text/css']};
+ const routes={'/admin/member-questions.html':['member-questions.html','text/html'],'/admin/member-questions.mjs':['member-questions.mjs','text/javascript'],'/admin/member-questions-nav.mjs':['member-questions-nav.mjs','text/javascript'],'/admin/member-support.mjs':['member-support.mjs','text/javascript'],'/admin/support-files.mjs':['support-files.mjs','text/javascript'],'/admin/admin-shell.css':['admin-shell.css','text/css'],'/admin/members.css':['members.css','text/css']};
  const requests=[];await ctx.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===pub&&routes[u.pathname]){const [name,type]=routes[u.pathname];let body=file('../../../../admin/'+name);if(name==='member-questions.html')body=body.toString().replace(/<script defer src="https:\/\/cdn\.jsdelivr\.net[^>]+><\/script>/,'');return route.fulfill({status:200,contentType:type,body})}

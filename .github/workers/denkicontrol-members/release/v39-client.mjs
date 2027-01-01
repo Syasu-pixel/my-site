@@ -600,7 +600,7 @@ function settings(){
  row('user',t('プロフィール','Profile'),t('表示名とアイコンを変更','Change your name and icon'),'#profile')+
  row('medal',t('会員証とバッジ','Member card & badges'),t('名前の横に飾るバッジを3個まで選択・並べ替え','Choose and arrange up to three badges'),'#numbers')+
  row('soft',t('ソフト管理','Software'),t('登録バージョン・更新確認日・一覧のPDF出力','Versions, update checks and PDF export'),'#software')+
- row('book',t('会員規約とプライバシー','Membership terms & privacy'),t('会員情報の取り扱いとお問い合わせ','Your data and how to reach us'),t('/privacy-policy/#member-terms','/en/privacy-policy/#member-terms'))+
+ row('book',t('会員規約とプライバシー','Membership terms & privacy'),t('会員情報の取り扱いとお問い合わせ','Your data and how to reach us'),policyBase+(en?'en/':'')+'privacy-policy/#member-terms')+
  btn('guide',glyph('help',18)+t('使い方を見直す','View the guide'),'more')+'</div>'+
  '<div class="desk-section"><div class="line"><h2>'+glyph('lock')+t('ログイン管理','Sign-in & devices')+'</h2><div class="row">'+btn('logout',t('ログアウト','Sign out'))+btn('logoutAll',t('全端末からログアウト','Sign out everywhere'))+'</div></div></div>'+
  (ownerAccount()?'':'<details class="desk-section closure"><summary>'+t('退会について','Account closure')+'</summary>'+
@@ -1120,7 +1120,7 @@ root.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  const u=new URL(link.href);
- if(u.origin===policyBase.slice(0,-1)||verifiedURLs.has(u.href)||(u.origin===location.origin&&['/privacy-policy/','/en/privacy-policy/'].includes(u.pathname)&&u.hash==='#member-terms')||
+ if(u.origin===policyBase.slice(0,-1)||verifiedURLs.has(u.href)||
    (link.closest('footer')&&['https://x.com','https://www.instagram.com'].includes(u.origin)))return;
  if(u.origin===location.origin&&!/^\/(en\/)?(mypage|account-check)\//.test(u.pathname)&&!u.pathname.startsWith('//')){
   link.href=policyBase.slice(0,-1)+u.pathname+u.search+u.hash;return;

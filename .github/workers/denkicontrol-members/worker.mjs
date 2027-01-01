@@ -130,7 +130,7 @@ return {
     });
     try {
       check(ready(env,url),503,'closed');
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/owner-migrate'].includes(url.pathname)){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/owner-migrate'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'

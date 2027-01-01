@@ -2,7 +2,7 @@
 const trial=null;
 const policyBase='https://denkicontrol.com/';
 import {memberDesk} from '/member-desk.mjs';
-import {acceptFiles,chooseFiles,attachmentRows,operation,receipt,attemptUpload,fileError,sizeLabel,downloadFile,revokeDownloads} from './support-files.mjs';
+import {acceptFiles,chooseFiles,attachmentRows,operation,receipt,attemptUpload,fileError,sizeLabel,offerDownload,revokeDownloads} from './support-files.mjs';
 import * as growth from './badge-growth.mjs';
 import {parseVersion,compareQualifiedVersions} from './version-compare.mjs';
 const en = document.documentElement.lang === 'en';
@@ -560,8 +560,9 @@ function themeSwitch(){
 }
 // One private conversation in the signed-in main content. Never stored in browser storage.
 let supportView=null,supportDraft='',supportResult='',supportUncertain=false,supportReview=false;
-let supportFiles=[],supportFilesEnabled=false,supportFileRows=new Map(),supportFileOperation=null,supportFileController=null,supportFileDialog=null;const supportDownloadUrls=new Set();
-function clearSupportState(){supportView=null;supportDraft='';supportResult='';supportUncertain=false;supportReview=false;supportFiles=[];supportFilesEnabled=false;supportFileRows.clear();supportFileOperation=null;supportFileController?.abort();supportFileController=null;supportFileDialog?.remove();supportFileDialog=null;revokeDownloads(supportDownloadUrls);}
+let supportFiles=[],supportFilesEnabled=false,supportFileRows=new Map(),supportFileOperation=null,supportFileController=null,supportFileDialog=null,supportDownloadCleanup=null;const supportDownloadUrls=new Set();
+function clearSupportDownload(){supportDownloadCleanup?.();supportDownloadCleanup=null;revokeDownloads(supportDownloadUrls);}
+function clearSupportState(){supportView=null;supportDraft='';supportResult='';supportUncertain=false;supportReview=false;supportFiles=[];supportFilesEnabled=false;supportFileRows.clear();supportFileOperation=null;supportFileController?.abort();supportFileController=null;supportFileDialog?.remove();supportFileDialog=null;clearSupportDownload();}
 function invalidateSupport(){clearSupportState();clear();}
 async function confirmSupportScope(account){try{for(let i=0;i<3;i++){if(a!==account)return false;needsCheck=false;await desk.recheck();if(a!==account)return false;if(!needsCheck)return true;}throw Error('changed');}catch{if(a===account)invalidateSupport();return false;}}
 function supportScopeFailure(e){if(['login','changed','access'].includes(e.message)){invalidateSupport();return true;}return false;}
@@ -574,7 +575,7 @@ function supportCard(){
  return '<section class="desk-section support-card" id="member-support" aria-labelledby="support-heading"><div class="support-heading"><h2 id="support-heading">'+glyph('note',18)+supportTitle+'</h2><span class="support-private">'+t('1対1・非公開','Private 1-to-1')+'</span></div>'+
  '<p class="support-privacy">'+t('あなたと運営だけが見られます。確認コードやパスワードは送らないでください。','Only you and the operator can see this. Never send sign-in codes or passwords.')+'</p>'+
  '<div class="support-toolbar"><span id="support-state" role="status"></span><button type="button" id="support-older" class="secondary" hidden>'+t('以前のメッセージ','Older messages')+'</button><button type="button" id="support-refresh" class="secondary">'+t('最新の返信を確認','Check replies')+'</button></div>'+
- '<div class="support-thread" id="support-messages" role="log" aria-label="'+t('やり取り','Conversation')+'" aria-live="polite" tabindex="0"></div>'+
+ '<div class="support-thread" id="support-messages" role="log" aria-label="'+t('やり取り','Conversation')+'" aria-live="polite" tabindex="0"></div><div id="support-download-ready" aria-live="polite"></div>'+
  '<form id="support-form"><label for="support-input">'+t('メッセージ','Message')+'</label><textarea id="support-input" rows="3" maxlength="800" aria-describedby="support-count" placeholder="'+t('質問・相談内容','Your question...')+'">'+esc(supportDraft)+'</textarea><div class="support-files-controls"><label for="support-files">'+t('添付ファイル（任意）','Attachments (optional)')+'</label><input id="support-files" type="file" multiple accept="'+esc(acceptFiles)+'" disabled><small>'+t('JPEG・PNG・WebP・PDF・TXT、最大3件・写真/PDF各5 MiB、TXT各512 KiB。添付は30日で保存期限終了、本文は残ります。','JPEG, PNG, WebP, PDF or TXT; up to 3 files, photos/PDF 5 MiB each, TXT 512 KiB each. Attachments expire after 30 days; messages remain.')+'</small><div id="support-selected"></div><p id="support-file-status" role="status"></p></div><div class="support-actions"><small id="support-count">'+supportDraft.length+' / 800</small><button type="submit" class="primary" id="support-send" disabled>'+t('送信','Send')+'</button></div></form><p id="support-result" role="status" class="help">'+esc(supportResult)+'</p><div id="support-review" hidden><p>'+t('送信済みか確定できません。同じ文面が履歴にあっても別端末からの送信と区別できません。再送すると重複する可能性があります。','Delivery is uncertain. Identical text in the history could be from another device. Sending again may duplicate it.')+'</p><button type="button" id="support-retry" class="secondary">'+t('重複の可能性を承知して再入力','Allow retry despite duplicate risk')+'</button><button type="button" id="support-discard" class="secondary">'+t('入力内容を破棄','Discard draft')+'</button></div></section>';
 }
 function supportButtons(){
@@ -656,7 +657,7 @@ function supportFilesHTML(messageId){
  return rows.map(item=>item.expired===1?'<small class="support-file-row">'+t('添付の保存期限が終了','Attachment expired')+'</small>':'<button type="button" class="secondary support-file-row" data-support-download="'+item.id+'">'+esc(item.filename)+' · '+sizeLabel(item.bytes)+' · '+t('保存','Download')+'</button>').join('');
 }
 async function loadSupportFiles(account,messages,reset){
- if(reset)supportFileRows.clear();
+ clearSupportDownload();if(reset)supportFileRows.clear();
  const ids=messages.map(m=>m.id);supportFilesEnabled=false;
  try{
   for(let i=0;i<Math.max(ids.length,1);i+=50){
@@ -683,7 +684,11 @@ function downloadSupportFile(id){
  if(!a||!supportFilesEnabled)return;
  const account=a,record=[...supportFileRows.values()].flat().find(x=>x.id===id&&x.expired===0);
  if(!record)return;
- return perform(async()=>{try{const blob=await desk.supportAttachmentDownload(id);if(!await confirmSupportScope(account))return;downloadFile(blob,record,supportDownloadUrls);}catch(e){if(a!==account||supportScopeFailure(e)||!await confirmSupportScope(account))return;supportFeedback(fileError(e.message,t));}});
+ return perform(async()=>{clearSupportDownload();try{
+  const blob=await desk.supportAttachmentDownload(id);if(!await confirmSupportScope(account))return;
+  const slot=$('#support-download-ready');if(!slot||a!==account||!['home','support'].includes(page))return;
+  supportDownloadCleanup=offerDownload(blob,record,supportDownloadUrls,slot,t('保存する：','Save file: ')+record.filename,()=>a===account&&!busy&&!needsCheck&&slot.isConnected&&document.visibilityState==='visible'&&['home','support'].includes(page));
+ }catch(e){if(a!==account||supportScopeFailure(e)||!await confirmSupportScope(account))return;supportFeedback(fileError(e.message,t));}});
 }
 function sendSupportWithFiles(retry=false){
  if(!a||!supportView||supportView.thread.blocked||!supportFilesEnabled||(!supportFiles.length&&!supportFileOperation))return;
@@ -834,7 +839,7 @@ function clear(){
 const sessionSignal=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('dc-members-session'):null;
 let needsCheck=false;
 function recheck(){
- if(!a&&!verifiedDemo&&!closingAt)return;
+ clearSupportDownload();if(!a&&!verifiedDemo&&!closingAt)return;
  if(busy){needsCheck=true;return}
  return perform(async()=>{
    root.hidden=true;
@@ -846,6 +851,8 @@ function recheck(){
 }
 if(sessionSignal)sessionSignal.onmessage=recheck;
 window.addEventListener('focus',recheck);
+window.addEventListener('pagehide',clearSupportDownload);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearSupportDownload();});
 async function perform(fn){
  if(busy)return;
  busy=true;root.inert=true;
@@ -1110,7 +1117,7 @@ function updateResend(){
  if(seconds)countdown=setTimeout(updateResend,1000);
 }
 function draw(){
- tourEnd?.();
+ clearSupportDownload();tourEnd?.();
  ++pending;++cropVersion;++appearanceGeneration;checked='';
  const active=!!a, name=active?esc(a.name):'';
  if(active)updateGrowth();

@@ -43,6 +43,24 @@ export function downloadFile(blob,record,urls){
  const url=URL.createObjectURL(blob);urls.add(url);try{const a=document.createElement('a');a.href=url;a.download=record.filename;a.rel='noopener';document.body.append(a);a.click();a.remove();}finally{setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url)},0);}
 }
 export function revokeDownloads(urls){for(const url of urls)URL.revokeObjectURL(url);urls.clear();}
+// Private member save is a separate, real user click after bytes and scope were
+// verified. It avoids a synthetic click after asynchronous requests, and leaves
+// no permanent URL or inline preview. Caller revokes on every view/scope change.
+export function offerDownload(blob,record,urls,container,label,available){
+ if(!(blob instanceof Blob)||blob.size!==record.bytes||blob.size>MAX_BYTES||!container?.isConnected||record.expired!==0)throw Error('attachments');
+ const remaining=Math.min(30000,record.expires*1000-Date.now());if(!(remaining>0))throw Error('expired');
+ const url=URL.createObjectURL(blob);urls.add(url);
+ const anchor=document.createElement('a');anchor.href=url;anchor.download=record.filename;anchor.rel='noopener';anchor.className='secondary support-ready-save';anchor.textContent=label;
+ let timer,used=false,live=true;
+ function revoke(){if(!live)return;live=false;clearTimeout(timer);anchor.remove();URL.revokeObjectURL(url);urls.delete(url);}
+ anchor.addEventListener('click',event=>{
+  if(!live||used||!available()||Date.now()>=record.expires*1000){event.preventDefault();if(!used)revoke();return;}
+  used=true;clearTimeout(timer);timer=setTimeout(revoke,1000);
+ });
+ container.replaceChildren(anchor);timer=setTimeout(revoke,remaining);
+ return revoke;
+}
+
 
 // Aggregate operator-only cleanup result; unknown is never rendered as zero.
 export function validateCleanupStatus(value){

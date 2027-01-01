@@ -56,6 +56,7 @@ test('real member attachments share Home and Support: private download, same-ID 
  let dropNextSend=false,failRoute='',failError='',failStatus=409,scopeAfter=false;const operations=[];
  async function context(){
   const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});t.after(()=>c.close().catch(()=>{}));
+  await c.addInitScript(()=>{const real=URL.revokeObjectURL.bind(URL);window.syntheticRevokedUrls=[];URL.revokeObjectURL=url=>{window.syntheticRevokedUrls.push(url);return real(url);};});
   await c.route('**/*',async route=>{
    const req=route.request();if(new URL(req.url()).origin!==origin)return route.fulfill({status:404,body:''});
    const headers=await req.allHeaders();headers['cf-connecting-ip']='192.0.2.31';
@@ -97,8 +98,13 @@ test('real member attachments share Home and Support: private download, same-ID 
  assert.equal(await p.locator('#support-send').isDisabled(),true);await p.locator('#support-file-retry').click();
  await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).waitFor();assert.deepEqual(operations[0],operations[1]);
  assert.equal(await p.locator('#support-messages').getByText('Attachment receipt fixture',{exact:true}).count(),1);
- const link=p.locator('#support-messages [data-support-download]').first();await link.waitFor();const dl=p.waitForEvent('download');await link.click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),'fixture.txt');
+ const link=p.locator('#support-messages [data-support-download]').first();await link.waitFor();
+ const bytesResponse=p.waitForResponse(r=>new URL(r.url()).pathname==='/member-api/support-attachment-download');await link.click();const raw=await bytesResponse;assert.equal(raw.status(),200);assert.equal((await raw.body()).toString(),'Synthetic attachment');
+ const ready=p.locator('#support-download-ready a[download="fixture.txt"]');await ready.waitFor();assert.match(await ready.getAttribute('href'),/^blob:/);
+ const dl=p.waitForEvent('download');await ready.click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),'fixture.txt');assert.equal(readFileSync(await downloaded.path(),'utf8'),'Synthetic attachment');
+ await ready.waitFor({state:'detached',timeout:5000});
  assert.equal(await p.locator('#support-messages img,#support-messages iframe').count(),0);
+ await link.click();await ready.waitFor();const prepared=await ready.getAttribute('href');await p.locator('.side nav a[href="#software"]').click();await p.locator('.side nav a[href="#software"][aria-current="page"]').waitFor();assert.equal(await ready.count(),0);await p.locator('.side nav a[href="#support"]').click();await p.waitForURL('**/#support');await placement(p);assert.equal(await ready.count(),0);assert.equal(await p.evaluate(url=>window.syntheticRevokedUrls.includes(url),prepared),true);
  const row=db.db.prepare('SELECT id FROM dc_support_attachment WHERE filename=?').get('fixture.txt');db.db.prepare("UPDATE dc_support_attachment SET expires=? WHERE id=?").run(now-1,row.id);
  await p.locator('#support-refresh').click();await p.getByText('添付の保存期限が終了',{exact:true}).waitFor();assert.equal(await p.locator('#support-messages [data-support-download]').count(),0);
  await p.locator('.side nav a[href="#home"]').click();await p.waitForURL('**/#home');await placement(p);await p.getByText('添付の保存期限が終了',{exact:true}).waitFor();

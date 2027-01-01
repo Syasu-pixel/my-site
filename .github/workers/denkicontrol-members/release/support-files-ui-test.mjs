@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {validateFile,chooseFiles,attachmentRows,attemptUpload,operation,receipt,fileHeaders,MAX_BYTES,MAX_TEXT_BYTES,validateCleanupStatus} from './v39-assets/support-files.mjs';
+import {validateFile,chooseFiles,attachmentRows,attemptUpload,operation,receipt,fileHeaders,MAX_BYTES,MAX_TEXT_BYTES,validateCleanupStatus,offerDownload} from './v39-assets/support-files.mjs';
 import {memberDesk} from '../member-desk.mjs';
 const f=(name,type,size)=>new File([new Uint8Array(size)],name,{type});
 test('client rejects oversized, type mismatch, unsafe name, fourth item, empty file; TXT limit exact',()=>{
@@ -50,4 +50,19 @@ test('cleanup response survives selecting a conversation; reset and later refres
  const first=ctx.start();ctx.sequence++;pending.shift()({due:7});await first;assert.deepEqual(outputs.at(-1),{due:7});
  const older=ctx.start(),newer=ctx.start();pending.shift()({due:99});await older;pending.shift()({due:2});await newer;assert.deepEqual(outputs.at(-1),{due:2});
  const logout=ctx.start();ctx.resetUi();active=false;pending.shift()({due:99});await logout;assert.equal(outputs.at(-1),null);
+});
+
+test('explicit save link has no synthetic click, refuses stale scope, and revokes the exact Blob URL',async t=>{
+ const {resolveObjectURL}=await import('node:buffer');const old=globalThis.document;
+ const slots={isConnected:true,child:null,replaceChildren(...x){this.child=x[0]??null}};
+ let listener,anchor,active=true;
+ globalThis.document={createElement(tag){assert.equal(tag,'a');anchor={removed:false,addEventListener(kind,fn){assert.equal(kind,'click');listener=fn},remove(){this.removed=true;if(slots.child===this)slots.child=null},click(){throw Error('no synthetic click permitted')}};return anchor}};
+ t.after(()=>{if(old===undefined)delete globalThis.document;else globalThis.document=old});
+ const urls=new Set(),data=new Blob(['fixture']),record={filename:'fixture.txt',bytes:7,expired:0,expires:Math.floor(Date.now()/1000)+60};
+ let cleanup=offerDownload(data,record,urls,slots,'Save file',()=>active);
+ const first=anchor.href;assert.equal(anchor.download,'fixture.txt');assert.ok(urls.has(first));assert.equal(await resolveObjectURL(first).text(),'fixture');assert.equal(slots.child,anchor);
+ active=false;let prevented=false;listener({preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(urls.size,0);assert.equal(resolveObjectURL(first),undefined);assert.equal(slots.child,null);cleanup();
+ active=true;cleanup=offerDownload(data,record,urls,slots,'Save file',()=>active);const second=anchor.href;listener({preventDefault(){throw Error('authorized click must proceed')}});prevented=false;listener({preventDefault(){prevented=true}});assert.equal(prevented,true);await new Promise(r=>setTimeout(r,1100));assert.equal(urls.size,0);assert.equal(resolveObjectURL(second),undefined);cleanup();
+ cleanup=offerDownload(data,record,urls,slots,'Save file',()=>true);const third=anchor.href;cleanup();assert.equal(resolveObjectURL(third),undefined);assert.equal(slots.child,null);
+ assert.throws(()=>offerDownload(data,{...record,expires:0},urls,slots,'Expired',()=>true),/expired/);assert.equal(urls.size,0);
 });

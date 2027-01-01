@@ -122,6 +122,6 @@ test('private support main card and tab share the real JA/EN conversation, inclu
  }
  const q=await(await context()).newPage();await login(q,1,'en');await placement(q);await q.getByText('Only second account',{exact:true}).waitFor();assert.equal(await q.getByText(uncertain,{exact:true}).count(),0);
  env.MEMBER_SUPPORT_ENABLED='0';await p.locator('#support-refresh').click();await p.getByText('Not loaded',{exact:true}).waitFor();assert.equal(await p.locator('#support-send').isDisabled(),true);assert.equal(await p.getByText(uncertain,{exact:true}).count(),0);
- await q.locator('.side nav a[href="#settings"]').click();await q.waitForURL('**/#settings');await q.locator('[data-act="logout"]').click();await q.locator('#mail').waitFor();assert.equal(await q.locator('#member-support').count(),0);
+ await q.locator('.side nav a[href="#settings"]').click();await q.waitForURL('**/#settings');await q.locator('[data-act="logout"]').click();const signout=q.locator('.dc-signout-dialog');await signout.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await q.locator('#mail').count(),0);await q.locator('[data-act="logout"]').click();await signout.getByRole('button',{name:'Sign out',exact:true}).click();await q.locator('#mail').waitFor();assert.equal(await q.locator('#member-support').count(),0);
  assert.deepEqual(errors,[]);
 });

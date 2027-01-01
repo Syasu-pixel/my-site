@@ -5,14 +5,18 @@ import {root} from './build-site-shells.mjs';
 import {ALL_COLUMN_COMMENT_PATHS} from '../assets/article-comments/column-scope.mjs';
 import {entrances,arcadePages} from '../.github/workers/denkicontrol-members/release/entrance.mjs';
 import {assets as memberAssets} from '../.github/workers/denkicontrol-members/release/build.mjs';
+import {decorateFavorites,sitemapArticlePaths,favoriteGameIds} from './member-favorites-presentation.mjs';
 const out=resolve(process.argv[2]||'../integration-build'),site=out+'-publication-fixture',ledger=JSON.parse(await readFile(resolve(out,'coverage-ledger.json'),'utf8'));
 const generated=spawnSync(process.execPath,['scripts/build-additional-shells.mjs',resolve(out,'additional-shells')],{cwd:root,encoding:'utf8'});if(generated.status!==0)throw Error(generated.stderr);
 const additional=JSON.parse(await readFile(resolve(root,'.github/site-shells/additional/manifest.json'),'utf8')).pages.map(p=>p.path);
 const enabled=JSON.parse(await readFile(resolve(root,'.github/workers/denkicontrol-members/release/site-state.json'),'utf8')).entrances===true;
 const memberArcades=enabled?arcadePages:[];
 const desk=enabled?memberAssets():null;
-const withMembers=(path,html)=>Buffer.from(enabled?entrances(path,html.toString('utf8'),desk):html);
-for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js','assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs'])){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
+const publicFavorites=new Set(sitemapArticlePaths(await readFile(resolve(root,'sitemap.xml'),'utf8')));
+const favoriteAssets=['assets/js/member-favorites.js','assets/css/member-favorites.css'];
+const favoriteGameLists=['games/index.html','en/games/index.html'];
+const withMembers=(path,html)=>Buffer.from(enabled?decorateFavorites(path,entrances(path,html.toString('utf8'),desk),publicFavorites):html);
+for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js','assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs',...favoriteAssets])){await mkdir(dirname(resolve(site,path)),{recursive:true});await copyFile(resolve(root,path),resolve(site,path));}
 const run=(build,destination)=>spawnSync(process.execPath,['scripts/prepare-integrated-publication.mjs',build,destination],{cwd:root,encoding:'utf8'});
 const good=run(out,site);if(good.status!==0)throw Error(good.stderr);
 const config=JSON.parse(await readFile(resolve(root,'.github/article-components/integration.json'),'utf8'));
@@ -72,7 +76,7 @@ for(const path of memberArcades)if(!(await readFile(resolve(site,path))).equals(
 // Re-seed the ordinary source input because the good fixture already received the overlays.
 const countryAssets=['assets/js/country-purchase-market.mjs','assets/js/member-country-sync.mjs'];
 const cleanSite=out+'-country-asset-fixture';
-for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js',...countryAssets])){await mkdir(dirname(resolve(cleanSite,path)),{recursive:true});await copyFile(resolve(root,path),resolve(cleanSite,path));}
+for(const path of new Set([...ledger.pages.map(p=>p.path),...additional,...memberArcades,'assets/js/article-feedback.js',...countryAssets,...favoriteAssets])){await mkdir(dirname(resolve(cleanSite,path)),{recursive:true});await copyFile(resolve(root,path),resolve(cleanSite,path));}
 const originalTop=await readFile(resolve(cleanSite,'index.html'));
 for(const path of countryAssets){
  const file=resolve(cleanSite,path),original=await readFile(file);
@@ -84,6 +88,32 @@ for(const path of countryAssets){
   if(!(await readFile(resolve(cleanSite,'index.html'))).equals(originalTop))throw Error('Rejected country asset modified source top');
  }finally{await writeFile(file,original);}
 }
+// The intended public additions must actually exist on every approved route, not merely
+// be reproducible by the expected-output transform; no leakage to other routes.
+if(enabled){
+ for(const path of publicFavorites){
+  const html=await readFile(resolve(site,path),'utf8'),id=path.split('/').at(-1).slice(0,-5),lang=path.startsWith('en/')?'en':'ja';
+  if((html.match(/data-dc-favorite="/g)||[]).length!==1||!html.includes('data-dc-favorite="'+id+'"')||!html.includes('data-favorite-language="'+lang+'"'))throw Error('Favorite article scope differs: '+path);
+ }
+ for(const path of memberArcades.filter(path=>!favoriteGameLists.includes(path)))if((await readFile(resolve(site,path),'utf8')).includes('data-dc-favorite'))throw Error('Favorite control leaked onto individual game: '+path);
+ for(const path of favoriteGameLists){
+  const html=await readFile(resolve(site,path),'utf8'),count=path==='games/index.html'?2:1;
+  for(const id of favoriteGameIds)if(html.split('data-dc-favorite="'+id+'"').length!==count+1)throw Error('Favorite arcade scope differs: '+path);
+  if((html.match(/data-dc-favorite="/g)||[]).length!==favoriteGameIds.length*count)throw Error('Unexpected favorite arcade controls: '+path);
+ }
+ for(const path of favoriteAssets){
+  const source=await readFile(resolve(root,path)),published=await readFile(resolve(site,path));
+  if(!source.equals(published))throw Error('Favorite publication asset changed: '+path);
+  const file=resolve(cleanSite,path),original=await readFile(file);
+  try{
+   await unlink(file);
+   const missing=run(out,cleanSite);if(missing.status===0||!missing.stderr.includes('Missing/changed member favorite asset: '+path))throw Error('Missing favorite asset accepted: '+path);
+   await writeFile(file,Buffer.concat([original,Buffer.from('/* unexpected change */')]));
+   const changed=run(out,cleanSite);if(changed.status===0||!changed.stderr.includes('Missing/changed member favorite asset: '+path))throw Error('Changed favorite asset accepted: '+path);
+   if(!(await readFile(resolve(cleanSite,'index.html'))).equals(originalTop))throw Error('Rejected favorite asset modified source top');
+  }finally{await writeFile(file,original);}
+ }
+}
 const untouched=ledger.pages.filter(p=>!config.targets.includes(p.path)&&!additional.includes(p.path)&&!memberArcades.includes(p.path)).length;
-await writeFile(resolve(out,'publication-boundary-checks.json'),JSON.stringify({status:'passed',exactCandidateArticles:config.targets.length,additionalShellPages:additional.length,nonArticleUntouched:untouched,serviceNonShellBytesPreserved:true,reviewInjectionRejected:true,sourceOverwriteRejected:true,rejectionLeftOutputUnchanged:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true},null,2));
-console.log(JSON.stringify({publicationBoundary:'passed',articles:config.targets.length,additionalPages:additional.length,untouchedPages:untouched,reviewInjectionRejected:true,additionalReviewInjectionRejected:true,sourceOverwriteRejected:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true}));
+await writeFile(resolve(out,'publication-boundary-checks.json'),JSON.stringify({status:'passed',exactCandidateArticles:config.targets.length,additionalShellPages:additional.length,nonArticleUntouched:untouched,serviceNonShellBytesPreserved:true,reviewInjectionRejected:true,sourceOverwriteRejected:true,rejectionLeftOutputUnchanged:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true,favoriteAssetMissingRejected:enabled,favoriteAssetChangedRejected:enabled,favoriteArticlePages:enabled?publicFavorites.size:0,favoriteGameListPages:enabled?favoriteGameLists.length:0},null,2));
+console.log(JSON.stringify({publicationBoundary:'passed',articles:config.targets.length,additionalPages:additional.length,untouchedPages:untouched,reviewInjectionRejected:true,additionalReviewInjectionRejected:true,sourceOverwriteRejected:true,countryAssetMissingRejected:true,countryAssetChangedRejected:true,favoriteAssetMissingRejected:enabled,favoriteAssetChangedRejected:enabled,favoriteArticlePages:enabled?publicFavorites.size:0,favoriteGameListPages:enabled?favoriteGameLists.length:0}));

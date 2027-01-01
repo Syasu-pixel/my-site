@@ -143,7 +143,7 @@ return {
         if(data.op==='set'&&result.state==='ready')await c.renew(row);
         return Response.json(result,{headers});
       }
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload','/admin/members/owner-migrate'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
+      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload','/admin/members/owner-migrate','/admin/members/appearance','/admin/members/appearance-image'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'

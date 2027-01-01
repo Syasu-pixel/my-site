@@ -1,7 +1,7 @@
 // Independent administrator page ledger; do not alter the approved article inventory.
 import {readFileSync,existsSync} from 'node:fs';import {resolve} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
 const ledgerPath='.github/admin-publication/member-questions.json';
-const expectedPage='admin/member-questions.html',modules=['admin/member-questions.mjs','admin/member-questions-nav.mjs','admin/member-support.mjs','admin/members.mjs','admin/inquiries.mjs','admin/software-audit.mjs','admin/affiliate.js','admin/support-files.mjs'],styles=['admin/admin-shell.css','admin/members.css'];
+const expectedPage='admin/member-questions.html',modules=['admin/member-questions.mjs','admin/member-questions-nav.mjs','admin/member-support.mjs','admin/members.mjs','admin/inquiries.mjs','admin/software-audit.mjs','admin/affiliate.js','admin/support-files.mjs','admin/member-appearance.mjs'],styles=['admin/admin-shell.css','admin/members.css'];
 const navigation={...Object.fromEntries(['index','inquiries','comments','articles','cases','health','search'].map(p=>['admin/'+p+'.html','admin/inquiries.mjs'])),'admin/affiliate.html':'admin/affiliate.js','admin/modelike.html':'admin/affiliate.js','admin/members.html':'admin/members.mjs','admin/software-audit.html':'admin/software-audit.mjs','admin/member-questions.html':'admin/member-questions.mjs'};
 const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===a.length&&b.every(x=>a.includes(x));
 function require(condition,why){if(!condition)throw Error(why)}
@@ -30,7 +30,7 @@ export function verifyAdminQuestionsPublication(root,site,mapping={}){
  }
  const page=readFileSync(resolve(site,ledger.page),'utf8');
  require(/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex[^"']*nofollow[^"']*["']/i.test(page),'Admin page must be noindex,nofollow');
- const membersHtml=readFileSync(resolve(site,'admin/members.html'),'utf8');require(/noindex,nofollow/.test(membersHtml)&&membersHtml.includes('src="./members.mjs?v=owner-scope-v4"'),'Existing member page bootstrap or noindex missing');
+ const membersHtml=readFileSync(resolve(site,'admin/members.html'),'utf8');require(/noindex,nofollow/.test(membersHtml)&&membersHtml.includes('src="./members.mjs?v=member-detail-v1"'),'Existing member page bootstrap or noindex missing');
  require(page.includes('src="./member-questions.mjs"')&&page.includes('href="./admin-shell.css"')&&page.includes('href="./members.css"'),'Missing admin page dependencies');
  for(const path of modules.filter(p=>p.endsWith('.mjs')||p.endsWith('.js'))){
   const source=readFileSync(resolve(site,path),'utf8');

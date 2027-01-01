@@ -1,5 +1,6 @@
 import {memberQuestionsClient,mountMemberQuestionsNav} from './member-questions-nav.mjs';
 import {mountMemberSupport} from './member-support.mjs';
+import {createAppearanceInspector} from './member-appearance.mjs';
 const $=id=>document.getElementById(id);
 const writable=()=>sandbox;
 const sandbox=/^[a-z0-9-]+\.denkicontrol-preview\.pages\.dev$/.test(location.hostname);
@@ -16,8 +17,13 @@ const sample={
  log:[],daily:48,monthly:980,mb:18,backup:'週次コピー成功（見本）',sync:1,failed:2
 };
 $('theme').onclick=()=>{const root=document.documentElement;root.dataset.dcTheme=root.dataset.dcTheme==='dark'?'light':'dark';try{localStorage.setItem('dc-theme',root.dataset.dcTheme)}catch{}};
+const appearanceInspector=createAppearanceInspector($('appearance-review'),async(path,params,extra,signal)=>{
+ const current=epoch;const {data:{session}}=await sb.auth.getSession();
+ if(!live||!data?.appearanceReadAvailable||!session||session.user.id!==user||!Number.isFinite(session.expires_at)||session.expires_at*1000<=Date.now()||current!==epoch||signal.aborted)throw Error('session');
+ return fetch(api+path+'?'+new URLSearchParams(params),{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Authorization:'Bearer '+session.access_token,...extra},signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
+},()=>live&&data?.appearanceReadAvailable===true&&view===1);
 function clearSupport(){supportDispose?.();supportDispose=null}
-function clear(){clearSupport();epoch++;data=null;intent=null;ownerIntent=null;$('confirm').close();$('board').hidden=true;for(const id of ['stats','panel','views'])$(id).replaceChildren()}
+function clear(){appearanceInspector.close();clearSupport();epoch++;data=null;intent=null;ownerIntent=null;$('confirm').close();$('board').hidden=true;for(const id of ['stats','panel','views'])$(id).replaceChildren()}
 const unavailable='未接続';
 const stat=(label,n,unit='人')=>'<div><small>'+label+'</small><b>'+(n==null?'—':esc(n)+unit)+'</b></div>';
 const row=(label,value)=>'<div class="item line"><span>'+label+'</span><strong>'+esc(value??unavailable)+'</strong></div>';
@@ -55,7 +61,7 @@ function estimate(){
 }
 function list(){
  const q=$('filter').value.trim().toLowerCase();
- $('people').innerHTML=data.people.filter(p=>(p.name+' '+p.number).toLowerCase().includes(q)).map(p=>'<div class="line item"><div class="person"><span class="avatar">'+esc(Array.from(p.name||'？')[0])+'</span><div><b>'+esc(p.name||'未設定')+'</b><br><small>'+esc(p.number)+' ・ 保存 '+Number(p.slots)+'枠</small></div></div><b>'+esc(p.status)+'</b>'+
+ $('people').innerHTML=data.people.filter(p=>(p.name+' '+p.number).toLowerCase().includes(q)).map(p=>'<div class="line item"><div class="person"><span class="avatar">'+esc(Array.from(p.name||'？')[0])+'</span><div>'+((live&&data.appearanceReadAvailable===true&&p.status!=='退会申請中'&&/^(?!0000000000$|FFFFFFFFFF$)[A-F0-9]{10}$/.test(p.number))?button(p.name||'未設定','class="appearance-name" data-appearance="'+esc(p.number)+'" aria-label="'+esc((p.name||'未設定')+' の会員情報を確認')+'"'):'<b>'+esc(p.name||'未設定')+'</b>')+'<br><small>'+esc(p.number)+' ・ 保存 '+Number(p.slots)+'枠</small></div></div><b>'+esc(p.status)+'</b>'+
  (writable()&&p.status!=='退会申請中'?button(p.status==='利用中'?'7日間停止':'停止解除','data-person="'+esc(p.number)+'"'):'')+'</div>').join('')||'<p>該当する会員はいません。</p>';
 }
 function queue(){
@@ -97,7 +103,8 @@ function render(){
 $('panel').oninput=estimate;
 $('board').onclick=async e=>{
  const b=e.target.closest('button');if(!b||!data)return;
- if(b.dataset.view!=null){ownerIntent=null;view=Number(b.dataset.view);render();return}
+ if(b.dataset.view!=null){appearanceInspector.close();ownerIntent=null;view=Number(b.dataset.view);render();return}
+ if(b.dataset.appearance&&live&&view===1&&data.appearanceReadAvailable===true&&data.people.some(p=>p.number===b.dataset.appearance&&p.status!=='退会申請中')){await appearanceInspector.open(b.dataset.appearance);return}
  if(live&&data.ownerDiagnosticRevision==='owner-readiness-v4'&&data.ownerMigrationStage==='ready'&&data.ownerMigrationAvailable===true&&view===0&&!ownerBusy){
   if(b.hasAttribute('data-owner-migrate')){ownerIntent=epoch;render();return}
   if(b.hasAttribute('data-owner-cancel')){ownerIntent=null;render();return}

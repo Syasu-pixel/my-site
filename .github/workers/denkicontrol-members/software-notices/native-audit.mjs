@@ -69,12 +69,24 @@ export async function runNativeAudit(env,now,fetcher=fetch){
  if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1')throw Error('multiple audit producers');
  const db=env.MEMBERS,day=new Date(now*1000).toISOString().slice(0,10),prefix='native-audit:'+day+':';
  const slot='native-audit-slot:'+Math.floor(now/600);
- const pending=await db.prepare('SELECT event_key FROM dc_software_scan WHERE event_key LIKE ?').bind(prefix+'%').all();
- const done=new Set(pending.results.map(r=>r.event_key));const index=nativeGroups.findIndex((_,i)=>!done.has(prefix+i));
- if(index<0)return {enabled:true,allAttempted:true};
+ const pending=await db.prepare('SELECT event_key,completed,created FROM dc_software_scan WHERE event_key>=? AND event_key<?').bind(prefix,prefix.slice(0,-1)+';').all();
+ const state=new Map(pending.results.map(r=>[r.event_key,r]));
+ let index=nativeGroups.findIndex((_,i)=>!state.has(prefix+i));
+ // Prioritize unattempted groups. Retry an interrupted group only after a bounded lease.
+ if(index<0)index=nativeGroups.findIndex((_,i)=>{const r=state.get(prefix+i);return r?.completed===0&&r.created<=now-1800});
+ if(index<0)return {enabled:true,allAttempted:true,allCompleted:nativeGroups.every((_,i)=>state.get(prefix+i)?.completed===1)};
+ // A slot is a rate limit, not a receipt. Keep unfinished groups distinct from completed ones.
  const slotLock=await db.prepare('INSERT OR IGNORE INTO dc_software_scan(event_key,created) VALUES(?,?) RETURNING event_key').bind(slot,now).first();if(!slotLock)return {enabled:true,alreadyAttempted:true};
- const event=prefix+index,lock=await db.prepare('INSERT OR IGNORE INTO dc_software_scan(event_key,created) VALUES(?,?) RETURNING event_key').bind(event,now).first();if(!lock)return {enabled:true,alreadyAttempted:true};
+ // Bound native bookkeeping only; never remove notification queue/digest rows.
+ // Use the primary-key ranges, avoiding scans of unrelated notification digests.
+ const cutoff=now-14*86400;
+ for(const [lower,upper] of [['native-audit:', 'native-audit;'],['native-audit-slot:', 'native-audit-slot;']]){
+  await db.prepare(`DELETE FROM dc_software_scan WHERE event_key IN (SELECT event_key FROM dc_software_scan WHERE
+  event_key>=? AND event_key<? AND created<? ORDER BY event_key LIMIT 50)`).bind(lower,upper,cutoff).run();
+ }
+ const event=prefix+index,prior=state.get(event);
+ const lock=prior?await db.prepare('UPDATE dc_software_scan SET created=? WHERE event_key=? AND completed=0 AND created=? RETURNING event_key').bind(now,event,prior.created).first():await db.prepare('INSERT OR IGNORE INTO dc_software_scan(event_key,created) VALUES(?,?) RETURNING event_key').bind(event,now).first();if(!lock)return {enabled:true,alreadyAttempted:true};
  const old=await db.prepare('SELECT stamp,payload FROM dc_software_snapshot WHERE id=1').first();const {records,results}=await collectNative(now,old?JSON.parse(old.payload):null,fetcher,nativeGroups[index]);
  const raw=JSON.stringify({stamp:now,records}),signature=await signNativeSnapshot(env,raw);const accepted=await acceptSnapshot(env,raw,signature,now);
- await db.prepare('UPDATE dc_software_scan SET completed=1 WHERE event_key=?').bind(event).run();return {enabled:true,stamp:accepted.stamp,checked:Object.values(results).filter(x=>x==='ok').length,total:nativeGroups[index].length,group:index,groups:nativeGroups.length};
+ const receipt=await db.prepare('UPDATE dc_software_scan SET completed=1 WHERE event_key=? AND created=? AND completed=0 RETURNING event_key').bind(event,now).first();ensure(receipt,'native completion lease lost');return {enabled:true,stamp:accepted.stamp,checked:Object.values(results).filter(x=>x==='ok').length,total:nativeGroups[index].length,group:index,groups:nativeGroups.length};
 }

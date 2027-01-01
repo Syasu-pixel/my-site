@@ -21,14 +21,17 @@ export async function weekly(env,now){
  const db=env.MEMBERS,bucket=env.PRIVATE_PILOT_BACKUPS,secret=env.PILOT_BACKUP_KEY;
  if(!bucket||secret===env.MEMBER_KEY)throw Error('settings');
  const k=await key(secret);
- const old=await db.prepare('SELECT id FROM dc_backup WHERE stamp<=?').bind(now-91*day).all();
- for(const {id} of old.results){
-   if(!id.startsWith(prefix)||!/^\d+\.bin$/.test(id.slice(prefix.length)))throw Error('key prefix');
-   await bucket.delete(id);await db.prepare('DELETE FROM dc_backup WHERE id=?').bind(id).run();
- }
+ const prune=async()=>{
+  const old=await db.prepare('SELECT id FROM dc_backup WHERE stamp<=?').bind(now-91*day).all();
+  for(const {id} of old.results){
+    if(!id.startsWith(prefix)||!/^\d+\.bin$/.test(id.slice(prefix.length)))throw Error('key prefix');
+    await bucket.delete(id);await db.prepare('DELETE FROM dc_backup WHERE id=?').bind(id).run();
+  }
+ };
  if(await db.prepare('SELECT id FROM dc_backup WHERE stamp>?').bind(now-7*day).first()){
    // A SQL receipt alone cannot establish that the archive is still readable.
    await latestRecovery(env,now);
+   await prune();
    return 'fresh';
  }
  const id=prefix+Math.floor(now/(7*day))+'.bin';
@@ -56,6 +59,7 @@ export async function weekly(env,now){
  await db.prepare('INSERT OR IGNORE INTO dc_backup(id,stamp,bytes) VALUES(?,?,?)').bind(id,now,file.length).run();
  const confirmed=await db.prepare('SELECT id,stamp,bytes FROM dc_backup ORDER BY stamp DESC LIMIT 1').first();
  if(confirmed?.id!==id||confirmed.stamp!==now||confirmed.bytes!==file.length)throw Error('unregistered archive');
+ await prune();
  return 'verified';
 }
 // For recovery review only. Never infer membership from the archived file.

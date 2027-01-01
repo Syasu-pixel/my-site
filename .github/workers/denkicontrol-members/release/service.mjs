@@ -13,7 +13,7 @@ export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *',nativeAudi
 function configure(raw){
  const env={...raw,MODE:'invitation',MEMBER_ORIGIN:origin,PILOT_ORIGIN:origin,PILOT_DESK_ENABLED:'1',
   PILOT_INVITES:'',PILOT_OPERATOR_AUTH:'',PILOT_GAME_ENABLED:'0',PILOT_BACKUP_ENABLED:'1',MEMBER_PROGRESS:'1',
-  ADMIN_WRITE_ENABLED:'0',PILOT_RETIRE_ENABLED:raw.RETIRE_ENABLED==='1'?'1':'0'};
+  ADMIN_WRITE_ENABLED:'0',PILOT_RETIRE_ENABLED:raw.RETIRE_ENABLED==='1'&&raw.MEMBER_CLOSURE_MAIL_ENABLED==='1'?'1':'0'};
  // One explicitly configured operator-controlled test mailbox, never an owner reservation.
  // Keep both the public flag and the existing D1 gate authoritative.
  if(raw.CHECK_ADDRESS){
@@ -31,6 +31,18 @@ export function ownerEnvironment(env){
  return {...env,MEMBERS:env.OWNER_MEMBERS,OWNER_SCOPE:true,SHARED_CATALOG_DB:env.MEMBERS,
   PUBLIC_SIGNUP:'0',PILOT_RETIRE_ENABLED:'0',OWNER_CHECK_INVITE:undefined,CHECK_ADDRESS:undefined,
   SOFTWARE_OWNER_TEST_ENABLED:'0'};
+}
+// Defense in depth for the actual scheduled purge. Never return subjects, email
+// addresses, schema text or raw counts from the public HTTP service.
+export async function retirementReady(env,now){
+ const db=env.MEMBERS;
+ const schema=await db.prepare(`SELECT COUNT(*) AS n FROM sqlite_schema WHERE type='trigger' AND
+ name IN ('dc_retire_regular','dc_request_notice','dc_complete_notice','dc_appearance_identity_delete','dc_appearance_delete_gc')`).first();
+ if(schema?.n!==5)return false;
+ const missing=await db.prepare(`SELECT COUNT(*) AS n FROM dc_account a JOIN dc_number n USING(subject)
+ LEFT JOIN dc_address d USING(subject)
+ WHERE n.kind='regular' AND a.closed_at IS NOT NULL AND a.closed_at<=? AND d.subject IS NULL`).bind(now-2592000).first();
+ return missing?.n===0;
 }
 export async function mirrorOwnerSnapshot(env){
  const snapshot=await env.SHARED_CATALOG_DB.prepare('SELECT stamp,digest,payload FROM dc_software_snapshot WHERE id=1').first();
@@ -75,24 +87,45 @@ export function service(assets){
   const env=configure(raw),now=Math.floor(Date.now()/1000),stamp=Math.floor(event.scheduledTime/1000);
   if(!Number.isSafeInteger(stamp)||stamp>now||now-stamp>3600)throw Error('invalid schedule');
   if(event.cron===backupCron){
-    const result=await weekly(env,stamp),owners=ownerEnvironment(env);
-    if(owners)await weekly(owners,stamp);return result;
+    const failed=[];let result;
+    try{result=await weekly(env,stamp)}catch{failed.push('member backup')}
+    const owners=ownerEnvironment(env);
+    if(owners)try{await weekly(owners,stamp)}catch{failed.push('owner backup')}
+    if(failed.length)throw Error('backup incomplete: '+failed.join(', '));
+    return result;
   }
   if(event.cron===nativeAuditCron)return runNativeAudit(env,now);
   if(event.cron!==maintenanceCron)throw Error('unknown schedule');
-  // No synthetic branch here. Maintenance cannot take a backup or shift its cadence.
-  try{await site.scheduled(event,{...env,PILOT_BACKUP_ENABLED:'0'})}
-  finally{await dispatch(env,now)}
-  await collectAppearance(env,now);
-  if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')throw Error('multiple audit producers');
-  if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1')await importSoftwareAudit(env,now);
-  if(env.SOFTWARE_NOTICES_ENABLED==='1'){await enqueueSoftware(env,now);await dispatchSoftware(env,now)}
+  // Explicitly independent controls. Never let a mail failure block unrelated jobs.
+  const failed=[];
+  const step=async(label,fn)=>{try{return await fn()}catch{failed.push(label);return undefined}};
+  let retire=env.PILOT_RETIRE_ENABLED;
+  if(retire==='1'&&!await step('retirement preflight',async()=>{
+   if(!await retirementReady(env,now))throw Error('retirement preflight');return true;
+  }))retire='0';
+  await step('member housekeeping',()=>site.scheduled(event,{...env,PILOT_BACKUP_ENABLED:'0',PILOT_RETIRE_ENABLED:retire}));
+  if(env.MEMBER_CLOSURE_MAIL_ENABLED==='1')await step('closure mail',()=>dispatch(env,now));
+  await step('member image cleanup',()=>collectAppearance(env,now));
+  if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')failed.push('multiple audit producers');
+  else {
+   if(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1')await step('software import',()=>importSoftwareAudit(env,now));
+   if(env.SOFTWARE_NOTICES_ENABLED==='1'){
+    await step('member software queue',()=>enqueueSoftware(env,now));
+    await step('member software mail',()=>dispatchSoftware(env,now));
+   }
+  }
   const owners=ownerEnvironment(env);
   if(owners){
-   await expire(owners.MEMBERS);
-   await collectAppearance(owners,now);
-   if(env.SOFTWARE_NOTICES_ENABLED==='1'&&await mirrorOwnerSnapshot(owners)){await enqueueSoftware(owners,now);await dispatchSoftware(owners,now)}
+   await step('owner housekeeping',()=>expire(owners.MEMBERS));
+   await step('owner image cleanup',()=>collectAppearance(owners,now));
+   if(env.SOFTWARE_NOTICES_ENABLED==='1'&&!(env.SOFTWARE_AUDIT_IMPORT_ENABLED==='1'&&env.SOFTWARE_NATIVE_AUDIT_ENABLED==='1')){
+    if(await step('owner snapshot',()=>mirrorOwnerSnapshot(owners))){
+     await step('owner software queue',()=>enqueueSoftware(owners,now));
+     await step('owner software mail',()=>dispatchSoftware(owners,now));
+    }
+   }
   }
+  if(failed.length)throw Error('maintenance incomplete: '+failed.join(', '));
  }
  };
 }

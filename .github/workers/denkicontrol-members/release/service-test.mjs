@@ -1,3 +1,5 @@
+// Include scheduler regression cases in the existing formal acceptance entry.
+import './schedule-safety-test.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +9,7 @@ import {latestRecovery} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
 for(const lang of ['ja','en'])test(lang+' ordinary signup, verified notices, cancellation, scores, expiry and recovery',async t=>{
  const store=database(':memory:',false),db=store.db,files=new Map(),mail=[],site=service({});
- const env={...fixture(store),RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),
+ const env={...fixture(store),MEMBER_CLOSURE_MAIL_ENABLED:'1',RELEASE_VERSION:'member-v1',NOTICE_KEY:'1'.repeat(64),PILOT_BACKUP_KEY:'2'.repeat(64),
  PRIVATE_PILOT_BACKUPS:{put(id,data){assert.match(id,/^progress-v1/);files.set(id,data)},get(id){let b=files.get(id);return {size:b.length,arrayBuffer:()=>b.buffer}},delete:id=>files.delete(id)}};
  const saved=globalThis.fetch;
  t.after(()=>{db.close();globalThis.fetch=saved});
@@ -15,7 +17,7 @@ for(const lang of ['ja','en'])test(lang+' ordinary signup, verified notices, can
   assert.equal(url,'https://api.resend.com/emails');
   mail.push(JSON.parse(init.body));return Response.json({id:'mock'});
  };
- for(const path of ['../pilot/schema','../pilot/leaderboard','notifications'])db.exec(readFileSync(new URL(path+'.sql',import.meta.url),'utf8'));
+ for(const path of ['../pilot/schema','../pilot/leaderboard','notifications','../appearance-schema'])db.exec(readFileSync(new URL(path+'.sql',import.meta.url),'utf8'));
  const sql=s=>db.exec(s),one=s=>db.prepare(s).get();
  const jar={};
  async function call(path,data){

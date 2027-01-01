@@ -76,6 +76,13 @@ test('real member attachments share Home and Support: private download, same-ID 
   await page.locator('#support-input:enabled').waitFor();
  }
  async function placement(page){
+  // Hash changes precede the asynchronous render. Await the intended, active view
+  // and its exact structural boundary, then retain the strict assertions below.
+  const hash=new URL(page.url()).hash;assert.ok(hash==='#home'||hash==='#support');
+  await page.waitForFunction(hash=>{
+   const active=document.querySelector('.side nav a[aria-current="page"]'),cards=document.querySelectorAll('#member-support'),card=cards[0];
+   return active?.getAttribute('href')===hash&&cards.length===1&&card.parentElement.matches('.content')&&(hash==='#home'?card.previousElementSibling?.matches('.workbook'):card.parentElement.children.length===1);
+  },hash,{timeout:10000});
   assert.equal(await page.locator('#member-support').count(),1);
   assert.equal(await page.locator('.layout .content #member-support').count(),1);
   assert.equal(await page.locator('a[href="#support"]').count(),1);

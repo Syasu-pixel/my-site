@@ -74,6 +74,13 @@ test('private support main card and tab share the real JA/EN conversation, inclu
   await page.locator('#support-input:enabled').waitFor();
  }
  async function placement(page){
+  // Hash changes precede the asynchronous render. Await the intended, active view
+  // and its exact structural boundary, then retain the strict assertions below.
+  const hash=new URL(page.url()).hash;assert.ok(hash==='#home'||hash==='#support');
+  await page.waitForFunction(hash=>{
+   const active=document.querySelector('.side nav a[aria-current="page"]'),cards=document.querySelectorAll('#member-support'),card=cards[0];
+   return active?.getAttribute('href')===hash&&cards.length===1&&card.parentElement.matches('.content')&&(hash==='#home'?card.previousElementSibling?.matches('.workbook'):card.parentElement.children.length===1);
+  },hash,{timeout:10000});
   assert.equal(await page.locator('#member-support').count(),1);
   assert.equal(await page.locator('.layout .content #member-support').count(),1);
   assert.equal(await page.locator('a[href="#support"]').count(),1);
@@ -85,7 +92,7 @@ test('private support main card and tab share the real JA/EN conversation, inclu
  await p.locator('#support-older').click();await p.getByText('History fixture 0',{exact:true}).waitFor();assert.equal(await p.locator('#support-older').isHidden(),true);
  const draft='<img onerror=alert(1)> A & B';
  await p.locator('#support-input').fill(draft);await p.locator('.side nav a[href="#support"]').click();await p.waitForURL('**/#support');await placement(p);assert.equal(await p.locator('#support-input').inputValue(),draft);
- await p.locator('.side nav a[href="#software"]').click();await p.waitForURL('**/#software');assert.equal(await p.locator('#member-support').count(),0);
+ await p.locator('.side nav a[href="#software"]').click();await p.waitForURL('**/#software');await p.locator('.side nav a[href="#software"][aria-current="page"]').waitFor({timeout:10000});await p.locator('#member-support').waitFor({state:'detached',timeout:10000});assert.equal(await p.locator('#member-support').count(),0);
  await p.locator('.side nav a[href="#home"]').click();await p.waitForURL('**/#home');await placement(p);assert.equal(await p.locator('#support-input').inputValue(),draft);
  await p.locator('#support-send').click();await p.getByText('送信しました。返信はここで確認できます。',{exact:true}).waitFor();assert.equal(new URL(p.url()).hash,'#home');
  assert.equal(await p.locator('#support-messages img').count(),0);assert.equal(await p.locator('#support-messages').getByText(draft,{exact:true}).count(),1);

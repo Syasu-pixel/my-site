@@ -3,6 +3,13 @@ const limits={shelf:[3,10,30],watcher:[2,5,10],debut:[1,10,30]};
 const tier=(id,count)=>limits[id].filter(n=>Number.isSafeInteger(count)&&count>=n).length;
 export const growthFamilies=new Set(['shelf','watcher','debut','master','rush','founder']);
 const canonical=id=>({archive:'shelf',suite:'watcher'})[id]||id;
+// Account number is issued by the server's monotonic registration ledger. Retired numbers
+// stay as tombstones; neither owner account nor later registrations may consume these slots.
+export function grantFoundingMember(profile,member,now){
+ if(member?.kind!=='regular'||!/^000000000[1-9A-F]$/.test(member?.code||'')||!Number.isSafeInteger(member.verified_at)||member.verified_at<1||member.verified_at>now)return profile;
+ const earned=[...(profile.earned||[])];if(earned.includes('founder'))return profile;
+ return {...profile,earned:[...earned,'founder'],badgeAt:{...(profile.badgeAt||{}),founder:member.verified_at}};
+}
 export function growBadges(previous,profile,now,approvedCommentCount=null){
  const earned=new Set(previous.earned||[]);
  const old=previous.tiers||{},at={...(previous.badgeAt||{})};

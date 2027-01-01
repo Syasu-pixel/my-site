@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {resolve,dirname} from 'node:path';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 const sha=s=>createHash('sha256').update(s).digest('hex');
-import {beforeMemberTerms,beforeCountryPrivacy,beforeSupportPrivacy,supportPrivacyProof} from '../scripts/check-reviewed-navigation-delta.mjs';
+import {beforeMemberTerms,beforeCountryPrivacy,beforeSupportPrivacy,supportPrivacyProof,beforeAppearancePrivacy,appearancePrivacyProof} from '../scripts/check-reviewed-navigation-delta.mjs';
 import {beforeCountryAdditional} from '../scripts/country-header-preservation.mjs';
 const script=resolve('scripts/check-donation-main-diff.mjs');
 const homeCss='<style data-donation-hidden="home">.support-card{display:none!important}</style>';
@@ -169,7 +169,7 @@ test('consultation disclosure inverse keeps country policy and all other bytes e
   const build=spawnSync(process.execPath,['scripts/build-additional-shells.mjs',output],{encoding:'utf8'});assert.equal(build.status,0,build.stderr);
   const htmls={};
   for(const path of paths){
-   const source=await readFile(path,'utf8'),html=await readFile(resolve(output,'candidate',path),'utf8');
+   const source=beforeAppearancePrivacy(path,await readFile(path,'utf8')),html=beforeAppearancePrivacy(path,await readFile(resolve(output,'candidate',path),'utf8'));
    assert.equal(sha(source),supportPrivacyProof[path][2]);assert.equal(sha(beforeSupportPrivacy(path,source)),supportPrivacyProof[path][1]);
    htmls[path]=html;await put(roots[0],path,beforeSupportPrivacy(path,source));await put(roots[1],'candidate/'+path,beforeSupportPrivacy(path,html));await put(roots[2],path,source);await put(roots[3],'candidate/'+path,html);
   }
@@ -190,7 +190,42 @@ test('consultation disclosure inverse keeps country policy and all other bytes e
     assert.notEqual(bad,html,'Adverse fixture must actually change bytes');await put(roots[3],'candidate/'+path,bad);result=run();assert.notEqual(result.status,0);
    }
    await put(roots[3],'candidate/'+path,html);
-   const source=await readFile(path,'utf8');await put(roots[2],path,source.replace(p,''));result=run();assert.notEqual(result.status,0);await put(roots[2],path,source);
+   const source=beforeAppearancePrivacy(path,await readFile(path,'utf8'));await put(roots[2],path,source.replace(p,''));result=run();assert.notEqual(result.status,0);await put(roots[2],path,source);
+  }
+  result=run();assert.equal(result.status,0,result.stdout+result.stderr);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('admin detail disclosure inverse preserves exact consultation policy and rejects drift',async()=>{
+ const dir=await mkdtemp(resolve(tmpdir(),'admin-detail-policy-diff-')),roots=['base','base-out','head','head-out'].map(x=>resolve(dir,x)),output=resolve(dir,'generated');
+ const paths=Object.keys(appearancePrivacyProof),put=async(root,p,v)=>{await mkdir(dirname(resolve(root,p)),{recursive:true});await writeFile(resolve(root,p),v);};
+ try{
+  const build=spawnSync(process.execPath,['scripts/build-additional-shells.mjs',output],{encoding:'utf8'});assert.equal(build.status,0,build.stderr);
+  const htmls={},sources={};
+  for(const path of paths){
+   const source=await readFile(path,'utf8'),html=await readFile(resolve(output,'candidate',path),'utf8');
+   const p=appearancePrivacyProof[path];
+   assert.equal(sha(source),p[2]);assert.equal(sha(beforeAppearancePrivacy(path,source)),p[1]);
+   htmls[path]=html;sources[path]=source;
+   await put(roots[0],path,beforeAppearancePrivacy(path,source));await put(roots[1],'candidate/'+path,beforeAppearancePrivacy(path,html));await put(roots[2],path,source);await put(roots[3],'candidate/'+path,html);
+  }
+  const profilePath='en/profile/index.html',profileSource=await readFile(profilePath,'utf8'),profileHtml=await readFile(resolve(output,'candidate',profilePath),'utf8');
+  for(const i of [0,2]){await put(roots[i],profilePath,profileSource);await put(roots[i+1],'candidate/'+profilePath,profileHtml);}
+  for(const root of [roots[0],roots[2]]){
+   await put(root,'.github/site-shells/additional/manifest.json',JSON.stringify({pages:[...paths,profilePath].map(path=>({path}))}));
+   await put(root,'.github/site-shells/additional/reviewed-navigation-deltas.json','{"version":1,"changes":[]}');
+   await put(root,'.github/article-components/integration-compat.css','stable article donation');await put(root,'.github/site-shells/additional/category.css',categoryCss);
+   await put(root,'.github/site-shells/ui-proposal/header.njk',await readFile('.github/site-shells/ui-proposal/header.njk','utf8'));
+  }
+  const run=()=>spawnSync(process.execPath,[script,...roots],{encoding:'utf8'});
+  let result=run();assert.equal(result.status,0,result.stdout+result.stderr);
+  for(const path of paths){
+   const html=htmls[path],paragraph=appearancePrivacyProof[path].at(-1);
+   for(const bad of [html.replace(paragraph,''),html.replace(paragraph,paragraph+paragraph),html.replace(paragraph,'<p>Unapproved</p>'),html.replace('member-v1','member-v2'),html.replace('dc-brand','dc-brand altered'),html.replace('dc-country-settings','dc-country-settings altered')]){
+    assert.notEqual(bad,html);await put(roots[3],'candidate/'+path,bad);result=run();assert.notEqual(result.status,0);
+   }
+   await put(roots[3],'candidate/'+path,html);
+   await put(roots[2],path,sources[path].replace(paragraph,'<p>Unapproved</p>'));result=run();assert.notEqual(result.status,0);await put(roots[2],path,sources[path]);
   }
   result=run();assert.equal(result.status,0,result.stdout+result.stderr);
  }finally{await rm(dir,{recursive:true,force:true});}

@@ -124,6 +124,7 @@ test('actual isolated Chromium owner-migration confirmation is in-page, cancel-s
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.html')return r.fulfill({contentType:'text/html',body:adminHtml});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/members.mjs')return r.fulfill({contentType:'application/javascript',body:adminModule});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-questions-nav.mjs')return r.fulfill({contentType:'application/javascript',body:questionsNav});
+  if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-appearance.mjs')return r.fulfill({contentType:'application/javascript',body:file('../../../../admin/member-appearance.mjs')});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/support-files.mjs')return r.fulfill({contentType:'application/javascript',body:supportFilesModule});
   if(u.origin==='https://denkicontrol.com'&&u.pathname==='/admin/member-support.mjs')return r.fulfill({contentType:'application/javascript',body:'export function mountMemberSupport(){}'});
   if(u.origin==='https://cdn.jsdelivr.net'&&u.pathname.includes('@supabase/supabase-js'))return r.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'synthetic'},access_token:'synthetic-token',expires_at:Math.floor(Date.now()/1000)+600}}}),onAuthStateChange(){},signOut:async()=>{}}})}"});

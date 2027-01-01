@@ -178,7 +178,8 @@ export const titles = {
   "while-pressed-circuit-basic": ["押している間だけ動く回路とは？｜ボタンを押している間だけONになる基本回路をやさしく解説","Press-and-hold PLC ladder logic: why the lamp goes out on release"],
   "wire-number-marker-basic": ["線番・マークチューブとは？制御盤の配線を追う基本をやさしく解説","Wire Numbers and Marker Tubes: Trace the Wire, Not Just the Tag"],
   "wiring-duct-basic": ["配線ダクトとは？制御盤で電線を整理する基本をやさしく解説","Wiring Duct Basics: Plan for the Exit, Not Just the Bundle"],
-  "clamp-meter": ["クランプメーターの選び方｜交流専用と直流対応の4機種比較","クランプメーターの選び方｜交流専用と直流対応の4機種比較 (JA)"]
+  "clamp-meter": ["クランプメーターの選び方｜交流専用と直流対応の4機種比較","クランプメーターの選び方｜交流専用と直流対応の4機種比較 (JA)"],
+  "torque-screwdriver-comparison": ["制御盤・端子台向けトルクドライバーの選び方｜4機種比較","制御盤・端子台向けトルクドライバーの選び方｜4機種比較 (JA)"]
 };
 export const articles = Object.keys(titles);
 export const games = {

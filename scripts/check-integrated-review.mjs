@@ -8,7 +8,7 @@ let specs;try{specs=JSON.parse(await readFile('.github/article-components/sideba
 const scopeConfig=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
 const englishFeedback=new Set(scopeConfig.englishFeedbackRoutes);
 const englishConsultation=new Set(scopeConfig.englishRefreshB01);
-const hasConsultation=p=>!p.startsWith('en/')||englishConsultation.has(p);
+const hasConsultation=p=>!p.startsWith('en/')||englishConsultation.has(p)||p==='en/articles/crimping-tools.html';
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const reviewScope=await loadIntegrationScope(config);
 const targets=reviewScope.targets.filter((p,i)=>i%shardCount===shardIndex);
@@ -67,6 +67,41 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   if(afterDocumentWidth>width+1){if(baselineDocumentWidth===null){await page.goto(beforeOrigin+'/'+path,{waitUntil:'networkidle'});await ready(page);baselineDocumentWidth=await page.evaluate(()=>document.documentElement.scrollWidth);}assert(afterDocumentWidth<=baselineDocumentWidth+1,'new page horizontal overflow');}
   results.push({path,width,height,status:'passed',compact,documentWidth:afterDocumentWidth,existingHorizontalOverflow:afterDocumentWidth>width+1});console.log('PASS',path,width);
  }catch(error){failures.push({path,width,error:error.message});console.log('FAIL',path,width,error.message);await shot(page,key,'failure').catch(()=>{});}finally{await c.close();}
+}
+// Exact English tool-card routing checks, isolated to the newly registered route.
+// The local source server historically serves .mjs as octet-stream. Match the
+// production static MIME only in this target's test context, never rewrite URLs.
+if(targets.includes('en/articles/crimping-tools.html'))for(const width of [320,390,768,1440])for(const theme of ['light','dark']){
+ const path='en/articles/crimping-tools.html',key='crimping-market--'+width+'--'+theme,c=await context({width,height:width<700?844:1000}),page=await c.newPage();
+ try{
+  await page.route(origin+'/assets/js/*.mjs',async route=>{
+   const response=await route.fetch();assert(response.ok(),'local module response '+route.request().url());
+   await route.fulfill({response,contentType:'text/javascript; charset=utf-8'});
+  });
+  await page.addInitScript(()=>{if(localStorage.getItem('dc-country-language-v1')===null)localStorage.setItem('dc-country-language-v1','IN');});
+  await page.goto(origin+'/'+path,{waitUntil:'networkidle'});await ready(page);
+  await page.evaluate(theme=>{document.documentElement.dataset.dcTheme=theme;},theme);
+  const cards=page.locator('[data-crimp-search]');assert(await cards.count()===17,'tool card count');
+  assert(await page.locator('.cp-product-sketch img').evaluateAll(es=>es.length===17&&es.every(e=>e.complete&&e.naturalWidth>0)),'all 17 tool sketches decode');
+  const read=()=>cards.evaluateAll(cs=>cs.map(card=>{const a=card.querySelector('.dc-local-search-action'),s=card.querySelector('.dc-local-search-state');const r=a.getBoundingClientRect(),bounds=card.getBoundingClientRect();return {hidden:a.hidden||getComputedStyle(a).display==='none',href:a.getAttribute('href'),disabled:a.getAttribute('aria-disabled'),rel:a.getAttribute('rel'),text:a.textContent,state:s.textContent,model:card.dataset.searchQuery,width:r.width,height:r.height,cardWidth:bounds.width,alternate:card.querySelectorAll('.dc-onelink-action').length};}));
+  const info=async()=>{const rows=await read();assert(rows.every(r=>r.hidden&&!r.href&&r.disabled==='true'&&!r.alternate&&/information only|Japanese edition/.test(r.state)),'unsupported region must have information only');};
+  await info();
+  for(const country of ['US','CA','GB','DE','FR','IT','ES','NL','PL','SE']){
+   if(!await page.locator('#dc-country-select').isVisible())await page.locator('#dc-menu-toggle').click();
+   await page.locator('#dc-country-select').selectOption(country);
+   assert(page.url()===origin+'/'+path,'unexpected same-language navigation');
+   const rows=await read();assert(rows.every(r=>{
+    if(r.hidden||!r.href||r.disabled||r.alternate||r.height<43.5||r.width>r.cardWidth+1)return false;
+    const u=new URL(r.href);return u.hostname==='www.amazon.com'&&u.pathname==='/s'&&u.searchParams.get('k')===r.model&&!u.searchParams.has('tag')&&!r.rel.includes('sponsored')&&r.text.includes(country==='US'?'(US)':'(OneLink)');
+   }),'invalid eligible market card '+country);
+  }
+  if(await page.locator('#dc-country-select').isVisible())await page.keyboard.press('Escape');
+  await cards.first().scrollIntoViewIfNeeded();
+  if(!await page.locator('#dc-country-select').isVisible())await page.locator('#dc-menu-toggle').click();
+  await page.locator('#dc-country-select').selectOption('GLOBAL');await info();
+  await page.evaluate(()=>localStorage.setItem('dc-country-language-v1','JP'));await page.reload({waitUntil:'networkidle'});await info();
+  console.log('PASS crimping market links',width,theme,'13 region states, 17 cards');
+ }catch(error){failures.push({path,width,theme,test:'crimping-market-links',error:error.message});await shot(page,key,'failure').catch(()=>{});}finally{await c.close();}
 }
 // Real existing vote logic, with local mock only. No request reaches the production endpoint.
 for(const path of targets.filter(hasFeedback)){

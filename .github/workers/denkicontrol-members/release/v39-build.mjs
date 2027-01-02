@@ -14,6 +14,11 @@ export function v39Assets(){
  if(!games||!old.includes('deskData.games.push('))throw Error('unexpected historical game data');
  a['/mypage/data.js']=old.replace(games[0],', \"games\": []\n};').replace(/\ndeskData\.games\.push\([^\n]*\);\n?/, '\n');
  if(/hushed-ridge-8788\.chatgpt\.site|denko-biyori|factory-tycoon|circuit-rush/.test(a['/mypage/data.js']))throw Error('retired game metadata in candidate');
+ // An existing canonical favorite has a newly translated EN article. Keep pinned layout intact.
+ const crimpingFrom="[\"crimping-tools\",\"圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説\",\"圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説 (JA)\",\"\",false]";
+ const crimpingTo="[\"crimping-tools\",\"圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説\",\"Choosing a Crimping Tool | Match the Terminal Model, Wire and Specified Tool\",\"\",true]";
+ if(a['/mypage/data.js'].split(crimpingFrom).length!==2)throw Error('Missing or duplicate reviewed crimping title');
+ a['/mypage/data.js']=a['/mypage/data.js'].replace(crimpingFrom,crimpingTo);
  // One newly published canonical article, absent from the pinned layout data.
  if(a['/mypage/data.js'].includes('"torque-screwdriver-comparison"'))throw Error('duplicate torque article');
  a['/mypage/data.js']+='\ndeskData.articles.push(["torque-screwdriver-comparison","制御盤・端子台向けトルクドライバーの選び方｜4機種比較","制御盤・端子台向けトルクドライバーの選び方｜4機種比較 (JA)","/assets/images/torque-screwdriver-comparison/torque-ogp.png",false]);\n';

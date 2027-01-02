@@ -15,8 +15,10 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  const old=globalThis.fetch;globalThis.fetch=()=>{assert.fail('external communication')};t.after(()=>{globalThis.fetch=old});
  const pages=['articles/plc-basic.html','en/articles/plc-basic.html','games/index.html','en/games/index.html'];
  const html=Object.fromEntries(pages.map(p=>['/'+p.replace(/index\.html$/,''),decorateFavorites(p,read(p),publicPaths)]));
- let credentialed=0,changes=0,heldStatus=null;
- t.after(()=>heldStatus?.release());
+ let credentialed=0,changes=0,heldStatus=null,pausedRead=null;
+ const pauses=[];
+ const pauseNextStatus=()=>{let start,release,done;const p={started:new Promise(r=>start=r),start:()=>start(),pending:new Promise(r=>release=r),release:()=>release(),done:new Promise(r=>done=r),finish:()=>done()};pausedRead=p;pauses.push(p);return p};
+ t.after(()=>{heldStatus?.release();for(const p of pauses)p.release()});
  await context.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===root){
@@ -26,13 +28,15 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
    if(u.pathname==='/games/arcade.css')return route.fulfill({status:200,contentType:'text/css',body:read('games/arcade.css')});
   }
   if(u.origin===member&&u.pathname==='/member-api/favorites-bridge'){
-   const headers=await req.allHeaders();if(req.method()==='POST'){
+   const headers=await req.allHeaders();let statusRead=false;if(req.method()==='POST'){
     if(headers.cookie?.includes('__Host-dcMember='+token))credentialed++;
-    const body=JSON.parse(req.postData());if(body.op==='set')changes++;
+    const body=JSON.parse(req.postData());if(body.op==='set')changes++;statusRead=body.op==='status';
     if(body.op==='status'&&heldStatus){const h=heldStatus;h.started++;await h.pending;}
    }
    const result=await worker.fetch(new Request(req.url(),{method:req.method(),headers,...(req.method()==='POST'?{body:req.postData()}: {})}),env,{});
-   return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
+   const payload={status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()};
+   if(statusRead&&pausedRead){const p=pausedRead;pausedRead=null;p.start();await p.pending;await route.fulfill(payload);p.finish();return}
+   return route.fulfill(payload);
   }
   return route.fulfill({status:404,body:''}); // no other network requests
  });
@@ -64,9 +68,22 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
   await page.setViewportSize({width:390,height:844});
  }
 
- await page.goto(root+'/articles/plc-basic.html');
- await button().getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await button().count(),1);
- await button().click();await button().getByText('お気に入り解除',{exact:true}).waitFor();assert.equal(await button().getAttribute('aria-pressed'),'true');
+ // First-ever state is unknown: no click or write until authenticated status returns.
+ const firstRead=pauseNextStatus();await page.goto(root+'/articles/plc-basic.html');await firstRead.started;
+ try{assert.equal(await button().isDisabled(),true);const firstPoint=await button().boundingBox();assert(firstPoint);await page.mouse.click(firstPoint.x+firstPoint.width/2,firstPoint.y+firstPoint.height/2);assert.equal(changes,0)}
+ finally{firstRead.release()}
+ await firstRead.done;await button().getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await button().count(),1);
+ // Let startup pageshow settle; hold a genuine background status result after
+ // the Worker read (old selection=false), then click while that result is pending.
+ await page.waitForTimeout(350);await button().and(page.locator(':enabled')).waitFor();
+ const background=pauseNextStatus();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await background.started;
+ try{
+  assert.equal(await button().isEnabled(),true,'a ready favorite must accept clicks during a background read');
+  await button().getByText('お気に入り登録',{exact:true}).waitFor();await button().click();
+  await button().getByText('お気に入り解除',{exact:true}).waitFor();assert.equal(changes,1);
+ }finally{background.release()}
+ await background.done;await page.waitForTimeout(150);
+ await button().getByText('お気に入り解除',{exact:true}).waitFor();assert.equal(await button().getAttribute('aria-pressed'),'true');assert.equal(changes,1,'stale background reply must not overwrite or duplicate the accepted write');
  // The same account and canonical ID through another language URL must display the same state.
  await page.goto(root+'/en/articles/plc-basic.html');await button().getByText('Remove favorite',{exact:true}).waitFor();
  // A scheduled background status refresh must not disable a native button
@@ -100,4 +117,23 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  await arcadeWidths();
  await page.evaluate(()=>{window.open=(url,target,features)=>{window.__favoriteLogin={url,target,features};return null}});await game.click();
  const link=await page.evaluate(()=>window.__favoriteLogin);assert.equal(link.url,member+'/en/mypage/#login');assert.match(link.features,/noopener/);assert.equal(changes,3);
+ // A real account-cookie switch while a background read is held must never
+ // apply a click made in the previous account to the new account.
+ const otherToken='c'.repeat(64),otherScope='d'.repeat(64);
+ db.db.prepare("INSERT INTO dc_number VALUES(2,'0000000002','regular','other',?,'member-v1')").run(h('mail','other@example.invalid'));
+ db.db.prepare("INSERT INTO dc_identity VALUES('other',?,?)").run(h('mail','other@example.invalid'),now);
+ db.db.prepare("INSERT INTO dc_session VALUES(?,?,'other',?,0,?)").run(h('session',otherToken),otherScope,now,now+600);
+ db.db.prepare("INSERT INTO dc_profile(subject,revision,details) VALUES('other',1,?)").run(JSON.stringify({name:'Other',normalized:'other',icon:'helmet',photo:'',stars:[],favorites:[],software:{},display:[],earned:[]}));
+ const setCookie=value=>context.addCookies([{name:'__Host-dcMember',value,url:member+'/',httpOnly:true,secure:true,sameSite:'Strict'}]);
+ await setCookie(token);await page.goto(root+'/en/articles/plc-basic.html');await button().getByText('Add favorite',{exact:true}).waitFor();
+ await page.waitForTimeout(350);await button().and(page.locator(':enabled')).waitFor();
+ const accountRead=pauseNextStatus();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await accountRead.started;
+ try{
+  await setCookie(otherToken);await button().click();
+  await page.locator('[data-dc-favorite-note]').getByText('Your account changed. Check the updated state before continuing.',{exact:true}).waitFor();
+  await button().getByText('Add favorite',{exact:true}).waitFor();assert.equal(changes,4,'one rejected scope-guarded attempt, no retry mutation');
+ }finally{accountRead.release()}
+ await accountRead.done;await page.waitForTimeout(150);
+ const oldProfile=JSON.parse(db.db.prepare("SELECT details FROM dc_profile WHERE subject='synthetic'").get().details),otherProfile=JSON.parse(db.db.prepare("SELECT details FROM dc_profile WHERE subject='other'").get().details);
+ assert.deepEqual(oldProfile.stars,[]);assert.deepEqual(oldProfile.favorites,['volt-rush']);assert.deepEqual(otherProfile.stars,[]);assert.deepEqual(otherProfile.favorites,[]);assert.equal(await button().getAttribute('aria-pressed'),'false');assert.equal(changes,4);
 });

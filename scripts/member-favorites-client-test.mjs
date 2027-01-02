@@ -8,7 +8,7 @@ function harness(responses,language='ja',host='https://denkicontrol.com',timers=
  const document={querySelectorAll:()=>[button],addEventListener:(k,f)=>events[k]=f,body:{},hidden:false};
  const window={open:(...v)=>opened.push(v),addEventListener:(k,f)=>windowEvents[k]=f};
  let responseQueue=[...responses];
- vm.runInNewContext(source,{document,window,location:{origin:host},MutationObserver:class{observe(){}},setTimeout:timers.setTimeout,clearTimeout:timers.clearTimeout,fetch:async(u,opts)=>{calls.push([u,JSON.parse(opts.body),opts]);const res=responseQueue.shift();assert(res,'unexpected request');return new Response(JSON.stringify(res.body),{status:res.status})}});
+ vm.runInNewContext(source,{document,window,location:{origin:host},MutationObserver:class{observe(){}},setTimeout:timers.setTimeout,clearTimeout:timers.clearTimeout,fetch:async(u,opts)=>{calls.push([u,JSON.parse(opts.body),opts]);const res=await responseQueue.shift();assert(res,'unexpected request');return new Response(JSON.stringify(res.body),{status:res.status})}});
  return {button,label,note,attrs,calls,opened,click:()=>events.click?.({target:button}),push:r=>responseQueue.push(r),refresh:()=>windowEvents.focus?.(),emit:(name,data={})=>events[name]?.({target:button,...data}),emitWindow:(name,data={})=>windowEvents[name]?.(data)};
 }
 const ready=(tag,selected)=>({status:200,body:{state:'ready',scopeTag:tag.repeat(64),items:[{id:'plc-basic',selected}]}});
@@ -35,4 +35,26 @@ test('scheduled read waits through keyboard activation; release and cancelled po
  try{await tick();assert.equal(h.calls.length,2);assert.equal(h.button.disabled,false)}
  finally{h.emitWindow('pointercancel',{pointerId:4})}
  await tick();assert.equal(h.calls.length,3);assert.equal(h.label.textContent,'Add favorite');
+});
+
+test('unknown initial read disables write; background read does not block a confirmed write or overwrite it with stale response',async()=>{
+ let finishInitial,finishBackground;const initial=new Promise(r=>finishInitial=r),background=new Promise(r=>finishBackground=r);
+ let next=null,serial=0;const timers={setTimeout:fn=>{const id=++serial;next={id,fn};return id},clearTimeout:id=>{if(next?.id===id)next=null}};
+ const tick=async()=>{assert(next);const {fn}=next;next=null;fn();await wait()};
+ const h=harness([initial,background,ready('a',true)],'en','https://denkicontrol.com',timers);
+ assert.equal(h.button.disabled,true);await h.click();assert.equal(h.calls.length,1);
+ finishInitial(ready('a',false));await wait();assert.equal(h.label.textContent,'Add favorite');
+ h.refresh();await tick();assert.equal(h.button.disabled,false);assert.equal(h.label.textContent,'Add favorite');
+ await h.click();assert.equal(h.calls.length,3);assert.equal(h.calls[2][1].scopeTag,'a'.repeat(64));assert.equal(h.label.textContent,'Remove favorite');
+ finishBackground(ready('a',false));await wait();assert.equal(h.label.textContent,'Remove favorite');assert.equal(h.attrs['aria-pressed'],'true');assert.equal(h.calls.length,3);
+});
+test('account switch during background read and pointer press never repurposes the old gesture for new scope',async()=>{
+ let finish;const background=new Promise(r=>finish=r);
+ let next=null,serial=0;const timers={setTimeout:fn=>{const id=++serial;next={id,fn};return id},clearTimeout:id=>{if(next?.id===id)next=null}};
+ const tick=async()=>{assert(next);const {fn}=next;next=null;fn();await wait()};
+ const h=harness([ready('a',false),background,{status:409,body:{error:'changed'}},ready('b',false)],'en','https://denkicontrol.com',timers);await wait();
+ h.refresh();await tick();h.emit('pointerdown',{pointerId:7});
+ finish(ready('b',true));await wait();assert.equal(h.label.textContent,'Add favorite','held old scope is not replaced mid-gesture');
+ h.emitWindow('pointerup',{pointerId:7});await h.click();
+ const writes=h.calls.filter(([,body])=>body.op==='set');assert.equal(writes.length,1);assert.equal(writes[0][1].scopeTag,'a'.repeat(64));assert.equal(h.label.textContent,'Add favorite');assert.equal(h.attrs['aria-pressed'],'false');assert.match(h.note.textContent,/account changed/i);
 });

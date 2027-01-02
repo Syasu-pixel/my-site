@@ -55,3 +55,53 @@ test('stale, future, malformed, or source-mismatched incoming proof cannot repla
   const v=auditView(saved([base]),actual([a]),now);assert.equal(v.rows[0].status,'ok');assert.equal(softwareIssues(v).length,0);
  }
 });
+
+import {cloudRules,cloudRun,cloudSummary,mergeCloudDailySnapshot,jstDay} from '../admin/software-audit-state.mjs';
+import {compareQualifiedVersions} from '../.github/workers/denkicontrol-members/software-notices/version-compare.mjs';
+const manualAt='2027-01-02T09:33:04.000Z',dailyAt='2027-01-02T21:00:15.000Z',nextAt='2027-01-03T21:01:00.000Z';
+const cloudFixture=()=>saved(Object.entries(cloudRules).map(([id,q])=>row(id,'ok',{source:q.source,version:q.initialVersion,last_success:manualAt,last_checked:manualAt})));
+const cloudSaved=()=>({...cloudFixture(),captured_at:manualAt});
+const resultAt=(stamp,record,patch={})=>({results:Object.fromEntries(Object.keys(cloudRules).map(id=>[id,patch[id]?.result??'ok'])),records:Object.fromEntries(Object.entries(cloudRules).map(([id,q])=>[id,{version:record.records.find(x=>x.id===id).version,source:q.source,adapter:q.adapter,source_status:'ok',checked_at:stamp,...patch[id]?.record}]))});
+const stopped=()=>actual([],{mode:'disabled'});
+test('initial verified 40-product manual receipt is distinct from scheduled runtime; inaccurate source/version/time cannot imply cloud completion',()=>{
+ const s=cloudSaved(),at=Date.parse(manualAt)+1000,v=auditView(s,stopped(),at);
+ assert.equal(v.cloud.kind,'manual');assert.equal(v.cloud.attempted,40);assert.equal(v.cloud.successful,40);assert.equal(v.cloud.nextAt,'2027-01-02T21:00:00.000Z');
+ assert.match(cloudSummary(v.cloud,x=>x),/初回手動実測.*定期自動実行は未確認/);assert.equal(v.counts.ok,40);assert(!v.warnings.some(x=>x.includes('停止中')));
+ for(const patch of [{version:'0.0.0'},{source:'https://wrong.example.invalid'},{last_checked:old},{last_success:old}]){
+  const bad=structuredClone(s);Object.assign(bad.records[0],patch);assert.equal(cloudRun(bad,at).kind,'unconfirmed');
+ }
+ const late=auditView(s,stopped(),Date.parse('2027-01-02T23:00:01Z'));assert(late.warnings.some(x=>x.includes('次回予定から2時間')));assert.equal(late.counts.ok,40);
+});
+test('cloud daily merge is additive, JST date differs within same UTC date; official upgrade and failures preserve known version',()=>{
+ const original=cloudSaved(),initial=JSON.stringify(original),stamp=Date.parse(dailyAt)+1000;
+ const patch={librepcb:{record:{version:'2.1.2'}},fritzing:{record:{version:'1.0.7'}},openscad:{result:'source_or_format_error'}};
+ const out=mergeCloudDailySnapshot(original,resultAt(dailyAt,original,patch),dailyAt,compareQualifiedVersions,stamp);
+ assert.equal(JSON.stringify(original),initial,'input is immutable');
+ assert.equal(out.summary.kind,'daily');assert.equal(out.summary.attempted,40);assert.equal(out.summary.successful,38);assert.equal(out.summary.failed,2);
+ assert.equal(jstDay(Date.parse(manualAt)),'2027-01-02');assert.equal(jstDay(Date.parse(dailyAt)),'2027-01-03');
+ assert.equal(out.snapshot.records.length,original.records.length);assert.deepEqual(out.snapshot.records.slice(40),original.records.slice(40));
+ assert.equal(out.events.length,1);assert.deepEqual(out.events[0],{id:'librepcb',previousVersion:'2.1.1',newVersion:'2.1.2',source:cloudRules.librepcb.source,observedAt:dailyAt});
+ assert.equal(out.snapshot.records.find(r=>r.id==='librepcb').status,'ok');
+ const v=auditView(out.snapshot,stopped(),stamp);assert.equal(v.counts.updated,1);assert.equal(v.counts.exception,2);
+ const changed=v.rows.find(r=>r.id==='librepcb');assert.equal(changed.version,'2.1.2');assert.equal(changed.cloudChange.previousVersion,'2.1.1');
+ for(const id of ['fritzing','openscad']){const r=v.rows.find(x=>x.id===id);assert.equal(r.status,'exception');assert.equal(r.version,cloudRules[id].initialVersion);assert.equal(r.last_success,manualAt);assert.equal(r.last_checked,dailyAt)}
+ assert.deepEqual(softwareIssues(v).map(x=>x.id).sort(),['fritzing','openscad']);
+ const duplicate='2027-01-03T00:00:00.000Z';
+ assert.throws(()=>mergeCloudDailySnapshot(out.snapshot,resultAt(duplicate,out.snapshot),duplicate,compareQualifiedVersions,Date.parse(duplicate)+1),/duplicate JST/);
+ const next=mergeCloudDailySnapshot(out.snapshot,resultAt(nextAt,out.snapshot),nextAt,compareQualifiedVersions,Date.parse(nextAt)+1);
+ const nextV=auditView(next.snapshot,stopped(),Date.parse(nextAt)+1);assert.equal(next.events.length,0);assert.equal(nextV.counts.updated,0);assert.equal(nextV.counts.ok,40);assert.equal(nextV.rows.find(r=>r.id==='librepcb').cloudChange.previousVersion,'2.1.1');
+ assert.equal(next.snapshot.records.find(r=>r.id==='librepcb').cloud_audit.changes.length,1);
+});
+test('cloud merge rejects incomplete/forged prior evidence and never treats source mismatch or incomparable version as confirmed update',()=>{
+ const s=cloudSaved(),at=Date.parse(dailyAt)+1;
+ const missing=resultAt(dailyAt,s);delete missing.results.librepcb;assert.throws(()=>mergeCloudDailySnapshot(s,missing,dailyAt,compareQualifiedVersions,at),/invalid/);
+ const faulty=resultAt(dailyAt,s,{librepcb:{record:{version:'2.1.2',source:'https://wrong.example.invalid'}},fritzing:{record:{version:'unknown'}}});
+ const out=mergeCloudDailySnapshot(s,faulty,dailyAt,compareQualifiedVersions,at);assert.equal(out.events.length,0);assert.equal(out.summary.failed,2);
+ const bad=structuredClone(out.snapshot);bad.records.find(r=>r.id==='librepcb').cloud_audit.source='https://wrong.example.invalid';
+ const view=auditView(bad,stopped(),at);assert.equal(view.cloud.kind,'partial');assert.equal(view.cloud.invalid,1);assert.equal(view.counts.updated,0);
+ assert.throws(()=>mergeCloudDailySnapshot(bad,resultAt(nextAt,bad),nextAt,compareQualifiedVersions,Date.parse(nextAt)+1),/invalid prior/);
+});
+test('oversize cloud snapshot fails closed before any write candidate is returned',()=>{
+ const s=cloudSaved();s.records[40].reason='x'.repeat(200001);
+ assert.throws(()=>mergeCloudDailySnapshot(s,resultAt(dailyAt,s),dailyAt,compareQualifiedVersions,Date.parse(dailyAt)+1),/byte budget/);
+});

@@ -1,5 +1,5 @@
 import {mountMemberQuestionsNav} from './member-questions-nav.mjs';
-import {labels,validateSaved,validateActual,auditView} from './software-audit-state.mjs';
+import {labels,validateSaved,validateActual,auditView,cloudSummary} from './software-audit-state.mjs';
 let rows=[],sb,user,epoch=0;
 const live=location.origin==='https://denkicontrol.com';
 const $=s=>document.querySelector(s);
@@ -11,7 +11,7 @@ function render(view){
   const counters=[['全製品',rows.length],...Object.entries(labels).map(([k,label])=>[label,view.counts[k]])];
   for(const [label,n] of counters){const d=el('div');d.append(el('small',label),el('b',String(n)));$('#stats').append(d)}
   const mode={disabled:'停止中',native:'ネイティブ',import:'外部取り込み',unreachable:'接続未確認'}[view.mode];
-  $('#audit-time').textContent='保存記録：'+fmt(view.savedAt)+'（JST）｜実監査完了：'+fmt(view.lastActual)+'（JST）｜定期監査：'+mode+(view.rules===null?'':'・判定規則 '+view.rules+' 製品')+'｜予定：1日1回';
+  $('#audit-time').replaceChildren(el('div',cloudSummary(view.cloud,fmt)),el('div','保存記録：'+fmt(view.savedAt)+'（JST）｜会員サーバーのネイティブ定期監査：'+mode+(view.rules===null?'':'・判定規則 '+view.rules+' 製品')+'｜会員サーバー実監査完了：'+fmt(view.lastActual)+'（JST）'));
   for(const maker of [...new Set(rows.map(x=>x.maker))].sort((a,b)=>a.localeCompare(b,'ja'))){const option=el('option',maker);option.value=maker;$('#audit-maker').append(option)}
   $('#notice').replaceChildren();$('#notice').classList.toggle('audit-warning',view.warnings.length>0);
   if(view.warnings.length){const ul=el('ul');for(const text of view.warnings)ul.append(el('li',text));$('#notice').append(ul)}
@@ -26,7 +26,7 @@ function draw(){
  for(const r of filtered){
   const tr=el('tr');const name=el('td');name.append(el('strong',r.name),el('small',r.maker));const status=el('td');status.append(el('span',labels[r.status],['ok','updated'].includes(r.status)?'audit-tag ok':'audit-tag warn'));
   const checked=el('td');checked.append(el('div','最終正常取得 '+fmt(r.last_success)),el('small','最終監査 '+fmt(r.last_checked)));
-  const evidence=el('td');if(typeof r.source==='string'&&/^https:\/\//i.test(r.source)){const link=el('a','公式更新元');link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';evidence.append(link)}evidence.append(el('small',r.reason));
+  const evidence=el('td');if(typeof r.source==='string'&&/^https:\/\//i.test(r.source)){const link=el('a','公式更新元');link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';evidence.append(link)}evidence.append(el('small',r.reason));if(r.cloudChange)evidence.append(el('small','直近の確認済み更新：'+r.cloudChange.previousVersion+' → '+r.cloudChange.newVersion+' ｜ '+fmt(r.cloudChange.observedAt)+' JST'));
   tr.append(name,status,el('td',r.version||'—'),checked,evidence);$('#audit-rows').append(tr);
  }
 }

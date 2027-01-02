@@ -1,3 +1,4 @@
+import {sweepCommentDelivery} from '../comment-retry.mjs';
 import {withDesk} from '../pilot/desk-worker.mjs';
 import {weekly} from '../pilot-backup.mjs';
 import {dispatch} from './notice.mjs';
@@ -10,7 +11,7 @@ import {dispatchSoftware} from '../software-notices/dispatch.mjs';
 import {importSoftwareAudit} from '../software-notices/audit-import.mjs';
 import {runNativeAudit} from '../software-notices/native-audit.mjs';
 export const origin='https://members.denkicontrol.com';
-export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *',nativeAuditCron='5,15,25,35,45,55 * * * *',attachmentCleanupCron='3,13,23,33,43,53 * * * *';
+export const backupCron='0 18 * * SUN',maintenanceCron='*/10 * * * *',nativeAuditCron='5,15,25,35,45,55 * * * *',attachmentCleanupCron='3,13,23,33,43,53 * * * *',commentDeliveryCron='7,17,27,37,47,57 * * * *';
 function configure(raw){
  const env={...raw,MODE:'invitation',MEMBER_ORIGIN:origin,PILOT_ORIGIN:origin,PILOT_DESK_ENABLED:'1',
   PILOT_INVITES:'',PILOT_OPERATOR_AUTH:'',PILOT_GAME_ENABLED:'0',PILOT_BACKUP_ENABLED:'1',MEMBER_PROGRESS:'1',
@@ -106,6 +107,17 @@ export function service(assets){
     catch{failed.push(scope);}
    }
    if(failed.length)throw Error('attachment cleanup incomplete: '+failed.join(', '));
+   return;
+  }
+  if(event.cron===commentDeliveryCron){
+   if(env.MEMBER_COMMENT_RETRY_ENABLED!=='1')return;
+   const owners=ownerEnvironment(env);
+   if(env.OWNER_SCOPE_ENABLED==='1'&&!owners)throw Error('comment retry configuration');
+   const failed=[];
+   for(const [scope,target] of [['member',env],...(owners?[['owner',owners]]:[])]){
+    try{await sweepCommentDelivery(target)}catch{failed.push(scope);}
+   }
+   if(failed.length)throw Error('comment retry incomplete: '+failed.join(', '));
    return;
   }
   if(event.cron===nativeAuditCron)return runNativeAudit(env,now);

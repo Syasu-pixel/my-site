@@ -1,3 +1,6 @@
+import {authoritativeBridge,authoritativeProof,admissionProofRoute} from './comment-authoritative.mjs';
+import {retireLinkedMembers} from './comment-retirement.mjs';
+import {commentRoute,commentIdentityRoute,commentAuthorizeRoute,commentCors,hasCommentCookie} from './comment-bridge.mjs';
 import {volt} from './pilot/volt.mjs';
 import {gameAction} from './pilot/game.mjs';
 import {expireEvidence} from './evidence.mjs';
@@ -154,7 +157,25 @@ return {
         if(data.op==='set'&&result.state==='ready')await c.renew(row);
         return Response.json(result,{headers});
       }
-      if((['/admin/members','/admin/members/scores'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload','/admin/members/owner-migrate','/admin/members/appearance','/admin/members/appearance-image'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
+      if(url.pathname===commentAuthorizeRoute)return new Response(null,{status:404,headers});
+      if(url.pathname===admissionProofRoute&&!url.search&&env.RELEASE_VERSION==='member-v1')return await authoritativeProof(request,env);
+      if([commentIdentityRoute,commentRoute].includes(url.pathname)&&!url.search&&env.RELEASE_VERSION==='member-v1'){
+        const identity=url.pathname===commentIdentityRoute;
+        if(commentCors(request,headers))return new Response(null,{status:204,headers});
+        const data=await readBody(request,identity?1024:8192);
+        if(identity){shape(data,['op','article','release']);check(data.op==='status');}
+        if(!hasCommentCookie(request)){
+          check(identity,401,'login');
+          return Response.json({state:'signed-out'},{headers});
+        }
+        if(identity&&(env.MEMBER_COMMENT_BRIDGE_ENABLED!=='1'||env.MEMBER_COMMENT_AUTHORITATIVE_READY!=='1'||env.MEMBER_COMMENT_RETIRE_READY!=='1'))return Response.json({state:'member-paused'},{headers});
+        check(env.MEMBER_COMMENT_BRIDGE_ENABLED==='1',404,'missing');
+        if(!identity)check(data?.op!=='status');
+        const scope=await ownerStoreFor(request,'/comment-bridge',data,env)?{...env,OWNER_SCOPE:true,MEMBERS:env.OWNER_MEMBERS,SHARED_CATALOG_DB:env.MEMBERS,OWNER_CHECK_INVITE:undefined}:env;
+        const c=await context(request,scope,ctx,headers,rehearsal),row=await c.current();
+        return Response.json(await authoritativeBridge(c,row,data,env),{headers});
+      }
+      if((['/admin/members','/admin/members/scores','/admin/members/comment-delivery'].includes(url.pathname)&&!url.search)||['/admin/members/evidence','/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload','/admin/members/owner-migrate','/admin/members/appearance','/admin/members/appearance-image'].includes(url.pathname)||(url.pathname==='/admin/members/software-audit'&&!url.search)){
         // Optional: use a separate binding to the invitation DB from the existing
         // management endpoint. Never grant writes against the owner binding.
         const target=env.MODE==='owners'&&env.ADMIN_TARGET==='invitation'
@@ -212,6 +233,13 @@ export async function retireDue(env,now){
  if(env.MODE!=='invitation'||env.PILOT_RETIRE_ENABLED!=='1')return 0;
  if(!Number.isSafeInteger(now)||now<2592000||env.PILOT_ORIGIN!==env.MEMBER_ORIGIN||!env.PILOT_ORIGIN)throw Error('retirement settings');
  const db=env.MEMBERS;
+ // A persistent additive guard, once installed/activated, must never be bypassed by a flag.
+ const retirementSchema=await db.prepare("SELECT 1 AS present FROM sqlite_schema WHERE type='table' AND name='dc_comment_retire_policy_v3'").first();
+ if(retirementSchema){
+  const policy=await db.prepare('SELECT enabled FROM dc_comment_retire_policy_v3 WHERE id=1').first();
+  if(!policy)throw Error('retirement policy missing');
+  if(policy.enabled===1){const result=await retireLinkedMembers(env,now);if(result.failed)throw Error('comment retirement incomplete');return result.retired;}
+ }
  const result=await db.prepare(`DELETE FROM dc_account WHERE subject IN (
    SELECT a.subject FROM dc_account a JOIN dc_number n USING(subject)
    WHERE a.closed_at IS NOT NULL AND a.closed_at<=? AND n.kind='regular'

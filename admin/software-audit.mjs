@@ -9,7 +9,10 @@ function mergeExpansionRows(existing,actual,now=Date.now()){
  const approved={
   ftdw:{name:'FactoryTalk Design Workbench',maker:'ロックウェル・オートメーション',source:'https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070',version:/^[1-9]\d?\.\d{2}\.\d{2}$/},
   logix:{name:'Studio 5000 Logix Designer',maker:'ロックウェル・オートメーション',source:'https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346',version:/^\d{2}\.\d{2}\.\d{2}$/},
-  bricscad:{name:'BricsCAD (Windows)',maker:'Octave / Bricsys',source:'https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win',version:/^\d{1,3}\.\d{1,3}\.\d{1,3}$/}
+  bricscad:{name:'BricsCAD (Windows)',maker:'Octave / Bricsys',source:'https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win',version:/^\d{1,3}\.\d{1,3}\.\d{1,3}$/},
+  openscad:{name:'OpenSCAD',maker:'OpenSCAD Project',source:'https://api.github.com/repos/openscad/openscad/releases/latest',version:/^20\d{2}\.(?:0[1-9]|1[0-2])$/},
+  librepcb:{name:'LibrePCB',maker:'LibrePCB Project',source:'https://api.github.com/repos/LibrePCB/LibrePCB/releases/latest',version:/^(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})$/},
+  fritzing:{name:'Fritzing',maker:'Friends-of-Fritzing e.V.',source:'https://fritzing.org/download/history-changes/',version:/^(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})$/}
  };
  const output=existing.slice(),indices=new Map(output.map((x,i)=>[x.id,i]));
  for(const a of actual.records){

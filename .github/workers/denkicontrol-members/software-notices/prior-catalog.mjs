@@ -730,5 +730,8 @@ export const priorCatalog={
   },
   "ftdw": {"version": "2.00.00", "released_on": "2026-12", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070", "checked_at": "2026-12-31T12:54:51.635215+00:00", "adapter": "rockwell_pcdc_ftdw", "source_status": "error"},
   "logix": {"version": "39.00.01", "released_on": "2026-12", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346", "checked_at": "2026-12-31T07:31:57.468787+00:00", "adapter": "rockwell_pcdc_logix", "source_status": "error"},
-  "bricscad": {"version": "27.1.07", "released_on": "2026-12-08", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "checked_at": "2026-12-31T17:54:07Z", "adapter": "bricscad_windows", "source_status": "error"}
+  "bricscad": {"version": "27.1.07", "released_on": "2026-12-08", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "checked_at": "2026-12-31T17:54:07Z", "adapter": "bricscad_windows", "source_status": "error"},
+  "openscad": {"version": "2021.01", "released_on": "2021-02-07", "source": "https://api.github.com/repos/openscad/openscad/releases/latest", "checked_at": "2027-01-01T08:54:16.953146+00:00", "adapter": "openscad_stable", "source_status": "error"},
+  "librepcb": {"version":"2.1.1","released_on":"2026-06-12","source":"https://api.github.com/repos/LibrePCB/LibrePCB/releases/latest","checked_at":"2027-01-01T14:22:46.549681+00:00","adapter":"librepcb_stable","source_status":"error"},
+  "fritzing": {"version":"1.0.8","released_on":"2026-08-12","source":"https://fritzing.org/download/history-changes/","checked_at":"2027-01-01T14:27:43.071358+00:00","adapter":"fritzing_stable","source_status":"error"}
 };

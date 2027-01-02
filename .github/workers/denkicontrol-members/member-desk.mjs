@@ -83,13 +83,27 @@ export function memberDesk(call,activeGameIds=null){
      live=null;++epoch;throw error;
    }
  }
+ // Read the current member revision on entering/refocusing Favorites. A
+ // changed result contains the full existing, scoped profile snapshot; update
+ // profile and revision together, never graft a newer revision onto stale fields.
+ async function refreshFavorites(){
+   const before=live,seq=epoch;
+   check(before?.profile?.name&&!before.closedAt&&Number.isSafeInteger(before.revision)&&before.revision>=1);
+   const result=await call('favorites-refresh',{scope:before.scope,revision:before.revision});
+   check(live===before&&epoch===seq);
+   if(result?.changed===false){check(result.revision===before.revision);return {changed:false,view:project()};}
+   const next=result?.account;
+   check(result?.changed===true&&next?.scope===before.scope&&next.number===before.number&&next.kind===before.kind&&
+      next.profile?.name&&!next.closedAt&&Number.isSafeInteger(next.revision)&&next.revision>before.revision);
+   live=next;return {changed:true,view:project()};
+ }
  async function memberResource(route,fields={},options={}){
    check(live?.profile&&!live.closedAt);
    const before=live,seq=epoch;
    const result=await call(route,{...fields,scope:before.scope},options);
    check(live===before&&epoch===seq);return result;
  }
- return {recheck,closure,switchOwner,refresh,available,save,logout,download,badges,view:project,
+ return {recheck,refreshFavorites,closure,switchOwner,refresh,available,save,logout,download,badges,view:project,
   appearance:()=>memberResource('appearance'),
   saveAppearance:(revision,cover,background)=>memberResource('appearance-save',{revision,cover,background}),
   softwareCatalog:()=>memberResource('software-catalog'),

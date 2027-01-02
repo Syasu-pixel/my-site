@@ -49,6 +49,23 @@ async function api(c,route,data,env,headers) {
       shape(data,['scope']);
       return {closedAt:row.closed_at??null};
     }
+    if(route==='/favorites-refresh'){
+      shape(data,['scope','revision']);
+      check(!row.closed_at,401,'login');
+      check(Number.isSafeInteger(data.revision)&&data.revision>=1);
+      // Same authenticated scope, bounded profile-revision read. Do not copy a
+      // partial profile with a newer revision: a later ordinary save could
+      // otherwise overwrite software/name changes made in another tab.
+      const current=await stmt(`SELECT p.revision FROM dc_profile p JOIN dc_account a USING(subject) JOIN dc_session s USING(subject)
+        WHERE p.subject=? AND s.session_key=? AND s.scope=? AND s.expires>unixepoch()
+        AND a.closed_at IS NULL AND a.until_at<=unixepoch()`,row.subject,sessionKey,row.scope).first();
+      check(current&&Number.isSafeInteger(current.revision)&&current.revision>=data.revision,409,'changed');
+      if(current.revision===data.revision)return {changed:false,revision:current.revision};
+      const account=await storage(c,row,'/me',{});
+      const still=await c.current();
+      check(still.subject===row.subject&&still.scope===row.scope&&still.code===row.code&&!still.closed_at&&account.scope===row.scope&&account.revision>=current.revision,409,'changed');
+      return {changed:true,account};
+    }
     if(route==='/close'||route==='/restore'){
       shape(data,['scope']);
       check(row.signed_at<=now && now-row.signed_at<600,403,'access');

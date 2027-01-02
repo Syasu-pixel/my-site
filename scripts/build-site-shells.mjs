@@ -59,13 +59,29 @@ export async function renderShells(base=root){
 }
 export async function buildShells({check=false,verifyBaseline=false,base=root}={}){
   const {results,manifest}=await renderShells(base);const stale=[];
+  const contextualPaths=['articles/dc24v-power-troubleshooting-basic.html','en/articles/dc24v-power-troubleshooting-basic.html'];
+  const needsContextual=verifyBaseline&&contextualPaths.some(path=>results.has(path));
+  const contextual=needsContextual?JSON.parse(await readFile(resolve(base,'.github/article-components/contextual-card-review.json'),'utf8')):{};
+  if(needsContextual&&JSON.stringify(Object.keys(contextual).sort())!==JSON.stringify(contextualPaths))throw Error('Unexpected contextual-card review scope');
   for(const [path,content]of results){
     if(!(await readFile(articlePath(base,path))).equals(content))stale.push(path);
     if(verifyBaseline){
       const baseline=manifest.pages.find(p=>p.output===path).baselineSha256;
       // A site-wide profile-link addition is approved for review, not a baseline promotion.
       // Remove exactly one expected footer-only link and require byte-for-byte baseline identity.
-      const html=content.toString('utf8');
+      let html=content.toString('utf8');
+      // For precisely two pending contextual-card candidates, reverse the
+      // reviewed delta before the existing immutable historic-shell check.
+      const proof=contextual[path];
+      if(proof){
+        const source=await readFile(articlePath(base,path));
+        const head='<link rel="stylesheet" href="/assets/css/contextual-tool-card.css">\n<script type="module" src="/assets/js/contextual-tool-links.mjs"></script>\n';
+        const cards=[...html.matchAll(/\n<div role="group" class="dc-ctx-tool"[\s\S]*?<\/div><\/div>\n/g)].map(m=>m[0]);
+        if(sha256(source)!==proof.after||html.split(head).length!==2||cards.length!==1||sha256(Buffer.from(cards[0]))!==proof.card)throw Error('Unexpected contextual review: '+path);
+        const oldSource=source.toString('utf8').replace(head,'').replace(cards[0],'');
+        if(sha256(Buffer.from(oldSource))!==proof.before)throw Error('Contextual review does not restore source: '+path);
+        html=html.replace(head,'').replace(cards[0],'');
+      }
       const label=path.startsWith('en/')?'About the operator &amp; editorial policy':'運営者・編集方針';
       const nav='<nav class="dc-footer-profile-link" aria-label="'+(path.startsWith('en/')?'About this site':'サイト運営情報')+'"><a href="/profile/">'+label+'</a></nav>';
       const footer=html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)||[];

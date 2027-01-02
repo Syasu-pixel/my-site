@@ -71,6 +71,12 @@ jobs:
                   raise SystemExit("Cloudflare transport or response error")
               if result.get("success") is not True: raise SystemExit("Cloudflare operation rejected")
               return result["result"]
+          def version_urls_disabled():
+              status=api("scripts/"+name+"/subdomain")
+              if status.get("enabled") is not False or status.get("previews_enabled") is not False:
+                  raise SystemExit("Worker public or Version URL status not explicitly disabled; no upload")
+              print("Worker public and Version URLs explicitly disabled")
+          version_urls_disabled()
           def active():
               d=api("scripts/"+name+"/deployments")["deployments"][0]
               versions=d["versions"]
@@ -109,7 +115,8 @@ jobs:
           payload={k:old[k] for k in preserve if k in old and old[k] is not None}
           payload.update({"main_module":m["name"],"modules":[{"name":m["name"],"content_type":m["content_type"],"content_base64":base64.b64encode(source).decode()}],"bindings":[{"name":b["name"],"type":"inherit","version_id":oldid} for b in bindings],"annotations":{"workers/message":"Country selection #2308 exact reviewed SHA3359d0eb; inactive only"}})
           if active()!=oldid: raise SystemExit("Active Worker changed before save")
-          staged=api("workers/"+name+"/versions",payload)
+          version_urls_disabled()
+          staged=api("workers/"+name+"/versions?deploy=false",payload)
           vid=staged["id"]
           if not re.fullmatch(r"[0-9a-f-]{36}",vid) or vid==oldid: raise SystemExit("Invalid staged version ID")
           new=read(vid)
@@ -121,6 +128,8 @@ jobs:
               raise SystemExit("Saved binding metadata mismatch; do not deploy")
           for k in preserve:
               if old.get(k)!=new.get(k): raise SystemExit("Saved config metadata mismatch; do not deploy")
+          if new.get("urls"): raise SystemExit("Saved version reports routable URLs; do not deploy")
+          version_urls_disabled()
           if active()!=oldid: raise SystemExit("Traffic unexpectedly changed; investigate")
           print("Inactive staged version:",vid)
           print("Saved code SHA256:",EXPECTED)

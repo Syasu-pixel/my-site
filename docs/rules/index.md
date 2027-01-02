@@ -635,6 +635,24 @@
 | [.github/workers/denkicontrol-members/admin-appearance-test.mjs](../../.github/workers/denkicontrol-members/admin-appearance-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限・会員分離・失効・画像検証・読取専用を隔離検証する。 |
 | [.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs](../../.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 実際の管理画面で会員名と外観閲覧・画面幅・画像の破棄を隔離検証する。 |
 | [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
+| [.github/workers/denkicontrol-members/admin-members.mjs](../../.github/workers/denkicontrol-members/admin-members.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-admission-schema.sql](../../.github/workers/denkicontrol-members/comment-admission-schema.sql) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-admission-scope.mjs](../../.github/workers/denkicontrol-members/comment-admission-scope.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-admission-wire.mjs](../../.github/workers/denkicontrol-members/comment-admission-wire.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-admission.mjs](../../.github/workers/denkicontrol-members/comment-admission.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-authoritative.mjs](../../.github/workers/denkicontrol-members/comment-authoritative.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-bridge.mjs](../../.github/workers/denkicontrol-members/comment-bridge.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-delivery-admin.mjs](../../.github/workers/denkicontrol-members/comment-delivery-admin.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-protocol.mjs](../../.github/workers/denkicontrol-members/comment-protocol.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-retire-protocol.mjs](../../.github/workers/denkicontrol-members/comment-retire-protocol.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-retire-schema.sql](../../.github/workers/denkicontrol-members/comment-retire-schema.sql) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-retirement.mjs](../../.github/workers/denkicontrol-members/comment-retirement.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/release/service.mjs](../../.github/workers/denkicontrol-members/release/service.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/worker.mjs](../../.github/workers/denkicontrol-members/worker.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-retry.mjs](../../.github/workers/denkicontrol-members/comment-retry.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-retry-test.mjs](../../.github/workers/denkicontrol-members/comment-retry-test.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-admission-test.mjs](../../.github/workers/denkicontrol-members/comment-admission-test.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
+| [.github/workers/denkicontrol-members/comment-bridge-boundary-test.mjs](../../.github/workers/denkicontrol-members/comment-bridge-boundary-test.mjs) | 会員の記事コメント連携を変更・検証する場合。 会員認証、受理・再送、退会保護及び隔離検査の参照先。単独での本番有効化を許可しない。 |
 
 ## 省略表記の参照先
 

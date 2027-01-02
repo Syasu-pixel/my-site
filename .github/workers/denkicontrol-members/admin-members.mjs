@@ -1,3 +1,4 @@
+import {commentDeliverySummary} from './comment-delivery-admin.mjs';
 import {scoreReview} from './score-review.mjs';
 import {inspect,decideProof,flagProof} from './evidence.mjs';
 import {check} from './auth.mjs';
@@ -98,6 +99,10 @@ export async function memberOperations(request,env,headers,readBody,u,pilot,writ
     const data=await readBody(request,128);
     check(data&&Object.keys(data).length===1&&data.confirm==='preserve-verified-owners-v1',400,'invalid');
     return Response.json(await migrateOwners(env.OWNER_LEGACY,env.OWNER_MEMBERS,db,env),{headers});
+  }
+  if(new URL(request.url).pathname==='/admin/members/comment-delivery'){
+    check(pilot&&request.method==='GET'&&!new URL(request.url).search,403,'access');
+    return Response.json(await commentDeliverySummary(env),{headers});
   }
   if(new URL(request.url).pathname==='/admin/members/software-audit'){check(pilot,403,'access');return operatorAudit(request,env,headers)}
   if(['/admin/members/support','/admin/members/support-attachment','/admin/members/support-attachment-upload'].includes(new URL(request.url).pathname)){

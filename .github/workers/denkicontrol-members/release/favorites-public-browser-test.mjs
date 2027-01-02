@@ -15,7 +15,7 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  const old=globalThis.fetch;globalThis.fetch=()=>{assert.fail('external communication')};t.after(()=>{globalThis.fetch=old});
  const pages=['articles/plc-basic.html','en/articles/plc-basic.html','games/index.html','en/games/index.html'];
  const html=Object.fromEntries(pages.map(p=>['/'+p.replace(/index\.html$/,''),decorateFavorites(p,read(p),publicPaths)]));
- let credentialed=0,changes=0;
+ let credentialed=0,changes=0,pauseStatus=null;
  await context.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===root){
@@ -27,7 +27,9 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
   if(u.origin===member&&u.pathname==='/member-api/favorites-bridge'){
    const headers=await req.allHeaders();if(req.method()==='POST'){
     if(headers.cookie?.includes('__Host-dcMember='+token))credentialed++;
-    if(JSON.parse(req.postData()).op==='set')changes++;
+    const operation=JSON.parse(req.postData()).op;
+    if(operation==='set')changes++;
+    if(operation==='status'&&pauseStatus)await pauseStatus;
    }
    const result=await worker.fetch(new Request(req.url(),{method:req.method(),headers,...(req.method()==='POST'?{body:req.postData()}: {})}),env,{});
    return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
@@ -36,6 +38,12 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  });
  await context.addCookies([{name:'__Host-dcMember',value:token,url:member+'/',httpOnly:true,secure:true,sameSite:'Strict'}]);
  const page=await context.newPage(),button=()=>page.locator('button[data-dc-favorite="plc-basic"]');
+ // A focus/pageshow refresh deliberately revokes the prior display snapshot while
+ // the account is rechecked. Observe the label, pressed state and availability
+ // in one DOM query, not across two independent polling/action round trips.
+ async function favoriteState(control,label,pressed){
+  await control.and(page.locator('[aria-pressed="'+String(pressed)+'"]:not([disabled])')).getByText(label,{exact:true}).waitFor();
+ }
  // Browser hit-testing, not a forced click: the stretched launch must not cover
  // hearts, status text or How to Play. Card art must still launch as before.
  async function hit(locator,selector){
@@ -63,24 +71,32 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  }
 
  await page.goto(root+'/articles/plc-basic.html');
- await button().getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await button().count(),1);
- await button().click();await button().getByText('お気に入り解除',{exact:true}).waitFor();assert.equal(await button().getAttribute('aria-pressed'),'true');
+ await favoriteState(button(),'お気に入り登録',false);assert.equal(await button().count(),1);
+ await button().click();await favoriteState(button(),'お気に入り解除',true);
+ // Exercise the race explicitly: focus must revoke stale state until a new
+ // credentialed status arrives, then restore the committed favorite.
+ let resumeStatus;pauseStatus=new Promise(resolve=>{resumeStatus=resolve});
+ try{
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await button().and(page.locator('[aria-pressed="false"][disabled]')).getByText('お気に入りを確認中…',{exact:true}).waitFor();
+ }finally{pauseStatus=null;resumeStatus();}
+ await favoriteState(button(),'お気に入り解除',true);
  // The same account and canonical ID through another language URL must display the same state.
- await page.goto(root+'/en/articles/plc-basic.html');await button().getByText('Remove favorite',{exact:true}).waitFor();await button().click();await button().getByText('Add favorite',{exact:true}).waitFor();
+ await page.goto(root+'/en/articles/plc-basic.html');await favoriteState(button(),'Remove favorite',true);await button().click();await favoriteState(button(),'Add favorite',false);
  await page.goto(root+'/games/');const game=page.locator('button[data-dc-favorite="volt-rush"]');
- await game.getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await page.locator('button[data-dc-favorite]:visible').count(),4);
+ await favoriteState(game,'お気に入り登録',false);assert.equal(await page.locator('button[data-dc-favorite]:visible').count(),4);
  await arcadeWidths();
- await game.click();await game.getByText('お気に入り解除',{exact:true}).waitFor();
+ await game.click();await favoriteState(game,'お気に入り解除',true);
  await hit(page.locator('[data-dc-favorite-control="volt-rush"] [data-dc-favorite-note]'),'[data-dc-favorite-note]');
  // The real Japanese arcade contains the inert English template. Exercise DOM replacement, as locale change does.
  await page.evaluate(()=>{const alternate=document.querySelector('template#en').content.querySelector('main').cloneNode(true);document.querySelector('main').replaceWith(alternate);document.documentElement.lang='en'});
- await game.getByText('Remove favorite',{exact:true}).waitFor();assert.equal(await page.locator('button[data-dc-favorite]:visible').count(),4);
+ await favoriteState(game,'Remove favorite',true);assert.equal(await page.locator('button[data-dc-favorite]:visible').count(),4);
  await arcadeWidths();
  assert.equal(await page.evaluate(()=>document.cookie.includes('__Host-dcMember')),false);
  assert(credentialed>=5);assert.equal(changes,3);
  const profile=JSON.parse(db.db.prepare("SELECT details FROM dc_profile WHERE subject='synthetic'").get().details);assert.deepEqual(profile.stars,[]);assert.deepEqual(profile.favorites,['volt-rush']);
  // No cookie: no state disclosure, no auto-save. A sign-in click only navigates to members.
- await context.clearCookies();await page.goto(root+'/en/games/');await game.getByText('Sign in to save',{exact:true}).waitFor();
+ await context.clearCookies();await page.goto(root+'/en/games/');await favoriteState(game,'Sign in to save',false);
  await arcadeWidths();
  await page.evaluate(()=>{window.open=(url,target,features)=>{window.__favoriteLogin={url,target,features};return null}});await game.click();
  const link=await page.evaluate(()=>window.__favoriteLogin);assert.equal(link.url,member+'/en/mypage/#login');assert.match(link.features,/noopener/);assert.equal(changes,3);

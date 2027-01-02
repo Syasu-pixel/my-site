@@ -1,82 +1,128 @@
-name: Member release acceptance (isolated)
+name: Member country release (temporary isolated)
 on:
-  pull_request:
-    paths:
-      - '.github/workers/denkicontrol-members/**'
-      - 'admin/member-support.mjs'
-      - 'admin/member-appearance.mjs'
-      - 'admin/members.html'
-      - 'admin/support-files.mjs'
-      - 'admin/member-questions*'
-      - 'admin/admin-shell.css'
-      - 'scripts/*admin-member-questions*.mjs'
-      - '.github/admin-publication/member-questions.json'
-      - 'admin/software-audit.mjs'
-      - 'admin/software-audit-state.mjs'
-      - 'admin/software-audit-health.mjs'
-      - 'scripts/software-audit-state-test.mjs'
-      - 'scripts/software-audit-browser-test.mjs'
-      - 'admin/software-audit.html'
-      - 'admin/software-audit.css'
-      - 'admin/health.html'
-      - 'admin/members.mjs'
-      - 'admin/members.css'
-      - 'admin/comments.html'
-      - 'admin/comments-entry.js'
-      - 'assets/js/member-favorites.js'
-      - 'assets/css/member-favorites.css'
-      - 'scripts/member-favorites*.mjs'
-      - 'scripts/prepare-integrated-publication.mjs'
-      - '.github/workflows/member-v39-acceptance.yml'
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Read-only preflight or save an inactive reviewed version'
+        required: true
+        type: choice
+        default: check
+        options:
+          - check
+          - stage
 permissions:
   contents: read
+concurrency:
+  group: member-country-release-20270102
+  cancel-in-progress: false
 jobs:
-  authenticated-isolated-regression:
+  prepare-and-check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/country-worker-20270102-temporary'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: denkicontrol-member-release-temporary
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: a4be9601bca9e843fb3df7db53e196706796501b
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24.24.0'
-      - name: Authenticated API, prior safeguards and signed source audit (no external mail)
-        working-directory: .github/workers/denkicontrol-members
+      - name: Rebuild only the reviewed Worker
         run: |
-          node --test admin-appearance-test.mjs release/support-main-scope-test.mjs release/support-files-ui-test.mjs support/attachment-http-test.mjs support/http-test.mjs ../../../scripts/test-admin-member-questions-client.mjs ../../../scripts/test-admin-member-questions-publication.mjs country-bridge-test.mjs release/country-preference-test.mjs pilot/recovery-drill-test.mjs admin-diagnostic-test.mjs admin-members-test.mjs appearance-test.mjs growth-badges-test.mjs pilot/check-registration-test.mjs release/account-badges-test.mjs release/owner-invite-compat-test.mjs release/service-test.mjs release/number-reset-test.mjs release/owner-scope-test.mjs release/publication-test.mjs release/v39-integration-test.mjs software-notices/snapshot-test.mjs software-notices/native-audit-test.mjs software-notices/admin-audit-test.mjs support/service-test.mjs release/schedule-safety-test.mjs release/allowance-test.mjs retirement-test.mjs software-notices/extra-audit-test.mjs software-notices/jwcad-test.mjs software-notices/librecad-full-test.mjs software-notices/bricscad-windows-test.mjs software-notices/roster-expansion-test.mjs software-notices/dashboard-expansion-test.mjs software-notices/openscad-audit-test.mjs software-notices/librepcb-audit-test.mjs software-notices/fritzing-audit-test.mjs
-          node --test ../../../scripts/software-audit-state-test.mjs
-          node --test favorites-bridge-test.mjs favorites-refresh-test.mjs ../../../scripts/member-favorites-presentation-test.mjs ../../../scripts/member-favorites-client-test.mjs
-          node --test --test-name-pattern='Legacy fixture hydration before Chromium' release/support-legacy-browser-test.mjs
+          npm install --prefix "$RUNNER_TEMP/country-build" --no-save --no-audit --no-fund esbuild@0.25.12
+          ln -s "$RUNNER_TEMP/country-build/node_modules" node_modules
+          cd .github/workers/denkicontrol-members
           node release/v39-build.mjs
-          node --check release/entry-v39.generated.mjs
-      - name: Country menu routes and explicit synchronization (no production access)
-        run: node --test scripts/country-header-route-test.mjs scripts/country-header-integration-test.mjs scripts/country-purchase-market-test.mjs scripts/member-country-sync-test.mjs
-      - name: Install isolated owner browser and D1 verification tools (no production access)
-        run: |
-          npm install --prefix "$RUNNER_TEMP/owner-verification" --no-save --no-audit --no-fund miniflare@5.20261217.1 esbuild@0.25.12 playwright@1.55.0
-          ln -s "$RUNNER_TEMP/owner-verification/node_modules" node_modules
-          "$RUNNER_TEMP/owner-verification/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Verify exact owner candidate against local D1 and real Chromium
-        working-directory: .github/workers/denkicontrol-members
-        run: |
           node --input-type=module -e "import {build} from 'esbuild'; await build({entryPoints:['release/entry-v39.generated.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'release/owner-worker.generated.mjs'})"
-          DC_ADMIN_DETAIL_EXACT=1 node --test admin-appearance-test.mjs
-          node --test release/country-browser-test.mjs release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs release/support-legacy-browser-test.mjs release/support-main-browser-test.mjs release/support-attachment-browser-test.mjs release/support-attachment-admin-browser-test.mjs release/support-admin-browser-test.mjs release/admin-appearance-browser-test.mjs
-          node --test release/favorites-public-browser-test.mjs release/favorites-sync-browser-test.mjs
-          node --test ../../../scripts/software-audit-browser-test.mjs
-          node --test ../../../scripts/country-confirmed-header-browser-test.mjs
-      - name: Validate reviewed entrance state and administrator UI syntax
+          test "$(wc -c < release/owner-worker.generated.mjs)" = 5334139
+          echo "3359d0eb843a6292726e990afdfab6052f59acb8e76c0dbd8268ca69e8626925  release/owner-worker.generated.mjs" | sha256sum -c -
+      - name: Verify exact source and scoped Cloudflare version without production deployment
+        env:
+          CF_RELEASE_TOKEN: ${{ secrets.CLOUDFLARE_MEMBER_RELEASE_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+        shell: bash
         run: |
-          node --input-type=module -e "import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json'));if(Object.keys(s).length!==1||typeof s.entrances!=='boolean')throw Error('Invalid reviewed entrance state')"
-          node --check admin/member-appearance.mjs
-          node --check admin/members.mjs
-          node --check admin/member-support.mjs
-          node --check admin/support-files.mjs
-          node --check admin/member-questions.mjs
-          node --check admin/member-questions-nav.mjs
-          cmp admin/support-files.mjs .github/workers/denkicontrol-members/release/v39-assets/support-files.mjs
-          node --check admin/software-audit.mjs
-
-      - name: Comment management shell geometry and synthetic authorization (real Chromium, no provider calls)
-        working-directory: .github/workers/denkicontrol-members
-        run: node --test release/admin-comments-shell-browser-test.mjs
+          set +x
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, urllib.request, urllib.error, re
+          from collections import Counter
+          EXPECTED="3359d0eb843a6292726e990afdfab6052f59acb8e76c0dbd8268ca69e8626925"
+          source=pathlib.Path(".github/workers/denkicontrol-members/release/owner-worker.generated.mjs").read_bytes()
+          if len(source)!=5334139 or hashlib.sha256(source).hexdigest()!=EXPECTED: raise SystemExit("Artifact integrity failed")
+          token=os.environ.pop("CF_RELEASE_TOKEN", "")
+          if not token: raise SystemExit("Required environment secret unavailable")
+          mode=os.environ.get("OPERATION")
+          if mode not in ("check","stage"): raise SystemExit("Unsupported operation")
+          base="https://api.cloudflare.com/client/v4/accounts/fd1d70bace522525217176b82ba803e9/workers/"
+          name="denkicontrol-member-service"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def api(path,body=None):
+              request=urllib.request.Request(base+path, data=None if body is None else json.dumps(body,separators=(",",":")).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},method="GET" if body is None else "POST")
+              try:
+                  with opener.open(request,timeout=40) as response:
+                      result=json.load(response)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"Cloudflare HTTP {exc.code}; halted without logging response")
+              except Exception:
+                  raise SystemExit("Cloudflare transport or response error")
+              if result.get("success") is not True: raise SystemExit("Cloudflare operation rejected")
+              return result["result"]
+          def active():
+              d=api("scripts/"+name+"/deployments")["deployments"][0]
+              versions=d["versions"]
+              if len(versions)!=1 or versions[0]["percentage"]!=100: raise SystemExit("Unexpected traffic split")
+              v=versions[0]["version_id"]
+              if not re.fullmatch(r"[0-9a-f-]{36}",v): raise SystemExit("Invalid version id")
+              return v
+          def read(v):
+              return api("workers/"+name+"/versions/"+v+"?include=modules")
+          def modules(v):
+              files=v.get("modules") or []
+              if len(files)!=1: raise SystemExit("Expected single Worker module")
+              m=files[0]
+              if m["name"]!=v.get("main_module") or m["content_type"] not in ("application/javascript+module","text/javascript+module"):
+                  raise SystemExit("Unexpected module type or name")
+              return m,base64.b64decode(m["content_base64"],validate=True)
+          oldid=active()
+          if not oldid.startswith("f0052e0a"): raise SystemExit("Live version has changed; re-review required")
+          old=read(oldid)
+          m,oldbytes=modules(old)
+          print("Active version prefix:",oldid[:8],"current source SHA256:",hashlib.sha256(oldbytes).hexdigest())
+          bindings=old.get("bindings") or []
+          if not isinstance(bindings,list) or not bindings or len({b["name"] for b in bindings})!=len(bindings):
+              raise SystemExit("Missing or duplicate existing bindings")
+          if any(b["type"] not in ("plain_text","secret_text","d1","r2_bucket","service","json","kv_namespace") for b in bindings):
+              raise SystemExit("Unreviewed binding type; halted")
+          print("Existing binding type counts:",dict(Counter(b["type"] for b in bindings)))
+          print("Version metadata keys:",sorted(old.keys()))
+          if mode=="check":
+              print("Scoped read-only preflight passed; no version saved and no traffic change")
+              raise SystemExit(0)
+          if old.get("assets") or old.get("containers") or old.get("migrations") or old.get("migration_tag") or old.get("durable_objects"):
+              raise SystemExit("Additional version resources require review")
+          preserve=("compatibility_date","compatibility_flags","placement","limits","cache_options","usage_model","exports","package_dependencies")
+          if not old.get("compatibility_date"): raise SystemExit("Missing compatibility date")
+          payload={k:old[k] for k in preserve if k in old and old[k] is not None}
+          payload.update({"main_module":m["name"],"modules":[{"name":m["name"],"content_type":m["content_type"],"content_base64":base64.b64encode(source).decode()}],"bindings":[{"name":b["name"],"type":"inherit","version_id":oldid} for b in bindings],"annotations":{"workers/message":"Country selection #2308 exact reviewed SHA3359d0eb; inactive only"}})
+          if active()!=oldid: raise SystemExit("Active Worker changed before save")
+          staged=api("workers/"+name+"/versions",payload)
+          vid=staged["id"]
+          if not re.fullmatch(r"[0-9a-f-]{36}",vid) or vid==oldid: raise SystemExit("Invalid staged version ID")
+          new=read(vid)
+          _,newsource=modules(new)
+          if newsource!=source: raise SystemExit("Saved version does not match reviewed bytes; do not deploy")
+          def canonical_bindings(v):
+              return sorted(v.get("bindings",[]),key=lambda b:b["name"])
+          if canonical_bindings(old)!=canonical_bindings(new):
+              raise SystemExit("Saved binding metadata mismatch; do not deploy")
+          for k in preserve:
+              if old.get(k)!=new.get(k): raise SystemExit("Saved config metadata mismatch; do not deploy")
+          if active()!=oldid: raise SystemExit("Traffic unexpectedly changed; investigate")
+          print("Inactive staged version:",vid)
+          print("Saved code SHA256:",EXPECTED)
+          print("Existing binding and version configuration metadata matched. Active traffic unchanged.")
+          PY

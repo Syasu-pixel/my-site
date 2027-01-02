@@ -16,7 +16,7 @@ try{
   // The longer country menu still needs all of its real controls, not clipped content.
   const drawer=p.locator('#dc-menu-drawer'),country=p.locator('#dc-country-select'),language=p.locator('.dc-language .dc-alternative').or(p.locator('.dc-language .dc-current')).last();
   const withinMenu=async control=>{await control.scrollIntoViewIfNeeded();const item=await control.boundingBox(),menu=await drawer.boundingBox();assert(item&&menu&&item.y>=menu.y-1&&item.y+item.height<=menu.y+menu.height+1&&item.y>=-1&&item.y+item.height<=569,'menu control not reachable by scrolling');};
-  assert(await country.locator('option').count()===22,'country menu options lost');await withinMenu(country);assert((await country.boundingBox()).height>=44,'country menu touch target too small');
+  assert(await country.locator('option:not([disabled])').count()===12,'country menu options lost');await withinMenu(country);assert((await country.boundingBox()).height>=44,'country menu touch target too small');
   const account=p.locator('#dc-country-account-disclosure summary');await withinMenu(account);await account.click();assert(await p.locator('#dc-country-account-disclosure').evaluate(e=>e.open),'account disclosure did not open');await withinMenu(p.locator('#dc-country-account-read'));
   await withinMenu(language);const scrolled=await drawer.evaluate(e=>({overflow:e.scrollHeight-e.clientHeight,top:e.scrollTop,style:getComputedStyle(e).overflowY}));assert(scrolled.overflow<=1||(scrolled.top>0&&['auto','scroll'].includes(scrolled.style)),'long menu is not scrollable');
   assert(!overlap(await p.locator('.dc-toc-button').boundingBox(),await drawer.boundingBox()),'expanded menu overlaps fixed TOC');await p.keyboard.press('Escape');
@@ -37,7 +37,7 @@ try{
  for(const [width,height] of [[320,568],[390,844],[768,1000],[1440,1000]])
  for(const colorScheme of ['light','dark']){let c,p;try{
   ({c,p}=await open(path,width,height,colorScheme));
-  await p.evaluate(()=>localStorage.setItem('dc-country-language-v1','AE'));
+  await p.evaluate(()=>localStorage.setItem('dc-country-language-v1','GB'));
   await p.reload({waitUntil:'networkidle'});assert(new URL(p.url()).pathname==='/'+path,'stored country overrode explicit locale');
   const menu=p.locator('#dc-menu-drawer'),toggle=p.locator('#dc-menu-toggle'),toc=p.locator('.dc-toc-button'),field=p.locator('#dc-country-select');
   await toggle.click();if(await p.locator('html').getAttribute('data-dc-theme')!==colorScheme)await p.locator('#dc-theme-toggle').click();
@@ -46,13 +46,13 @@ try{
   const clear=async()=>{await p.waitForTimeout(80);assert(!overlap(await toc.boundingBox(),await menu.boundingBox()),'responsive menu overlaps fixed TOC');};
   await clear();await within(field);
   const selected=await field.evaluate(e=>({value:e.value,text:e.selectedOptions[0]?.textContent?.trim(),options:e.options.length,width:e.getBoundingClientRect().width,parent:e.parentElement.clientWidth}));
-  assert(selected.value==='AE'&&selected.options===22&&selected.text===(path.startsWith('en/')?'United Arab Emirates':'アラブ首長国連邦')&&selected.width<=selected.parent+1,'long selected country or layout changed');
+  assert(selected.value==='GB'&&selected.options===13&&selected.text===(path.startsWith('en/')?'United Kingdom':'イギリス')&&selected.width<=selected.parent+1,'long selected country or layout changed');
   assert((await field.boundingBox()).height>=44,'responsive country target too small');
   const account=p.locator('#dc-country-account-disclosure summary');await within(account);await account.click();await within(p.locator('#dc-country-account-read'));
   const language=p.locator('.dc-language .dc-alternative').or(p.locator('.dc-language .dc-current')).last();await within(language);await clear();
   const scroll=await menu.evaluate(e=>({overflow:e.scrollHeight-e.clientHeight,top:e.scrollTop,style:getComputedStyle(e).overflowY}));assert(scroll.overflow<=1||(scroll.top>0&&['auto','scroll'].includes(scroll.style)),'responsive expanded menu cannot scroll');
   await p.keyboard.press('Escape');assert(await menu.isHidden()&&await toggle.getAttribute('aria-expanded')==='false','responsive Escape did not close menu');assert(await toggle.evaluate(e=>e===document.activeElement),'responsive close lost focus');
-  await toggle.click();assert(await menu.isVisible()&&await field.inputValue()==='AE','responsive reopen lost country');await within(language);await clear();
+  await toggle.click();assert(await menu.isVisible()&&await field.inputValue()==='GB','responsive reopen lost country');await within(language);await clear();
   await toggle.click();assert(await menu.isHidden(),'responsive toggle did not close menu');
   checks.push({test:'country-menu-responsive',path,width,height,colorScheme,status:'passed'});
  }catch(e){failures.push({test:'country-menu-responsive',path,width,height,colorScheme,error:e.message});if(p)await p.screenshot({path:resolve(out,'risk-evidence',path.replaceAll('/','__')+'--'+width+'--'+colorScheme+'--menu-failure.png')});}finally{await c?.close();}}

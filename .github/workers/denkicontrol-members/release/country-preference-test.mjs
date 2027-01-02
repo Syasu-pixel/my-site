@@ -32,14 +32,14 @@ function setup(t){
  async function login(c,mail,expected){primary.db.exec('DELETE FROM dc_limit');owner.db.exec('DELETE FROM dc_limit');const n=messages.length;assert.equal((await c.call('request',{email:mail,lang:'ja',consent:true})).status,200);assert.equal(messages.length,n+1);assert.equal((await c.call('verify',{code:messages.at(-1).text.match(/\b[0-9]{8}\b/)[0],device:'shared'})).status,200);const me=await c.call('me');assert.equal(me.status,200);assert.equal(me.body.number,expected);return me.body}
  return {primary,owner,env,client,login,messages};
 }
-import {countries,validCountry,countryOrDefault,suggestedLanguage} from './v39-assets/country-preference.mjs';
+import {countries,storedCountries,validCountry,countryOrDefault,countrySelection,countryLabel,selectableCountry,suggestedLanguage} from './v39-assets/country-preference.mjs';
 import {v39Assets} from './v39-build.mjs';
 import {memberDesk} from '../member-desk.mjs';
 import {runInNewContext} from 'node:vm';
 const fields=(name,country)=>({name,icon:'helmet',photo:'',stars:[],favorites:[],software:{},display:[],...(country===undefined?{}:{country})});
-test('allowlist only, 21 countries plus optional global; JP initial language, others EN',()=>{
- assert.equal(countries.length,22);assert.equal(new Set(countries.map(c=>c[0])).size,22);
- assert.ok(countries.every(([code,ja,en])=>validCountry(code)&&ja&&en));
+test('allowlist only, 11 confirmed markets plus optional global; JP initial language, others EN',()=>{
+ assert.equal(countries.length,12);assert.equal(new Set(countries.map(c=>c[0])).size,12);
+ assert.ok(countries.every(([code,ja,en])=>selectableCountry(code)&&validCountry(code)&&ja&&en));assert.equal(storedCountries.length,22);assert.equal(validCountry('IN'),true);assert.equal(selectableCountry('IN'),false);assert.equal(countrySelection('IN'),'LEGACY');
  for(const v of [null,undefined,'','jp','ZZ','JP<script>','https://example.invalid',{},['JP']]){assert.equal(validCountry(v),false);assert.equal(countryOrDefault(v),'GLOBAL')}
  for(const [v] of countries)assert.equal(suggestedLanguage(v),v==='JP'?'ja':'en');
 });
@@ -48,14 +48,22 @@ test('new optional country through real request/verify/profile; other member iso
  const me=await login(a,'country-test@example.invalid','0000000001');
  const save=(c,view,p)=>c.call('profile',{scope:view.scope,revision:view.revision,profile:p});
  assert.equal((await save(a,me,fields('CountryQA','XX'))).status,400);
- assert.equal((await save(a,me,fields('CountryQA','IN'))).status,200);
+ assert.equal((await save(a,me,fields('CountryQA','IN'))).status,400);
+ assert.equal((await save(a,me,fields('CountryQA','US'))).status,200);
+ // Simulate an existing stored value from before the supported-market change.
+ primary.db.exec("UPDATE dc_profile SET revision=revision+1,details=json_set(details,'$.country','IN') WHERE json_extract(details,'$.name')='CountryQA'");
  const second=await login(b,'country-test@example.invalid','0000000001');
  assert.equal(second.profile.country,'IN');
+ assert.equal((await save(b,second,fields('CountryQA','IN'))).status,200);
+ const unchanged=(await b.call('me')).body;assert.equal(unchanged.profile.country,'IN');
+ assert.equal((await save(b,unchanged,fields('CountryQA'))).status,200);
+ const legacy=(await b.call('me')).body;assert.equal(legacy.profile.country,'IN');
+ assert.equal((await save(b,legacy,fields('CountryQA','AE'))).status,400);
  const foreign=await login(outsider,'another@example.invalid','0000000002');
  assert.equal((await save(outsider,foreign,fields('OtherQA'))).status,200);
  assert.equal((await outsider.call('me')).body.profile.country,undefined);
  assert.equal((await outsider.call('profile',{scope:second.scope,revision:second.revision,profile:fields('CountryQA','JP')})).status,409);
- assert.equal((await save(b,second,fields('CountryQA','JP'))).status,200);
+ assert.equal((await save(b,legacy,fields('CountryQA','JP'))).status,200);
  assert.equal((await save(a,second,fields('CountryQA','GB'))).status,409);
  let latest=(await b.call('me')).body;
  const renamedAt=latest.renamedAt;
@@ -93,8 +101,8 @@ test('owner 0/F each persists its own preference, never copies to other scope',a
 test('new and existing UI use same native optional selector, localized full names and account adapter',async()=>{
  const a=v39Assets(),source=a['/mypage/linked.mjs'],start=source.indexOf('function countryField('),end=source.indexOf('function profile(',start);
  assert.ok(a['/mypage/country-preference.mjs']);
- const render=(en,v)=>runInNewContext(source.slice(start,end)+';countryField(value)',{countries,countryOrDefault,esc:x=>x,t:(ja,english)=>en?english:ja,value:v});
- for(const en of [true,false]){const html=render(en,'AE');assert.equal((html.match(/<option /g)||[]).length,22);assert.match(html,/value="AE" selected/);assert.doesNotMatch(html,/<select[^>]*required/);assert.match(html,/aria-describedby="country-help"/);assert.match(html,en?/United Arab Emirates/:/アラブ首長国連邦/)}
+ const render=(en,v)=>runInNewContext(source.slice(start,end)+';countryField(value)',{countries,countrySelection,countryLabel,esc:x=>x,t:(ja,english)=>en?english:ja,value:v});
+ for(const en of [true,false]){const html=render(en,'AE');assert.equal((html.match(/<option /g)||[]).length,13);assert.match(html,/value="LEGACY" selected disabled/);assert.doesNotMatch(html,/<select[^>]*required/);assert.match(html,/aria-describedby="country-help"/);assert.match(html,en?/United Arab Emirates/:/アラブ首長国連邦/)}
  assert.match(source,/countryField\(a\?\.country\)/);
  const profile={name:'Test',icon:'helmet',photo:'',stars:[],favorites:[],software:{},display:[],earned:[],country:'CA'};
  let sent;

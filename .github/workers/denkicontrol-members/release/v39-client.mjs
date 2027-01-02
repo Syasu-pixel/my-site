@@ -5,7 +5,7 @@ import {memberDesk} from '/member-desk.mjs';
 import {mountAttachmentPicker,chooseFiles,attachmentRows,operation,receipt,attemptUpload,fileError,sizeLabel,offerDownload,revokeDownloads} from './support-files.mjs';
 import * as growth from './badge-growth.mjs';
 import {parseVersion,compareQualifiedVersions} from './version-compare.mjs';
-import {countries,countryOrDefault,validCountry} from './country-preference.mjs';
+import {countries,countrySelection,countryLabel,selectableCountry,suggestedLanguage} from './country-preference.mjs';
 const en = document.documentElement.lang === 'en';
 const t = (ja,english) => en ? english : ja;
 const root = document.getElementById('desk');
@@ -172,8 +172,9 @@ async function cropPhoto(file){
 }
 
 function countryField(value){
- const selected=countryOrDefault(value);
- return '<label for="country-preference">'+t('国・地域（任意）','Country or region (optional)')+'</label><div class="country-select-wrap"><select id="country-preference" aria-describedby="country-help">'+countries.map(([code,ja,english])=>'<option value="'+code+'" '+(selected===code?'selected':'')+'>'+esc(t(ja,english))+'</option>').join('')+'</select></div><p id="country-help" class="help">'+t('サイト共通メニューで、この国・地域を言語と購入先の設定に使えます。公開プロフィールには表示されません。後から変更できます。','Use this country or region in the site menu for language and shopping preferences. Not shown on your public profile. You can change it later.')+'</p>';
+ const selected=countrySelection(value);
+ const former=selected==='LEGACY'?'<option value="LEGACY" selected disabled>'+esc(t(...countryLabel(value)))+t('（従来設定・対象外）',' (previous, unsupported)')+'</option>':'';
+ return '<label for="country-preference">'+t('国・地域（任意）','Country or region (optional)')+'</label><div class="country-select-wrap"><select id="country-preference" aria-describedby="country-help">'+former+countries.map(([code,ja,english])=>'<option value="'+code+'" '+(selected===code?'selected':'')+'>'+esc(t(ja,english))+'</option>').join('')+'</select></div><p id="country-help" class="help">'+t('日本とOneLink確認済み10市場に対応。その他・未選択は商品紹介のみです。国を変更すると初期言語を切り替えます。実際のAmazon移動先はアクセス地域等で決まります。公開プロフィールには表示されません。','Japan and 10 verified OneLink markets. Other / Not selected shows product information only. A changed country selects an initial language. Amazon destinations depend on your actual location and availability. Not shown on public profiles.')+(selected==='LEGACY'?' '+t('従来の設定は変更しない限り保持します。','Your previous preference is retained unless you change it.'):'')+'</p>';
 }
 function profile(name,icon){
  return '<label for="nickname">'+t('みんなに見える名前','Public display name')+'</label><div class="field">'+ic('user')+
@@ -772,7 +773,8 @@ function reviewProfile(form){
  if(!checkDisplay())return;
  const create=form.id==='join-form',input=$('#nickname'),name=input.value.trim().normalize('NFC');
  const icon=$('input[name="icon"]:checked').value,photo=photoDraft,country=$('#country-preference')?.value;
- if(!validCountry(country))return;
+ const previousCountry=countrySelection(a?.country),countryChanged=selectableCountry(country)&&country!==previousCountry;
+ if(!selectableCountry(country)&&!(country==='LEGACY'&&!create&&previousCountry==='LEGACY'))return;
  const rename=!create&&name!==a.name;
  if(create?!verifiedDemo:!a?.active)return;
  if(rename&&lockedName()){flash(nameHelp());return}
@@ -784,7 +786,7 @@ function reviewProfile(form){
  rename?t('元の名前は30日間、あなただけが再利用できます。変更した時点から3日間（72時間）は、表示名を変更できません。プロフィール画像はいつでも変更できます。','Your old name is held for you for 30 days. After this change, you’ll need to wait 72 hours (3 days) to rename again. You can change your picture anytime.'):
  t('画像の変更は、表示名の変更期限に影響しません。','Changing your picture won’t affect the name change timer.');
  d.innerHTML='<h2 id="review-title">'+title+'</h2><div class="review-id">'+picture+'<div><small>'+t('みんなに見える名前','Public display name')+'</small><strong>'+esc(name)+'</strong></div></div><p>'+note+'</p>'+
- '<p>'+t('国・地域：','Country or region: ')+esc(t(...countries.find(x=>x[0]===country).slice(1)))+'</p><div class="review-actions"><button type="button" class="secondary" autofocus>'+t('修正する','Edit')+'</button><button type="button" class="primary">'+(create?t('この内容で進む','Continue'):rename?t('変更する','Confirm change'):t('保存する','Save'))+'</button></div>';
+ '<p>'+t('国・地域：','Country or region: ')+esc(t(...(country==='LEGACY'?countryLabel(a?.country):countryLabel(country))))+(country==='LEGACY'?t('（従来設定・変更なし）',' (previous, unchanged)'):'')+'</p><div class="review-actions"><button type="button" class="secondary" autofocus>'+t('修正する','Edit')+'</button><button type="button" class="primary">'+(create?t('この内容で進む','Continue'):rename?t('変更する','Confirm change'):t('保存する','Save'))+'</button></div>';
  root.append(d);
  d.addEventListener('close',()=>d.remove(),{once:true});
  d.querySelector('.secondary').onclick=()=>d.close();
@@ -794,12 +796,17 @@ function reviewProfile(form){
    d.close();d.remove();
    perform(async()=>{
      const changes={name,icon};
-     if(country!==countryOrDefault(a?.country))changes.country=country;
+     if(countryChanged)changes.country=country;
      if(photo!==(a?.photo||''))changes.photo=photo?await pixels(photo):'';
      const draft=!create?cleanAppearance(appearanceDraft):null;
      await desk.save(changes);
      if(draft){try{await applyAppearance(draft)}catch(e){await refresh('profile');flash(t('名前・アイコンは保存済みですが、カバーと背景は保存できませんでした。','Name and icon saved; cover and background could not be saved.'));return}}
      await refresh('home');
+     // Only a confirmed new selection changes the initial display language.
+     // Manual language links and unchanged previous settings remain independent.
+     if(countryChanged&&suggestedLanguage(country)!==(en?'en':'ja')){
+       window.location.assign(suggestedLanguage(country)==='ja'?'/mypage/#home':'/en/mypage/#home');return;
+     }
      if(create)setTimeout(()=>{if(a&&page==='home'&&root.isConnected)tour()},0);
      else flash(t('保存しました','Saved'));
    });

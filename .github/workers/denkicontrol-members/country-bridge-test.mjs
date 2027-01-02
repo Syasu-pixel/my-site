@@ -60,15 +60,15 @@ test('stale recent authentication and stale country conflicts reject without aut
  const fresh=(await call({op:'status'})).body;assert.equal(fresh.canSave,true);
  assert.equal((await call({...set,scopeTag:fresh.scopeTag})).status,200);
  publicDB.db.exec("UPDATE dc_profile SET revision=revision+1,details=json_set(details,'$.country','GB') WHERE subject='ordinary-a'");
- assert.equal((await call({...set,country:'AE',expectedCountry:'CA',scopeTag:fresh.scopeTag})).status,409);
+ assert.equal((await call({...set,country:'US',expectedCountry:'CA',scopeTag:fresh.scopeTag})).status,409);
  assert.equal(inspect(publicDB,'ordinary-a').profile.country,'GB');
 });
 test('country CAS preserves concurrent existing favorite changes; owner slots independent',async t=>{
  const {env,publicDB,ownerDB,call,inspect,app,cookies,scopes}=setup(t),state=(await call({op:'status'})).body;
  const original=publicDB.prepare.bind(publicDB);let overtaken=false;
  publicDB.prepare=(sql)=>{const q=original(sql);if(sql.startsWith('UPDATE dc_profile SET revision=revision+1,details=?')){const first=q.first.bind(q);q.first=()=>{if(!overtaken){overtaken=true;publicDB.db.prepare("UPDATE dc_profile SET revision=revision+1,details=json_set(details,'$.favorites',json('[\"volt-rush\",\"factory-tycoon\"]')) WHERE subject='ordinary-a'").run()}return first()}}return q};
- assert.equal((await call({op:'set',country:'IN',expectedCountry:null,scopeTag:state.scopeTag,confirmed:true})).status,200);assert(overtaken);
- assert.deepEqual(inspect(publicDB,'ordinary-a').profile.favorites,['volt-rush','factory-tycoon']);assert.equal(inspect(publicDB,'ordinary-a').profile.country,'IN');
+ assert.equal((await call({op:'set',country:'NL',expectedCountry:null,scopeTag:state.scopeTag,confirmed:true})).status,200);assert(overtaken);
+ assert.deepEqual(inspect(publicDB,'ordinary-a').profile.favorites,['volt-rush','factory-tycoon']);assert.equal(inspect(publicDB,'ordinary-a').profile.country,'NL');
  const p=(await call({op:'status'},{key:'p'})).body;
  assert.equal((await call({op:'set',country:'JP',expectedCountry:null,scopeTag:p.scopeTag,confirmed:true},{key:'p'})).status,200);
  const sw=await app.fetch(new Request(origin+'/member-api/switch',{method:'POST',headers:{Origin:origin,'X-DC-Account':'1','Content-Type':'application/json',Cookie:cookies('p')},body:JSON.stringify({scope:scopes.p})}),env,{});assert.equal(sw.status,200);
@@ -85,4 +85,15 @@ test('setup and closed members do not reveal country or allow mutations',async t
  publicDB.db.prepare('INSERT INTO dc_address VALUES(?,?,?)').run('ordinary-a',await sealAddress({...env,MEMBER_ORIGIN:origin},'a@example.invalid'),'en');
  publicDB.db.exec("UPDATE dc_account SET closed_at=unixepoch() WHERE subject='ordinary-a'");
  assert.equal((await call({op:'status'})).status,401);assert.equal((await call({op:'set',country:'JP',expectedCountry:null,scopeTag:r.scopeTag,confirmed:true})).status,401);
+});
+
+test('legacy preference status remains readable; new legacy selection denied, explicit supported switch only',async t=>{
+ const {publicDB,call,inspect}=setup(t);
+ publicDB.db.exec("UPDATE dc_profile SET details=json_set(details,'$.country','IN') WHERE subject='ordinary-a'");
+ const before=inspect(publicDB,'ordinary-a'),stored=(await call({op:'status'})).body;
+ assert.equal(stored.country,'IN');
+ const request={op:'set',country:'IN',expectedCountry:'IN',scopeTag:stored.scopeTag,confirmed:true};
+ assert.equal((await call(request)).status,400);assert.deepEqual(inspect(publicDB,'ordinary-a'),before);
+ assert.equal((await call({...request,country:'JP'})).status,200);
+ assert.equal(inspect(publicDB,'ordinary-a').profile.country,'JP');
 });

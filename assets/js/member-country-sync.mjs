@@ -2,9 +2,11 @@
 // Header must invoke each action from a deliberate user choice; it must not invoke
 // this on page load, storage events, ordinary region switching, or automatic login.
 export const countryPreferenceKey='dc-country-language-v1';
-export const countryCodes=Object.freeze(['GLOBAL','JP','US','IN','CA','GB','DE','FR','IT','ES','AU','MX','BR','NL','SG','SA','PL','SE','BE','EG','TR','AE']);
+export const countryCodes=Object.freeze(['GLOBAL','JP','US','CA','GB','DE','FR','IT','ES','NL','PL','SE']);
+export const storedCountryCodes=Object.freeze([...countryCodes,'IN','AU','MX','BR','SG','SA','BE','EG','TR','AE']);
 const valid=v=>typeof v==='string'&&countryCodes.includes(v);
-const ready=v=>v?.state==='ready'&&(v.country===null||valid(v.country))&&typeof v.canSave==='boolean'&&typeof v.scopeTag==='string'&&/^[a-f0-9]{64}$/.test(v.scopeTag)&&Object.keys(v).sort().join(',')==='canSave,country,scopeTag,state';
+const stored=v=>typeof v==='string'&&storedCountryCodes.includes(v);
+const ready=v=>v?.state==='ready'&&(v.country===null||stored(v.country))&&typeof v.canSave==='boolean'&&typeof v.scopeTag==='string'&&/^[a-f0-9]{64}$/.test(v.scopeTag)&&Object.keys(v).sort().join(',')==='canSave,country,scopeTag,state';
 export function createMemberCountrySync({origin,fetcher,storage,notify}){
  const allowed=origin==='https://denkicontrol.com';
  async function call(body){
@@ -37,6 +39,7 @@ export function createMemberCountrySync({origin,fetcher,storage,notify}){
    if(confirmed!==true)return {state:'cancelled'};
    if(!allowed||!ready(view))return {state:'unavailable'};
    if(view.country===null)return {state:'unselected'};
+   if(!valid(view.country))return {state:'unsupported'};
    let persisted=true;
    try{storage().setItem(countryPreferenceKey,view.country)}catch{persisted=false}
    // Header listener must update display/local value only; no route/language switch.

@@ -59,3 +59,5 @@ const catalog=run({arcade:true,route:{path:'/en/games/',lang:'en'}});catalog.cha
 const initial=run();assert.equal(initial.select.value,'GLOBAL');assert.equal(initial.nav.length,0);assert.equal(initial.store.size,0);
 assert.ok(src.includes("dc-country-language-v1"));assert.ok(!src.includes("dc-purchase-market-v1"));
 console.log('PASS',count+6,'real generated-header route matrix / adversarial and adapter scenarios; fallback-with-notice',missing);
+
+const legacy=run({saved:'IN'});assert.equal(legacy.select.value,'LEGACY');assert.equal(legacy.root.dataset.purchaseCountry,'GLOBAL');assert.equal(legacy.store.get('dc-country-language-v1'),'IN');legacy.change('AE');assert.equal(legacy.store.get('dc-country-language-v1'),'IN');legacy.change('GLOBAL');assert.equal(legacy.store.get('dc-country-language-v1'),'GLOBAL');

@@ -32,30 +32,21 @@
 {% endif %}    <div class="dc-country-settings">
       <label for="dc-country-select">{% if lang == 'ja' %}国・地域{% else %}Country or region{% endif %}</label>
       <select id="dc-country-select" aria-describedby="dc-country-status">
-        <option value="GLOBAL">{% if lang == 'ja' %}その他・未選択{% else %}Other / not selected{% endif %}</option>
+        <option value="LEGACY" hidden disabled>{% if lang == 'ja' %}従来設定（対象外）{% else %}Previous preference (unsupported){% endif %}</option>
+        <option value="GLOBAL">{% if lang == 'ja' %}その他・未選択（商品紹介のみ）{% else %}Other / not selected (information only){% endif %}</option>
         <option value="JP">{% if lang == 'ja' %}日本{% else %}Japan{% endif %}</option>
         <option value="US">{% if lang == 'ja' %}アメリカ{% else %}United States{% endif %}</option>
-        <option value="IN">{% if lang == 'ja' %}インド{% else %}India{% endif %}</option>
         <option value="CA">{% if lang == 'ja' %}カナダ{% else %}Canada{% endif %}</option>
         <option value="GB">{% if lang == 'ja' %}イギリス{% else %}United Kingdom{% endif %}</option>
         <option value="DE">{% if lang == 'ja' %}ドイツ{% else %}Germany{% endif %}</option>
         <option value="FR">{% if lang == 'ja' %}フランス{% else %}France{% endif %}</option>
         <option value="IT">{% if lang == 'ja' %}イタリア{% else %}Italy{% endif %}</option>
         <option value="ES">{% if lang == 'ja' %}スペイン{% else %}Spain{% endif %}</option>
-        <option value="AU">{% if lang == 'ja' %}オーストラリア{% else %}Australia{% endif %}</option>
-        <option value="MX">{% if lang == 'ja' %}メキシコ{% else %}Mexico{% endif %}</option>
-        <option value="BR">{% if lang == 'ja' %}ブラジル{% else %}Brazil{% endif %}</option>
         <option value="NL">{% if lang == 'ja' %}オランダ{% else %}Netherlands{% endif %}</option>
-        <option value="SG">{% if lang == 'ja' %}シンガポール{% else %}Singapore{% endif %}</option>
-        <option value="SA">{% if lang == 'ja' %}サウジアラビア{% else %}Saudi Arabia{% endif %}</option>
         <option value="PL">{% if lang == 'ja' %}ポーランド{% else %}Poland{% endif %}</option>
         <option value="SE">{% if lang == 'ja' %}スウェーデン{% else %}Sweden{% endif %}</option>
-        <option value="BE">{% if lang == 'ja' %}ベルギー{% else %}Belgium{% endif %}</option>
-        <option value="EG">{% if lang == 'ja' %}エジプト{% else %}Egypt{% endif %}</option>
-        <option value="TR">{% if lang == 'ja' %}トルコ{% else %}Türkiye{% endif %}</option>
-        <option value="AE">{% if lang == 'ja' %}アラブ首長国連邦{% else %}United Arab Emirates{% endif %}</option>
       </select>
-      <p id="dc-country-status" role="status" aria-live="polite">{% if lang == 'ja' %}国・地域の変更時に初期言語を切り替えます。表示言語は下のメニューから変更できます。{% else %}Changing country or region chooses an initial language. Display language can be changed separately below.{% endif %}</p>
+      <p id="dc-country-status" role="status" aria-live="polite">{% if lang == 'ja' %}日本とOneLink確認済み10市場に対応。国変更時は初期言語を切り替えます。Amazonの移動先は実際のアクセス地域等で決まります。{% else %}Japan and 10 verified OneLink markets. Changing country chooses an initial language. Amazon destinations depend on your actual location and availability.{% endif %}</p>
       <details id="dc-country-account-disclosure" class="dc-country-account-disclosure">
         <summary>{% if lang == 'ja' %}アカウント設定との連携{% else %}Connect to account preference{% endif %}</summary>
         <button type="button" id="dc-country-account-read" class="dc-country-account-action">{% if lang == 'ja' %}マイページの国設定を確認{% else %}Check My Page country{% endif %}</button>

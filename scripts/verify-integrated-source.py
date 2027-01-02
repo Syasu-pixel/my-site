@@ -598,15 +598,15 @@ for item in inventory:
  if article:entry.update(asideCount=coverage[page]['asideCount'],endAdapter=coverage[page]['endAdapter'],knownSelfLinks=coverage[page].get('knownSelfLinks',[]))
  ledger.append(entry)
 counts=dict(collections.Counter(r['state'] for r in ledger))
-# Preserve the full historical 315/292 sets and add exactly one Japanese route.
+# Preserve the full historical 315/292 sets and add exactly the three approved tool routes.
 def check_exact_article_additions(paths, old_count, old_hash):
- additions={'articles/clamp-meter.html','articles/torque-screwdriver-comparison.html'}
+ additions={'articles/clamp-meter.html','articles/torque-screwdriver-comparison.html','en/articles/crimping-tools.html'}
  if any(paths.count(p)!=1 for p in additions) or len(paths)!=len(set(paths)) or len(paths)!=old_count+len(additions) or digest('\n'.join(sorted(p for p in paths if p not in additions)))!=old_hash:
-  raise ValueError('Unexpected scope outside the two approved tool articles')
+  raise ValueError('Unexpected scope outside the three approved tool articles')
 check_exact_article_additions([r['path'] for r in ledger],315,'b4d08a3b833bee4d94ca1866b4ccf5bce6211ac769ad51774b177ac90038c38c')
 check_exact_article_additions(targets,292,'d19bb01fcb790bf72abba30691289c7411b9b207116ceaed5c8f167e4560ed97')
-if len(ledger)!=317 or sum(r['article'] for r in ledger)!=294 or sum(counts.values())!=317:raise ValueError('Inventory reconciliation failed')
-(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':317,'articles':294,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
+if len(ledger)!=318 or sum(r['article'] for r in ledger)!=295 or sum(counts.values())!=318:raise ValueError('Inventory reconciliation failed')
+(build/'coverage-ledger.json').write_text(json.dumps({'sourceCommit':config['mainCommit'],'totalHtml':318,'articles':295,'nonArticles':23,'representatives':len(config['representatives']),'integratedTargets':len(targets),'counts':counts,'pages':ledger},ensure_ascii=False,indent=2),encoding='utf-8')
 with (build/'coverage-ledger.csv').open('w',encoding='utf-8-sig',newline='') as f:
  fields=['path','article','state','kind','strategy','productionApplied'];writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');writer.writeheader();writer.writerows(ledger)
 print(json.dumps({'preservedArticles':len(rows),'serviceByteIdentical':True,'ledgerCounts':counts},ensure_ascii=False))

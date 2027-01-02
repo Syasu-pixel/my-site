@@ -39,6 +39,8 @@
 
 ## Backlog
 
+- [x] crimping-tools
+
 - [x] air-filter-regulator-lubricator-basic
 - [x] air-regulator-basic
 - [x] air-tube-fitting-basic

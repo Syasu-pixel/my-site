@@ -457,5 +457,8 @@ export const qualified={
   },
   "ftdw": {"name": "FactoryTalk Design Workbench", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=52070", "adapter": "rockwell_pcdc_ftdw"},
   "logix": {"name": "Studio 5000 Logix Designer", "source": "https://compatibility.rockwellautomation.com/Pages/Downloads.aspx?c=118&pid=50346", "adapter": "rockwell_pcdc_logix"},
-  "bricscad": {"name": "BricsCAD (Windows)", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "adapter": "bricscad_windows"}
+  "bricscad": {"name": "BricsCAD (Windows)", "source": "https://boa.bricscad.octave.com/common/releasenotes.jsp?l=en_US&pl=win", "adapter": "bricscad_windows"},
+  "openscad": {"name": "OpenSCAD", "source": "https://api.github.com/repos/openscad/openscad/releases/latest", "adapter": "openscad_stable"},
+  "librepcb": {"name":"LibrePCB","source":"https://api.github.com/repos/LibrePCB/LibrePCB/releases/latest","adapter":"librepcb_stable"},
+  "fritzing": {"name":"Fritzing","source":"https://fritzing.org/download/history-changes/","adapter":"fritzing_stable"}
 };

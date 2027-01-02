@@ -594,6 +594,20 @@
 | [.github/workers/denkicontrol-members/software-notices/native-audit-fixtures.json](../../.github/workers/denkicontrol-members/software-notices/native-audit-fixtures.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
 | [.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
 | [.github/workers/denkicontrol-members/software-notices/native-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/native-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/fritzing-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/fritzing-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/fritzing-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/fritzing-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/fritzing-fixture.json](../../.github/workers/denkicontrol-members/software-notices/fritzing-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/librepcb-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/librepcb-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/librepcb-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/librepcb-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/librepcb-fixture.json](../../.github/workers/denkicontrol-members/software-notices/librepcb-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/openscad-audit-test.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/openscad-audit.mjs) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-index-fixture.json](../../.github/workers/denkicontrol-members/software-notices/openscad-index-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-index-refetch-fixture.json](../../.github/workers/denkicontrol-members/software-notices/openscad-index-refetch-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-latest-fixture.json](../../.github/workers/denkicontrol-members/software-notices/openscad-latest-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-latest-refetch-fixture.json](../../.github/workers/denkicontrol-members/software-notices/openscad-latest-refetch-fixture.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-refetch-observation.json](../../.github/workers/denkicontrol-members/software-notices/openscad-refetch-observation.json) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
+| [.github/workers/denkicontrol-members/software-notices/openscad-release-fixture.js](../../.github/workers/denkicontrol-members/software-notices/openscad-release-fixture.js) | 会員ソフトの公式情報取得、バージョン判定、監査の仕組みを変更・検証する場合。 公式情報の厳格な読み取り・署名付き記録またはその検査用資料。 |
 | [.github/workflows/member-v39-acceptance.yml](../../.github/workflows/member-v39-acceptance.yml) | 会員サービスV39の公開候補を変更する場合。 認証・保存・通知・監査・相談の隔離回帰試験と入口閉鎖を検証する。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
 | [.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs](../../.github/workers/denkicontrol-members/software-notices/admin-audit-test.mjs) | 会員ソフトの本番監査状態を運営画面へ表示する場合。 管理者認証後にD1実測記録を閲覧する処理と権限・鮮度の確認試験。 |
@@ -635,6 +649,12 @@
 | [.github/workers/denkicontrol-members/admin-appearance-test.mjs](../../.github/workers/denkicontrol-members/admin-appearance-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限・会員分離・失効・画像検証・読取専用を隔離検証する。 |
 | [.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs](../../.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 実際の管理画面で会員名と外観閲覧・画面幅・画像の破棄を隔離検証する。 |
 | [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
+| [.github/workers/denkicontrol-members/favorites-refresh-test.mjs](../../.github/workers/denkicontrol-members/favorites-refresh-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 現在の認証範囲とプロファイル版を確認し、お気に入りの再取得で書き込みや他会員データの混入が起きないことを隔離検証。 |
+| [.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs](../../.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 公開記事のハートと開いたままのマイページの同期、別アカウントや未認証の分離を実ブラウザで隔離検証。 |
+| [admin/software-audit-state.mjs](../../admin/software-audit-state.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 保存済み正常・実取得異常・更新証拠・休止・未対応と日次稼働警告を分離する。 |
+| [admin/software-audit-health.mjs](../../admin/software-audit-health.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 管理者権限再確認後にサイト異常へ実取得異常だけを集約する閲覧専用処理。 |
+| [scripts/software-audit-state-test.mjs](../../scripts/software-audit-state-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 監査状態・版差分・失敗/休止・日次遅延・集計の隔離回帰検査。 |
+| [scripts/software-audit-browser-test.mjs](../../scripts/software-audit-browser-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 実管理画面とサイト異常のレスポンシブ・閲覧権限・反映を隔離Chromiumで検証。 |
 
 ## 省略表記の参照先
 

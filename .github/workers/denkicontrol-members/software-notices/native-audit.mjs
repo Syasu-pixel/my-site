@@ -1,4 +1,7 @@
 // Server-only official-source adapters. No user-supplied URLs or client ingestion.
+import {assess as parseOpenSCAD} from './openscad-audit.mjs';
+import {assess as parseLibrePCB} from './librepcb-audit.mjs';
+import {assess as parseFritzing} from './fritzing-audit.mjs';
 import {qualified} from './qualified-data.mjs';
 import {extraIds,parseExtra} from './extra-audit.mjs';
 import {priorCatalog} from './prior-catalog.mjs';
@@ -7,11 +10,13 @@ import {acceptSnapshot,signNativeSnapshot} from './snapshot.mjs';
 const ensure=(ok,label='source format')=>{if(!ok)throw Error(label)};
 const softEn='https://www.keyence.com/support/user/controls/hmi/software/update/';
 const softInstaller='https://www.keyence.com/support/user/controls/installer/';
+const librepcbList='https://api.github.com/repos/LibrePCB/LibrePCB/releases?per_page=10',librepcbDownload='https://librepcb.org/download/';
+const openscadList='https://api.github.com/repos/openscad/openscad/releases?per_page=15',openscadDownload='https://openscad.org/inc/releases.js';
 const libreList='https://api.github.com/repos/LibreCAD/LibreCAD/releases?per_page=30';
 const patterns={gcconf:/^\[GCシリーズ\] GC Configurator$/,sdconf:/^Safety Device Configurator \[GL-R\/SL-V\/SZ\/SZ-V\]$/,ivsmart:/^【IV4-H\/IV4共通】IV Smart Navigatorアップデート\(IV-H1SN\)$/,ljdev:/^LJ Developer$/,wlx:/^\[NR-X\/NR-500用\]WAVE LOGGER X アップデート（日本語）$/,wll:/^\[NR-500用\] WAVE LOGGER \(Windows [^()]+対応\)アップデート$/,wlpro:/^\[NR-600用\] WAVE LOGGER PRO \(Windows [^()]+対応\)アップデート$/,aidkey:/^AutoID Keyboard Wedge$/,aidter:/^AutoID Terminal$/,ljxnav:/^LJ-H2X$/,ixnav:/^IX Series IX-Navigator \(IX-H1\) Update Software$/};
 const keyenceTableNames={xgx:'XG-H1X VisionEditor',xgvision:'XG-H1X VisionTerminal',xgsim:'XG-H1X Simulator+',visiondb:'CA-H1DB VisionDatabase',diagpc:'DiagTool for PC',cvxsim:'CV-H1X Simulation-Software',cvxter:'CV-H1X Terminal-Software'};
 const hakkoTitles={vsft6:'V-SFT-6 バージョンアップ履歴',vsft5:'V-SFT-5 バージョンアップ履歴',smartedit:'MONITOUCH Smart Editor バージョンアップ履歴',tellus:'TELLUS and V-Serverバージョンアップ履歴',vserver:'TELLUS and V-Serverバージョンアップ履歴'};
-export const nativeIds=Object.freeze([...Object.keys(patterns),'kv','vt','kvcom','ljsnav','mbplus','softvt','librecad',...Object.keys(keyenceTableNames),'autoid',...Object.keys(hakkoTitles),...extraIds.filter(id=>id!=='jwcad')]);
+export const nativeIds=Object.freeze([...Object.keys(patterns),'kv','vt','kvcom','ljsnav','mbplus','softvt','librecad',...Object.keys(keyenceTableNames),'autoid',...Object.keys(hakkoTitles),...extraIds.filter(id=>id!=='jwcad'),'openscad','librepcb','fritzing']);
 function version(v){ensure(typeof v==='string'&&/^\d+(?:\.\d+){0,3}$/.test(v)&&v.split('.').every(n=>Number(n)<=1e9),'version');return v}
 function date(row){const n=row.softwareLastUpdateDate;ensure(Number.isSafeInteger(n)&&n>0,'date');return new Date(n+32400000).toISOString().slice(0,10)}
 function readCards(html){
@@ -49,7 +54,7 @@ export function parseHakko(id,html){
  const r=/^(20\d{2})\/(\d{1,2}) Ver\. (\d+\.\d+\.\d+\.\d+[a-z]?)(?: \/ Ver\. (\d+\.\d+\.\d+\.\d+[a-z]?))?$/i;const rows=[...area.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map(x=>r.exec(htmlText(x[1]))).filter(Boolean);ensure(rows.length>0,'Hakko history');const first=rows[0];ensure(!paired||first[4],'paired current release');const v=id==='vserver'?first[4]:first[3],month=Number(first[2]);ensure(month>=1&&month<=12,'month');for(const row of rows.slice(1)){const old=id==='vserver'?row[4]:row[3];if(!old)continue;const cmp=compareQualifiedVersions(v,old,'hakko_history');ensure(cmp!==null&&cmp>=0,'nonmonotone Hakko history')}return [v.toUpperCase(),first[1]+'-'+String(month).padStart(2,'0')];
 }
 async function fetchText(url,fetcher){
- const parsed=new URL(url);ensure(parsed.protocol==='https:'&&['www.keyence.co.jp','www.keyence.com','api.github.com','www.hakko-elec.co.jp','tmi.yokogawa.com','www.kicad.org','www.freecad.org'].includes(parsed.hostname),'unexpected origin');
+ const parsed=new URL(url);ensure(parsed.protocol==='https:'&&['www.keyence.co.jp','www.keyence.com','api.github.com','www.hakko-elec.co.jp','tmi.yokogawa.com','www.kicad.org','www.freecad.org','openscad.org','librepcb.org','fritzing.org'].includes(parsed.hostname),'unexpected origin');
  const signal=AbortSignal.timeout(12000);const r=await fetcher(url,{redirect:'error',signal,headers:{Accept:parsed.hostname==='api.github.com'?'application/vnd.github+json':'text/html','User-Agent':'DenkiControl-Software-Audit/1.0'}});ensure(r.ok&&r.url===url,'official source unavailable');
  const max=1300000,reader=r.body?.getReader();ensure(reader,'source body');const dec=new TextDecoder('utf-8',{fatal:true});let count=0,body='';try{while(true){const {done,value}=await reader.read();if(done)break;count+=value.length;if(count>max){await reader.cancel();throw Error('source too large')}body+=dec.decode(value,{stream:true})}body+=dec.decode();return body}finally{reader.releaseLock()}
 }
@@ -58,7 +63,7 @@ export async function collectNative(now,previous,fetcher=fetch,ids=nativeIds){
  const records=Object.fromEntries(Object.keys(qualified).map(id=>{const p=previous?.[id]||priorCatalog[id],age=now-Date.parse(p.checked_at)/1000;return [id,{...p,source_status:p.source_status==='blocked'?'blocked':previous?.[id]&&nativeIds.includes(id)&&age>=-60&&age<=86400&&p.source_status==='ok'&&!ids.includes(id)?'ok':'error'}]}));
  const cache=new Map(),results={};const once=url=>{if(!cache.has(url))cache.set(url,fetchText(url,fetcher));return cache.get(url)};
  for(const id of ids){const q=qualified[id];ensure(q&&nativeIds.includes(id),'roster mismatch');try{
-  const s=await once(q.source);let r;if(id==='librecad')r=parseLibre(s,await once(libreList));else if(id==='softvt')r=parseKeyence(id,s,[await once(softEn),await once(softInstaller)]);else if(Object.hasOwn(keyenceTableNames,id)||id==='autoid')r=parseKeyenceTable(id,s);else if(Object.hasOwn(hakkoTitles,id))r=parseHakko(id,s);else if(extraIds.includes(id))r=parseExtra(id,s,records[id]);else r=parseKeyence(id,s);
+  const s=await once(q.source);let r;if(id==='openscad'){const old=records[id],parsed=parseOpenSCAD(JSON.parse(s),JSON.parse(await once(openscadList)),await once(openscadDownload),{now:new Date(now*1000),previousTag:'openscad-'+old.version});ensure(!old.released_on||parsed.releaseDateUTC>=old.released_on,'date downgrade');r=[parsed.latest,parsed.releaseDateUTC]}else if(id==='fritzing'){const old=records[id],parsed=parseFritzing(s,await once('https://fritzing.org/'),await once('https://fritzing.org/download/'),{now:new Date(now*1000),previousTag:old.version,previousDate:old.released_on});r=[parsed.latest,parsed.releasedOn]}else if(id==='librepcb'){const old=records[id],parsed=parseLibrePCB(JSON.parse(s),JSON.parse(await once(librepcbList)),await once(librepcbDownload),{now:new Date(now*1000),previousTag:old.version,previousDate:old.released_on});r=[parsed.latest,parsed.releaseDateUTC]}else if(id==='librecad')r=parseLibre(s,await once(libreList));else if(id==='softvt')r=parseKeyence(id,s,[await once(softEn),await once(softInstaller)]);else if(Object.hasOwn(keyenceTableNames,id)||id==='autoid')r=parseKeyenceTable(id,s);else if(Object.hasOwn(hakkoTitles,id))r=parseHakko(id,s);else if(extraIds.includes(id))r=parseExtra(id,s,records[id]);else r=parseKeyence(id,s);
   const [v,d]=r,p=records[id];const cmp=compareQualifiedVersions(v,p.version,q.adapter);ensure(cmp!==null&&cmp>=0,'version downgrade');ensure(d===null||Date.parse(d)<=now*1000+86400000,'future release');records[id]={version:v,released_on:d,source:q.source,checked_at:new Date(now*1000).toISOString(),adapter:q.adapter,source_status:'ok'};results[id]='ok';
  }catch{results[id]='source_or_format_error'}}
  return {records,results};

@@ -845,22 +845,45 @@ function clear(){
  history.replaceState(null,'',location.pathname+'#login');draw();
 }
 const sessionSignal=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('dc-members-session'):null;
-let needsCheck=false;
-function recheck(){
+let needsCheck=false,sessionGeneration=0,favoriteCheck=false;
+const checkingFavorites=()=>!!a&&location.hash==='#favorites'&&!document.hidden;
+function recheck(passiveFavorite=false){
  clearSupportDownload();if(!a&&!verifiedDemo&&!closingAt)return;
- if(busy){needsCheck=true;return}
+ if(busy){if(!passiveFavorite||!favoriteCheck)needsCheck=true;return}
  return perform(async()=>{
+   const before=a,generation=sessionGeneration;
+   favoriteCheck=checkingFavorites();
    root.hidden=true;
-   try{await desk.recheck()}catch(e){
+   try{
+     if(favoriteCheck){
+       const latest=await desk.refreshFavorites();
+       if(generation!==sessionGeneration)return;
+       if(a!==before||latest.view?.number!==before.number||latest.view?.kind!==before.kind||latest.view?.screen!=='home')throw Error('changed');
+       if(latest.changed){
+         const v=latest.view;
+         a={...v,photo:displayPhoto(v.photoRGBA),active:true};
+         draw();
+       }
+     }else await desk.recheck();
+   }catch(e){
+     if(generation!==sessionGeneration)return;
      clear();
      if(e.message!=='login')throw e;
-   }finally{root.hidden=false}
+   }finally{
+     favoriteCheck=false;
+     // A cross-tab account-change signal arrived while the read was pending.
+     // Keep old UI hidden until perform() completes its queued scope recheck.
+     if(generation===sessionGeneration)root.hidden=false;
+   }
  });
 }
-if(sessionSignal)sessionSignal.onmessage=recheck;
-window.addEventListener('focus',recheck);
+if(sessionSignal)sessionSignal.onmessage=()=>{sessionGeneration++;recheck();};
+window.addEventListener('focus',()=>recheck(checkingFavorites()));
 window.addEventListener('pagehide',clearSupportDownload);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearSupportDownload();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)clearSupportDownload();
+ else if(checkingFavorites())recheck(true);
+});
 async function perform(fn){
  if(busy)return;
  busy=true;root.inert=true;
@@ -1295,7 +1318,7 @@ document.addEventListener('click',e=>{
  }
 });
 window.addEventListener('focus',refreshName);
-window.addEventListener('hashchange',()=>{editId='';resetFilters();if(!waiting&&!fromMail){draw();window.scrollTo({top:0,behavior:'instant'})}});
+window.addEventListener('hashchange',()=>{editId='';resetFilters();if(!waiting&&!fromMail){draw();window.scrollTo({top:0,behavior:'instant'});if(checkingFavorites())recheck(true)}});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function startAccount(){
  const manual=location.hash==='#code';

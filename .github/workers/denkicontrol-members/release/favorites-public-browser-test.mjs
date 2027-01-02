@@ -15,7 +15,8 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  const old=globalThis.fetch;globalThis.fetch=()=>{assert.fail('external communication')};t.after(()=>{globalThis.fetch=old});
  const pages=['articles/plc-basic.html','en/articles/plc-basic.html','games/index.html','en/games/index.html'];
  const html=Object.fromEntries(pages.map(p=>['/'+p.replace(/index\.html$/,''),decorateFavorites(p,read(p),publicPaths)]));
- let credentialed=0,changes=0;
+ let credentialed=0,changes=0,heldStatus=null;
+ t.after(()=>heldStatus?.release());
  await context.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===root){
@@ -27,7 +28,8 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
   if(u.origin===member&&u.pathname==='/member-api/favorites-bridge'){
    const headers=await req.allHeaders();if(req.method()==='POST'){
     if(headers.cookie?.includes('__Host-dcMember='+token))credentialed++;
-    if(JSON.parse(req.postData()).op==='set')changes++;
+    const body=JSON.parse(req.postData());if(body.op==='set')changes++;
+    if(body.op==='status'&&heldStatus){const h=heldStatus;h.started++;await h.pending;}
    }
    const result=await worker.fetch(new Request(req.url(),{method:req.method(),headers,...(req.method()==='POST'?{body:req.postData()}: {})}),env,{});
    return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()});
@@ -66,7 +68,21 @@ test('isolated real Chromium public pages: same-site HttpOnly cookie, two langua
  await button().getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await button().count(),1);
  await button().click();await button().getByText('お気に入り解除',{exact:true}).waitFor();assert.equal(await button().getAttribute('aria-pressed'),'true');
  // The same account and canonical ID through another language URL must display the same state.
- await page.goto(root+'/en/articles/plc-basic.html');await button().getByText('Remove favorite',{exact:true}).waitFor();await button().click();await button().getByText('Add favorite',{exact:true}).waitFor();
+ await page.goto(root+'/en/articles/plc-basic.html');await button().getByText('Remove favorite',{exact:true}).waitFor();
+ // A scheduled background status refresh must not disable a native button
+ // between pointerdown and pointerup: Chromium then suppresses its click.
+ // Let the page's initial pageshow refresh settle; simulate a focus change
+ // during a real press, and hold any incorrectly started status response.
+ await page.waitForTimeout(350);await button().and(page.locator(':enabled')).waitFor();await button().scrollIntoViewIfNeeded();
+ let release;const held={started:0,pending:new Promise(r=>release=r),release:()=>release()};heldStatus=held;
+ const point=await button().boundingBox();assert(point);
+ await page.mouse.move(point.x+point.width/2,point.y+point.height/2);await page.mouse.down();
+ try{
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(300);assert.equal(held.started,0,'background refresh must wait while favorite is pressed');
+  assert.equal(await button().isEnabled(),true,'real favorite press stays enabled until pointerup');
+ }finally{await page.mouse.up();heldStatus=null;held.release();}
+ await button().getByText('Add favorite',{exact:true}).waitFor();
  await page.goto(root+'/games/');const game=page.locator('button[data-dc-favorite="volt-rush"]');
  await game.getByText('お気に入り登録',{exact:true}).waitFor();assert.equal(await page.locator('button[data-dc-favorite]:visible').count(),4);
  await arcadeWidths();

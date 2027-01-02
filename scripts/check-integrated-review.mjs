@@ -68,6 +68,45 @@ for(const path of targets)for(const width of integrationWidths(config,path,revie
   results.push({path,width,height,status:'passed',compact,documentWidth:afterDocumentWidth,existingHorizontalOverflow:afterDocumentWidth>width+1});console.log('PASS',path,width);
  }catch(error){failures.push({path,width,error:error.message});console.log('FAIL',path,width,error.message);await shot(page,key,'failure').catch(()=>{});}finally{await c.close();}
 }
+// Contextual product cards: dedicated real browser checks, only local untagged search.
+// Do not navigate to retailers or touch any real affiliate account.
+for(const path of (shardIndex===0?['articles/dc24v-power-troubleshooting-basic.html','en/articles/dc24v-power-troubleshooting-basic.html']:[]))
+for(const width of [320,390,768,1440])for(const theme of ['light','dark']){
+ const key='contextual-'+(path.startsWith('en/')?'en':'ja')+'--'+width+'--'+theme,c=await context({width,height:width<700?844:1000}),page=await c.newPage();
+ try{
+  await page.route(origin+'/assets/js/*.mjs',async route=>{
+   const response=await route.fetch();assert(response.ok(),'local module response '+route.request().url());
+   await route.fulfill({response,contentType:'text/javascript; charset=utf-8'});
+  });
+  await page.addInitScript(()=>{if(localStorage.getItem('dc-country-language-v1')===null)localStorage.setItem('dc-country-language-v1','IN');});
+  await page.goto(origin+'/'+path,{waitUntil:'networkidle'});await ready(page);
+  await page.evaluate(theme=>{document.documentElement.dataset.dcTheme=theme;},theme);
+  const card=page.locator('[data-contextual-tool]'),ja=!path.startsWith('en/');
+  assert(await card.count()===1,'one contextual card');
+  assert(await card.locator('.dc-ctx-market,[data-onelink]').count()===0,'no duplicate country or alternative button');
+  assert(await card.locator('[data-tool-name]').innerText()===(ja?'HIOKI DT4256':'Fluke 117'),'localized model');
+  assert(await card.locator('.dc-ctx-art').evaluate(async el=>{
+   const value=getComputedStyle(el).backgroundImage;
+   if(!value.includes('/assets/images/contextual-tools/dmm-original-sketch.webp'))return false;
+   const img=new Image();img.src=value.slice(4,-1).replace(/^["']|["']$/g,'');await img.decode();return img.naturalWidth===1536&&img.naturalHeight===1024;
+  }),'original sketch decode');
+  const read=()=>card.evaluate(el=>{
+   const a=el.querySelector('.dc-ctx-buy'),ref=el.querySelector('.dc-ctx-ref'),r=a.getBoundingClientRect(),b=el.getBoundingClientRect();
+   return {href:a.getAttribute('href'),hidden:a.hidden||getComputedStyle(a).display==='none',disabled:a.getAttribute('aria-disabled'),height:r.height,width:r.width,cardWidth:b.width,refHeight:ref.getBoundingClientRect().height,cardOverflow:el.scrollWidth>el.clientWidth+1,state:el.querySelector('[data-tool-status]').textContent};
+  });
+  for(const country of ['IN','US','CA','GB','DE','FR','IT','ES','NL','PL','SE','GLOBAL','JP']){
+   await page.evaluate(country=>{document.dispatchEvent(new CustomEvent('dc:purchase-market-change',{detail:{country}}));},country);
+   const v=await read();assert(!v.cardOverflow&&v.refHeight>=43.5,'contextual card overflow or tiny reference');
+   const allowed=ja||!['IN','GLOBAL','JP'].includes(country);
+   if(!allowed){assert(v.hidden&&!v.href&&v.disabled==='true','unsupported region must remain information only');continue;}
+   assert(!v.hidden&&v.href&&!v.disabled&&v.height>=43.5&&v.width<=v.cardWidth+1,'accessible purchase preview control');
+   const u=new URL(v.href);assert(u.hostname===(ja?'www.amazon.co.jp':'www.amazon.com')&&u.pathname==='/s'&&u.searchParams.get('k')===(ja?'HIOKI DT4256':'Fluke 117')&&!u.searchParams.has('tag'),'wrong locale or tracking in preview');
+   assert(ja?v.state.includes('紹介料なし'):v.state.includes('untagged search'),'missing preview disclosure');
+  }
+  await card.scrollIntoViewIfNeeded();
+  console.log('PASS contextual tool',path,width,theme,'13 region states');
+ }catch(error){failures.push({path,width,theme,test:'contextual-tool-card',error:error.message});await shot(page,key,'failure').catch(()=>{});}finally{await c.close();}
+}
 // Real existing vote logic, with local mock only. No request reaches the production endpoint.
 for(const path of targets.filter(hasFeedback)){
  const c=await context({width:390,height:844}),page=await c.newPage();try{

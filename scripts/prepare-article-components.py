@@ -1,6 +1,7 @@
 """Extract only from the current sources. Never import previous preview HTML."""
 import argparse, json, re, sys, hashlib
 from pathlib import Path
+from contextual_card_review import reverse_contextual_card
 from urllib.parse import urljoin, urlsplit, unquote
 ROOT=Path(__file__).resolve().parent.parent
 PACKAGE=ROOT/'.github/article-components'
@@ -88,8 +89,9 @@ def main():
   label='About the operator &amp; editorial policy' if en else '運営者・編集方針'
   aria='About this site' if en else 'サイト運営情報'
   nav='<nav class="dc-footer-profile-link" aria-label="'+aria+'"><a href="/profile/">'+label+'</a></nav>'
-  footers=re.findall(r'<footer\b[^>]*>[\s\S]*?</footer>',original)
-  if len(footers)!=1 or original.count(nav)!=1 or footers[0].count(nav)!=1 or sha(original.replace(nav,''))!=hashes[page]:
+  historical=reverse_contextual_card(page,original.encode('utf-8')).decode('utf-8')
+  footers=re.findall(r'<footer\b[^>]*>[\s\S]*?</footer>',historical)
+  if len(footers)!=1 or historical.count(nav)!=1 or footers[0].count(nav)!=1 or sha(historical.replace(nav,''))!=hashes[page]:
    raise ValueError('Current source changed beyond approved footer link: '+page)
   if page not in specs:raise ValueError('No reviewed sidebar role decisions: '+page)
   header=read(args.headers/page);sidebar=transform(header,{**specs[page],'aboveRightRail':page in english_refresh});data=end_data(page,sidebar);pages.append(data)

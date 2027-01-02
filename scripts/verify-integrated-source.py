@@ -502,10 +502,12 @@ def before_member_terms(page, source):
   source=source.replace(part,b'',1)
  return source
 
+from contextual_card_review import reverse_contextual_card
+
 inventory=json.loads(read(PKG/'site-inventory.json'))['files'];coverage={r['path']:r for r in json.loads(read(build/'coverage.json'))};ledger=[]
 for item in inventory:
  page=item['path'];article=bool(re.fullmatch(r'(en/)?articles/[^/]+\.html',page));spec=specs.get(page)
- source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,(ROOT/page).read_bytes())))
+ source_bytes=normalize_reviewed_home_share(page,restore_clamp_navigation(page,restore_torque_navigation(page,reverse_contextual_card(page,(ROOT/page).read_bytes()))))
  source_bytes=before_member_terms(page,source_bytes)
  source_bytes=reverse_modelike_navigation(page,source_bytes)
  source_bytes=reverse_software_audit_navigation(page,source_bytes)

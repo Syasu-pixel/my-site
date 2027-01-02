@@ -649,6 +649,8 @@
 | [.github/workers/denkicontrol-members/admin-appearance-test.mjs](../../.github/workers/denkicontrol-members/admin-appearance-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 権限・会員分離・失効・画像検証・読取専用を隔離検証する。 |
 | [.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs](../../.github/workers/denkicontrol-members/release/admin-appearance-browser-test.mjs) | 運営者の会員外観確認を変更・検証する場合。 実際の管理画面で会員名と外観閲覧・画面幅・画像の破棄を隔離検証する。 |
 | [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
+| [.github/workers/denkicontrol-members/favorites-refresh-test.mjs](../../.github/workers/denkicontrol-members/favorites-refresh-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 現在の認証範囲とプロファイル版を確認し、お気に入りの再取得で書き込みや他会員データの混入が起きないことを隔離検証。 |
+| [.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs](../../.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 公開記事のハートと開いたままのマイページの同期、別アカウントや未認証の分離を実ブラウザで隔離検証。 |
 
 ## 省略表記の参照先
 

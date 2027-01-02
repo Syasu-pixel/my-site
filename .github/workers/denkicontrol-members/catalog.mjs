@@ -39,7 +39,7 @@ export const titles = {
   "counter-circuit-basic": ["カウンタ回路とは？入力が何回入ったかを数える基本回路をやさしく解説","PLC Counter Circuit: Count Three Pulses and Reset | Denki Control Lab"],
   "crimping-hydraulic-vs-electric": ["電動圧着機と手動油圧圧着機の選び方｜現場条件で使い分ける実務ガイド","電動圧着機と手動油圧圧着機の選び方｜現場条件で使い分ける実務ガイド (JA)"],
   "crimping-tips": ["圧着のコツと失敗原因｜端子・工具の適合から仕上がり確認まで","圧着のコツと失敗原因｜端子・工具の適合から仕上がり確認まで (JA)"],
-  "crimping-tools": ["圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説","圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説 (JA)"],
+  "crimping-tools": ["圧着工具の選び方とおすすめ6選｜電気工事の端子別に解説","Choosing a Crimping Tool | Match the Terminal Model, Wire and Specified Tool"],
   "current-transformer-basic": ["CT・電流センサとは？電流を検出する基本をやさしく解説","Current Transformer Basics"],
   "cutting-tools": ["電気工事で使う切断・加工工具おすすめ3選｜ラック加工・全ネジ切断・鉄板加工で使いやすい充電工具を紹介","電気工事で使う切断・加工工具おすすめ3選｜ラック加工・全ネジ切断・鉄板加工で使いやすい充電工具を紹介 (JA)"],
   "dc-motor-control-basic": ["直流モーター制御の基本とは？ON/OFF・正逆転・速度調整をやさしく解説","Brushed DC Motor Control: PWM Speed and Reversing"],

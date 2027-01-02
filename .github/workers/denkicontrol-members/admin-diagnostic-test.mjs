@@ -66,7 +66,11 @@ test('production software audit route: existing operator authorization, read-onl
   assert.equal(result.headers.get('access-control-allow-origin'),host);assert.match(result.headers.get('cache-control'),/private, no-store/);
   const data=await result.json();assert.deepEqual(Object.keys(data).sort(),['activeFresh','mode','nativeRules','records','snapshotAt']);
   assert.equal(data.nativeRules,nativeIds.length);assert.equal(data.records.length,Object.keys(priorCatalog).length);
-  for(const row of data.records)assert.deepEqual(Object.keys(row).sort(),['automated','id','last_attempt','last_success','live','source','status','version',...(['ftdw','logix','bricscad'].includes(row.id)?['catalogName','catalogMaker']:[])].sort());
+  const names={ftdw:['FactoryTalk Design Workbench','ロックウェル・オートメーション'],logix:['Studio 5000 Logix Designer','ロックウェル・オートメーション'],bricscad:['BricsCAD (Windows)','Octave / Bricsys'],openscad:['OpenSCAD','OpenSCAD Project'],librepcb:['LibrePCB','LibrePCB Project'],fritzing:['Fritzing','Friends-of-Fritzing e.V.']};
+  for(const row of data.records){
+   assert.deepEqual(Object.keys(row).sort(),['automated','id','last_attempt','last_success','live','source','status','version',...(Object.hasOwn(names,row.id)?['catalogName','catalogMaker']:[])].sort());
+   if(Object.hasOwn(names,row.id))assert.deepEqual([row.catalogName,row.catalogMaker],names[row.id]);
+  }
   return data;
  };
  let data=await read();assert.equal(data.mode,'disabled');assert.equal(data.activeFresh,0);assert.equal(data.snapshotAt,null);

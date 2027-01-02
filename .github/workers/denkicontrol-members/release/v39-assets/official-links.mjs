@@ -11,6 +11,7 @@ export function officialLink(product,kind,language,auditSource){
  const other=lang==='ja'?'en':'ja';
  const alternative=safe(product?.localized?.[other]?.[kind]);
  const original=safe(kind==='release'?auditSource:product?.[kind]);
+ if(product?.officialEnglishFallback===true&&lang==='ja'&&alternative)return {url:alternative,verified:false,language:'en',kind:kindFor('en')};
  if(lang==='ja'&&original&&original!==alternative)return {url:original,verified:false,language:null,kind:product?.[kind+'_kind']||null};
  if(alternative)return {url:alternative,verified:false,language:other,kind:kindFor(other)};
  return original?{url:original,verified:false,language:null,kind:product?.[kind+'_kind']||null}:null;

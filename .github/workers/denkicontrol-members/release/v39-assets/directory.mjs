@@ -3865,5 +3865,76 @@ export const directory=[
       "manual": "portal"
     }
   }
+},
+{
+  "id": "openscad",
+  "name": "OpenSCAD",
+  "maker": "OpenSCAD Project",
+  "makerEn": "OpenSCAD Project",
+  "category": "CAD・製図",
+  "categoryEn": "CAD & drafting",
+  "tags": "3D CAD パラメトリック モデリング STL DXF プログラム設計",
+  "product": "https://openscad.org/",
+  "release": "https://openscad.org/news.html",
+  "download": "https://openscad.org/downloads.html",
+  "manual": "https://openscad.org/documentation",
+  "localized": {
+    "en": {
+      "product": "https://openscad.org/",
+      "release": "https://openscad.org/news.html",
+      "download": "https://openscad.org/downloads.html",
+      "manual": "https://openscad.org/documentation"
+    }
+  },
+  "officialEnglishFallback": true
+},
+{
+  "id": "librepcb",
+  "name": "LibrePCB",
+  "maker": "LibrePCB Project",
+  "makerEn": "LibrePCB Project",
+  "category": "CAD・製図",
+  "categoryEn": "CAD & drafting",
+  "tags": "EDA PCB 回路図 プリント基板 設計 Windows Linux macOS",
+  "product": "https://librepcb.org/",
+  "release": "https://github.com/LibrePCB/LibrePCB/releases",
+  "download": "https://librepcb.org/download/",
+  "manual": "https://librepcb.org/docs/",
+  "localized": {
+    "en": {
+      "product": "https://librepcb.org/",
+      "release": "https://github.com/LibrePCB/LibrePCB/releases",
+      "download": "https://librepcb.org/download/",
+      "manual": "https://librepcb.org/docs/"
+    }
+  },
+  "officialEnglishFallback": true
+},
+{
+  "id": "fritzing",
+  "name": "Fritzing",
+  "maker": "Friends-of-Fritzing e.V.",
+  "makerEn": "Friends-of-Fritzing e.V.",
+  "category": "CAD・製図",
+  "categoryEn": "CAD & drafting",
+  "tags": "EDA PCB 回路図 ブレッドボード プリント基板 電子工作 Windows Linux macOS",
+  "product": "https://fritzing.org/",
+  "release": "https://fritzing.org/download/history-changes/",
+  "download": "https://fritzing.org/download/",
+  "manual": "https://fritzing.org/learning/full_reference",
+  "localized": {
+    "en": {
+      "product": "https://fritzing.org/",
+      "release": "https://fritzing.org/download/history-changes/",
+      "download": "https://fritzing.org/download/",
+      "manual": "https://fritzing.org/learning/full_reference"
+    }
+  },
+  "localizedKinds": {
+    "en": {
+      "download": "portal"
+    }
+  },
+  "officialEnglishFallback": true
 }
 ];

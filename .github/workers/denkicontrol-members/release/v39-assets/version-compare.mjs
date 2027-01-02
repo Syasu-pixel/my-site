@@ -2,6 +2,8 @@
 export function parseVersion(value,adapter){
  if(typeof value!=='string')return null;
  let v=value.normalize('NFKC').trim().toUpperCase();
+ if(['librepcb_stable','fritzing_stable'].includes(adapter)){return /^(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})$/.test(v)?v.split('.').map(Number):null;}
+ if(adapter==='openscad_stable'){return /^20\d{2}\.(?:0[1-9]|1[0-2])$/.test(v)?v.split('.').map(Number):null;}
  if(adapter==='bricscad_windows'){
   return /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v)?v.split('.').map(Number):null;
  }

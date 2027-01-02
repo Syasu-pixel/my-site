@@ -64,16 +64,17 @@ test('production software audit route: existing operator authorization, read-onl
  const read=async(options={})=>{
   const result=await call(options);assert.equal(result.status,200);
   assert.equal(result.headers.get('access-control-allow-origin'),host);assert.match(result.headers.get('cache-control'),/private, no-store/);
-  const data=await result.json();assert.deepEqual(Object.keys(data).sort(),['activeFresh','mode','nativeRules','records','snapshotAt']);
+  const data=await result.json();assert.deepEqual(Object.keys(data).sort(),['activeFresh','daily','mode','nativeRules','observationSchema','records','snapshotAt']);
+  assert.equal(data.observationSchema,1);assert.deepEqual(Object.keys(data.daily).sort(),['completedRules','interruptedRules','lastCompletedAt','rules']);
   assert.equal(data.nativeRules,nativeIds.length);assert.equal(data.records.length,Object.keys(priorCatalog).length);
   const names={ftdw:['FactoryTalk Design Workbench','ロックウェル・オートメーション'],logix:['Studio 5000 Logix Designer','ロックウェル・オートメーション'],bricscad:['BricsCAD (Windows)','Octave / Bricsys'],openscad:['OpenSCAD','OpenSCAD Project'],librepcb:['LibrePCB','LibrePCB Project'],fritzing:['Fritzing','Friends-of-Fritzing e.V.']};
   for(const row of data.records){
-   assert.deepEqual(Object.keys(row).sort(),['automated','id','last_attempt','last_success','live','source','status','version',...(Object.hasOwn(names,row.id)?['catalogName','catalogMaker']:[])].sort());
+   assert.deepEqual(Object.keys(row).sort(),['automated','baselineVersion','id','last_attempt','last_success','live','observation','observedAt','ruleSupported','source','status','version','versionChangedFromBaseline',...(Object.hasOwn(names,row.id)?['catalogName','catalogMaker']:[])].sort());
    if(Object.hasOwn(names,row.id))assert.deepEqual([row.catalogName,row.catalogMaker],names[row.id]);
   }
   return data;
  };
- let data=await read();assert.equal(data.mode,'disabled');assert.equal(data.activeFresh,0);assert.equal(data.snapshotAt,null);
+ let data=await read();assert.equal(data.mode,'disabled');assert.equal(data.activeFresh,0);assert.equal(data.snapshotAt,null);assert.ok(data.records.every(r=>r.observation==='not_attempted'));
  const now=Math.floor(Date.now()/1000),records=structuredClone(priorCatalog);
  // Only the real candidate native group having a completed scan is marked current.
  // Prior catalogue data alone must not be reported as fresh.
@@ -85,7 +86,7 @@ test('production software audit route: existing operator authorization, read-onl
  data=await read({patch:enabled});assert.equal(data.mode,'native');assert.equal(data.activeFresh,0);
  db.db.prepare('INSERT INTO dc_software_scan(event_key,created,completed) VALUES(?,?,1)').
   run('native-audit:'+new Date(now*1000).toISOString().slice(0,10)+':0',now);
- data=await read({patch:enabled});assert.equal(data.activeFresh,nativeGroups[0].length);
+ data=await read({patch:enabled});assert.equal(data.activeFresh,nativeGroups[0].length);assert.equal(data.daily.completedRules,nativeGroups[0].length);assert.ok(data.records.filter(r=>r.live).every(r=>r.observation==='success'));
  assert.deepEqual(new Set(data.records.filter(row=>row.live).map(row=>row.id)),new Set(nativeGroups[0]));
  assert.equal((await read()).activeFresh,0); // Fresh-looking old records cannot imply an active machine audit.
  await deny({patch:{...enabled,SOFTWARE_AUDIT_IMPORT_ENABLED:'1'}},503,'closed');

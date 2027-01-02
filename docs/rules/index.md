@@ -651,6 +651,10 @@
 | [admin/member-appearance.mjs](../../admin/member-appearance.mjs) | 運営者の会員外観確認を変更・検証する場合。 運営画面の短命な読取専用外観モーダル。 |
 | [.github/workers/denkicontrol-members/favorites-refresh-test.mjs](../../.github/workers/denkicontrol-members/favorites-refresh-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 現在の認証範囲とプロファイル版を確認し、お気に入りの再取得で書き込みや他会員データの混入が起きないことを隔離検証。 |
 | [.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs](../../.github/workers/denkicontrol-members/release/favorites-sync-browser-test.mjs) | 会員お気に入りの表示、保存後の同期及びアカウント分離を変更・検証する場合。 公開記事のハートと開いたままのマイページの同期、別アカウントや未認証の分離を実ブラウザで隔離検証。 |
+| [admin/software-audit-state.mjs](../../admin/software-audit-state.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 保存済み正常・実取得異常・更新証拠・休止・未対応と日次稼働警告を分離する。 |
+| [admin/software-audit-health.mjs](../../admin/software-audit-health.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 管理者権限再確認後にサイト異常へ実取得異常だけを集約する閲覧専用処理。 |
+| [scripts/software-audit-state-test.mjs](../../scripts/software-audit-state-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 監査状態・版差分・失敗/休止・日次遅延・集計の隔離回帰検査。 |
+| [scripts/software-audit-browser-test.mjs](../../scripts/software-audit-browser-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 実管理画面とサイト異常のレスポンシブ・閲覧権限・反映を隔離Chromiumで検証。 |
 
 ## 省略表記の参照先
 

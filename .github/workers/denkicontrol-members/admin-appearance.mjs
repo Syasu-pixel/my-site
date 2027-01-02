@@ -1,7 +1,7 @@
 // Operator-only review of the existing displayed appearance. No database writes.
 import {check} from './auth.mjs';
 import {decodeImage} from './appearance-service.mjs';
-import {countries} from './release/v39-assets/country-preference.mjs';
+import {storedCountries as countries} from './release/v39-assets/country-preference.mjs';
 const production='https://members.denkicontrol.com',publicOrigin='https://denkicontrol.com';
 const covers=new Set(['panel','dinrail','hmi','plc','badge','gold','crystal','copper','terminal','circuit','plain']);
 const backgrounds=new Set(['plain','circuit','graphite','violet','bronze','teal']);

@@ -655,6 +655,8 @@
 | [admin/software-audit-health.mjs](../../admin/software-audit-health.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 管理者権限再確認後にサイト異常へ実取得異常だけを集約する閲覧専用処理。 |
 | [scripts/software-audit-state-test.mjs](../../scripts/software-audit-state-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 監査状態・版差分・失敗/休止・日次遅延・集計の隔離回帰検査。 |
 | [scripts/software-audit-browser-test.mjs](../../scripts/software-audit-browser-test.mjs) | ソフト公式版の監査状態、日次稼働及び運営ダッシュボードの異常集約を変更・検証する場合。 実管理画面とサイト異常のレスポンシブ・閲覧権限・反映を隔離Chromiumで検証。 |
+| [scripts/country-header-reviewed-v1.json](../../scripts/country-header-reviewed-v1.json) | 現在の共有国選択メニュー及び既存ゲームのヘッダー保全を変更・検証する場合。 既に承認された旧国選択ヘッダーを厳密に照合する固定参照。 |
+| [scripts/country-confirmed-header-browser-test.mjs](../../scripts/country-confirmed-header-browser-test.mjs) | 共有国選択メニューの対象市場又は既存の国設定の扱いを変更・検証する場合。 日英ゲーム入口の実Chromiumで市場選択、既存設定保持、レスポンシブと国・言語切替を隔離検証。 |
 
 ## 省略表記の参照先
 

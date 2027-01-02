@@ -1,6 +1,6 @@
 // Explicit optional account preference sync only. No profile, identifier, mail or raw session outside origin.
 import {check,shape} from './auth.mjs';
-import {validCountry} from './release/v39-assets/country-preference.mjs';
+import {validCountry,selectableCountry} from './release/v39-assets/country-preference.mjs';
 export function publicBridgeCors(request,headers,header){
  check(header==='X-DC-Country',403,'access');
  check(request.headers.get('Origin')==='https://denkicontrol.com',403,'access');
@@ -37,7 +37,7 @@ export async function countryBridge(c,row,data,env){
  if(data?.op==='status')shape(data,['op']);
  else{
   shape(data,['op','country','expectedCountry','scopeTag','confirmed']);
-  check(data.op==='set'&&validCountry(data.country)&&(data.expectedCountry===null||validCountry(data.expectedCountry))&&typeof data.scopeTag==='string'&&data.confirmed===true);
+  check(data.op==='set'&&selectableCountry(data.country)&&(data.expectedCountry===null||validCountry(data.expectedCountry))&&typeof data.scopeTag==='string'&&data.confirmed===true);
   check(data.scopeTag===scopeTag,409,'changed');
   check(canSave,403,'access'); // recent explicit account authentication, never auto-re-login here
   await c.throttle(row.subject,'country-bridge',60,10);

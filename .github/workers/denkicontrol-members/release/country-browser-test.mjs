@@ -39,12 +39,12 @@ test('isolated Chromium optional country UI and explicit same-site account sync;
    await page.setViewportSize({width,height:900});
    for(const theme of ['light','dark']){
     const before=await page.evaluate(value=>{const h=document.documentElement,old=h.getAttribute('data-dc-theme');h.setAttribute('data-dc-theme',value);return old},theme);
-    await selector.selectOption('AE');await selector.focus();
+    await selector.selectOption('GB');await selector.focus();
     const info=await selector.evaluate(el=>{const r=el.getBoundingClientRect(),wrap=el.parentElement,w=wrap.getBoundingClientRect(),s=getComputedStyle(el),arrow=getComputedStyle(wrap,'::after');return {width:r.width,height:r.height,right:r.right,left:r.left,wrap:w.width,view:innerWidth,scheme:s.colorScheme,appearance:s.appearance,paddingInlineEnd:parseFloat(s.paddingInlineEnd),border:s.borderTopWidth,arrow:arrow.pointerEvents,option:el.selectedOptions[0].textContent,focus:document.activeElement===el,overflow:document.documentElement.scrollWidth>innerWidth}});
     assert.ok(info.height>=44&&info.width>150&&info.width<=430.5&&Math.abs(info.width-info.wrap)<1,'size '+theme+' '+width+': '+JSON.stringify(info));
     assert.ok(info.left>=0&&info.right<=info.view+1&&!info.overflow,'viewport containment '+theme+' '+width);
     assert.equal(info.scheme,theme);assert.equal(info.appearance,'none');assert.ok(info.paddingInlineEnd>=35&&info.focus);
-    assert.equal(info.arrow,'none');assert.match(info.option,/United Arab Emirates|アラブ首長国連邦/);
+    assert.equal(info.arrow,'none');assert.match(info.option,/United Kingdom|イギリス/);
     await page.evaluate(value=>{if(value===null)document.documentElement.removeAttribute('data-dc-theme');else document.documentElement.setAttribute('data-dc-theme',value)},before);
    }
   }
@@ -57,11 +57,11 @@ test('isolated Chromium optional country UI and explicit same-site account sync;
  assert.equal(await p.locator('#join-form #nickname').count(),1);assert.equal(await p.locator('#join-form #country-preference').count(),1);
  assert.equal(await p.locator('#join-form #country-preference').getAttribute('required'),null);await verifyCountryControl(p);
 
- await p.locator('#country-preference').waitFor();assert.equal(await p.locator('#country-preference option').count(),22);assert.equal(await p.locator('#country-preference').inputValue(),'GLOBAL');
- await p.locator('#nickname').fill('CountryBrowserQA');await p.locator('#country-preference').selectOption('IN');await p.locator('[data-review]:enabled').click();await p.locator('#review-dialog .primary').click();
- await p.getByText('CountryBrowserQA',{exact:true}).first().waitFor();
- await p.goto(member+'/en/mypage/#profile');await p.locator('#country-preference').waitFor();assert.equal(await p.locator('#country-preference').inputValue(),'IN');await verifyCountryControl(p);
- await p.locator('#country-preference').selectOption('JP');await p.locator('[data-review]:enabled').click();await p.locator('#review-dialog .primary').click();await p.getByText('CountryBrowserQA',{exact:true}).first().waitFor();
+ await p.locator('#country-preference').waitFor();assert.equal(await p.locator('#country-preference option:not([disabled])').count(),12);assert.equal(await p.locator('#country-preference').inputValue(),'GLOBAL');
+ await p.locator('#nickname').fill('CountryBrowserQA');await p.locator('#country-preference').selectOption('US');await p.locator('[data-review]:enabled').click();await p.locator('#review-dialog .primary').click();
+ await p.waitForURL(member+'/en/mypage/#home');await p.getByText('CountryBrowserQA',{exact:true}).first().waitFor();
+ await p.goto(member+'/en/mypage/#profile');await p.locator('#country-preference').waitFor();assert.equal(await p.locator('#country-preference').inputValue(),'US');await verifyCountryControl(p);
+ await p.locator('#country-preference').selectOption('JP');await p.locator('[data-review]:enabled').click();await p.locator('#review-dialog .primary').click();await p.waitForURL(member+'/mypage/#home');await p.getByText('CountryBrowserQA',{exact:true}).first().waitFor();
  await p.goto(member+'/mypage/#profile');await p.locator('#country-preference').waitFor();assert.equal(await p.locator('#country-preference').inputValue(),'JP');
  for(const width of [320,390,768,1363]){await p.setViewportSize({width,height:900});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'overflow '+width)}
  await p.goto(pub+'/country-fixture');
@@ -79,6 +79,17 @@ test('isolated Chromium optional country UI and explicit same-site account sync;
  await r.locator('#nickname').fill('UnsetBrowserQA');await r.locator('[data-review]:enabled').click();await r.locator('#review-dialog .primary').click();
  await r.locator('.member-number-text').waitFor();assert.equal(await r.locator('.member-number-text').textContent(),'0000000002');
  const untouched=JSON.parse(db.db.prepare("SELECT details FROM dc_profile WHERE json_extract(details,'$.name')='UnsetBrowserQA'").get().details);assert.equal(untouched.country,undefined);
+ // Historical account created before the market change. No new legacy value
+ // may be picked; a normal profile save keeps that existing exact value.
+ db.db.exec("UPDATE dc_profile SET revision=revision+1,details=json_set(details,'$.country','IN') WHERE json_extract(details,'$.name')='UnsetBrowserQA'");
+ await r.goto(member+'/en/mypage/#profile');await r.reload();await r.locator('#country-preference').waitFor();
+ assert.equal(await r.locator('#country-preference').inputValue(),'LEGACY');
+ assert.equal(await r.locator('#country-preference option:not([disabled])').count(),12);
+ assert.equal(await r.locator('#country-preference option[value=IN]').count(),0);
+ await r.locator('input[name=icon][value=chip]').check();await r.locator('[data-review]:enabled').click();await r.locator('#review-dialog .primary').click();
+ await r.waitForURL(member+'/en/mypage/#home');await r.locator('.member-number-text').waitFor();
+ const savedLegacy=JSON.parse(db.db.prepare("SELECT details FROM dc_profile WHERE json_extract(details,'$.name')='UnsetBrowserQA'").get().details);assert.equal(savedLegacy.country,'IN');assert.equal(savedLegacy.icon,'chip');
+ 
  await r.goto(member+'/en/mypage/#catalog');const founder=r.locator('#commemorative-badges .review-medal-tile');await founder.waitFor();assert.match(await founder.textContent(),/Earned/);
  assert.equal(mailbox.length,3);
 

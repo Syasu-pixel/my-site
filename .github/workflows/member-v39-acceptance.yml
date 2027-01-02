@@ -64,6 +64,7 @@ jobs:
           node --test release/country-browser-test.mjs release/owner-d1-runtime-test.mjs release/owner-scope-browser-test.mjs release/support-legacy-browser-test.mjs release/support-main-browser-test.mjs release/support-attachment-browser-test.mjs release/support-attachment-admin-browser-test.mjs release/support-admin-browser-test.mjs release/admin-appearance-browser-test.mjs
           node --test release/favorites-public-browser-test.mjs release/favorites-sync-browser-test.mjs
           node --test ../../../scripts/software-audit-browser-test.mjs
+          node --test ../../../scripts/country-confirmed-header-browser-test.mjs
       - name: Validate reviewed entrance state and administrator UI syntax
         run: |
           node --input-type=module -e "import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('.github/workers/denkicontrol-members/release/site-state.json'));if(Object.keys(s).length!==1||typeof s.entrances!=='boolean')throw Error('Invalid reviewed entrance state')"

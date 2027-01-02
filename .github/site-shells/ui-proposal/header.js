@@ -29,9 +29,10 @@
   // Country preference and display language are independent. Only a genuinely changed country
   // selects an initial language. Existing explicit language links, direct addresses, browser
   // history, and cross-tab storage events must never be corrected by the country preference.
-  const countryKey='dc-country-language-v1',countryAllowed=new Set(["GLOBAL","JP","US","IN","CA","GB","DE","FR","IT","ES","AU","MX","BR","NL","SG","SA","PL","SE","BE","EG","TR","AE"]);
+  const countryKey='dc-country-language-v1',countryAllowed=new Set(["GLOBAL","JP","US","CA","GB","DE","FR","IT","ES","NL","PL","SE"]);
+  const previousCountryAllowed=new Set(["IN","AU","MX","BR","SG","SA","BE","EG","TR","AE"]);
   const countryLanguage=value=>value==='JP'?'ja':countryAllowed.has(value)?'en':null;
-  const readCountry=()=>{try{const v=localStorage.getItem(countryKey);return countryAllowed.has(v)?v:null}catch{return null}};
+  const readCountry=()=>{try{const v=localStorage.getItem(countryKey);return countryAllowed.has(v)||previousCountryAllowed.has(v)?v:null}catch{return null}};
   let memoryCountry=readCountry(),storageAvailable=true,untranslatedNotice=false;
   const currentLanguage=()=>root.lang==='ja'?'ja':'en';
   function validStaticRoute(link,lang){
@@ -48,15 +49,17 @@
   function renderCountry(explicit=false){
     const field=header.querySelector('#dc-country-select'),status=header.querySelector('#dc-country-status');
     if(!field||!status)return;
-    const page=currentLanguage(),country=memoryCountry??'GLOBAL';
-    field.value=country;
+    const page=currentLanguage(),legacy=previousCountryAllowed.has(memoryCountry),country=countryAllowed.has(memoryCountry)?memoryCountry:'GLOBAL';
+    field.value=legacy?'LEGACY':country;
     root.dataset.purchaseCountry=country;
     const detail=page==='ja'
-      ?'国・地域の変更時に初期言語を切り替えます。表示言語は下のメニューから変更できます。'
-      :'Changing country or region chooses an initial language. Display language can be changed separately below.';
+      ?'日本とOneLink確認済み10市場に対応。国変更時は初期言語を切り替えます。表示言語は変更可能です。Amazonの移動先は実際のアクセス地域等で決まります。'
+      :'Japan and 10 verified OneLink markets. A changed country selects an initial language; display language remains adjustable. Amazon destinations depend on actual location and availability.';
     status.textContent=untranslatedNotice
       ?(page==='ja'?'このページには対応する英語版がありません。現在のページを表示します。':'This page has no Japanese counterpart; the current page stays open.')+' '+detail
       :detail;
+    if(country==='GLOBAL')status.textContent+=page==='ja'?' その他・未選択は商品紹介のみです。':' Other / Not selected shows product information only.';
+    if(legacy)status.textContent+=page==='ja'?' 従来の設定は変更しない限り保持します。':' Your previous preference is retained until you change it.';
     if(!storageAvailable)status.textContent+=page==='ja'?' このブラウザでは保存できないため、現在のページ内だけの選択です。':' This browser blocked persistent storage; the choice is available on this page only.';
     document.dispatchEvent(new CustomEvent('dc:country-language-change',{detail:{country,displayLanguage:page,initialLanguage:countryLanguage(country),explicit}}));
     // Published purchase-reference components may observe only the selected country code.
@@ -96,15 +99,16 @@
     loading:'国設定を確認中…',ready:'アカウントの国：',unset:'未選択',saved:'アカウントに保存しました。',applied:'アカウントの国をこのブラウザに反映しました。',
     applyConfirm:'アカウントの国設定をこのブラウザに反映します。国が変わる場合、対応する初期言語に切り替わります。続けますか？',memory:'ブラウザに保存できなかったため、一時的に反映しました。',signedOut:'ログイン後、もう一度確認してください。',setup:'マイページの初期設定を完了してください。',
     reauth:'最近のログイン確認が必要です。マイページへ再ログインしてから確認してください。',changed:'アカウント設定が変わりました。もう一度確認してください。',
-    unavailable:'確認できませんでした。ブラウザの国設定はそのままです。',confirm:'現在選択中の国をアカウントに保存しますか？'
+    unsupported:'従来の設定は現在の販売対象外です。ブラウザの設定はそのままです。',unavailable:'確認できませんでした。ブラウザの国設定はそのままです。',confirm:'現在選択中の国をアカウントに保存しますか？'
   }:{
     loading:'Checking account country…',ready:'Account country: ',unset:'Not selected',saved:'Saved to account.',applied:'Applied account country to this browser.',
     applyConfirm:'Use the account country in this browser? If the country changes, the matching initial language will be selected.',memory:'Applied for this page only because browser storage was unavailable.',signedOut:'Sign in, then check again.',setup:'Complete My Page setup first.',
     reauth:'Sign in again to confirm before retrying.',changed:'Account settings changed. Check again.',
-    unavailable:'Unable to check. Your browser country is unchanged.',confirm:'Save the current country to your account?'
+    unsupported:'The previous account preference is not a supported market. Your browser preference is unchanged.',unavailable:'Unable to check. Your browser country is unchanged.',confirm:'Save the current country to your account?'
   };
   function accountName(code){
     if(code===null)return labels().unset;
+    if(previousCountryAllowed.has(code))return code+(currentLanguage()==='ja'?'（従来設定・対象外）':' (previous, unsupported)');
     const select=header.querySelector('#dc-country-select');
     return [...(select?.options||[])].find(o=>o.value===code)?.textContent?.trim()||code;
   }
@@ -115,8 +119,8 @@
     read.disabled=accountBusy;
     const ready=accountView?.state==='ready';
     actions.hidden=!ready;
-    apply.hidden=!ready||accountView.country===null;
-    save.hidden=!ready||!accountView.canSave||memoryCountry===null||memoryCountry===accountView.country;
+    apply.hidden=!ready||!countryAllowed.has(accountView.country);
+    save.hidden=!ready||!accountView.canSave||!countryAllowed.has(memoryCountry)||memoryCountry===accountView.country;
     apply.disabled=accountBusy;save.disabled=accountBusy;
     memberLink.hidden=!link;
   }
@@ -142,7 +146,7 @@
     accountBusy=false;accountResult(result);
   }
   async function saveAccount(){
-    if(accountBusy||!accountView||!accountView.canSave||memoryCountry===null||memoryCountry===accountView.country)return;
+    if(accountBusy||!accountView||!accountView.canSave||!countryAllowed.has(memoryCountry)||memoryCountry===accountView.country)return;
     const country=memoryCountry,view=accountView;
     if(!window.confirm(labels().confirm))return;
     const epoch=++accountEpoch;accountBusy=true;accountPaint(labels().loading);
@@ -153,7 +157,7 @@
     else accountResult(result);
   }
   function applyAccount(){
-    if(accountBusy||!accountView||accountView.country===null)return;
+    if(accountBusy||!accountView||!countryAllowed.has(accountView.country))return;
     const previous=memoryCountry??'GLOBAL';
     if(accountView.country!==previous&&!window.confirm(labels().applyConfirm))return;
     let result;try{result=accountSync.apply({view:accountView,confirmed:true})}catch{}

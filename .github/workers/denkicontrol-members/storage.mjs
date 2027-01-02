@@ -3,7 +3,7 @@ import {growBadges,grantMemberBadges} from './growth-badges.mjs';
 import {qualified} from './software-notices/qualified-data.mjs';
 import {parseVersion} from './software-notices/version-compare.mjs';
 import {check,shape} from './auth.mjs';
-import {validCountry,countryOrDefault} from './release/v39-assets/country-preference.mjs';
+import {selectableCountry} from './release/v39-assets/country-preference.mjs';
 const canonicalName=value=>value.normalize('NFKC').toLowerCase();
 const reservedNames=new Set(['admin','support','denkiControl'.toLowerCase(),'電気コントロール','公式']);
 const articleKeys=new Set(articles);
@@ -18,8 +18,10 @@ function validate(next,previous,expanded=false,growth=false,now=0,activeGameFavo
   // Backward-compatible clients may omit country; an explicit GLOBAL clears it.
   const provided=next&&typeof next==='object'&&Object.hasOwn(next,'country');
   shape(next,provided?[...keys,'country']:keys);
-  check(!provided||validCountry(next.country));
-  if(provided||Object.hasOwn(previous,'country'))next.country=provided?next.country:countryOrDefault(previous.country);
+  check(!provided||selectableCountry(next.country)||(Object.hasOwn(previous,'country')&&next.country===previous.country));
+  // Preserve every existing stored preference on an unrelated save. An old
+  // market code is not writable as a new selection, but it is not a migration.
+  if(!provided&&Object.hasOwn(previous,'country'))next.country=previous.country;
   check(typeof next.name==='string' && (next.name===previous.name ||
     /^[\p{L}\p{M}\p{N}_ー・－-]{2,16}$/u.test(next.name.normalize('NFC'))));
   next.name=next.name.normalize('NFC');

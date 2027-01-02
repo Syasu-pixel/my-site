@@ -2,10 +2,9 @@
 // Existing approved referral links are not rewritten; only explicitly configured purchase-reference components call this API.
 import {countryCodes,countryPreferenceKey} from './member-country-sync.mjs';
 const hosts=Object.freeze({
- JP:'www.amazon.co.jp',US:'www.amazon.com',IN:'www.amazon.in',CA:'www.amazon.ca',GB:'www.amazon.co.uk',
- DE:'www.amazon.de',FR:'www.amazon.fr',IT:'www.amazon.it',ES:'www.amazon.es',AU:'www.amazon.com.au',
- MX:'www.amazon.com.mx',BR:'www.amazon.com.br',NL:'www.amazon.nl',SG:'www.amazon.sg',SA:'www.amazon.sa',
- PL:'www.amazon.pl',SE:'www.amazon.se',BE:'www.amazon.com.be',EG:'www.amazon.eg',TR:'www.amazon.com.tr',AE:'www.amazon.ae'
+ JP:'www.amazon.co.jp',US:'www.amazon.com',CA:'www.amazon.ca',GB:'www.amazon.co.uk',
+ DE:'www.amazon.de',FR:'www.amazon.fr',IT:'www.amazon.it',ES:'www.amazon.es',
+ NL:'www.amazon.nl',PL:'www.amazon.pl',SE:'www.amazon.se'
 });
 export const purchaseMarketCodes=countryCodes;
 export function resolvePurchaseMarket(country){
@@ -23,7 +22,7 @@ export function amazonSearchUrl(country,query){
  return url.href; // ordinary search, no tag, no guarantee of item availability or compensation
 }
 export function currentPurchaseCountry({root=document.documentElement,storage=()=>localStorage}={}){
- const raw=root?.dataset?.purchaseCountry;if(countryCodes.includes(raw))return raw;
+ const raw=root?.dataset?.purchaseCountry;if(typeof raw==='string')return countryCodes.includes(raw)?raw:'GLOBAL';
  try{const saved=storage()?.getItem(countryPreferenceKey);if(countryCodes.includes(saved))return saved;}catch{}
  return 'GLOBAL';
 }

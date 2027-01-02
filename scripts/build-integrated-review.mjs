@@ -95,11 +95,19 @@ assert(approvedB13Feedback.size===5&&[...approvedB13Feedback].every(path=>histor
 assert(approvedB14Feedback.size===5&&[...approvedB14Feedback].every(path=>historicalEnglishRefresh.has(path)&&publicEnglishScopeSet.has(path)&&![approvedB13Feedback,approvedB12Feedback,approvedB11Feedback,approvedB10Feedback,approvedB09Feedback,approvedB08Feedback,approvedB07Feedback,approvedB06Feedback,approvedB05Feedback,approvedB04Feedback,approvedB03Feedback].some(batch=>batch.has(path))),'Invalid approved B14 layout routes');
 const publicEnglishCommentRelease=makeCommentRelease(publicEnglishScope,englishCommentPath);
 const publishedEnglish=sitemapPaths.filter(path=>englishCommentPath.test(path)).sort();
-assert(JSON.stringify([...englishFeedback].sort())===JSON.stringify(publishedEnglish),'English feedback must match public sitemap');
+// The newly authored English crimping article is the sole, explicitly bounded
+// release without a live feedback/comment registration. Do not change the
+// existing comment-scope digest or frontend voting allow-list before the
+// separately coordinated backend publication has been verified.
+const pendingEnglishReaderControls='en/articles/crimping-tools.html';
+assert(publishedEnglish.filter(path=>path===pendingEnglishReaderControls).length===1&&
+ !englishFeedback.has(pendingEnglishReaderControls)&&!englishScopeSet.has(pendingEnglishReaderControls)&&!publicEnglishScopeSet.has(pendingEnglishReaderControls),'Unexpected pending tool reader-control scope');
+const approvedPublishedEnglish=publishedEnglish.filter(path=>path!==pendingEnglishReaderControls);
+assert(JSON.stringify([...englishFeedback].sort())===JSON.stringify(approvedPublishedEnglish),'English feedback must match public sitemap except exact pending tool');
 assert([...englishFeedback].every(path=>englishScopeSet.has(path)||publicEnglishScopeSet.has(path)),'Missing public English comment coverage');
 const feedbackScript=await readFile(resolve(root,'assets/js/article-feedback.js'),'utf8');
 const feedbackRoutes=[...(feedbackScript.split('  const path =')[0]).matchAll(/'\/(en\/articles\/[a-z0-9-]+\.html)'/g)].map(m=>m[1]).sort();
-assert(JSON.stringify(feedbackRoutes)===JSON.stringify(publishedEnglish),'English browser voting routes differ from published registry');
+assert(JSON.stringify(feedbackRoutes)===JSON.stringify(approvedPublishedEnglish),'English browser voting routes differ from published registry');
 
 const assetPrefix='/assets/article-comments/';
 async function checkedCommentMarkup(language, release, entryOverride){

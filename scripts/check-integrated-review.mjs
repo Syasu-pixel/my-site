@@ -8,7 +8,7 @@ let specs;try{specs=JSON.parse(await readFile('.github/article-components/sideba
 const scopeConfig=JSON.parse(await readFile('.github/article-components/integration.json','utf8'));
 const englishFeedback=new Set(scopeConfig.englishFeedbackRoutes);
 const englishConsultation=new Set(scopeConfig.englishRefreshB01);
-const hasConsultation=p=>!p.startsWith('en/')||englishConsultation.has(p);
+const hasConsultation=p=>!p.startsWith('en/')||englishConsultation.has(p)||p==='en/articles/crimping-tools.html';
 const hasFeedback=p=>!p.startsWith('en/')||englishFeedback.has(p);
 const reviewScope=await loadIntegrationScope(config);
 const targets=reviewScope.targets.filter((p,i)=>i%shardCount===shardIndex);

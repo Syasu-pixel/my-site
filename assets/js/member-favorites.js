@@ -57,10 +57,22 @@ document.addEventListener('click',async event=>{
   if(seq===epoch){busy=false;paint();if(retry)await refresh();if(b.isConnected)note(b,notice)}
  }
 });
-function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(busy){schedule();return}refresh()},120)}
+// Native clicks are suppressed if a background status check disables a button
+// after pointerdown (or Space keydown) but before release. Defer only scheduled
+// reads during a real button activation; server scope checks still authorize writes.
+const pressedPointers=new Set(),pressedKeys=new Set();
+const enabledButton=e=>{const b=e.target?.closest?.(selector);return b&&!b.disabled};
+document.addEventListener('pointerdown',e=>{if(enabledButton(e))pressedPointers.add(e.pointerId)},true);
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>pressedPointers.delete(e.pointerId),true);
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&enabledButton(e))pressedKeys.add(e.key)},true);
+window.addEventListener('keyup',e=>pressedKeys.delete(e.key),true);
+document.addEventListener('focusout',()=>pressedKeys.clear(),true);
+const clearPresses=()=>{pressedPointers.clear();pressedKeys.clear()};
+window.addEventListener('blur',clearPresses);
+function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(busy||pressedPointers.size||pressedKeys.size){schedule();return}refresh()},120)}
 // Arcade locale template replaces the visible cards; observe inserted controls only,
 // not our own label updates. No polling/storage or optimistic mutation.
 new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(selector)||n.querySelector?.(selector)))))schedule()}).observe(document.body,{childList:true,subtree:true});
-window.addEventListener('focus',schedule);window.addEventListener('pageshow',schedule);document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+window.addEventListener('focus',schedule);window.addEventListener('pageshow',schedule);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPresses();else schedule()});
 refresh();
 })();

@@ -1,4 +1,4 @@
-import {auditView,validateSaved,validateActual,softwareIssues} from './software-audit-state.mjs';
+import {auditView,validateSaved,validateActual,softwareIssues,cloudSummary} from './software-audit-state.mjs';
 let epoch=0,user=null,bound=false;
 const live=location.origin==='https://denkicontrol.com',$=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
@@ -25,7 +25,7 @@ export async function refreshSoftwareHealth(sb){
   if(roleError||stillAllowed!==true){clear();return}
   const view=auditView(record,actual,now),issues=softwareIssues(view),count=$('software-health-count');
   count.textContent=issues.length+'件';count.className=issues.length?'bad':view.warnings.length?'warn':'ok';
-  const box=$('software-health-issues');box.replaceChildren();
+  const box=$('software-health-issues');box.replaceChildren(el('div',cloudSummary(view.cloud,fmt),'empty'));
   const operationWarnings=view.warnings.filter(x=>!x.startsWith('取得異常 '));if(operationWarnings.length){const note=el('div',undefined,'empty warn');note.append(el('strong','監査稼働・記録の注意（取得異常件数には加算しません）'));const ul=el('ul');for(const warning of operationWarnings)ul.append(el('li',warning));note.append(ul);box.append(note)}
   if(!issues.length)box.append(el('div',view.warnings.length?'確認済みの取得異常はありません。監査稼働状況は上の注意を確認してください。':'現在確認できた取得異常はありません。','empty'));
   for(const r of issues){

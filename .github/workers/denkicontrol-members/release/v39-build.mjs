@@ -14,6 +14,11 @@ export function v39Assets(){
  if(!games||!old.includes('deskData.games.push('))throw Error('unexpected historical game data');
  a['/mypage/data.js']=old.replace(games[0],', \"games\": []\n};').replace(/\ndeskData\.games\.push\([^\n]*\);\n?/, '\n');
  if(/hushed-ridge-8788\.chatgpt\.site|denko-biyori|factory-tycoon|circuit-rush/.test(a['/mypage/data.js']))throw Error('retired game metadata in candidate');
+ // Existing canonical favorite with new EN translation; keep pinned layout intact.
+ const stripperFrom="[\"stripper\",\"電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸\",\"電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸 (JA)\",\"\",false]";
+ const stripperTo="[\"stripper\",\"電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸\",\"How to Choose a Wire Stripper | AWG, mm², NM-B, NYM and VVF\",\"\",true]";
+ if(a['/mypage/data.js'].split(stripperFrom).length!==2)throw Error('Missing or duplicate reviewed stripper title');
+ a['/mypage/data.js']=a['/mypage/data.js'].replace(stripperFrom,stripperTo);
  // One newly published canonical article, absent from the pinned layout data.
  if(a['/mypage/data.js'].includes('"torque-screwdriver-comparison"'))throw Error('duplicate torque article');
  a['/mypage/data.js']+='\ndeskData.articles.push(["torque-screwdriver-comparison","制御盤・端子台向けトルクドライバーの選び方｜4機種比較","制御盤・端子台向けトルクドライバーの選び方｜4機種比較 (JA)","/assets/images/torque-screwdriver-comparison/torque-ogp.png",false]);\n';

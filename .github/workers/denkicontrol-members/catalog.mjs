@@ -158,7 +158,7 @@ export const titles = {
   "start-stop-circuit-basic": ["起動・停止回路とは？押して起動・停止で止まる基本回路をやさしく整理 | 電気工事士の制御入門","PLC Start/Stop Circuit: NC Stop, Seal-In, and Field Checks | Denki Control Lab"],
   "steel-wire": ["通線工具の選び方とおすすめ3選｜電気工事の配管入線・天井裏・壁内での使い分け","通線工具の選び方とおすすめ3選｜電気工事の配管入線・天井裏・壁内での使い分け (JA)"],
   "sto-basic": ["STOとは？インバータやサーボで使う安全停止の考え方をやさしく解説","STO Basics: Safe Torque Off for Inverters and Servo Drives"],
-  "stripper": ["電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸","電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸 (JA)"],
+  "stripper": ["電気工事向けストリッパーの選び方と用途別の8機種｜VA線・細線・外被剥きで失敗しない判断軸","How to Choose a Wire Stripper | AWG, mm², NM-B, NYM and VVF"],
   "surge-protection-basic": ["サージ保護・サージ対策とは？雷サージや開閉サージから制御盤を守る基本","Surge Protection Basics: Protect Control Panels from Lightning and Switching Surges"],
   "tajima-sef-boxes": ["タジマ セフボックスシリーズの選び方｜台車・工具箱・バスケットを現場目線で整理","タジマ セフボックスシリーズの選び方｜台車・工具箱・バスケットを現場目線で整理 (JA)"],
   "temperature-sensor-basic": ["温度センサーとは？熱電対・測温抵抗体の違いと配線の基本をやさしく解説","Thermocouple vs Pt100: Match the Sensor, Input and Reading"],

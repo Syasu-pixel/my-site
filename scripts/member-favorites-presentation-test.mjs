@@ -2,18 +2,20 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {r
 import {decorateFavorites,prepareMemberFavorites,sitemapArticlePaths,favoriteGameIds} from './member-favorites-presentation.mjs';
 import {articles} from '../.github/workers/denkicontrol-members/catalog.mjs';import {v39Assets} from '../.github/workers/denkicontrol-members/release/v39-build.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),sitemap=read('sitemap.xml'),paths=sitemapArticlePaths(sitemap),publicPaths=new Set(paths);
-test('all 180 JA and 111 EN public article canonical IDs exactly match member catalog; excluded three paused episodes are absent',()=>{
+test('all JA and EN public article canonical IDs exactly match member catalog; excluded three paused episodes are absent',()=>{
  const ja=paths.filter(p=>!p.startsWith('en/')),en=paths.filter(p=>p.startsWith('en/'));assert(ja.length>=180);assert(en.length>=111);assert.equal(paths.length,ja.length+en.length);
  assert.deepEqual(new Set(ja.map(x=>x.split('/').at(-1).slice(0,-5))),new Set(articles));
  assert(ja.includes('articles/torque-screwdriver-comparison.html'));assert(!paths.some(x=>x.includes('plc-drilling-line-design-project')));
  const assets=v39Assets(),data=vm.runInNewContext(assets['/mypage/data.js']+';deskData');
  assert.equal(data.articles.length,articles.length);assert.equal(new Set(data.articles.map(a=>a[0])).size,articles.length);
  assert.equal(data.articles.filter(a=>a[4]).length,en.length);
+ assert.deepEqual(new Set(data.articles.filter(a=>a[4]).map(a=>a[0])),new Set(en.map(a=>a.split('/').at(-1).slice(0,-5))));
+ const stripper=data.articles.find(a=>a[0]==='stripper');assert.equal(stripper[4],true);assert.equal(stripper[2],"How to Choose a Wire Stripper | AWG, mm², NM-B, NYM and VVF");
  const torque=data.articles.find(a=>a[0]==='torque-screwdriver-comparison');assert.equal(torque[4],false);
- const tm=JSON.parse(assets['/mypage/favorite-thumbs.mjs'].replace(/^export const favoriteThumbs=/,'').trim().replace(/;$/,''));assert.equal(tm.ja['torque-screwdriver-comparison'],tm.en['torque-screwdriver-comparison']);const webp=Buffer.from(assets[tm.ja['torque-screwdriver-comparison']],'base64');assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP');
+ const tm=JSON.parse(assets['/mypage/favorite-thumbs.mjs'].replace(/^export const favoriteThumbs=/,'').trim().replace(/;$/,''));assert.notEqual(tm.ja['stripper'],tm.en['stripper']);const enStripper=Buffer.from(assets[tm.en['stripper']],'base64');assert.equal(enStripper.subarray(0,4).toString(),'RIFF');assert.equal(enStripper.subarray(8,12).toString(),'WEBP');assert.equal(tm.ja['torque-screwdriver-comparison'],tm.en['torque-screwdriver-comparison']);const webp=Buffer.from(assets[tm.ja['torque-screwdriver-comparison']],'base64');assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP');
 });
 test('actual JA/EN article title and exact torque title each receive one action only after h1; game list actual cards only and both locale templates',()=>{
- for(const p of ['articles/plc-basic.html','en/articles/plc-basic.html','articles/torque-screwdriver-comparison.html']){
+ for(const p of ['articles/plc-basic.html','en/articles/plc-basic.html','articles/torque-screwdriver-comparison.html','en/articles/stripper.html']){
   const after=decorateFavorites(p,read(p),publicPaths);
   assert.equal((after.match(/data-dc-favorite="/g)||[]).length,1);
   assert.match(after,/<\/h1><div class="dc-favorite-control"/);assert.equal((after.match(/data-dc-favorite-assets/g)||[]).length,2);
